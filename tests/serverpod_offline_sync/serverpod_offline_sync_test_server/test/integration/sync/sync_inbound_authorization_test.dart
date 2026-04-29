@@ -29,9 +29,14 @@ void main() {
     '[CRDT Sync Inbound Authorization]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
 
-      rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(
+          syncTables: server.syncTables,
+        );
+      });
 
       setUp(() async {
         clientSession = OfflineSyncDatabaseSession.wraps(

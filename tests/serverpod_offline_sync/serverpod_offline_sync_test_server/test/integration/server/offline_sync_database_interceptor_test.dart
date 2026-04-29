@@ -1,3 +1,4 @@
+import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 import 'package:serverpod_offline_sync_test_server/src/generated/protocol.dart'
     as server;
@@ -9,8 +10,13 @@ void main() {
   withServerpod(
     'Given a Serverpod with CRDT sync initialized,',
     (sessionBuilder, _) {
-      final session = sessionBuilder.build();
-      session.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+      late Session session;
+      setUpAll(
+        () => sessionBuilder.build().serverpod.initializeOfflineSync(
+          syncTables: server.syncTables,
+        ),
+      );
+      setUp(() => session = sessionBuilder.build());
 
       test(
         'when the database interceptor wraps a session database, '
@@ -59,7 +65,8 @@ void main() {
   withServerpod(
     'Given a Serverpod without CRDT sync initialized,',
     (sessionBuilder, _) {
-      final session = sessionBuilder.build();
+      late Session session;
+      setUp(() => session = sessionBuilder.build());
 
       test(
         'when the database interceptor wraps a session database, '
