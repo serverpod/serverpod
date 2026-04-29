@@ -1,3 +1,4 @@
+import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_server/serverpod_auth_server.dart';
 import 'package:test/test.dart';
 
@@ -32,12 +33,13 @@ void main() {
     sessionBuilder,
     _,
   ) {
-    var session = sessionBuilder.build();
+    late Session session;
     const email = 'reset.owner@serverpod.dev';
     const newPassword = 'new-password';
     late String resetCode;
 
     setUp(() async {
+      session = sessionBuilder.build();
       await Emails.createUser(session, 'owner', email, 'old-password');
       await Emails.initiatePasswordReset(session, email);
       resetCode = sentResetCodes[email]!;
@@ -108,7 +110,7 @@ void main() {
   withServerpod(
     'Given two users of which only the first has a pending password reset,',
     (sessionBuilder, _) {
-      var session = sessionBuilder.build();
+      late Session session;
       const firstEmail = 'first@serverpod.dev';
       const secondEmail = 'second@serverpod.dev';
       const oldPassword = 'old-password';
@@ -116,6 +118,7 @@ void main() {
       late String firstResetCode;
 
       setUp(() async {
+        session = sessionBuilder.build();
         await Emails.createUser(session, 'first', firstEmail, oldPassword);
         await Emails.createUser(session, 'second', secondEmail, oldPassword);
         await Emails.initiatePasswordReset(session, firstEmail);
@@ -174,12 +177,13 @@ void main() {
   withServerpod(
     'Given a server that requires the email for password resets and a user with a pending password reset,',
     (sessionBuilder, _) {
-      var session = sessionBuilder.build();
+      late Session session;
       const email = 'reset.owner@serverpod.dev';
       const newPassword = 'new-password';
       late String resetCode;
 
       setUp(() async {
+        session = sessionBuilder.build();
         AuthConfig.set(authConfig(requireEmailForPasswordReset: true));
         await Emails.createUser(session, 'owner', email, 'old-password');
         await Emails.initiatePasswordReset(session, email);
@@ -255,13 +259,14 @@ void main() {
   withServerpod(
     'Given a server that allows 2 failed attempts per email and a user with a pending password reset,',
     (sessionBuilder, _) {
-      var session = sessionBuilder.build();
+      late Session session;
       const email = 'reset.owner@serverpod.dev';
       const oldPassword = 'old-password';
       const newPassword = 'new-password';
       late String resetCode;
 
       setUp(() async {
+        session = sessionBuilder.build();
         AuthConfig.set(
           authConfig(
             requireEmailForPasswordReset: false,
