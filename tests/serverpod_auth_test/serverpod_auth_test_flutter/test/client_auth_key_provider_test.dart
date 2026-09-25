@@ -4,13 +4,17 @@ import 'package:serverpod_auth_test_client/serverpod_auth_test_client.dart';
 
 import 'package:serverpod_auth_test_flutter/src/test_utils/test_storage.dart';
 
+import 'utils/test_server.dart';
+
 void main() {
+  withTestServer();
+
   test(
     'Given a client without authSessionManager set, '
     'when accessing authKeyProvider, '
     'then it should be null.',
     () {
-      final client = Client('http://localhost:8080/');
+      final client = Client(serverUrl);
 
       expect(client.authKeyProvider, isNull);
     },
@@ -22,7 +26,7 @@ void main() {
     'then the client authKeyProvider provides the correct auth header.',
     () async {
       final client = Client(
-        'http://localhost:8080/',
+        serverUrl,
       )..authSessionManager = FlutterAuthSessionManager(storage: TestStorage());
 
       await client.auth.updateSignedInUser(_authSuccess);
@@ -39,7 +43,7 @@ void main() {
     'then authKeyProvider should return null.',
     () async {
       final client = Client(
-        'http://localhost:8080/',
+        serverUrl,
       )..authSessionManager = FlutterAuthSessionManager(storage: TestStorage());
 
       await client.auth.updateSignedInUser(_authSuccess);
