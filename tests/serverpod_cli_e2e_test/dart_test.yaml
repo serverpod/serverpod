@@ -3,6 +3,5 @@
 timeout: 3x
 
 tags:
-  # Upgrades a `dart install`-managed CLI to a version from pub.dev. Slow, so
-  # CI runs it in a job of its own.
   upgrade:
+    skip: Slow and needs pub.dev. Run with --run-skipped --tags=upgrade.
