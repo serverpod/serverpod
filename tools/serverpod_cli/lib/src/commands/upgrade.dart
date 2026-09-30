@@ -248,12 +248,7 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
         message: 'Installing $descriptor',
       );
     } finally {
-      if (retired != null && result?.success != true && !retired.restore()) {
-        log.debug(
-          'Could not move ${retired.retiredPath} back to '
-          '${retired.originalPath}.',
-        );
-      }
+      if (result?.success != true) retired?.restore();
     }
     if (result.success) return;
 

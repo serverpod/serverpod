@@ -14,9 +14,9 @@ String get retiredExecutablesDirectory =>
 ///
 /// Windows refuses to delete an executable while it runs, which makes
 /// `dart install` fail to remove the bundle of the CLI doing the upgrade. It
-/// does allow renaming one, so the executable is moved out of the bundle
-/// before installing, and deleted by [deleteRetiredExecutables] once it no
-/// longer runs.
+/// does allow renaming one. So [retire] moves the executable out of the
+/// bundle before installing, and [deleteRetiredExecutables] deletes it once
+/// it no longer runs.
 class RetiredExecutable {
   /// Where the executable was before it was retired.
   final String originalPath;
@@ -50,16 +50,16 @@ class RetiredExecutable {
 
   /// Moves the executable back where it was, unless the install got far
   /// enough to delete the directory it came from or to put another
-  /// executable there. Returns whether it was moved back.
-  bool restore() {
-    if (!Directory(p.dirname(originalPath)).existsSync()) return false;
-    if (File(originalPath).existsSync()) return false;
+  /// executable there.
+  void restore() {
+    // A rename replaces an existing file.
+    if (File(originalPath).existsSync()) return;
 
     try {
       File(retiredPath).renameSync(originalPath);
-      return true;
     } on FileSystemException {
-      return false;
+      // The install deleted the directory. The next launch deletes the
+      // executable.
     }
   }
 }
@@ -70,15 +70,14 @@ void deleteRetiredExecutables({final String? directory}) {
   final retiredDirectory = Directory(directory ?? retiredExecutablesDirectory);
 
   try {
-    if (!retiredDirectory.existsSync()) return;
     for (final entity in retiredDirectory.listSync()) {
       try {
-        entity.deleteSync(recursive: true);
+        entity.deleteSync();
       } on FileSystemException {
         // Still running. Deleted by a later call.
       }
     }
   } on FileSystemException {
-    // Cleanup is best effort, and never fails the command being run.
+    // No directory, or cleanup failed. Neither fails the command being run.
   }
 }
