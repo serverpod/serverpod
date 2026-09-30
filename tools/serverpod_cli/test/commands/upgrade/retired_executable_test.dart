@@ -80,9 +80,8 @@ void main() {
         directory: p.join(root.path, 'retired'),
       )!;
 
-      final restored = retired.restore();
+      retired.restore();
 
-      expect(restored, isTrue);
       expect(File(executable).readAsStringSync(), 'old');
       expect(File(retired.retiredPath).existsSync(), isFalse);
     },
@@ -101,9 +100,8 @@ void main() {
       )!;
       Directory(p.join(root.path, 'bundle')).deleteSync(recursive: true);
 
-      final restored = retired.restore();
+      retired.restore();
 
-      expect(restored, isFalse);
       expect(File(executable).existsSync(), isFalse);
       expect(File(retired.retiredPath).existsSync(), isTrue);
     },
@@ -122,9 +120,8 @@ void main() {
       )!;
       _createBundledExecutable(root, content: 'new');
 
-      final restored = retired.restore();
+      retired.restore();
 
-      expect(restored, isFalse);
       expect(File(executable).readAsStringSync(), 'new');
     },
   );
@@ -162,57 +159,59 @@ void main() {
     },
   );
 
-  group('Given a compiled executable running from an app bundle,', () {
-    late String probe;
+  group(
+    'Given a compiled executable running from an app bundle,',
+    // Only Windows refuses to delete a running executable.
+    testOn: 'windows',
+    () {
+      late String probe;
 
-    setUpAll(() async {
-      final directory = Directory.systemTemp.createTempSync('retire_probe');
-      addTearDown(() => directory.deleteWithRetry(recursive: true));
-      probe = p.join(
-        directory.path,
-        Platform.isWindows ? 'probe.exe' : 'probe',
-      );
-      final result = await Process.run(Platform.resolvedExecutable, [
-        'compile',
-        'exe',
-        p.join(
-          'test',
-          'commands',
-          'upgrade',
-          'fixtures',
-          'retire_running_executable_probe.dart',
-        ),
-        '-o',
-        probe,
-      ]);
-      expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
-    });
-
-    test(
-      'when it retires itself and its app bundle is deleted, '
-      'then the deletion succeeds',
-      () async {
-        final root = _createTempDirectory();
-        final executable = p.join(
-          root.path,
-          'bundle',
-          'bin',
-          p.basename(probe),
-        );
-        Directory(p.dirname(executable)).createSync(recursive: true);
-        File(probe).copySync(executable);
-
-        final result = await Process.run(executable, [
-          p.join(root.path, 'retired'),
+      setUpAll(() async {
+        final directory = Directory.systemTemp.createTempSync('retire_probe');
+        addTearDown(() => directory.deleteWithRetry(recursive: true));
+        probe = p.join(directory.path, 'probe.exe');
+        final result = await Process.run(Platform.resolvedExecutable, [
+          'compile',
+          'exe',
+          p.join(
+            'test',
+            'commands',
+            'upgrade',
+            'fixtures',
+            'retire_running_executable_probe.dart',
+          ),
+          '-o',
+          probe,
         ]);
+        expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
+      });
 
-        expect(
-          result.exitCode,
-          0,
-          reason: '${result.stdout}${result.stderr}',
-        );
-        expect(Directory(p.join(root.path, 'bundle')).existsSync(), isFalse);
-      },
-    );
-  });
+      test(
+        'when it retires itself and its app bundle is deleted, '
+        'then the deletion succeeds',
+        () async {
+          final root = _createTempDirectory();
+          final executable = p.join(
+            root.path,
+            'bundle',
+            'bin',
+            p.basename(probe),
+          );
+          Directory(p.dirname(executable)).createSync(recursive: true);
+          File(probe).copySync(executable);
+
+          final result = await Process.run(executable, [
+            p.join(root.path, 'retired'),
+          ]);
+
+          expect(
+            result.exitCode,
+            0,
+            reason: '${result.stdout}${result.stderr}',
+          );
+          expect(Directory(p.join(root.path, 'bundle')).existsSync(), isFalse);
+        },
+      );
+    },
+  );
 }

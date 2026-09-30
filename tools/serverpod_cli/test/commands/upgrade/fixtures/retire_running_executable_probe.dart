@@ -8,7 +8,7 @@ import 'package:serverpod_cli/src/commands/upgrade/retired_executable.dart';
 /// when it replaces an installed package.
 ///
 /// Must run from `<bundle>/bin/`. Exits with 1 if the executable could not be
-/// retired, and with 2 if the bundle could not be deleted.
+/// retired.
 void main(final List<String> args) {
   final retired = RetiredExecutable.retire(
     Platform.resolvedExecutable,
@@ -16,13 +16,7 @@ void main(final List<String> args) {
   );
   if (retired == null) exit(1);
 
-  final bundle = Directory(p.dirname(p.dirname(Platform.resolvedExecutable)));
-  try {
-    bundle.deleteSync(recursive: true);
-  } on FileSystemException catch (e) {
-    stderr.writeln(e);
-    exit(2);
-  }
-
-  exit(0);
+  Directory(
+    p.dirname(p.dirname(Platform.resolvedExecutable)),
+  ).deleteSync(recursive: true);
 }
