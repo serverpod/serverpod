@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:cli_tools/cli_tools.dart';
 import 'package:config/config.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
 import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
 import 'package:serverpod_cli/src/commands/upgrade/published_versions.dart';
+import 'package:serverpod_cli/src/commands/upgrade/retired_executable.dart';
 import 'package:serverpod_cli/src/commands/upgrade/upgrade_target.dart';
 import 'package:serverpod_cli/src/util/dart_install.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
@@ -138,7 +141,7 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
       return;
     }
 
-    await _install('$_packageName@$version');
+    await _install('$_packageName@$version', installation);
     _reportInstalled(
       installation: installation,
       from: currentVersion,
@@ -230,11 +233,28 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
     );
   }
 
-  Future<void> _install(String descriptor) async {
-    final result = await runDartInstall(
-      descriptor,
-      message: 'Installing $descriptor',
-    );
+  Future<void> _install(
+    String descriptor,
+    CliInstallation installation,
+  ) async {
+    final retired = Platform.isWindows && installation.upgradesRunningExecutable
+        ? RetiredExecutable.retire(installation.runningExecutable)
+        : null;
+
+    DartInstallResult? result;
+    try {
+      result = await runDartInstall(
+        descriptor,
+        message: 'Installing $descriptor',
+      );
+    } finally {
+      if (retired != null && result?.success != true && !retired.restore()) {
+        log.debug(
+          'Could not move ${retired.retiredPath} back to '
+          '${retired.originalPath}.',
+        );
+      }
+    }
     if (result.success) return;
 
     final details = result.errorOutput;
