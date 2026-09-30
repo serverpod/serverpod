@@ -2,50 +2,26 @@
 @Timeout(Duration(minutes: 20))
 library;
 
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
+import 'package:serverpod_cli/src/commands/upgrade/published_versions.dart';
 import 'package:serverpod_cli/src/generated/version.dart';
+import 'package:serverpod_cli/src/util/copy_directory.dart';
 import 'package:serverpod_cli_e2e_test/src/run_serverpod.dart';
 import 'package:test/test.dart';
 
 /// The newest stable serverpod_cli on pub.dev.
 Future<String> _latestPublishedVersion() async {
-  final client = HttpClient();
-  try {
-    final request = await client.getUrl(
-      Uri.https('pub.dev', '/api/packages/serverpod_cli'),
-    );
-    final response = await request.close();
-    final body =
-        jsonDecode(await response.transform(utf8.decoder).join())
-            as Map<String, dynamic>;
-    return (body['latest'] as Map<String, dynamic>)['version'] as String;
-  } finally {
-    client.close();
-  }
+  final published = await fetchPublishedVersions('serverpod_cli');
+  if (published == null) fail('Could not reach pub.dev.');
+  return published.where((v) => !v.isPreRelease).max.toString();
 }
 
-/// Copies [source] into [destination], recursively.
-void _copyDirectory(Directory source, String destination) {
-  for (final entity in source.listSync(recursive: true)) {
-    final target = p.join(
-      destination,
-      p.relative(entity.path, from: source.path),
-    );
-    if (entity is Directory) {
-      Directory(target).createSync(recursive: true);
-    } else if (entity is File) {
-      Directory(p.dirname(target)).createSync(recursive: true);
-      entity.copySync(target);
-    }
-  }
-}
-
-/// Lays out the CLI built from this checkout the way `dart install` installs
-/// a hosted package, under [dartDataHome], and returns the executable
-/// `dart install` puts on PATH.
+/// Lays out the CLI built from this checkout the way `dart install` of Dart
+/// 3.13 installs a hosted package, under [dartDataHome], and returns the
+/// executable `dart install` puts on PATH.
 Future<String> _installBuiltCli(String dartDataHome) async {
   final builtExecutable = await compiledServerpodCliExe;
   final installRoot = p.join(dartDataHome, 'install');
@@ -58,7 +34,10 @@ Future<String> _installBuiltCli(String dartDataHome) async {
     templateVersion,
     'bundle',
   );
-  _copyDirectory(Directory(p.dirname(p.dirname(builtExecutable))), bundle);
+  copyDirectory(
+    Directory(p.dirname(p.dirname(builtExecutable))),
+    Directory(bundle),
+  );
 
   final executable = p.join(
     bundle,
@@ -103,18 +82,10 @@ void main() {
         final serverpod = await _installBuiltCli(dartDataHome);
         target = await _latestPublishedVersion();
 
-        final environment = {
-          'DART_DATA_HOME': dartDataHome,
-          'PATH': [
-            p.dirname(serverpod),
-            Platform.environment['PATH'] ?? '',
-          ].join(Platform.isWindows ? ';' : ':'),
-        };
-
         Future<ProcessResult> run(List<String> args) => Process.run(
           serverpod,
           [...args, '--verbose', '--no-analytics'],
-          environment: environment,
+          environment: {'DART_DATA_HOME': dartDataHome},
           runInShell: Platform.isWindows,
         );
 

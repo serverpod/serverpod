@@ -1147,7 +1147,6 @@ jobs:
           --concurrency=1
           --shard-index=${{ matrix.shard }}
           --total-shards=3
-          --exclude-tags=upgrade
           --reporter=failures-only
 
         working-directory: ${{ matrix.path }}
@@ -1174,7 +1173,7 @@ jobs:
       - name: Upgrade a dart install-managed CLI
         shell: bash
         working-directory: tests/serverpod_cli_e2e_test
-        run: dart test --tags=upgrade --reporter=failures-only
+        run: dart test --run-skipped --tags=upgrade --reporter=failures-only
 
   integration_test_flutter:
     name: Serverpod integration tests (flutter)
