@@ -174,3 +174,12 @@ serverpod_cli:
     ignore_packages:
       - google_sign_in
       - sign_in_with_apple
+
+# Jaspr main until 0.24.0-beta.3 publishes the RequestLike and ResponseLike
+# classes (jaspr PR 1039).
+dependency_overrides:
+  jaspr:
+    git:
+      url: https://github.com/schultek/jaspr.git
+      ref: 4dfd682fccb9afcf8895106a2d2098e3741cd642
+      path: packages/jaspr
