@@ -174,3 +174,11 @@ serverpod_cli:
     ignore_packages:
       - google_sign_in
       - sign_in_with_apple
+
+# Jaspr with renderRequest (jaspr PR 967) until it is published.
+dependency_overrides:
+  jaspr:
+    git:
+      url: https://github.com/nielsenko/jaspr.git
+      ref: a638234cb96b9676c6aafc506f79d7ee823a0fd3
+      path: packages/jaspr
