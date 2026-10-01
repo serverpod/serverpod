@@ -30,10 +30,11 @@ class FileChangeEvent {
   /// Consumers use fingerprinting to decide what action, if any, is needed.
   final bool pubspecChanged;
 
-  /// Whether non-dart, non-model files changed (e.g. HTML, JS, CSS).
-  ///
-  /// Used to trigger a browser refresh without recompilation.
-  final bool staticFilesChanged;
+  /// Changed files that are neither Dart, models nor pubspecs (HTML, JS,
+  /// CSS). They need no compilation, only a browser refresh.
+  final Set<String> staticFiles;
+
+  bool get staticFilesChanged => staticFiles.isNotEmpty;
 
   FileChangeEvent({
     required this.dartFiles,
@@ -41,7 +42,7 @@ class FileChangeEvent {
     this.packageConfigChanged = false,
     this.flutterDependenciesChanged = false,
     this.pubspecChanged = false,
-    this.staticFilesChanged = false,
+    this.staticFiles = const {},
   });
 }
 
@@ -187,7 +188,7 @@ extension FileChangeEventMerge on List<FileChangeEvent> {
     var packageConfigChanged = false;
     var flutterDependenciesChanged = false;
     var pubspecChanged = false;
-    var staticFilesChanged = false;
+    final staticFiles = <String>{};
 
     for (final event in this) {
       dartFiles.addAll(event.dartFiles);
@@ -195,7 +196,7 @@ extension FileChangeEventMerge on List<FileChangeEvent> {
       packageConfigChanged |= event.packageConfigChanged;
       flutterDependenciesChanged |= event.flutterDependenciesChanged;
       pubspecChanged |= event.pubspecChanged;
-      staticFilesChanged |= event.staticFilesChanged;
+      staticFiles.addAll(event.staticFiles);
     }
 
     return FileChangeEvent(
@@ -204,7 +205,7 @@ extension FileChangeEventMerge on List<FileChangeEvent> {
       packageConfigChanged: packageConfigChanged,
       flutterDependenciesChanged: flutterDependenciesChanged,
       pubspecChanged: pubspecChanged,
-      staticFilesChanged: staticFilesChanged,
+      staticFiles: staticFiles,
     );
   }
 }
@@ -305,7 +306,7 @@ class FileWatcher {
           var packageConfigChanged = false;
           var flutterDependenciesChanged = false;
           var pubspecChanged = false;
-          var staticFilesChanged = false;
+          final staticFiles = <String>{};
 
           for (final event in events) {
             final filePath = event.path;
@@ -340,7 +341,7 @@ class FileWatcher {
             } else if (p.basename(filePath) == 'pubspec.yaml') {
               pubspecChanged = true;
             } else {
-              staticFilesChanged = true;
+              staticFiles.add(filePath);
             }
           }
 
@@ -350,7 +351,7 @@ class FileWatcher {
             packageConfigChanged: packageConfigChanged,
             flutterDependenciesChanged: flutterDependenciesChanged,
             pubspecChanged: pubspecChanged,
-            staticFilesChanged: staticFilesChanged,
+            staticFiles: staticFiles,
           );
         })
         .where(
