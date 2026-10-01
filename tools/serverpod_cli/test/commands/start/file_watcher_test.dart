@@ -465,7 +465,7 @@ void main() {
     );
   });
 
-  group('Given a list of FileChangeEvents', () {
+  group('Given a list of FileChangeEvents,', () {
     test(
       'when merge is called on a single event, '
       'then it returns it unchanged',
@@ -482,7 +482,7 @@ void main() {
 
     test(
       'when merge is called on multiple events, '
-      'then it merges all fields',
+      'then it merges all fields.',
       () {
         final e1 = FileChangeEvent(
           dartFiles: {'/lib/a.dart'},
@@ -490,12 +490,12 @@ void main() {
         );
         final e2 = FileChangeEvent(
           dartFiles: {'/lib/b.dart', '/lib/c.dart'},
-          staticFilesChanged: true,
+          staticFiles: {'/web/index.html'},
         );
         final result = [e1, e2].merge();
         expect(result.dartFiles, {'/lib/a.dart', '/lib/b.dart', '/lib/c.dart'});
         expect(result.modelFiles, {'/models/m1.spy.yaml'});
-        expect(result.staticFilesChanged, isTrue);
+        expect(result.staticFiles, {'/web/index.html'});
       },
     );
 
