@@ -40,5 +40,13 @@
 20260824182440787
 20260825183519927
 20260826180037869
+<<<<<<< HEAD
 20261112204438067
 20261126140216759
+
+||||||| parent of 19f71399a (test: Cover custom primary keys on PostgreSQL and SQLite)
+
+=======
+20261009154520551-custom-id-types
+
+>>>>>>> 19f71399a (test: Cover custom primary keys on PostgreSQL and SQLite)
