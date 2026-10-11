@@ -23,7 +23,7 @@ abstract class ChildClassWithoutId extends _iv35mfmj.ParentClassWithoutId
     required super.grandParentField,
     required super.parentField,
     required this.childField,
-  });
+  }) : super(id: id);
 
   factory ChildClassWithoutId({
     _is.UuidValue? id,
