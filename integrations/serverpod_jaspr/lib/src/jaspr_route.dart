@@ -28,8 +28,8 @@ typedef JasprAppBuilder = FutureOr<jaspr.Component> Function(
 /// ```
 ///
 /// Page requests render [build] in-process, with the request's [Session].
-/// File requests, the ones whose last path segment has an extension other
-/// than `html`, `htm` or `xml`, are served from the app's files.
+/// File requests, the ones whose last path segment has an extension outside
+/// [allowedPathSuffixes], are served from the app's files.
 ///
 /// Under `serverpod start`, the files are the browser code the runner
 /// compiles and the app package's `web` directory. With a
@@ -40,6 +40,10 @@ typedef JasprAppBuilder = FutureOr<jaspr.Component> Function(
 class JasprRoute extends Route {
   /// The app's identifier in the server's `jaspr_apps` configuration.
   final String appId;
+
+  /// Suffixes of a last path segment that still name a page. Any other
+  /// dotted segment is served from the app's files.
+  final Set<String> allowedPathSuffixes;
 
   final JasprAppBuilder _build;
 
@@ -56,10 +60,14 @@ class JasprRoute extends Route {
   bool _injected = false;
 
   /// [options] is usually the generated `defaultServerOptions` getter.
+  ///
+  /// [allowedPathSuffixes] replaces the default, as the parameter of the same
+  /// name on `Jaspr.initializeApp` does.
   JasprRoute(
     this.appId, {
     required JasprAppBuilder build,
     required jaspr.ServerOptions Function() options,
+    this.allowedPathSuffixes = const {'html', 'htm', 'xml'},
   }) : _build = build,
        _options = options,
        _devApp = devJasprApps?[appId],
@@ -139,10 +147,10 @@ class JasprRoute extends Route {
 
   // The same rule as Jaspr's own server handler, in
   // package:jaspr/src/server/server_handler.dart.
-  static bool _isFile(String segment) {
+  bool _isFile(String segment) {
     final dot = segment.lastIndexOf('.');
     if (dot == -1) return false;
-    return !const {'html', 'htm', 'xml'}.contains(segment.substring(dot + 1));
+    return !allowedPathSuffixes.contains(segment.substring(dot + 1));
   }
 
   // The mount is what the route did not consume of the URL. Serverpod routes
