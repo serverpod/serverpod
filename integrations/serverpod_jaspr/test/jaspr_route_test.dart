@@ -232,4 +232,53 @@ void main() {
       expect(response.statusCode, 404);
     },
   );
+
+  test(
+    'Given a Jaspr route that allows the rss suffix, '
+    'when a path ending in .rss is requested, '
+    'then the response is a rendered page.',
+    () async {
+      final port = await startPod(
+        pod,
+        JasprRoute(
+          'website',
+          build: (session, request) => p([jaspr.Component.text('feed')]),
+          options: () => const jaspr.ServerOptions(),
+          allowedPathSuffixes: const {'html', 'htm', 'xml', 'rss'},
+        ),
+        '/',
+      );
+
+      final response = await http.get(
+        Uri.parse('http://localhost:$port/feed.rss'),
+      );
+
+      expect(response.statusCode, 200);
+      expect(response.body, contains('<p>feed</p>'));
+    },
+  );
+
+  test(
+    'Given a Jaspr route that allows only the rss suffix, '
+    'when a path ending in .html is requested, '
+    'then the response is 404 instead of a rendered page.',
+    () async {
+      final port = await startPod(
+        pod,
+        JasprRoute(
+          'website',
+          build: (session, request) => p([jaspr.Component.text('page')]),
+          options: () => const jaspr.ServerOptions(),
+          allowedPathSuffixes: const {'rss'},
+        ),
+        '/',
+      );
+
+      final response = await http.get(
+        Uri.parse('http://localhost:$port/about.html'),
+      );
+
+      expect(response.statusCode, 404);
+    },
+  );
 }
