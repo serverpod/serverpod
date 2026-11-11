@@ -337,6 +337,7 @@ class RestrictChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<RestrictChild>(
+      table: RestrictChild.t,
       where: where?.call(RestrictChild.t),
       orderBy: orderBy?.call(RestrictChild.t),
       orderByList: orderByList?.call(RestrictChild.t),
@@ -403,6 +404,7 @@ class RestrictChildRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<RestrictChild>(
+      table: RestrictChild.t,
       where: where?.call(RestrictChild.t),
       orderBy: orderBy?.call(RestrictChild.t),
       orderByList: orderByList?.call(RestrictChild.t),
@@ -443,6 +445,7 @@ class RestrictChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<RestrictChild>(
+      table: RestrictChild.t,
       where: where?.call(RestrictChild.t),
       orderBy: orderBy?.call(RestrictChild.t),
       orderByList: orderByList?.call(RestrictChild.t),
@@ -465,6 +468,7 @@ class RestrictChildRepository {
   }) async {
     return session.db.findById<RestrictChild>(
       id,
+      table: RestrictChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -634,6 +638,7 @@ class RestrictChildRepository {
   }) async {
     return session.db.updateById<RestrictChild>(
       id,
+      table: RestrictChild.t,
       columnValues: columnValues(RestrictChild.t.updateTable),
       transaction: transaction,
     );
@@ -657,6 +662,7 @@ class RestrictChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<RestrictChild>(
+      table: RestrictChild.t,
       columnValues: columnValues(RestrictChild.t.updateTable),
       where: where(RestrictChild.t),
       limit: limit,
@@ -725,6 +731,7 @@ class RestrictChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<RestrictChild>(
+      table: RestrictChild.t,
       where: where(RestrictChild.t),
       orderBy: orderBy?.call(RestrictChild.t),
       orderByList: orderByList?.call(RestrictChild.t),
@@ -742,6 +749,7 @@ class RestrictChildRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<RestrictChild>(
+      table: RestrictChild.t,
       where: where?.call(RestrictChild.t),
       limit: limit,
       transaction: transaction,
@@ -757,6 +765,7 @@ class RestrictChildRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<RestrictChild>(
+      table: RestrictChild.t,
       where: where(RestrictChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

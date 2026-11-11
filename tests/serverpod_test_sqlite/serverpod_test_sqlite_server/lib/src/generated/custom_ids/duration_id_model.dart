@@ -303,6 +303,7 @@ class DurationIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where?.call(DurationIdModel.t),
       orderBy: orderBy?.call(DurationIdModel.t),
       orderByList: orderByList?.call(DurationIdModel.t),
@@ -369,6 +370,7 @@ class DurationIdModelRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where?.call(DurationIdModel.t),
       orderBy: orderBy?.call(DurationIdModel.t),
       orderByList: orderByList?.call(DurationIdModel.t),
@@ -409,6 +411,7 @@ class DurationIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where?.call(DurationIdModel.t),
       orderBy: orderBy?.call(DurationIdModel.t),
       orderByList: orderByList?.call(DurationIdModel.t),
@@ -431,6 +434,7 @@ class DurationIdModelRepository {
   }) async {
     return session.db.findById<DurationIdModel>(
       id,
+      table: DurationIdModel.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -601,6 +605,7 @@ class DurationIdModelRepository {
   }) async {
     return session.db.updateById<DurationIdModel>(
       id,
+      table: DurationIdModel.t,
       columnValues: columnValues(DurationIdModel.t.updateTable),
       transaction: transaction,
     );
@@ -625,6 +630,7 @@ class DurationIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<DurationIdModel>(
+      table: DurationIdModel.t,
       columnValues: columnValues(DurationIdModel.t.updateTable),
       where: where(DurationIdModel.t),
       limit: limit,
@@ -693,6 +699,7 @@ class DurationIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where(DurationIdModel.t),
       orderBy: orderBy?.call(DurationIdModel.t),
       orderByList: orderByList?.call(DurationIdModel.t),
@@ -710,6 +717,7 @@ class DurationIdModelRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where?.call(DurationIdModel.t),
       limit: limit,
       transaction: transaction,
@@ -725,6 +733,7 @@ class DurationIdModelRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<DurationIdModel>(
+      table: DurationIdModel.t,
       where: where(DurationIdModel.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

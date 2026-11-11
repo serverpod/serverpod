@@ -296,6 +296,7 @@ class LocalSpaceLinksRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where?.call(LocalSpaceLinks.t),
       orderBy: orderBy?.call(LocalSpaceLinks.t),
       orderByList: orderByList?.call(LocalSpaceLinks.t),
@@ -360,6 +361,7 @@ class LocalSpaceLinksRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where?.call(LocalSpaceLinks.t),
       orderBy: orderBy?.call(LocalSpaceLinks.t),
       orderByList: orderByList?.call(LocalSpaceLinks.t),
@@ -398,6 +400,7 @@ class LocalSpaceLinksRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where?.call(LocalSpaceLinks.t),
       orderBy: orderBy?.call(LocalSpaceLinks.t),
       orderByList: orderByList?.call(LocalSpaceLinks.t),
@@ -418,6 +421,7 @@ class LocalSpaceLinksRepository {
   }) async {
     return session.db.findById<LocalSpaceLinks>(
       id,
+      table: LocalSpaceLinks.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -587,6 +591,7 @@ class LocalSpaceLinksRepository {
   }) async {
     return session.db.updateById<LocalSpaceLinks>(
       id,
+      table: LocalSpaceLinks.t,
       columnValues: columnValues(LocalSpaceLinks.t.updateTable),
       transaction: transaction,
     );
@@ -611,6 +616,7 @@ class LocalSpaceLinksRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       columnValues: columnValues(LocalSpaceLinks.t.updateTable),
       where: where(LocalSpaceLinks.t),
       limit: limit,
@@ -679,6 +685,7 @@ class LocalSpaceLinksRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where(LocalSpaceLinks.t),
       orderBy: orderBy?.call(LocalSpaceLinks.t),
       orderByList: orderByList?.call(LocalSpaceLinks.t),
@@ -696,6 +703,7 @@ class LocalSpaceLinksRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where?.call(LocalSpaceLinks.t),
       limit: limit,
       transaction: transaction,
@@ -711,6 +719,7 @@ class LocalSpaceLinksRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<LocalSpaceLinks>(
+      table: LocalSpaceLinks.t,
       where: where(LocalSpaceLinks.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

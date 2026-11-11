@@ -338,6 +338,7 @@ class FkChainCascadeMiddleRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where?.call(FkChainCascadeMiddle.t),
       orderBy: orderBy?.call(FkChainCascadeMiddle.t),
       orderByList: orderByList?.call(FkChainCascadeMiddle.t),
@@ -404,6 +405,7 @@ class FkChainCascadeMiddleRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where?.call(FkChainCascadeMiddle.t),
       orderBy: orderBy?.call(FkChainCascadeMiddle.t),
       orderByList: orderByList?.call(FkChainCascadeMiddle.t),
@@ -444,6 +446,7 @@ class FkChainCascadeMiddleRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where?.call(FkChainCascadeMiddle.t),
       orderBy: orderBy?.call(FkChainCascadeMiddle.t),
       orderByList: orderByList?.call(FkChainCascadeMiddle.t),
@@ -466,6 +469,7 @@ class FkChainCascadeMiddleRepository {
   }) async {
     return session.db.findById<FkChainCascadeMiddle>(
       id,
+      table: FkChainCascadeMiddle.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -636,6 +640,7 @@ class FkChainCascadeMiddleRepository {
   }) async {
     return session.db.updateById<FkChainCascadeMiddle>(
       id,
+      table: FkChainCascadeMiddle.t,
       columnValues: columnValues(FkChainCascadeMiddle.t.updateTable),
       transaction: transaction,
     );
@@ -660,6 +665,7 @@ class FkChainCascadeMiddleRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       columnValues: columnValues(FkChainCascadeMiddle.t.updateTable),
       where: where(FkChainCascadeMiddle.t),
       limit: limit,
@@ -728,6 +734,7 @@ class FkChainCascadeMiddleRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where(FkChainCascadeMiddle.t),
       orderBy: orderBy?.call(FkChainCascadeMiddle.t),
       orderByList: orderByList?.call(FkChainCascadeMiddle.t),
@@ -745,6 +752,7 @@ class FkChainCascadeMiddleRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where?.call(FkChainCascadeMiddle.t),
       limit: limit,
       transaction: transaction,
@@ -760,6 +768,7 @@ class FkChainCascadeMiddleRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<FkChainCascadeMiddle>(
+      table: FkChainCascadeMiddle.t,
       where: where(FkChainCascadeMiddle.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

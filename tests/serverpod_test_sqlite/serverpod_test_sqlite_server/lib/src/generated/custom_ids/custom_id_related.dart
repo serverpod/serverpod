@@ -443,6 +443,7 @@ class CustomIdRelatedRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where?.call(CustomIdRelated.t),
       orderBy: orderBy?.call(CustomIdRelated.t),
       orderByList: orderByList?.call(CustomIdRelated.t),
@@ -509,6 +510,7 @@ class CustomIdRelatedRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where?.call(CustomIdRelated.t),
       orderBy: orderBy?.call(CustomIdRelated.t),
       orderByList: orderByList?.call(CustomIdRelated.t),
@@ -549,6 +551,7 @@ class CustomIdRelatedRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where?.call(CustomIdRelated.t),
       orderBy: orderBy?.call(CustomIdRelated.t),
       orderByList: orderByList?.call(CustomIdRelated.t),
@@ -571,6 +574,7 @@ class CustomIdRelatedRepository {
   }) async {
     return session.db.findById<CustomIdRelated>(
       id,
+      table: CustomIdRelated.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -741,6 +745,7 @@ class CustomIdRelatedRepository {
   }) async {
     return session.db.updateById<CustomIdRelated>(
       id,
+      table: CustomIdRelated.t,
       columnValues: columnValues(CustomIdRelated.t.updateTable),
       transaction: transaction,
     );
@@ -765,6 +770,7 @@ class CustomIdRelatedRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<CustomIdRelated>(
+      table: CustomIdRelated.t,
       columnValues: columnValues(CustomIdRelated.t.updateTable),
       where: where(CustomIdRelated.t),
       limit: limit,
@@ -833,6 +839,7 @@ class CustomIdRelatedRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where(CustomIdRelated.t),
       orderBy: orderBy?.call(CustomIdRelated.t),
       orderByList: orderByList?.call(CustomIdRelated.t),
@@ -850,6 +857,7 @@ class CustomIdRelatedRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where?.call(CustomIdRelated.t),
       limit: limit,
       transaction: transaction,
@@ -865,6 +873,7 @@ class CustomIdRelatedRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<CustomIdRelated>(
+      table: CustomIdRelated.t,
       where: where(CustomIdRelated.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

@@ -353,6 +353,7 @@ class CrdtDataAttemptedValueRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where?.call(CrdtDataAttemptedValue.t),
       orderBy: orderBy?.call(CrdtDataAttemptedValue.t),
       orderByList: orderByList?.call(CrdtDataAttemptedValue.t),
@@ -419,6 +420,7 @@ class CrdtDataAttemptedValueRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where?.call(CrdtDataAttemptedValue.t),
       orderBy: orderBy?.call(CrdtDataAttemptedValue.t),
       orderByList: orderByList?.call(CrdtDataAttemptedValue.t),
@@ -459,6 +461,7 @@ class CrdtDataAttemptedValueRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where?.call(CrdtDataAttemptedValue.t),
       orderBy: orderBy?.call(CrdtDataAttemptedValue.t),
       orderByList: orderByList?.call(CrdtDataAttemptedValue.t),
@@ -481,6 +484,7 @@ class CrdtDataAttemptedValueRepository {
   }) async {
     return session.db.findById<CrdtDataAttemptedValue>(
       id,
+      table: CrdtDataAttemptedValue.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -651,6 +655,7 @@ class CrdtDataAttemptedValueRepository {
   }) async {
     return session.db.updateById<CrdtDataAttemptedValue>(
       id,
+      table: CrdtDataAttemptedValue.t,
       columnValues: columnValues(CrdtDataAttemptedValue.t.updateTable),
       transaction: transaction,
     );
@@ -675,6 +680,7 @@ class CrdtDataAttemptedValueRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       columnValues: columnValues(CrdtDataAttemptedValue.t.updateTable),
       where: where(CrdtDataAttemptedValue.t),
       limit: limit,
@@ -743,6 +749,7 @@ class CrdtDataAttemptedValueRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where(CrdtDataAttemptedValue.t),
       orderBy: orderBy?.call(CrdtDataAttemptedValue.t),
       orderByList: orderByList?.call(CrdtDataAttemptedValue.t),
@@ -760,6 +767,7 @@ class CrdtDataAttemptedValueRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where?.call(CrdtDataAttemptedValue.t),
       limit: limit,
       transaction: transaction,
@@ -775,6 +783,7 @@ class CrdtDataAttemptedValueRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<CrdtDataAttemptedValue>(
+      table: CrdtDataAttemptedValue.t,
       where: where(CrdtDataAttemptedValue.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

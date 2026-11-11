@@ -255,6 +255,7 @@ class OfflineSyncPeerRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where?.call(OfflineSyncPeer.t),
       orderBy: orderBy?.call(OfflineSyncPeer.t),
       orderByList: orderByList?.call(OfflineSyncPeer.t),
@@ -319,6 +320,7 @@ class OfflineSyncPeerRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where?.call(OfflineSyncPeer.t),
       orderBy: orderBy?.call(OfflineSyncPeer.t),
       orderByList: orderByList?.call(OfflineSyncPeer.t),
@@ -357,6 +359,7 @@ class OfflineSyncPeerRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where?.call(OfflineSyncPeer.t),
       orderBy: orderBy?.call(OfflineSyncPeer.t),
       orderByList: orderByList?.call(OfflineSyncPeer.t),
@@ -377,6 +380,7 @@ class OfflineSyncPeerRepository {
   }) async {
     return session.db.findById<OfflineSyncPeer>(
       id,
+      table: OfflineSyncPeer.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -546,6 +550,7 @@ class OfflineSyncPeerRepository {
   }) async {
     return session.db.updateById<OfflineSyncPeer>(
       id,
+      table: OfflineSyncPeer.t,
       columnValues: columnValues(OfflineSyncPeer.t.updateTable),
       transaction: transaction,
     );
@@ -570,6 +575,7 @@ class OfflineSyncPeerRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       columnValues: columnValues(OfflineSyncPeer.t.updateTable),
       where: where(OfflineSyncPeer.t),
       limit: limit,
@@ -638,6 +644,7 @@ class OfflineSyncPeerRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where(OfflineSyncPeer.t),
       orderBy: orderBy?.call(OfflineSyncPeer.t),
       orderByList: orderByList?.call(OfflineSyncPeer.t),
@@ -655,6 +662,7 @@ class OfflineSyncPeerRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where?.call(OfflineSyncPeer.t),
       limit: limit,
       transaction: transaction,
@@ -670,6 +678,7 @@ class OfflineSyncPeerRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<OfflineSyncPeer>(
+      table: OfflineSyncPeer.t,
       where: where(OfflineSyncPeer.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

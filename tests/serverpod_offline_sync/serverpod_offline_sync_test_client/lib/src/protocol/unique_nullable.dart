@@ -249,6 +249,7 @@ class UniqueNullableRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where?.call(UniqueNullable.t),
       orderBy: orderBy?.call(UniqueNullable.t),
       orderByList: orderByList?.call(UniqueNullable.t),
@@ -313,6 +314,7 @@ class UniqueNullableRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where?.call(UniqueNullable.t),
       orderBy: orderBy?.call(UniqueNullable.t),
       orderByList: orderByList?.call(UniqueNullable.t),
@@ -351,6 +353,7 @@ class UniqueNullableRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where?.call(UniqueNullable.t),
       orderBy: orderBy?.call(UniqueNullable.t),
       orderByList: orderByList?.call(UniqueNullable.t),
@@ -371,6 +374,7 @@ class UniqueNullableRepository {
   }) async {
     return session.db.findById<UniqueNullable>(
       id,
+      table: UniqueNullable.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -540,6 +544,7 @@ class UniqueNullableRepository {
   }) async {
     return session.db.updateById<UniqueNullable>(
       id,
+      table: UniqueNullable.t,
       columnValues: columnValues(UniqueNullable.t.updateTable),
       transaction: transaction,
     );
@@ -564,6 +569,7 @@ class UniqueNullableRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueNullable>(
+      table: UniqueNullable.t,
       columnValues: columnValues(UniqueNullable.t.updateTable),
       where: where(UniqueNullable.t),
       limit: limit,
@@ -632,6 +638,7 @@ class UniqueNullableRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where(UniqueNullable.t),
       orderBy: orderBy?.call(UniqueNullable.t),
       orderByList: orderByList?.call(UniqueNullable.t),
@@ -649,6 +656,7 @@ class UniqueNullableRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where?.call(UniqueNullable.t),
       limit: limit,
       transaction: transaction,
@@ -664,6 +672,7 @@ class UniqueNullableRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueNullable>(
+      table: UniqueNullable.t,
       where: where(UniqueNullable.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
