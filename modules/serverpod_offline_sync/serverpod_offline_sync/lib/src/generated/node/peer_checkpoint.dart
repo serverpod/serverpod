@@ -385,6 +385,7 @@ class OfflineSyncPeerCheckpointRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where?.call(OfflineSyncPeerCheckpoint.t),
       orderBy: orderBy?.call(OfflineSyncPeerCheckpoint.t),
       orderByList: orderByList?.call(OfflineSyncPeerCheckpoint.t),
@@ -451,6 +452,7 @@ class OfflineSyncPeerCheckpointRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where?.call(OfflineSyncPeerCheckpoint.t),
       orderBy: orderBy?.call(OfflineSyncPeerCheckpoint.t),
       orderByList: orderByList?.call(OfflineSyncPeerCheckpoint.t),
@@ -491,6 +493,7 @@ class OfflineSyncPeerCheckpointRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where?.call(OfflineSyncPeerCheckpoint.t),
       orderBy: orderBy?.call(OfflineSyncPeerCheckpoint.t),
       orderByList: orderByList?.call(OfflineSyncPeerCheckpoint.t),
@@ -513,6 +516,7 @@ class OfflineSyncPeerCheckpointRepository {
   }) async {
     return session.db.findById<OfflineSyncPeerCheckpoint>(
       id,
+      table: OfflineSyncPeerCheckpoint.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -685,6 +689,7 @@ class OfflineSyncPeerCheckpointRepository {
   }) async {
     return session.db.updateById<OfflineSyncPeerCheckpoint>(
       id,
+      table: OfflineSyncPeerCheckpoint.t,
       columnValues: columnValues(OfflineSyncPeerCheckpoint.t.updateTable),
       transaction: transaction,
     );
@@ -709,6 +714,7 @@ class OfflineSyncPeerCheckpointRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       columnValues: columnValues(OfflineSyncPeerCheckpoint.t.updateTable),
       where: where(OfflineSyncPeerCheckpoint.t),
       limit: limit,
@@ -777,6 +783,7 @@ class OfflineSyncPeerCheckpointRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where(OfflineSyncPeerCheckpoint.t),
       orderBy: orderBy?.call(OfflineSyncPeerCheckpoint.t),
       orderByList: orderByList?.call(OfflineSyncPeerCheckpoint.t),
@@ -794,6 +801,7 @@ class OfflineSyncPeerCheckpointRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where?.call(OfflineSyncPeerCheckpoint.t),
       limit: limit,
       transaction: transaction,
@@ -809,6 +817,7 @@ class OfflineSyncPeerCheckpointRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<OfflineSyncPeerCheckpoint>(
+      table: OfflineSyncPeerCheckpoint.t,
       where: where(OfflineSyncPeerCheckpoint.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

@@ -429,6 +429,7 @@ class OfflineSyncSpaceRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where?.call(OfflineSyncSpace.t),
       orderBy: orderBy?.call(OfflineSyncSpace.t),
       orderByList: orderByList?.call(OfflineSyncSpace.t),
@@ -495,6 +496,7 @@ class OfflineSyncSpaceRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where?.call(OfflineSyncSpace.t),
       orderBy: orderBy?.call(OfflineSyncSpace.t),
       orderByList: orderByList?.call(OfflineSyncSpace.t),
@@ -535,6 +537,7 @@ class OfflineSyncSpaceRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where?.call(OfflineSyncSpace.t),
       orderBy: orderBy?.call(OfflineSyncSpace.t),
       orderByList: orderByList?.call(OfflineSyncSpace.t),
@@ -557,6 +560,7 @@ class OfflineSyncSpaceRepository {
   }) async {
     return session.db.findById<OfflineSyncSpace>(
       id,
+      table: OfflineSyncSpace.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -727,6 +731,7 @@ class OfflineSyncSpaceRepository {
   }) async {
     return session.db.updateById<OfflineSyncSpace>(
       id,
+      table: OfflineSyncSpace.t,
       columnValues: columnValues(OfflineSyncSpace.t.updateTable),
       transaction: transaction,
     );
@@ -751,6 +756,7 @@ class OfflineSyncSpaceRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       columnValues: columnValues(OfflineSyncSpace.t.updateTable),
       where: where(OfflineSyncSpace.t),
       limit: limit,
@@ -819,6 +825,7 @@ class OfflineSyncSpaceRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where(OfflineSyncSpace.t),
       orderBy: orderBy?.call(OfflineSyncSpace.t),
       orderByList: orderByList?.call(OfflineSyncSpace.t),
@@ -836,6 +843,7 @@ class OfflineSyncSpaceRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where?.call(OfflineSyncSpace.t),
       limit: limit,
       transaction: transaction,
@@ -851,6 +859,7 @@ class OfflineSyncSpaceRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<OfflineSyncSpace>(
+      table: OfflineSyncSpace.t,
       where: where(OfflineSyncSpace.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

@@ -247,6 +247,7 @@ class FkChainRootRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where?.call(FkChainRoot.t),
       orderBy: orderBy?.call(FkChainRoot.t),
       orderByList: orderByList?.call(FkChainRoot.t),
@@ -311,6 +312,7 @@ class FkChainRootRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where?.call(FkChainRoot.t),
       orderBy: orderBy?.call(FkChainRoot.t),
       orderByList: orderByList?.call(FkChainRoot.t),
@@ -349,6 +351,7 @@ class FkChainRootRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where?.call(FkChainRoot.t),
       orderBy: orderBy?.call(FkChainRoot.t),
       orderByList: orderByList?.call(FkChainRoot.t),
@@ -369,6 +372,7 @@ class FkChainRootRepository {
   }) async {
     return session.db.findById<FkChainRoot>(
       id,
+      table: FkChainRoot.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -537,6 +541,7 @@ class FkChainRootRepository {
   }) async {
     return session.db.updateById<FkChainRoot>(
       id,
+      table: FkChainRoot.t,
       columnValues: columnValues(FkChainRoot.t.updateTable),
       transaction: transaction,
     );
@@ -560,6 +565,7 @@ class FkChainRootRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<FkChainRoot>(
+      table: FkChainRoot.t,
       columnValues: columnValues(FkChainRoot.t.updateTable),
       where: where(FkChainRoot.t),
       limit: limit,
@@ -628,6 +634,7 @@ class FkChainRootRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where(FkChainRoot.t),
       orderBy: orderBy?.call(FkChainRoot.t),
       orderByList: orderByList?.call(FkChainRoot.t),
@@ -645,6 +652,7 @@ class FkChainRootRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where?.call(FkChainRoot.t),
       limit: limit,
       transaction: transaction,
@@ -660,6 +668,7 @@ class FkChainRootRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<FkChainRoot>(
+      table: FkChainRoot.t,
       where: where(FkChainRoot.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

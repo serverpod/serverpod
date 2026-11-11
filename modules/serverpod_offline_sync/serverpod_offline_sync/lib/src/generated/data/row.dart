@@ -792,6 +792,7 @@ class CrdtDataRowRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where?.call(CrdtDataRow.t),
       orderBy: orderBy?.call(CrdtDataRow.t),
       orderByList: orderByList?.call(CrdtDataRow.t),
@@ -858,6 +859,7 @@ class CrdtDataRowRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where?.call(CrdtDataRow.t),
       orderBy: orderBy?.call(CrdtDataRow.t),
       orderByList: orderByList?.call(CrdtDataRow.t),
@@ -898,6 +900,7 @@ class CrdtDataRowRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where?.call(CrdtDataRow.t),
       orderBy: orderBy?.call(CrdtDataRow.t),
       orderByList: orderByList?.call(CrdtDataRow.t),
@@ -920,6 +923,7 @@ class CrdtDataRowRepository {
   }) async {
     return session.db.findById<CrdtDataRow>(
       id,
+      table: CrdtDataRow.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -1089,6 +1093,7 @@ class CrdtDataRowRepository {
   }) async {
     return session.db.updateById<CrdtDataRow>(
       id,
+      table: CrdtDataRow.t,
       columnValues: columnValues(CrdtDataRow.t.updateTable),
       transaction: transaction,
     );
@@ -1112,6 +1117,7 @@ class CrdtDataRowRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<CrdtDataRow>(
+      table: CrdtDataRow.t,
       columnValues: columnValues(CrdtDataRow.t.updateTable),
       where: where(CrdtDataRow.t),
       limit: limit,
@@ -1180,6 +1186,7 @@ class CrdtDataRowRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where(CrdtDataRow.t),
       orderBy: orderBy?.call(CrdtDataRow.t),
       orderByList: orderByList?.call(CrdtDataRow.t),
@@ -1197,6 +1204,7 @@ class CrdtDataRowRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where?.call(CrdtDataRow.t),
       limit: limit,
       transaction: transaction,
@@ -1212,6 +1220,7 @@ class CrdtDataRowRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<CrdtDataRow>(
+      table: CrdtDataRow.t,
       where: where(CrdtDataRow.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

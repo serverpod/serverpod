@@ -353,6 +353,7 @@ class FkChainSetNullRestrictChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where?.call(FkChainSetNullRestrictChild.t),
       orderBy: orderBy?.call(FkChainSetNullRestrictChild.t),
       orderByList: orderByList?.call(FkChainSetNullRestrictChild.t),
@@ -419,6 +420,7 @@ class FkChainSetNullRestrictChildRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where?.call(FkChainSetNullRestrictChild.t),
       orderBy: orderBy?.call(FkChainSetNullRestrictChild.t),
       orderByList: orderByList?.call(FkChainSetNullRestrictChild.t),
@@ -459,6 +461,7 @@ class FkChainSetNullRestrictChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where?.call(FkChainSetNullRestrictChild.t),
       orderBy: orderBy?.call(FkChainSetNullRestrictChild.t),
       orderByList: orderByList?.call(FkChainSetNullRestrictChild.t),
@@ -481,6 +484,7 @@ class FkChainSetNullRestrictChildRepository {
   }) async {
     return session.db.findById<FkChainSetNullRestrictChild>(
       id,
+      table: FkChainSetNullRestrictChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -653,6 +657,7 @@ class FkChainSetNullRestrictChildRepository {
   }) async {
     return session.db.updateById<FkChainSetNullRestrictChild>(
       id,
+      table: FkChainSetNullRestrictChild.t,
       columnValues: columnValues(FkChainSetNullRestrictChild.t.updateTable),
       transaction: transaction,
     );
@@ -677,6 +682,7 @@ class FkChainSetNullRestrictChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       columnValues: columnValues(FkChainSetNullRestrictChild.t.updateTable),
       where: where(FkChainSetNullRestrictChild.t),
       limit: limit,
@@ -745,6 +751,7 @@ class FkChainSetNullRestrictChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where(FkChainSetNullRestrictChild.t),
       orderBy: orderBy?.call(FkChainSetNullRestrictChild.t),
       orderByList: orderByList?.call(FkChainSetNullRestrictChild.t),
@@ -762,6 +769,7 @@ class FkChainSetNullRestrictChildRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where?.call(FkChainSetNullRestrictChild.t),
       limit: limit,
       transaction: transaction,
@@ -777,6 +785,7 @@ class FkChainSetNullRestrictChildRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<FkChainSetNullRestrictChild>(
+      table: FkChainSetNullRestrictChild.t,
       where: where(FkChainSetNullRestrictChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

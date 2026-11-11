@@ -340,6 +340,7 @@ class RequiredNoActionChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where?.call(RequiredNoActionChild.t),
       orderBy: orderBy?.call(RequiredNoActionChild.t),
       orderByList: orderByList?.call(RequiredNoActionChild.t),
@@ -406,6 +407,7 @@ class RequiredNoActionChildRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where?.call(RequiredNoActionChild.t),
       orderBy: orderBy?.call(RequiredNoActionChild.t),
       orderByList: orderByList?.call(RequiredNoActionChild.t),
@@ -446,6 +448,7 @@ class RequiredNoActionChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where?.call(RequiredNoActionChild.t),
       orderBy: orderBy?.call(RequiredNoActionChild.t),
       orderByList: orderByList?.call(RequiredNoActionChild.t),
@@ -468,6 +471,7 @@ class RequiredNoActionChildRepository {
   }) async {
     return session.db.findById<RequiredNoActionChild>(
       id,
+      table: RequiredNoActionChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -638,6 +642,7 @@ class RequiredNoActionChildRepository {
   }) async {
     return session.db.updateById<RequiredNoActionChild>(
       id,
+      table: RequiredNoActionChild.t,
       columnValues: columnValues(RequiredNoActionChild.t.updateTable),
       transaction: transaction,
     );
@@ -662,6 +667,7 @@ class RequiredNoActionChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       columnValues: columnValues(RequiredNoActionChild.t.updateTable),
       where: where(RequiredNoActionChild.t),
       limit: limit,
@@ -730,6 +736,7 @@ class RequiredNoActionChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where(RequiredNoActionChild.t),
       orderBy: orderBy?.call(RequiredNoActionChild.t),
       orderByList: orderByList?.call(RequiredNoActionChild.t),
@@ -747,6 +754,7 @@ class RequiredNoActionChildRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where?.call(RequiredNoActionChild.t),
       limit: limit,
       transaction: transaction,
@@ -762,6 +770,7 @@ class RequiredNoActionChildRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<RequiredNoActionChild>(
+      table: RequiredNoActionChild.t,
       where: where(RequiredNoActionChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

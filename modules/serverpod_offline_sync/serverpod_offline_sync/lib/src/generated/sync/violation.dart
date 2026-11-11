@@ -600,6 +600,7 @@ class OfflineSyncIntegrityViolationRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where?.call(OfflineSyncIntegrityViolation.t),
       orderBy: orderBy?.call(OfflineSyncIntegrityViolation.t),
       orderByList: orderByList?.call(OfflineSyncIntegrityViolation.t),
@@ -664,6 +665,7 @@ class OfflineSyncIntegrityViolationRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where?.call(OfflineSyncIntegrityViolation.t),
       orderBy: orderBy?.call(OfflineSyncIntegrityViolation.t),
       orderByList: orderByList?.call(OfflineSyncIntegrityViolation.t),
@@ -702,6 +704,7 @@ class OfflineSyncIntegrityViolationRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where?.call(OfflineSyncIntegrityViolation.t),
       orderBy: orderBy?.call(OfflineSyncIntegrityViolation.t),
       orderByList: orderByList?.call(OfflineSyncIntegrityViolation.t),
@@ -722,6 +725,7 @@ class OfflineSyncIntegrityViolationRepository {
   }) async {
     return session.db.findById<OfflineSyncIntegrityViolation>(
       id,
+      table: OfflineSyncIntegrityViolation.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -897,6 +901,7 @@ class OfflineSyncIntegrityViolationRepository {
   }) async {
     return session.db.updateById<OfflineSyncIntegrityViolation>(
       id,
+      table: OfflineSyncIntegrityViolation.t,
       columnValues: columnValues(OfflineSyncIntegrityViolation.t.updateTable),
       transaction: transaction,
     );
@@ -924,6 +929,7 @@ class OfflineSyncIntegrityViolationRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       columnValues: columnValues(OfflineSyncIntegrityViolation.t.updateTable),
       where: where(OfflineSyncIntegrityViolation.t),
       limit: limit,
@@ -993,6 +999,7 @@ class OfflineSyncIntegrityViolationRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where(OfflineSyncIntegrityViolation.t),
       orderBy: orderBy?.call(OfflineSyncIntegrityViolation.t),
       orderByList: orderByList?.call(OfflineSyncIntegrityViolation.t),
@@ -1010,6 +1017,7 @@ class OfflineSyncIntegrityViolationRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where?.call(OfflineSyncIntegrityViolation.t),
       limit: limit,
       transaction: transaction,
@@ -1026,6 +1034,7 @@ class OfflineSyncIntegrityViolationRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<OfflineSyncIntegrityViolation>(
+      table: OfflineSyncIntegrityViolation.t,
       where: where(OfflineSyncIntegrityViolation.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

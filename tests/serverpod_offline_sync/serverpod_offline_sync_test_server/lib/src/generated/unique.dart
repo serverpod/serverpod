@@ -247,6 +247,7 @@ class UniqueRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<Unique>(
+      table: Unique.t,
       where: where?.call(Unique.t),
       orderBy: orderBy?.call(Unique.t),
       orderByList: orderByList?.call(Unique.t),
@@ -311,6 +312,7 @@ class UniqueRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<Unique>(
+      table: Unique.t,
       where: where?.call(Unique.t),
       orderBy: orderBy?.call(Unique.t),
       orderByList: orderByList?.call(Unique.t),
@@ -349,6 +351,7 @@ class UniqueRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<Unique>(
+      table: Unique.t,
       where: where?.call(Unique.t),
       orderBy: orderBy?.call(Unique.t),
       orderByList: orderByList?.call(Unique.t),
@@ -369,6 +372,7 @@ class UniqueRepository {
   }) async {
     return session.db.findById<Unique>(
       id,
+      table: Unique.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -537,6 +541,7 @@ class UniqueRepository {
   }) async {
     return session.db.updateById<Unique>(
       id,
+      table: Unique.t,
       columnValues: columnValues(Unique.t.updateTable),
       transaction: transaction,
     );
@@ -560,6 +565,7 @@ class UniqueRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<Unique>(
+      table: Unique.t,
       columnValues: columnValues(Unique.t.updateTable),
       where: where(Unique.t),
       limit: limit,
@@ -628,6 +634,7 @@ class UniqueRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<Unique>(
+      table: Unique.t,
       where: where(Unique.t),
       orderBy: orderBy?.call(Unique.t),
       orderByList: orderByList?.call(Unique.t),
@@ -645,6 +652,7 @@ class UniqueRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<Unique>(
+      table: Unique.t,
       where: where?.call(Unique.t),
       limit: limit,
       transaction: transaction,
@@ -660,6 +668,7 @@ class UniqueRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<Unique>(
+      table: Unique.t,
       where: where(Unique.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

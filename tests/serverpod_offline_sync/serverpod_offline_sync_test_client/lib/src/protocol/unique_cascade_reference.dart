@@ -342,6 +342,7 @@ class UniqueCascadeReferenceRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where?.call(UniqueCascadeReference.t),
       orderBy: orderBy?.call(UniqueCascadeReference.t),
       orderByList: orderByList?.call(UniqueCascadeReference.t),
@@ -408,6 +409,7 @@ class UniqueCascadeReferenceRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where?.call(UniqueCascadeReference.t),
       orderBy: orderBy?.call(UniqueCascadeReference.t),
       orderByList: orderByList?.call(UniqueCascadeReference.t),
@@ -448,6 +450,7 @@ class UniqueCascadeReferenceRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where?.call(UniqueCascadeReference.t),
       orderBy: orderBy?.call(UniqueCascadeReference.t),
       orderByList: orderByList?.call(UniqueCascadeReference.t),
@@ -470,6 +473,7 @@ class UniqueCascadeReferenceRepository {
   }) async {
     return session.db.findById<UniqueCascadeReference>(
       id,
+      table: UniqueCascadeReference.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -640,6 +644,7 @@ class UniqueCascadeReferenceRepository {
   }) async {
     return session.db.updateById<UniqueCascadeReference>(
       id,
+      table: UniqueCascadeReference.t,
       columnValues: columnValues(UniqueCascadeReference.t.updateTable),
       transaction: transaction,
     );
@@ -664,6 +669,7 @@ class UniqueCascadeReferenceRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       columnValues: columnValues(UniqueCascadeReference.t.updateTable),
       where: where(UniqueCascadeReference.t),
       limit: limit,
@@ -732,6 +738,7 @@ class UniqueCascadeReferenceRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where(UniqueCascadeReference.t),
       orderBy: orderBy?.call(UniqueCascadeReference.t),
       orderByList: orderByList?.call(UniqueCascadeReference.t),
@@ -749,6 +756,7 @@ class UniqueCascadeReferenceRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where?.call(UniqueCascadeReference.t),
       limit: limit,
       transaction: transaction,
@@ -764,6 +772,7 @@ class UniqueCascadeReferenceRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueCascadeReference>(
+      table: UniqueCascadeReference.t,
       where: where(UniqueCascadeReference.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

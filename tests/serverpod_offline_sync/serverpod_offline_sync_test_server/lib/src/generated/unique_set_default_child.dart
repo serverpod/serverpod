@@ -340,6 +340,7 @@ class UniqueSetDefaultChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where?.call(UniqueSetDefaultChild.t),
       orderBy: orderBy?.call(UniqueSetDefaultChild.t),
       orderByList: orderByList?.call(UniqueSetDefaultChild.t),
@@ -406,6 +407,7 @@ class UniqueSetDefaultChildRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where?.call(UniqueSetDefaultChild.t),
       orderBy: orderBy?.call(UniqueSetDefaultChild.t),
       orderByList: orderByList?.call(UniqueSetDefaultChild.t),
@@ -446,6 +448,7 @@ class UniqueSetDefaultChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where?.call(UniqueSetDefaultChild.t),
       orderBy: orderBy?.call(UniqueSetDefaultChild.t),
       orderByList: orderByList?.call(UniqueSetDefaultChild.t),
@@ -468,6 +471,7 @@ class UniqueSetDefaultChildRepository {
   }) async {
     return session.db.findById<UniqueSetDefaultChild>(
       id,
+      table: UniqueSetDefaultChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -638,6 +642,7 @@ class UniqueSetDefaultChildRepository {
   }) async {
     return session.db.updateById<UniqueSetDefaultChild>(
       id,
+      table: UniqueSetDefaultChild.t,
       columnValues: columnValues(UniqueSetDefaultChild.t.updateTable),
       transaction: transaction,
     );
@@ -662,6 +667,7 @@ class UniqueSetDefaultChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       columnValues: columnValues(UniqueSetDefaultChild.t.updateTable),
       where: where(UniqueSetDefaultChild.t),
       limit: limit,
@@ -730,6 +736,7 @@ class UniqueSetDefaultChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where(UniqueSetDefaultChild.t),
       orderBy: orderBy?.call(UniqueSetDefaultChild.t),
       orderByList: orderByList?.call(UniqueSetDefaultChild.t),
@@ -747,6 +754,7 @@ class UniqueSetDefaultChildRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where?.call(UniqueSetDefaultChild.t),
       limit: limit,
       transaction: transaction,
@@ -762,6 +770,7 @@ class UniqueSetDefaultChildRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueSetDefaultChild>(
+      table: UniqueSetDefaultChild.t,
       where: where(UniqueSetDefaultChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
