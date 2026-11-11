@@ -662,6 +662,7 @@ class _CountingDatabase extends OfflineSyncDatabase {
     database.Include? include,
     database.LockMode? lockMode,
     database.LockBehavior? lockBehavior,
+    database.Table? table,
   }) async {
     if (T == OfflineSyncSpace || T == OfflineSyncSpaceMember) reads++;
     // Recovery scans read outside any transaction; captures read inside one.
@@ -670,6 +671,7 @@ class _CountingDatabase extends OfflineSyncDatabase {
       throw StateError('injected read failure');
     }
     final rows = await super.find<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,

@@ -42,6 +42,7 @@ class QueryCountingDatabase implements Database {
   // than claiming to measure its internal SQL statements.
   @override
   Stream<List<T>> watch<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     int? offset,
@@ -52,6 +53,7 @@ class QueryCountingDatabase implements Database {
     Iterable<Table>? alsoTriggerOnTables,
   }) => _delegate
       .watch<T>(
+        table: table,
         where: where,
         limit: limit,
         offset: offset,
@@ -88,6 +90,7 @@ class QueryCountingDatabase implements Database {
 
   @override
   Future<List<T>> find<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     int? offset,
@@ -100,6 +103,7 @@ class QueryCountingDatabase implements Database {
   }) async {
     queryCount++;
     final result = await _delegate.find<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,
@@ -117,6 +121,7 @@ class QueryCountingDatabase implements Database {
   @override
   Future<T?> findById<T extends TableRow>(
     Object id, {
+    Table? table,
     Transaction? transaction,
     Include? include,
     LockMode? lockMode,
@@ -125,6 +130,7 @@ class QueryCountingDatabase implements Database {
     queryCount++;
     final result = await _delegate.findById<T>(
       id,
+      table: table,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -136,6 +142,7 @@ class QueryCountingDatabase implements Database {
 
   @override
   Future<T?> findFirstRow<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? offset,
     Column? orderBy,
@@ -147,6 +154,7 @@ class QueryCountingDatabase implements Database {
   }) async {
     queryCount++;
     final result = await _delegate.findFirstRow<T>(
+      table: table,
       where: where,
       offset: offset,
       orderBy: orderBy,
@@ -253,11 +261,13 @@ class QueryCountingDatabase implements Database {
   Future<T?> updateById<T extends TableRow>(
     Object id, {
     required List<ColumnValue> columnValues,
+    Table? table,
     Transaction? transaction,
   }) async {
     queryCount++;
     return _delegate.updateById<T>(
       id,
+      table: table,
       columnValues: columnValues,
       transaction: transaction,
     );
@@ -267,6 +277,7 @@ class QueryCountingDatabase implements Database {
   Future<List<T>> updateWhere<T extends TableRow>({
     required List<ColumnValue> columnValues,
     required Expression where,
+    Table? table,
     int? limit,
     int? offset,
     Column? orderBy,
@@ -276,6 +287,7 @@ class QueryCountingDatabase implements Database {
   }) async {
     queryCount++;
     return _delegate.updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: where,
       limit: limit,
@@ -317,6 +329,7 @@ class QueryCountingDatabase implements Database {
   @override
   Future<List<T>> deleteWhere<T extends TableRow>({
     required Expression where,
+    Table? table,
     Column? orderBy,
     List<Column>? orderByList,
     Transaction? transaction,
@@ -324,6 +337,7 @@ class QueryCountingDatabase implements Database {
   }) async {
     queryCount++;
     return _delegate.deleteWhere<T>(
+      table: table,
       where: where,
       orderBy: orderBy,
       orderByList: orderByList,
@@ -334,6 +348,7 @@ class QueryCountingDatabase implements Database {
 
   @override
   Future<int> count<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     bool useCache = true,
@@ -341,6 +356,7 @@ class QueryCountingDatabase implements Database {
   }) async {
     queryCount++;
     return _delegate.count<T>(
+      table: table,
       where: where,
       limit: limit,
       useCache: useCache,
@@ -353,10 +369,12 @@ class QueryCountingDatabase implements Database {
     required Expression where,
     required LockMode lockMode,
     required Transaction transaction,
+    Table? table,
     LockBehavior lockBehavior = LockBehavior.wait,
   }) async {
     queryCount++;
     return _delegate.lockRows<T>(
+      table: table,
       where: where,
       lockMode: lockMode,
       transaction: transaction,

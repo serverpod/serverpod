@@ -26,8 +26,10 @@ class OutboundCaptureDatabase extends OfflineSyncDatabase {
     database.Include? include,
     database.LockMode? lockMode,
     database.LockBehavior? lockBehavior,
+    database.Table? table,
   }) async {
     final rows = await super.find<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,
