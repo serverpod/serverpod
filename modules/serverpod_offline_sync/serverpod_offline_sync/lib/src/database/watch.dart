@@ -2,6 +2,7 @@ part of 'database.dart';
 
 extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
   Stream<List<T>> _watch<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     int? offset,
@@ -13,7 +14,7 @@ extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
   }) {
     final baseInclude = copyInclude(include);
     final dependencies = _watchDependencies(
-      table: serializationManager.getTableForType(T)!,
+      table: table ?? serializationManager.getTableForType(T)!,
       where: where,
       orderBy: orderByList ?? [?orderBy],
       include: include,
@@ -44,6 +45,7 @@ extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
         },
       );
       return _delegate.watch<T>(
+        table: table,
         where: queryWhere,
         limit: limit,
         offset: offset,
