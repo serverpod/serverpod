@@ -348,7 +348,11 @@ class ServerpodCommandRunner extends BetterCommandRunner<GlobalOption, void> {
 
 bool _isRunningVersion(CommandContext<GlobalOption, void> rootContext) {
   if (rootContext.runMode != CommandRunMode.execution) return false;
-  if (rootContext.leaf().command is VersionCommand) return true;
+  // TODO(christer): It seems desirable to treat --version and version the same,
+  // but at the time of writing it seems the 'serverpod version' command is used
+  // to diagnose fvm / flutter path setup.
+  // (see `tests/serverpod_cli_e2e_test/test/missing_flutter_test.dart`)
+  // if (rootContext.leaf().command is VersionCommand) return true;
   if (rootContext.specifiedActionOption is VersionOption) {
     return true;
   }
