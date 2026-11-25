@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:cli_tools/cli_tools.dart';
 import 'package:config/config.dart';
@@ -394,46 +393,77 @@ void main() {
   });
 
   group('Given a project command,', () {
-    ArgResults parse(Command command, List<String> args) =>
-        (ArgParser()..addCommand(command.name, command.argParser)).parse([
-          command.name,
-          ...args,
-        ]).command!;
+    Configuration<OptionDefinition> configuration(
+      List<OptionDefinition> options,
+      List<String> args,
+    ) {
+      return Configuration.resolve(options: options, args: args);
+    }
 
     test('when create is given a project name, '
         'then it creates a new project', () {
-      expect(createsNewProject(parse(CreateCommand(), ['my_app'])), isTrue);
+      expect(
+        createsNewProject(
+          command: CreateCommand(),
+          config: configuration(CreateOption.values, ['my_app']),
+        ),
+        isTrue,
+      );
     });
 
     test('when create is given a project name with --name, '
         'then it creates a new project', () {
       expect(
-        createsNewProject(parse(CreateCommand(), ['--name', 'my_app'])),
+        createsNewProject(
+          command: CreateCommand(),
+          config: configuration(CreateOption.values, ['--name', 'my_app']),
+        ),
         isTrue,
       );
     });
 
     test('when quickstart is given a project name, '
         'then it creates a new project', () {
-      expect(createsNewProject(parse(QuickstartCommand(), ['my_app'])), isTrue);
+      expect(
+        createsNewProject(
+          command: QuickstartCommand(),
+          config: configuration(QuickstartOption.values, ['my_app']),
+        ),
+        isTrue,
+      );
     });
 
     test('when create is given ".", '
         'then it does not create a new project', () {
-      expect(createsNewProject(parse(CreateCommand(), ['.'])), isFalse);
+      expect(
+        createsNewProject(
+          command: CreateCommand(),
+          config: configuration(CreateOption.values, ['.']),
+        ),
+        isFalse,
+      );
     });
 
     test('when quickstart is given "." with --name, '
         'then it does not create a new project', () {
       expect(
-        createsNewProject(parse(QuickstartCommand(), ['--name', '.'])),
+        createsNewProject(
+          command: QuickstartCommand(),
+          config: configuration(QuickstartOption.values, ['--name', '.']),
+        ),
         isFalse,
       );
     });
 
     test('when a command that works in a project is checked, '
         'then it does not create a new project', () {
-      expect(createsNewProject(parse(MockCommand(), [])), isFalse);
+      expect(
+        createsNewProject(
+          command: MockCommand(),
+          config: configuration(const <OptionDefinition>[], []),
+        ),
+        isFalse,
+      );
     });
   });
 
