@@ -1,0 +1,139 @@
+import 'package:serverpod_auth_server/serverpod_auth_server.dart';
+import 'package:test/test.dart';
+
+import '../../test_tools/serverpod_test_tools.dart';
+
+void main() {
+  final sentResetCodes = <String, String>{};
+
+  setUpAll(() {
+    AuthConfig.set(
+      AuthConfig(
+        sendValidationEmail: (session, email, validationCode) async => true,
+        sendPasswordResetEmail: (session, userInfo, validationCode) async {
+          sentResetCodes[userInfo.email!] = validationCode;
+          return true;
+        },
+        extraSaltyHash: false,
+      ),
+    );
+  });
+
+  setUp(sentResetCodes.clear);
+
+  withServerpod('Given a user with a pending password reset,', (
+    sessionBuilder,
+    _,
+  ) {
+    var session = sessionBuilder.build();
+    const email = 'reset.owner@serverpod.dev';
+    const newPassword = 'new-password';
+    late String resetCode;
+
+    setUp(() async {
+      await Emails.createUser(session, 'owner', email, 'old-password');
+      await Emails.initiatePasswordReset(session, email);
+      resetCode = sentResetCodes[email]!;
+    });
+
+    test(
+        'when resetting the password with the code and the email of the user, '
+        'then the user can sign in with the new password.', () async {
+      await Emails.resetPassword(session, resetCode, newPassword, email: email);
+
+      var response = await Emails.authenticate(session, email, newPassword);
+      expect(response.success, isTrue);
+    });
+
+    test(
+        'when resetting the password with the code and the email of the user in upper case and padded with spaces, '
+        'then the reset is accepted.', () async {
+      var accepted = await Emails.resetPassword(
+        session,
+        resetCode,
+        newPassword,
+        email: '  RESET.OWNER@SERVERPOD.DEV ',
+      );
+
+      expect(accepted, isTrue);
+    });
+
+    test(
+        'when resetting the password with the code and an unknown email, '
+        'then the reset is rejected.', () async {
+      var accepted = await Emails.resetPassword(
+        session,
+        resetCode,
+        newPassword,
+        email: 'nobody@serverpod.dev',
+      );
+
+      expect(accepted, isFalse);
+    });
+  });
+
+  withServerpod(
+    'Given two users of which only the first has a pending password reset,',
+    (sessionBuilder, _) {
+      var session = sessionBuilder.build();
+      const firstEmail = 'first@serverpod.dev';
+      const secondEmail = 'second@serverpod.dev';
+      const oldPassword = 'old-password';
+      const newPassword = 'new-password';
+      late String firstResetCode;
+
+      setUp(() async {
+        await Emails.createUser(session, 'first', firstEmail, oldPassword);
+        await Emails.createUser(session, 'second', secondEmail, oldPassword);
+        await Emails.initiatePasswordReset(session, firstEmail);
+        firstResetCode = sentResetCodes[firstEmail]!;
+      });
+
+      group(
+          'when resetting the password with the code of the first user and the email of the second user,',
+          () {
+        late bool accepted;
+
+        setUp(() async {
+          accepted = await Emails.resetPassword(
+            session,
+            firstResetCode,
+            newPassword,
+            email: secondEmail,
+          );
+        });
+
+        test('then the reset is rejected.', () {
+          expect(accepted, isFalse);
+        });
+
+        test(
+          'then the second user still signs in with the old password.',
+          () async {
+            var response = await Emails.authenticate(
+              session,
+              secondEmail,
+              oldPassword,
+            );
+
+            expect(response.success, isTrue);
+          },
+        );
+
+        test(
+          'then the code still resets the password of the first user.',
+          () async {
+            var acceptedForFirstUser = await Emails.resetPassword(
+              session,
+              firstResetCode,
+              newPassword,
+              email: firstEmail,
+            );
+
+            expect(acceptedForFirstUser, isTrue);
+          },
+        );
+      });
+    },
+  );
+}

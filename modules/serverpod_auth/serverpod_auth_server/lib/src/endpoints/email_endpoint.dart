@@ -35,9 +35,20 @@ class EmailEndpoint extends Endpoint {
   }
 
   /// Resets a users password using the reset code.
+  ///
+  /// With [email], the code must be the one issued to that user.
   Future<bool> resetPassword(
-      Session session, String verificationCode, String password) {
-    return Emails.resetPassword(session, verificationCode, password);
+    Session session,
+    String verificationCode,
+    String password, {
+    String? email,
+  }) {
+    return Emails.resetPassword(
+      session,
+      verificationCode,
+      password,
+      email: email,
+    );
   }
 
   /// Starts the procedure for creating an account by sending an email with
