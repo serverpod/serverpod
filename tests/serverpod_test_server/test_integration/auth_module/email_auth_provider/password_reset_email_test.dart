@@ -68,6 +68,21 @@ void main() {
     );
 
     test(
+      'when resetting the password with the code and a blank email, '
+      'then the reset is accepted.',
+      () async {
+        var accepted = await Emails.resetPassword(
+          session,
+          resetCode,
+          newPassword,
+          email: ' ',
+        );
+
+        expect(accepted, isTrue);
+      },
+    );
+
+    test(
       'when resetting the password with the code and an unknown email, '
       'then the reset is rejected.',
       () async {

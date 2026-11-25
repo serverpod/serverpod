@@ -118,7 +118,8 @@ class EndpointEmail extends _isc.EndpointRef {
 
   /// Resets a users password using the reset code.
   ///
-  /// With [email], the code must be the one issued to that user.
+  /// With [email], the code must be the one issued to that user. A blank
+  /// [email] counts as none.
   _ida.Future<bool> resetPassword(
     String verificationCode,
     String password, {
