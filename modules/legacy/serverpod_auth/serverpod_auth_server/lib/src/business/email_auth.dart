@@ -541,14 +541,37 @@ class Emails {
   }
 
   /// Resets a users password using a password reset verification code.
+  ///
+  /// With [email], the code must be the one issued to that user. A mismatch
+  /// leaves the code usable.
   static Future<bool> resetPassword(
     Session session,
     String verificationCode,
-    String password,
-  ) async {
+    String password, {
+    String? email,
+  }) async {
+    int? emailUserId;
+    if (email != null) {
+      email = email.trim().toLowerCase();
+
+      var userInfo = await Users.findUserByEmail(session, email);
+      if (userInfo == null) {
+        session.log(
+          "User with email: '$email' is not found!",
+          level: LogLevel.debug,
+        );
+        return false;
+      }
+      emailUserId = userInfo.id!;
+    }
+
     var passwordResets = await EmailReset.db.deleteWhere(
       session,
-      where: (t) => t.verificationCode.equals(verificationCode),
+      where: (t) {
+        var matchesCode = t.verificationCode.equals(verificationCode);
+        if (emailUserId == null) return matchesCode;
+        return matchesCode & t.userId.equals(emailUserId);
+      },
     );
 
     if (passwordResets.isEmpty) {
