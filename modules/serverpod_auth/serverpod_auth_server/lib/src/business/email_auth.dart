@@ -635,7 +635,7 @@ class Emails {
       );
 
   static String _generateVerificationCode() {
-    return Random().nextString(
+    return Random.secure().nextString(
       length: AuthConfig.current.validationCodeLength,
     );
   }
