@@ -6,7 +6,10 @@ import '../../test_tools/serverpod_test_tools.dart';
 void main() {
   final sentResetCodes = <String, String>{};
 
-  AuthConfig authConfig({required bool requireEmailForPasswordReset}) {
+  AuthConfig authConfig({
+    required bool requireEmailForPasswordReset,
+    int maxAllowedEmailSignInAttempts = 5,
+  }) {
     return AuthConfig(
       sendValidationEmail: (session, email, validationCode) async => true,
       sendPasswordResetEmail: (session, userInfo, validationCode) async {
@@ -15,6 +18,7 @@ void main() {
       },
       extraSaltyHash: false,
       requireEmailForPasswordReset: requireEmailForPasswordReset,
+      maxAllowedEmailSignInAttempts: maxAllowedEmailSignInAttempts,
     );
   }
 
@@ -243,6 +247,110 @@ void main() {
           );
 
           expect(accepted, isTrue);
+        },
+      );
+    },
+  );
+
+  withServerpod(
+    'Given a server that allows 2 failed attempts per email and a user with a pending password reset,',
+    (sessionBuilder, _) {
+      var session = sessionBuilder.build();
+      const email = 'reset.owner@serverpod.dev';
+      const oldPassword = 'old-password';
+      const newPassword = 'new-password';
+      late String resetCode;
+
+      setUp(() async {
+        AuthConfig.set(
+          authConfig(
+            requireEmailForPasswordReset: false,
+            maxAllowedEmailSignInAttempts: 2,
+          ),
+        );
+        await Emails.createUser(session, 'owner', email, oldPassword);
+        await Emails.initiatePasswordReset(session, email);
+        resetCode = sentResetCodes[email]!;
+      });
+
+      tearDown(() {
+        AuthConfig.set(authConfig(requireEmailForPasswordReset: false));
+      });
+
+      group(
+        'and 1 reset attempted with a wrong code and the email of the user,',
+        () {
+          setUp(() async {
+            await Emails.resetPassword(
+              session,
+              'wrong-code',
+              newPassword,
+              email: email,
+            );
+          });
+
+          test(
+            'when resetting the password with the right code and the email of the user, '
+            'then the reset is accepted.',
+            () async {
+              var accepted = await Emails.resetPassword(
+                session,
+                resetCode,
+                newPassword,
+                email: email,
+              );
+
+              expect(accepted, isTrue);
+            },
+          );
+        },
+      );
+
+      group(
+        'and 2 resets attempted with a wrong code and the email of the user,',
+        () {
+          setUp(() async {
+            for (var attempt = 0; attempt < 2; attempt++) {
+              await Emails.resetPassword(
+                session,
+                'wrong-code',
+                newPassword,
+                email: email,
+              );
+            }
+          });
+
+          test(
+            'when resetting the password with the right code and the email of the user, '
+            'then the reset is rejected.',
+            () async {
+              var accepted = await Emails.resetPassword(
+                session,
+                resetCode,
+                newPassword,
+                email: email,
+              );
+
+              expect(accepted, isFalse);
+            },
+          );
+
+          test(
+            'when signing in with the email and the right password, '
+            'then the sign in fails with too many failed attempts.',
+            () async {
+              var response = await Emails.authenticate(
+                session,
+                email,
+                oldPassword,
+              );
+
+              expect(
+                response.failReason,
+                AuthenticationFailReason.tooManyFailedAttempts,
+              );
+            },
+          );
         },
       );
     },
