@@ -6,17 +6,20 @@ import '../../test_tools/serverpod_test_tools.dart';
 void main() {
   final sentResetCodes = <String, String>{};
 
-  setUpAll(() {
-    AuthConfig.set(
-      AuthConfig(
-        sendValidationEmail: (session, email, validationCode) async => true,
-        sendPasswordResetEmail: (session, userInfo, validationCode) async {
-          sentResetCodes[userInfo.email!] = validationCode;
-          return true;
-        },
-        extraSaltyHash: false,
-      ),
+  AuthConfig authConfig({required bool requireEmailForPasswordReset}) {
+    return AuthConfig(
+      sendValidationEmail: (session, email, validationCode) async => true,
+      sendPasswordResetEmail: (session, userInfo, validationCode) async {
+        sentResetCodes[userInfo.email!] = validationCode;
+        return true;
+      },
+      extraSaltyHash: false,
+      requireEmailForPasswordReset: requireEmailForPasswordReset,
     );
+  }
+
+  setUpAll(() {
+    AuthConfig.set(authConfig(requireEmailForPasswordReset: false));
   });
 
   setUp(sentResetCodes.clear);
@@ -147,6 +150,87 @@ void main() {
           },
         );
       });
+    },
+  );
+
+  withServerpod(
+    'Given a server that requires the email for password resets and a user with a pending password reset,',
+    (sessionBuilder, _) {
+      var session = sessionBuilder.build();
+      const email = 'reset.owner@serverpod.dev';
+      const newPassword = 'new-password';
+      late String resetCode;
+
+      setUp(() async {
+        AuthConfig.set(authConfig(requireEmailForPasswordReset: true));
+        await Emails.createUser(session, 'owner', email, 'old-password');
+        await Emails.initiatePasswordReset(session, email);
+        resetCode = sentResetCodes[email]!;
+      });
+
+      tearDown(() {
+        AuthConfig.set(authConfig(requireEmailForPasswordReset: false));
+      });
+
+      group('when resetting the password with the code and no email,', () {
+        late bool accepted;
+
+        setUp(() async {
+          accepted = await Emails.resetPassword(
+            session,
+            resetCode,
+            newPassword,
+          );
+        });
+
+        test('then the reset is rejected.', () {
+          expect(accepted, isFalse);
+        });
+
+        test(
+          'then the code still resets the password with the email of the user.',
+          () async {
+            var acceptedWithEmail = await Emails.resetPassword(
+              session,
+              resetCode,
+              newPassword,
+              email: email,
+            );
+
+            expect(acceptedWithEmail, isTrue);
+          },
+        );
+      });
+
+      test(
+        'when resetting the password with the code and a blank email, '
+        'then the reset is rejected.',
+        () async {
+          var accepted = await Emails.resetPassword(
+            session,
+            resetCode,
+            newPassword,
+            email: ' ',
+          );
+
+          expect(accepted, isFalse);
+        },
+      );
+
+      test(
+        'when resetting the password with the code and the email of the user, '
+        'then the reset is accepted.',
+        () async {
+          var accepted = await Emails.resetPassword(
+            session,
+            resetCode,
+            newPassword,
+            email: email,
+          );
+
+          expect(accepted, isTrue);
+        },
+      );
     },
   );
 }

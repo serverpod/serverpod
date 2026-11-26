@@ -173,6 +173,11 @@ class AuthConfig {
   /// generation.
   final bool allowUnsecureRandom;
 
+  /// True if [Emails.resetPassword] rejects a reset without the email of the
+  /// user. Clients built before `resetPassword` took an email cannot reset
+  /// passwords while this is on. Default is false.
+  final bool requireEmailForPasswordReset;
+
   /// Create a custom hash for the password
   final PasswordHashGenerator passwordHashGenerator;
 
@@ -217,6 +222,7 @@ class AuthConfig {
     this.maxPasswordLength = 128,
     this.minPasswordLength = 8,
     this.allowUnsecureRandom = false,
+    this.requireEmailForPasswordReset = false,
     this.passwordHashGenerator = defaultGeneratePasswordHash,
     this.passwordHashValidator = defaultValidatePasswordHash,
     this.legacyUserSignOutBehavior = SignOutBehavior.allDevices,

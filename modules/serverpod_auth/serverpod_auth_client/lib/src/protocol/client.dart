@@ -119,7 +119,8 @@ class EndpointEmail extends _i1.EndpointRef {
   /// Resets a users password using the reset code.
   ///
   /// With [email], the code must be the one issued to that user. A blank
-  /// [email] counts as none.
+  /// [email] counts as none, and a server that sets
+  /// `AuthConfig.requireEmailForPasswordReset` rejects a reset without one.
   _i2.Future<bool> resetPassword(
     String verificationCode,
     String password, {

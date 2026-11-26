@@ -510,7 +510,8 @@ class Emails {
   /// Resets a users password using a password reset verification code.
   ///
   /// With [email], the code must be the one issued to that user. A mismatch
-  /// leaves the code usable. A blank [email] counts as none.
+  /// leaves the code usable. A blank [email] counts as none, and
+  /// [AuthConfig.requireEmailForPasswordReset] rejects a reset without one.
   static Future<bool> resetPassword(
     Session session,
     String verificationCode,
@@ -529,6 +530,12 @@ class Emails {
         return false;
       }
       emailUserId = userInfo.id!;
+    } else if (AuthConfig.current.requireEmailForPasswordReset) {
+      session.log(
+        'Password reset without an email is rejected!',
+        level: LogLevel.debug,
+      );
+      return false;
     }
 
     var passwordResets = await EmailReset.db.deleteWhere(
