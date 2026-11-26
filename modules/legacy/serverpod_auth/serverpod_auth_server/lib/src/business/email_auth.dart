@@ -543,7 +543,7 @@ class Emails {
   /// Resets a users password using a password reset verification code.
   ///
   /// With [email], the code must be the one issued to that user. A mismatch
-  /// leaves the code usable.
+  /// leaves the code usable. A blank [email] counts as none.
   static Future<bool> resetPassword(
     Session session,
     String verificationCode,
@@ -551,9 +551,8 @@ class Emails {
     String? email,
   }) async {
     int? emailUserId;
-    if (email != null) {
-      email = email.trim().toLowerCase();
-
+    email = email?.trim().toLowerCase();
+    if (email != null && email.isNotEmpty) {
       var userInfo = await Users.findUserByEmail(session, email);
       if (userInfo == null) {
         session.log(
