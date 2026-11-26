@@ -512,6 +512,11 @@ class Emails {
   /// With [email], the code must be the one issued to that user. A mismatch
   /// leaves the code usable. A blank [email] counts as none, and
   /// [AuthConfig.requireEmailForPasswordReset] rejects a reset without one.
+  ///
+  /// A wrong code for an [email] counts as a failed sign-in for it. Once
+  /// [AuthConfig.maxAllowedEmailSignInAttempts] is reached, both reset and
+  /// sign-in fail for that email until the reset period has passed. Without
+  /// an [email] nothing limits the attempts.
   static Future<bool> resetPassword(
     Session session,
     String verificationCode,
@@ -525,6 +530,13 @@ class Emails {
       if (userInfo == null) {
         session.log(
           "User with email: '$email' is not found!",
+          level: LogLevel.debug,
+        );
+        return false;
+      }
+      if (await _hasTooManyFailedSignIns(session, email)) {
+        session.log(
+          "Too many failed attempts for email: '$email'!",
           level: LogLevel.debug,
         );
         return false;
@@ -552,6 +564,9 @@ class Emails {
         'Verification code is invalid!',
         level: LogLevel.debug,
       );
+      if (emailUserId != null) {
+        await _logFailedSignIn(session, email!);
+      }
       return false;
     }
 

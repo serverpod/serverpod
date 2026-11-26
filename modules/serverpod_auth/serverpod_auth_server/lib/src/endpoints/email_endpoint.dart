@@ -39,6 +39,7 @@ class EmailEndpoint extends Endpoint {
   /// With [email], the code must be the one issued to that user. A blank
   /// [email] counts as none, and a server that sets
   /// `AuthConfig.requireEmailForPasswordReset` rejects a reset without one.
+  /// Wrong codes for an [email] count against the limit on failed sign-ins.
   Future<bool> resetPassword(
     Session session,
     String verificationCode,
