@@ -1,0 +1,1 @@
+- feat: Removes the experimental gate from the `database: sync` model option, so it no longer requires the `databaseSync` experimental feature.
