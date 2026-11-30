@@ -662,11 +662,19 @@ void main() {
 
   group('Given the global --version action,', () {
     test(
-      'when it is used before a subcommand, then only the version is printed',
+      'when a subcommand follows it, then the command line is rejected',
       () async {
-        await fixture.run(['--version', MockCommand.commandName]);
-
-        expect(fixture.logOutput.messages, ['Serverpod version: 1.1.0']);
+        await expectLater(
+          fixture.run(['--version', MockCommand.commandName]),
+          throwsA(
+            isA<UsageException>().having(
+              (error) => error.message,
+              'message',
+              'serverpod: Subcommand "${MockCommand.commandName}" cannot be '
+                  'specified after --version.',
+            ),
+          ),
+        );
       },
     );
 
