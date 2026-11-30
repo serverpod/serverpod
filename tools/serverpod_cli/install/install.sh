@@ -7,7 +7,7 @@
 #
 # Supports macOS on Apple silicon and Linux on x86_64 (Ubuntu LTS is what we
 # test). Nothing outside ~/.serverpod is written except one line in your
-# shell startup file, and that is asked about first.
+# shell startup files, and that is asked about first.
 #
 # Environment overrides, mainly for CI:
 #   SERVERPOD_INSTALL_YES=1          same as --yes
@@ -16,17 +16,11 @@
 
 set -eu
 
-# --- Pinned versions. The release workflow reads these; bump them together. ---
+# The bootstrap release this script downloads. The release workflow checks
+# that the tag it publishes matches.
 BOOTSTRAP_TAG="install-v1"
-FLUTTER_VERSION="3.47.7"
-FLUTTER_SHA256_LINUX_X64="af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230"
-FLUTTER_SHA256_MACOS_ARM64="dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e"
-# -----------------------------------------------------------------------------
-
 BOOTSTRAP_RELEASE="https://github.com/serverpod/serverpod/releases/download/$BOOTSTRAP_TAG"
-FLUTTER_RELEASES="https://storage.googleapis.com/flutter_infra_release/releases/stable"
 
-# The CLI's own directory: setup looks for Flutter and writes env.sh here.
 INSTALL_DIR="$HOME/.serverpod"
 ASSUME_YES="${SERVERPOD_INSTALL_YES:-0}"
 
@@ -44,23 +38,14 @@ done
 # --- Platform -----------------------------------------------------------------
 
 case "$(uname -s)/$(uname -m)" in
-  Linux/x86_64)
-    PLATFORM="linux-x64"
-    FLUTTER_ARCHIVE="linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-    FLUTTER_SHA256="$FLUTTER_SHA256_LINUX_X64"
-    ;;
-  Darwin/arm64)
-    PLATFORM="macos-arm64"
-    FLUTTER_ARCHIVE="macos/flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
-    FLUTTER_SHA256="$FLUTTER_SHA256_MACOS_ARM64"
-    ;;
-  *)
-    fail "$(uname -s) on $(uname -m) is not supported yet. See https://docs.serverpod.dev/installation for manual setup."
-    ;;
+  Linux/x86_64) PLATFORM="linux-x64" ;;
+  Darwin/arm64) PLATFORM="macos-arm64" ;;
+  *) fail "$(uname -s) on $(uname -m) is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
 esac
 
 # --- Host prerequisites -------------------------------------------------------
 
+# tar and xz or unzip are what `serverpod setup` unpacks Flutter with.
 missing=""
 for tool in curl git tar; do
   command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
@@ -86,20 +71,15 @@ sha256_of() {
   fi
 }
 
-verify_sha256() {
-  actual="$(sha256_of "$1")"
-  [ "$actual" = "$2" ] || fail "checksum mismatch for $(basename "$1"): expected $2, got $actual"
-}
-
 # --- Approval -----------------------------------------------------------------
 
 info "Serverpod installer"
 info ""
 info "This will:"
 info "  - download the Serverpod bootstrap tool to a temporary directory"
-info "  - install Flutter $FLUTTER_VERSION to $INSTALL_DIR/flutter if none is found"
-info "  - run \`dart install serverpod_cli\`"
-info "  - write $INSTALL_DIR/env.sh and source it from your shell startup file"
+info "  - install Flutter to $INSTALL_DIR/flutter if none is found"
+info "  - install the Serverpod CLI with \`dart install serverpod_cli\`"
+info "  - write $INSTALL_DIR/env.sh and source it from your shell startup files"
 info ""
 if [ "$ASSUME_YES" != "1" ]; then
   if [ -r /dev/tty ]; then
@@ -127,62 +107,18 @@ if [ -z "$bundle" ]; then
   info "Downloading the Serverpod bootstrap tool..."
   curl -fsSL "$BOOTSTRAP_RELEASE/serverpod-bootstrap-$PLATFORM.tar.gz" -o "$bundle"
   curl -fsSL "$BOOTSTRAP_RELEASE/serverpod-bootstrap-$PLATFORM.tar.gz.sha256" -o "$bundle.sha256"
-  verify_sha256 "$bundle" "$(tr -d ' \n' < "$bundle.sha256")"
+  expected="$(tr -d ' \n' < "$bundle.sha256")"
+  actual="$(sha256_of "$bundle")"
+  [ "$actual" = "$expected" ] || fail "checksum mismatch for the bootstrap bundle: expected $expected, got $actual"
 fi
 tar -xzf "$bundle" -C "$bootstrap_dir"
 bootstrap="$bootstrap_dir/bin/serverpod_cli"
 [ -x "$bootstrap" ] || fail "the bootstrap bundle has no bin/serverpod_cli"
 
-# --- Flutter ------------------------------------------------------------------
+# --- Setup --------------------------------------------------------------------
 
-# What doctor reports for Flutter on this PATH. The JSON key order is fixed by
-# the CLI (schemaVersion 1), so a sed is enough without jq.
-flutter_status() {
-  "$bootstrap" doctor --json --no-analytics 2>/dev/null |
-    sed -n 's/.*"id": *"flutter", *"title": *"Flutter", *"status": *"\([a-z]*\)".*/\1/p'
-}
-
-managed_flutter="$INSTALL_DIR/flutter"
-if [ -x "$managed_flutter/bin/flutter" ]; then
-  # A previous run installed it; a new shell would already have it on PATH.
-  PATH="$managed_flutter/bin:$PATH"
-fi
-
-status="$(flutter_status || true)"
-case "$status" in
-  ready)
-    info "Using the Flutter already on your PATH."
-    ;;
-  missing)
-    info "Downloading Flutter $FLUTTER_VERSION..."
-    archive="$tmp/$(basename "$FLUTTER_ARCHIVE")"
-    curl -fSL --progress-bar "$FLUTTER_RELEASES/$FLUTTER_ARCHIVE" -o "$archive"
-    verify_sha256 "$archive" "$FLUTTER_SHA256"
-    info "Installing Flutter to $managed_flutter..."
-    mkdir -p "$INSTALL_DIR"
-    rm -rf "$managed_flutter"
-    case "$archive" in
-      *.zip) unzip -q "$archive" -d "$INSTALL_DIR" ;;
-      *) tar -xJf "$archive" -C "$INSTALL_DIR" ;;
-    esac
-    PATH="$managed_flutter/bin:$PATH"
-    info "Setting up Flutter (this downloads its Dart SDK once)..."
-    flutter --version >/dev/null
-    ;;
-  *)
-    "$bootstrap" doctor --no-analytics || true
-    fail "fix Flutter first, then run this installer again."
-    ;;
-esac
-
-# --- Serverpod CLI ------------------------------------------------------------
-
-info "Installing the Serverpod CLI with \`dart install serverpod_cli\`..."
-dart install serverpod_cli
-
-# --- PATH setup and verification ----------------------------------------------
-
-info ""
+# The bootstrap is a throwaway copy of the CLI; setup installs the one that
+# stays, with `dart install`, and puts everything on PATH.
 "$bootstrap" setup --yes --no-analytics
 info ""
 info "Open a new terminal, then create your first project with:"
