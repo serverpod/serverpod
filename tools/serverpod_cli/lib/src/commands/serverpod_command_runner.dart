@@ -18,7 +18,9 @@ import 'package:serverpod_cli/src/util/sdk_resolver.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
 import '../generated/completion_script_carapace.dart';
+import 'create.dart' show CreateCommand;
 import 'doctor.dart' show DoctorCommand;
+import 'quickstart.dart' show QuickstartCommand;
 import 'setup.dart' show SetupCommand;
 import 'upgrade.dart' show UpgradeCommand;
 import 'version.dart' show VersionCommand;
@@ -53,25 +55,55 @@ Future<void> _preCommandEnvironmentChecks() async {
   }
 }
 
+/// Returns the page to open on the [runCount]th run: the welcome page on the
+/// first run, the check-in page on the 20th, and null otherwise.
+///
+/// The Serverpod CLI ID is only added when [analyticsEnabled] is true.
+Uri? welcomePageUrl({
+  required int runCount,
+  required String serverpodCliId,
+  required bool analyticsEnabled,
+}) {
+  final query = analyticsEnabled ? '?serverpod_cli_id=$serverpodCliId' : '';
+  return switch (runCount) {
+    1 => Uri.parse('https://serverpod.dev/welcome$query'),
+    20 => Uri.parse('https://serverpod.dev/checkin$query'),
+    _ => null,
+  };
+}
+
+/// Whether [command] scaffolds a new project instead of working in an existing
+/// one, so a server found near the current directory is not the one it acts on.
+///
+/// `create` and `quickstart` given the name `.` upgrade the project found from
+/// the current directory instead, so that form is not a new project.
+bool createsNewProject(ArgResults command) {
+  if (command.name != CreateCommand.commandName &&
+      command.name != QuickstartCommand.commandName) {
+    return false;
+  }
+  final projectName = command.wasParsed('name')
+      ? command['name']
+      : command.rest.firstOrNull;
+  return projectName != '.';
+}
+
 /// Pops the web browser on the first and 20th run.
 ///
 /// If the user ID is not available, the welcome and check-in pages are
 /// skipped, to avoid invoking the webpage every time the CLI is run if any
 /// configuration prevents the CLI from writing to the user home directory.
-Future<void> _preCommandWelcome() async {
+Future<void> _preCommandWelcome({required bool analyticsEnabled}) async {
   final runCount = resourceManager.runCount;
   final uuid = resourceManager.uniqueUserId;
   if (uuid == null) return;
 
-  if (runCount == 1) {
-    await BrowserLauncher.openUrl(
-      Uri.parse('https://serverpod.dev/welcome?distinct_id=$uuid'),
-    );
-  } else if (runCount == 20) {
-    await BrowserLauncher.openUrl(
-      Uri.parse('https://serverpod.dev/checkin?distinct_id=$uuid'),
-    );
-  }
+  final url = welcomePageUrl(
+    runCount: runCount,
+    serverpodCliId: uuid,
+    analyticsEnabled: analyticsEnabled,
+  );
+  if (url != null) await BrowserLauncher.openUrl(url);
 }
 
 /// How fvm users put `fvm flutter` behind a `flutter` on their PATH.
@@ -144,7 +176,9 @@ Future<void> _serverpodOnBeforeRunCommand(BetterCommandRunner runner) async {
   }
 
   await _preCommandEnvironmentChecks();
-  await _preCommandWelcome();
+  // `BetterCommandRunner.run` resolves `--no-analytics` before it invokes this
+  // hook, so the state read here is final.
+  await _preCommandWelcome(analyticsEnabled: runner.analyticsEnabled());
   await _preCommandPrints(runner);
 }
 
@@ -200,6 +234,7 @@ class ServerpodCommandRunner extends BetterCommandRunner<GlobalOption, void> {
     final commandName = _invokedCommandName = topLevelResults.command?.name;
     if (commandName != null &&
         commands.containsKey(commandName) &&
+        !createsNewProject(topLevelResults.command!) &&
         cliAnalytics.enabled) {
       final serverDir = findServerDirectory(Directory.current);
       if (serverDir != null) {

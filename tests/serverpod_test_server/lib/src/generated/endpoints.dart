@@ -101,6 +101,17 @@ export 'future_calls.dart' show ServerpodFutureCallsGetter;
 class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
+    initializeOwnEndpoints(server);
+    modules['serverpod_auth'] = _i1n3uhu0.Endpoints()
+      ..initializeOwnEndpoints(server);
+    modules['serverpod_test_module'] = _iom2gwyu.Endpoints()
+      ..initializeOwnEndpoints(server);
+    modules['serverpod_test_shared_module'] = _iyx9etqn.Endpoints()
+      ..initializeOwnEndpoints(server);
+  }
+
+  @override
+  void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
       'asyncTasks': _iyams8ur.AsyncTasksEndpoint()
         ..initialize(
@@ -5127,6 +5138,34 @@ class Endpoints extends _is.EndpointDispatch {
                     params['value'],
                   ),
         ),
+        'streamWithPausedInput': _is.MethodStreamConnector(
+          name: 'streamWithPausedInput',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          streamParams: {
+            'input': _is.StreamParameterDescription<int>(
+              name: 'input',
+              nullable: false,
+            ),
+          },
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['methodStreaming'] as _icmw7mkg.MethodStreaming)
+                  .streamWithPausedInput(
+                    session,
+                    params['name'],
+                    streamParams['input']!.cast<int>(),
+                  ),
+        ),
         'intEchoStream': _is.MethodStreamConnector(
           name: 'intEchoStream',
           params: {},
@@ -10048,12 +10087,6 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-    modules['serverpod_auth'] = _i1n3uhu0.Endpoints()
-      ..initializeEndpoints(server);
-    modules['serverpod_test_module'] = _iom2gwyu.Endpoints()
-      ..initializeEndpoints(server);
-    modules['serverpod_test_shared_module'] = _iyx9etqn.Endpoints()
-      ..initializeEndpoints(server);
   }
 
   @override
