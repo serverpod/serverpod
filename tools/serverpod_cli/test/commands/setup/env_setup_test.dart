@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
-import 'package:serverpod_cli/src/doctor/doctor_fix.dart';
+import 'package:serverpod_cli/src/setup/env_setup.dart';
+import 'package:serverpod_cli/src/setup/flutter_install.dart'
+    show managedFlutterRootIn;
 import 'package:serverpod_cli/src/util/sdk_resolver.dart'
     show flutterExecutableIn;
 import 'package:test/test.dart';

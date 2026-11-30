@@ -72,7 +72,8 @@ class ServerpodCliCheck {
                   '${installation.managedBinDirectory} is not on PATH.'
             : 'No serverpod executable found on PATH.',
         remedy: installed
-            ? 'Add ${installation.managedBinDirectory} to your PATH.'
+            ? 'Run `serverpod setup` to put ${installation.managedBinDirectory} '
+                  'on PATH.'
             : 'Run `dart install serverpod_cli`.',
       );
     }

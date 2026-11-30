@@ -26,7 +26,7 @@ void main() {
 
   test(
     'Given no flutter on PATH but a Serverpod-managed SDK on disk, '
-    'when evaluating, then the status is misconfigured with a --fix remedy',
+    'when evaluating, then the status is misconfigured with a setup remedy',
     () {
       final result = FlutterCheck.evaluate(
         executable: null,
@@ -36,7 +36,7 @@ void main() {
 
       expect(result.status, DoctorStatus.misconfigured);
       expect(result.path, '/home/dev/.serverpod/flutter');
-      expect(result.remedy, contains('serverpod doctor --fix'));
+      expect(result.remedy, contains('serverpod setup'));
     },
   );
 

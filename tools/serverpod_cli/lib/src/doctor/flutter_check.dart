@@ -101,7 +101,7 @@ class FlutterCheck {
         message:
             'Flutter is installed at $installedOffPath, but its bin '
             'directory is not on PATH.',
-        remedy: 'Run `serverpod doctor --fix` to put it on PATH.',
+        remedy: 'Run `serverpod setup` to put it on PATH.',
       );
     }
 
@@ -112,8 +112,9 @@ class FlutterCheck {
         status: DoctorStatus.missing,
         message: 'No flutter executable found on PATH.',
         remedy:
-            'Install Flutter from https://docs.flutter.dev/get-started/install '
-            'and add its bin directory to your PATH.',
+            'Run `serverpod setup` to install it, or install Flutter from '
+            'https://docs.flutter.dev/get-started/install and add its bin '
+            'directory to your PATH.',
       );
     }
 

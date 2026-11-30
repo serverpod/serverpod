@@ -3,14 +3,16 @@ import 'dart:io';
 import 'package:cli_tools/cli_tools.dart';
 import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
+import 'package:serverpod_cli/src/setup/flutter_install.dart';
 import 'package:serverpod_cli/src/util/sdk_resolver.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
-/// The comment `doctor --fix` leaves above its line in a shell startup file.
-const envFileMarker = '# Added by `serverpod doctor --fix`.';
+/// The comment `serverpod setup` leaves above its line in a shell startup
+/// file.
+const envFileMarker = '# Added by `serverpod setup`.';
 
 /// The env file and startup lines that put Serverpod's tools on PATH, as
-/// `setup` and `doctor --fix` write them.
+/// `serverpod setup` writes them.
 class EnvSetup {
   final String home;
 
@@ -99,12 +101,7 @@ Future<bool> confirmChanges() async {
   return answer == 'y' || answer == 'yes';
 }
 
-/// Where the installer puts the Flutter SDK it manages, under
-/// [serverpodDirectory].
-String managedFlutterRootIn(String serverpodDirectory) =>
-    p.join(serverpodDirectory, 'flutter');
-
-/// The directories `doctor --fix` puts first on PATH, in order.
+/// The directories `serverpod setup` puts first on PATH, in order.
 ///
 /// Only Serverpod-managed locations qualify: the Flutter SDK the installer
 /// put under [serverpodDirectory], and the `dart install` bin directory once
@@ -173,7 +170,7 @@ void writeEnvFile(File envFile, List<String> entries) {
 /// same rule in Dart.
 String envFileContent(List<String> entries) {
   final buffer = StringBuffer()
-    ..writeln('# Serverpod environment, written by `serverpod doctor --fix`.')
+    ..writeln('# Serverpod environment, written by `serverpod setup`.')
     ..writeln('# Safe to source more than once.');
   for (final entry in entries) {
     final quoted = _doubleQuote(entry);

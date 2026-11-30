@@ -26,7 +26,7 @@ FLUTTER_SHA256_MACOS_ARM64="dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d55
 BOOTSTRAP_RELEASE="https://github.com/serverpod/serverpod/releases/download/$BOOTSTRAP_TAG"
 FLUTTER_RELEASES="https://storage.googleapis.com/flutter_infra_release/releases/stable"
 
-# The CLI's own directory: doctor --fix looks for Flutter and writes env.sh here.
+# The CLI's own directory: setup looks for Flutter and writes env.sh here.
 INSTALL_DIR="$HOME/.serverpod"
 ASSUME_YES="${SERVERPOD_INSTALL_YES:-0}"
 
@@ -183,7 +183,7 @@ dart install serverpod_cli
 # --- PATH setup and verification ----------------------------------------------
 
 info ""
-"$bootstrap" doctor --fix --yes --no-analytics
+"$bootstrap" setup --yes --no-analytics
 info ""
 info "Open a new terminal, then create your first project with:"
 info "  serverpod create my_project"

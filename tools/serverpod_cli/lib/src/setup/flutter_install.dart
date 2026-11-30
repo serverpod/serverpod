@@ -3,8 +3,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
-import 'package:serverpod_cli/src/doctor/doctor_fix.dart';
+import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/util/sdk_resolver.dart' show isFlutterSdk;
+
+/// Where the installer puts the Flutter SDK it manages, under
+/// [serverpodDirectory].
+String managedFlutterRootIn(String serverpodDirectory) =>
+    p.join(serverpodDirectory, 'flutter');
 
 /// The Flutter release `serverpod setup` installs when none is found.
 ///

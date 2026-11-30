@@ -70,30 +70,31 @@ class _ManagedHome {
     );
   }
 
-  /// Runs `doctor --fix --yes` as a zsh user whose PATH holds [path] only.
-  Future<ProcessResult> fix({required List<String> path}) async => Process.run(
-    await compiledServerpodCliExe,
-    ['doctor', '--fix', '--yes', '--no-analytics'],
-    workingDirectory: _home.path,
-    environment: {
-      for (final entry in Platform.environment.entries)
-        if (!const {
-          'HOME',
-          'USERPROFILE',
-          'PATH',
-          'SHELL',
-          'DART_DATA_HOME',
-        }.contains(entry.key.toUpperCase()))
-          entry.key: entry.value,
-      'HOME': _home.path,
-      'USERPROFILE': _home.path,
-      'PATH': path.join(':'),
-      'SHELL': '/bin/zsh',
-      'DART_DATA_HOME': dartDataHome,
-      'SERVERPOD_HOME': serverpodHome,
-    },
-    includeParentEnvironment: false,
-  );
+  /// Runs `setup --yes` as a zsh user whose PATH holds [path] only.
+  Future<ProcessResult> setup({required List<String> path}) async =>
+      Process.run(
+        await compiledServerpodCliExe,
+        ['setup', '--yes', '--no-analytics'],
+        workingDirectory: _home.path,
+        environment: {
+          for (final entry in Platform.environment.entries)
+            if (!const {
+              'HOME',
+              'USERPROFILE',
+              'PATH',
+              'SHELL',
+              'DART_DATA_HOME',
+            }.contains(entry.key.toUpperCase()))
+              entry.key: entry.value,
+          'HOME': _home.path,
+          'USERPROFILE': _home.path,
+          'PATH': path.join(':'),
+          'SHELL': '/bin/zsh',
+          'DART_DATA_HOME': dartDataHome,
+          'SERVERPOD_HOME': serverpodHome,
+        },
+        includeParentEnvironment: false,
+      );
 
   void delete() => _home.deleteSync(recursive: true);
 }
@@ -180,7 +181,7 @@ void main() {
 
   group(
     'Given a fresh home with a Serverpod-managed Flutter and a managed CLI '
-    'that is not on PATH, when running doctor --fix --yes twice as a zsh user,',
+    'that is not on PATH, when running setup --yes twice as a zsh user,',
     () {
       late _ManagedHome home;
       late ProcessResult first;
@@ -188,8 +189,8 @@ void main() {
 
       setUpAll(() async {
         home = await _ManagedHome.create();
-        first = await home.fix(path: [home.flutterBin, home.emptyBin]);
-        second = await home.fix(path: [home.flutterBin, home.emptyBin]);
+        first = await home.setup(path: [home.flutterBin, home.emptyBin]);
+        second = await home.setup(path: [home.flutterBin, home.emptyBin]);
       });
 
       tearDownAll(() => home.delete());
@@ -233,16 +234,15 @@ void main() {
       });
 
       test('then the second run proposes no changes', () {
-        expect(second.stdout, isNot(contains('Doctor will write')));
+        expect(second.stdout, isNot(contains('Setup will:')));
       });
     },
-    skip: Platform.isWindows ? '--fix is not supported on Windows.' : null,
+    skip: Platform.isWindows ? 'setup is not supported on Windows.' : null,
   );
 
   group(
-    'Given a home where doctor --fix already wrote the env file, '
-    'when running doctor --fix --yes again from a shell whose PATH has no '
-    'Flutter,',
+    'Given a home where setup already wrote the env file, '
+    'when running setup --yes again from a shell whose PATH has no Flutter,',
     () {
       late _ManagedHome home;
       late String envBefore;
@@ -250,9 +250,9 @@ void main() {
 
       setUpAll(() async {
         home = await _ManagedHome.create();
-        await home.fix(path: [home.flutterBin, home.emptyBin]);
+        await home.setup(path: [home.flutterBin, home.emptyBin]);
         envBefore = home.envFile.readAsStringSync();
-        rerun = await home.fix(path: [home.emptyBin]);
+        rerun = await home.setup(path: [home.emptyBin]);
       });
 
       tearDownAll(() => home.delete());
@@ -266,11 +266,11 @@ void main() {
         );
       });
 
-      test('then doctor reports nothing to change', () {
-        expect(rerun.stdout, contains('Nothing for --fix to change.'));
+      test('then setup proposes no changes', () {
+        expect(rerun.stdout, isNot(contains('Setup will:')));
       });
     },
-    skip: Platform.isWindows ? '--fix is not supported on Windows.' : null,
+    skip: Platform.isWindows ? 'setup is not supported on Windows.' : null,
   );
 
   group('Given the compiled CLI with the inherited PATH,', () {
