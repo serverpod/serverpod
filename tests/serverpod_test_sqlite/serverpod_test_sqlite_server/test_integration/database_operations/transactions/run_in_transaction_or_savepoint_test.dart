@@ -43,8 +43,13 @@ void main() async {
         var guard = await transaction.createSavepoint();
         await expectLater(
           spy.captured.single.release(),
-          // SQLite: "no such savepoint".
-          throwsA(isA<DatabaseQueryException>()),
+          throwsA(
+            isA<DatabaseQueryException>().having(
+              (e) => e.code,
+              'code',
+              SqliteErrorCode.invalidSavepointSpecification,
+            ),
+          ),
         );
         await guard.rollback();
         await guard.release();

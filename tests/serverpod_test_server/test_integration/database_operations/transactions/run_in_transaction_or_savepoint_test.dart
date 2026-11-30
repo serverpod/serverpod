@@ -47,7 +47,7 @@ void main() async {
             isA<DatabaseQueryException>().having(
               (e) => e.code,
               'code',
-              '3B001', // invalid_savepoint_specification
+              PgErrorCode.invalidSavepointSpecification,
             ),
           ),
         );
