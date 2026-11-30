@@ -119,6 +119,9 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
       ].join('\n'),
       newParagraph: true,
     );
+    // The logger writes from another isolate; the plan should land before
+    // the first progress line does.
+    await log.flush();
     if (!yes && !await confirmChanges()) {
       log.info('Nothing changed.');
       return;
@@ -127,7 +130,6 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     final flutterRoot = flutterToInstall == null
         ? flutter.path!
         : await _installFlutter(flutterToInstall, serverpodDirectory);
-    await _ensureFlutterCache(flutterRoot);
     if (installCli) await _installCli(flutterRoot);
 
     final env = resolveEnv();
@@ -145,37 +147,35 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     if (!after.every((r) => r.isReady)) throw ExitException.error();
   }
 
-  /// Downloads and unpacks [archive] under [serverpodDirectory], returning
-  /// the SDK root.
+  /// Downloads and unpacks [archive] under [serverpodDirectory] and runs the
+  /// new Flutter once, returning the SDK root.
   Future<String> _installFlutter(
     FlutterArchive archive,
     String serverpodDirectory,
   ) async {
     final downloads = Directory.systemTemp.createTempSync('serverpod_flutter');
+    final String root;
     try {
       final file = File(p.join(downloads.path, p.basename(archive.url.path)));
       await _step(
         'Downloading Flutter $pinnedFlutterVersion',
         () => downloadFlutterArchive(archive, file),
       );
-      return await _step(
+      root = await _step(
         'Unpacking Flutter to ${managedFlutterRootIn(serverpodDirectory)}',
         () => extractFlutterArchive(file, serverpodDirectory),
       );
     } finally {
       downloads.deleteSync(recursive: true);
     }
-  }
 
-  /// Runs `flutter --version` once when the SDK at [flutterRoot] has not
-  /// fetched its Dart SDK yet, which `dart install` below needs.
-  Future<void> _ensureFlutterCache(String flutterRoot) async {
-    if (isDartSdk(embeddedDartSdkIn(flutterRoot))) return;
-
+    // Flutter's first run builds its tool and fills its cache, which takes
+    // minutes. Done here, without a timeout, so the checks afterwards see a
+    // Flutter that answers right away.
     final ok = await log.progress(
-      'Setting up Flutter (this downloads its Dart SDK once)',
+      'Setting up Flutter (its first run takes a few minutes)',
       () async {
-        final result = await Process.run(flutterExecutableIn(flutterRoot), [
+        final result = await Process.run(flutterExecutableIn(root), [
           '--version',
         ]);
         return result.exitCode == 0;
@@ -188,13 +188,23 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
       );
       throw ExitException.error();
     }
+    return root;
   }
 
   Future<void> _installCli(String flutterRoot) async {
+    final dartSdk = embeddedDartSdkIn(flutterRoot);
+    if (!isDartSdk(dartSdk)) {
+      log.error(
+        'The Flutter at $flutterRoot has no Dart SDK in bin/cache yet. Run '
+        '`flutter --version` once, then run `serverpod setup` again.',
+      );
+      throw ExitException.error();
+    }
+
     final result = await runDartInstall(
       'serverpod_cli',
       message: 'Installing the Serverpod CLI',
-      dartExecutable: dartExecutableIn(embeddedDartSdkIn(flutterRoot)),
+      dartExecutable: dartExecutableIn(dartSdk),
     );
     if (result.success) return;
 
