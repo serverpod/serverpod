@@ -62,7 +62,7 @@ void main() {
           command.usage,
           contains('Run "serverpod help" to see global options.'),
         );
-        expect(command.usage, isNot(contains('-h, --help')));
+        expect(command.usage, contains('-h, --help'));
       },
     );
 
