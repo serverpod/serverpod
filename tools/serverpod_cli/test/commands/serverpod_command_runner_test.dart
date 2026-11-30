@@ -660,6 +660,32 @@ void main() {
     );
   });
 
+  group('Given the create command,', () {
+    test(
+      'when --help follows the command, then its usage is printed',
+      () async {
+        await fixture.run(['create', '--help']);
+
+        expect(
+          fixture.logOutput.messages.join('\n'),
+          contains('Creates a new Serverpod project'),
+        );
+      },
+    );
+
+    test(
+      'when --help precedes the command, then its usage is printed',
+      () async {
+        await fixture.run(['--help', 'create']);
+
+        expect(
+          fixture.logOutput.messages.join('\n'),
+          contains('Creates a new Serverpod project'),
+        );
+      },
+    );
+  });
+
   group('Given the global --version action,', () {
     test(
       'when a subcommand follows it, then the command line is rejected',
