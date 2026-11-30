@@ -32,6 +32,7 @@ part 'merge.dart';
 part 'merge_admission.dart';
 part 'merge_insert_batch.dart';
 part 'merge_write_batch.dart';
+part 'sync_recovery.dart';
 
 typedef _CrdtSchema = Map<String, (int, Map<String, CrdtSchemaColumn>)>;
 
@@ -39,9 +40,9 @@ class _TransactionSpaceChanges {
   _TransactionSpaceChanges({required this.verifySavepoints});
 
   final bool verifySavepoints;
-  final markers = <UuidValue, Set<Hlc>>{};
+  final markers = <UuidValue, Set<int>>{};
 
-  void record(UuidValue space, Hlc marker) {
+  void record(UuidValue space, int marker) {
     if (!verifySavepoints) {
       markers[space] = {marker};
       return;
@@ -79,23 +80,36 @@ class OfflineSyncDatabaseContext {
 
   static final _transactionChanges = Expando<_TransactionSpaceChanges>();
   final _spaceListeners = <UuidValue, Set<void Function()>>{};
+  final _syncRecovery = _SyncRecovery();
+
+  /// Watches committed space versions and membership through one shared scan.
+  /// Closing the subscription joins any scan using [session], so its caller can
+  /// safely release the database session afterwards.
+  @internal
+  OfflineSyncRecoverySubscription watchCommittedState({
+    required DatabaseSession session,
+    required UuidValue userId,
+    required Iterable<UuidValue> spaces,
+    required void Function() onChanged,
+  }) => _syncRecovery.subscribe(session, userId, spaces, onChanged);
 
   /// Subscribes to local commit hints for one space. The returned function
   /// removes the subscription. Hints carry no data or checkpoint authority.
   @internal
   void Function() onSpaceChanged(UuidValue space, void Function() listener) {
-    (_spaceListeners[space] ??= {}).add(listener);
+    final callback = Zone.current.bindCallback(listener);
+    (_spaceListeners[space] ??= {}).add(callback);
     return () {
       final listeners = _spaceListeners[space];
-      listeners?.remove(listener);
+      listeners?.remove(callback);
       if (listeners?.isEmpty ?? false) _spaceListeners.remove(space);
     };
   }
 
-  /// Marks a space touched by a transaction owned by a sync database wrapper.
+  /// Records the revision written by a transaction owned by a sync wrapper.
   /// Caller-owned transactions and other processes use periodic catch-up.
   @internal
-  void recordSpaceChange(Transaction transaction, UuidValue space, Hlc marker) {
+  void recordSpaceChange(Transaction transaction, UuidValue space, int marker) {
     _transactionChanges[transaction]?.record(space, marker);
   }
 
@@ -108,7 +122,7 @@ class OfflineSyncDatabaseContext {
     final changed = _transactionChanges[transaction]?.markers;
     if (changed == null) return action(transaction);
     final before = {
-      for (final entry in changed.entries) entry.key: Set<Hlc>.of(entry.value),
+      for (final entry in changed.entries) entry.key: Set<int>.of(entry.value),
     };
     try {
       return await action(transaction);
@@ -128,7 +142,7 @@ class OfflineSyncDatabaseContext {
     TransactionSettings? settings,
     bool verifySavepoints = false,
   }) async {
-    final changed = <UuidValue>{};
+    final changed = <UuidValue, int>{};
     final pending = _TransactionSpaceChanges(verifySavepoints: verifySavepoints);
     final result = await OfflineSyncDiagnostics.transaction<R>(
       database,
@@ -154,8 +168,8 @@ class OfflineSyncDatabaseContext {
           where: (t) => t.uuidSpaceId.inSet(pending.markers.keys.toSet()),
         );
         for (final space in spaces) {
-          if (pending.markers[space.uuidSpaceId]!.contains(space.lastHlc)) {
-            changed.add(space.uuidSpaceId);
+          if (pending.markers[space.uuidSpaceId]!.contains(space.syncRevision)) {
+            changed[space.uuidSpaceId] = space.syncRevision;
           }
         }
       } on Object catch (error) {
@@ -167,22 +181,28 @@ class OfflineSyncDatabaseContext {
         return result;
       }
     } else {
-      changed.addAll(pending.markers.keys);
+      changed.addAll({
+        for (final entry in pending.markers.entries) entry.key: entry.value.single,
+      });
     }
 
     final notificationWatch = OfflineSyncDiagnostics.enabled
         ? (Stopwatch()..start())
         : null;
     var listenersNotified = 0;
-    for (final space in changed) {
+    for (final entry in changed.entries) {
+      final space = entry.key;
+      var delivered = true;
       for (final listener in _spaceListeners[space]?.toList() ?? const []) {
         try {
           listener();
           listenersNotified++;
         } on Object {
           // A best-effort hint cannot turn a committed write into a failure.
+          delivered = false;
         }
       }
+      if (delivered) _syncRecovery.recordLocalCommit(space, entry.value);
     }
     if (notificationWatch != null) {
       OfflineSyncDiagnostics.event('sync.commitNotification', {
