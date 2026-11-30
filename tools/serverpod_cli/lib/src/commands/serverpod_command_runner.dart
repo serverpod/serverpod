@@ -86,7 +86,9 @@ Uri? welcomePageUrl({
 /// one, so a server found near the current directory is not the one it acts on.
 ///
 /// `create` and `quickstart` given the name `.` upgrade the project found from
-/// the current directory instead, so that form is not a new project.
+/// the current directory instead, so that form is not a new project. A name
+/// that cannot be read, such as when `--help` leaves the mandatory name
+/// missing, is not that form.
 bool createsNewProject({
   required Object? command,
   required Configuration<OptionDefinition> config,
@@ -94,7 +96,12 @@ bool createsNewProject({
   if (command is! CreateCommand && command is! QuickstartCommand) {
     return false;
   }
-  final projectName = config.findValueOf<String>(argName: 'name');
+  final String? projectName;
+  try {
+    projectName = config.findValueOf<String>(argName: 'name');
+  } on InvalidParseStateError {
+    return false;
+  }
   return projectName != '.';
 }
 
