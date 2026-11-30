@@ -9,7 +9,6 @@ import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/base.d
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/default.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/scope.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/sync.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/util/model_helper.dart';
 import 'package:serverpod_cli/src/util/string_validators.dart';
 import 'package:serverpod_cli/src/util/type_validators.dart';
@@ -301,22 +300,6 @@ class Restrictions {
         SourceSpanSeverityException(
           'The "database" property must be one of: '
           '${ModelDatabaseDefinition.values.map((e) => e.name).join(', ')}.',
-          span,
-        ),
-      ];
-    }
-
-    if (database == ModelDatabaseDefinition.sync &&
-        !config.isExperimentalFeatureEnabled(
-          ExperimentalFeature.databaseSync,
-        )) {
-      return [
-        SourceSpanSeverityException(
-          'The "database: sync" option is experimental. Enable it with the '
-          '"databaseSync" experimental feature, either through the '
-          '"--experimental-features databaseSync" command line flag or by '
-          'setting "databaseSync: true" under "experimental_features" in the '
-          'generator.yaml file.',
           span,
         ),
       ];

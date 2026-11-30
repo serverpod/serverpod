@@ -520,9 +520,9 @@ void main() {
       () {
         expect(
           runnerServeGlobalArgs(
-            global(['--verbose', '--experimental-features', 'databaseSync']),
+            global(['--verbose', '--experimental-features', 'all']),
           ),
-          ['--verbose', '--experimental-features', 'databaseSync'],
+          ['--verbose', '--experimental-features', 'all'],
         );
       },
     );
