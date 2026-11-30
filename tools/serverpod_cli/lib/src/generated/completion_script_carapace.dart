@@ -88,7 +88,7 @@ commands:
   - name: doctor
     flags:
       --json: "Print the results as JSON instead of text."
-      --fix: "Write ~/.serverpod/env.sh with the PATH entries Serverpod needs and source it from your shell startup file. Asks before changing anything unless --yes is given."
+      --fix: "Write ~/.serverpod/env.sh with the PATH entries Serverpod needs and source it from your shell startup files. Asks before changing anything unless --yes is given."
       -y, --yes: "Approve the changes --fix proposes without asking."
 
   - name: quickstart
@@ -174,6 +174,10 @@ commands:
       - name: stop
         flags:
           -d, --directory=: "The server directory (defaults to auto-detect from current directory)."
+
+  - name: setup
+    flags:
+      -y, --yes: "Make the changes without asking."
 
   - name: start
     flags:

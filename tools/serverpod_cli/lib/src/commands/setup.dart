@@ -1,0 +1,229 @@
+import 'dart:ffi' show Abi;
+import 'dart:io';
+
+import 'package:cli_tools/cli_tools.dart';
+import 'package:config/config.dart';
+import 'package:path/path.dart' as p;
+import 'package:serverpod_cli/src/commands/doctor.dart';
+import 'package:serverpod_cli/src/commands/serverpod_command.dart';
+import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
+import 'package:serverpod_cli/src/doctor/doctor_check.dart';
+import 'package:serverpod_cli/src/doctor/doctor_fix.dart';
+import 'package:serverpod_cli/src/doctor/flutter_check.dart';
+import 'package:serverpod_cli/src/downloads/resource_manager.dart';
+import 'package:serverpod_cli/src/setup/flutter_install.dart';
+import 'package:serverpod_cli/src/util/dart_install.dart';
+import 'package:serverpod_cli/src/util/sdk_resolver.dart';
+import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
+
+enum SetupOption<V> implements OptionDefinition<V> {
+  yes(
+    FlagOption(
+      argName: 'yes',
+      argAbbrev: 'y',
+      defaultsTo: false,
+      negatable: false,
+      helpText: 'Make the changes without asking.',
+    ),
+  );
+
+  const SetupOption(this.option);
+
+  @override
+  final ConfigOptionBase<V> option;
+}
+
+/// The `serverpod setup` command: installs what Serverpod needs and puts it
+/// on PATH. Every step checks first, so a rerun only changes what is missing.
+///
+/// This is what the install script runs from the bootstrap bundle.
+class SetupCommand extends ServerpodCommand<SetupOption> {
+  static const String commandName = 'setup';
+
+  @override
+  final name = commandName;
+
+  @override
+  final description =
+      'Install Flutter if none is found, install the Serverpod CLI, and put '
+      'both on PATH.\n\n'
+      'Safe to run again: each step only changes what is missing.';
+
+  SetupCommand() : super(options: SetupOption.values);
+
+  @override
+  Future<void> runWithConfig(Configuration<SetupOption> commandConfig) async {
+    final yes = commandConfig.value(SetupOption.yes);
+
+    if (Platform.isWindows) {
+      log.error(
+        'serverpod setup is not supported on Windows yet. See '
+        'https://docs.serverpod.dev/installation for manual setup.',
+      );
+      throw ExitException.error();
+    }
+
+    final home = LocalStorageManager.homeDirectory.path;
+    final serverpodDirectory = resourceManager.localStorageDirectory.path;
+    final managedFlutterRoot = managedFlutterRootIn(serverpodDirectory);
+
+    final results = await runDoctorChecks();
+    final flutter = results.firstWhere((r) => r.id == FlutterCheck.id);
+
+    // Flutter is reused when it is there, installed when it is not, and left
+    // to the user when it is the wrong version or will not run.
+    final FlutterArchive? flutterToInstall;
+    switch (flutter.status) {
+      case DoctorStatus.ready || DoctorStatus.misconfigured:
+        flutterToInstall = null;
+      case DoctorStatus.missing:
+        flutterToInstall = pinnedFlutterArchiveFor(Abi.current());
+        if (flutterToInstall == null) {
+          log.error(
+            'Serverpod cannot install Flutter on ${Abi.current()} yet. '
+            'Install it from https://docs.flutter.dev/get-started/install, '
+            'then run `serverpod setup` again.',
+          );
+          throw ExitException.error();
+        }
+      case DoctorStatus.incompatible || DoctorStatus.unknown:
+        printDoctorReport(results);
+        log.error('Fix Flutter first, then run `serverpod setup` again.');
+        throw ExitException.error();
+    }
+
+    final installation = CliInstallation.resolve();
+    final installCli = !File(installation.managedExecutable).existsSync();
+
+    EnvSetup resolveEnv() => EnvSetup.resolve(
+      home: home,
+      serverpodDirectory: serverpodDirectory,
+      shell: Platform.environment['SHELL'],
+    );
+
+    if (flutterToInstall == null && !installCli && resolveEnv().isUpToDate) {
+      printDoctorReport(results);
+      if (!results.every((r) => r.isReady)) throw ExitException.error();
+      return;
+    }
+
+    log.info(
+      [
+        'Setup will:',
+        if (flutterToInstall != null)
+          '  install Flutter $pinnedFlutterVersion to $managedFlutterRoot',
+        if (installCli)
+          '  install the Serverpod CLI with `dart install serverpod_cli`',
+        '  write ${p.join(serverpodDirectory, 'env.sh')} with the PATH '
+            'entries they need and source it from your shell startup files',
+      ].join('\n'),
+      newParagraph: true,
+    );
+    if (!yes && !await confirmChanges()) {
+      log.info('Nothing changed.');
+      return;
+    }
+
+    final flutterRoot = flutterToInstall == null
+        ? flutter.path!
+        : await _installFlutter(flutterToInstall, serverpodDirectory);
+    await _ensureFlutterCache(flutterRoot);
+    if (installCli) await _installCli(flutterRoot);
+
+    final env = resolveEnv();
+    if (!env.isUpToDate) {
+      env.apply();
+      log.info(
+        'Open a new terminal for the PATH change to take effect. Scripts that '
+        'run serverpod should run `${env.sourceLine}` first.',
+        newParagraph: true,
+      );
+    }
+
+    final after = await runDoctorChecks(environment: env.environment);
+    printDoctorReport(after);
+    if (!after.every((r) => r.isReady)) throw ExitException.error();
+  }
+
+  /// Downloads and unpacks [archive] under [serverpodDirectory], returning
+  /// the SDK root.
+  Future<String> _installFlutter(
+    FlutterArchive archive,
+    String serverpodDirectory,
+  ) async {
+    final downloads = Directory.systemTemp.createTempSync('serverpod_flutter');
+    try {
+      final file = File(p.join(downloads.path, p.basename(archive.url.path)));
+      await _step(
+        'Downloading Flutter $pinnedFlutterVersion',
+        () => downloadFlutterArchive(archive, file),
+      );
+      return await _step(
+        'Unpacking Flutter to ${managedFlutterRootIn(serverpodDirectory)}',
+        () => extractFlutterArchive(file, serverpodDirectory),
+      );
+    } finally {
+      downloads.deleteSync(recursive: true);
+    }
+  }
+
+  /// Runs `flutter --version` once when the SDK at [flutterRoot] has not
+  /// fetched its Dart SDK yet, which `dart install` below needs.
+  Future<void> _ensureFlutterCache(String flutterRoot) async {
+    if (isDartSdk(embeddedDartSdkIn(flutterRoot))) return;
+
+    final ok = await log.progress(
+      'Setting up Flutter (this downloads its Dart SDK once)',
+      () async {
+        final result = await Process.run(flutterExecutableIn(flutterRoot), [
+          '--version',
+        ]);
+        return result.exitCode == 0;
+      },
+    );
+    if (!ok) {
+      log.error(
+        '`flutter --version` failed. Run it yourself to see why, then run '
+        '`serverpod setup` again.',
+      );
+      throw ExitException.error();
+    }
+  }
+
+  Future<void> _installCli(String flutterRoot) async {
+    final result = await runDartInstall(
+      'serverpod_cli',
+      message: 'Installing the Serverpod CLI',
+      dartExecutable: dartExecutableIn(embeddedDartSdkIn(flutterRoot)),
+    );
+    if (result.success) return;
+
+    final details = result.errorOutput;
+    log.error(
+      'Failed to install the Serverpod CLI.'
+      '${details.isEmpty ? '' : '\n$details'}',
+    );
+    throw ExitException.error();
+  }
+
+  /// Runs [action] behind a spinner labeled [message], exiting with the
+  /// failure's message when it throws.
+  Future<T> _step<T>(String message, Future<T> Function() action) async {
+    late T value;
+    String? failure;
+    final ok = await log.progress(message, () async {
+      try {
+        value = await action();
+        return true;
+      } on FlutterInstallException catch (e) {
+        failure = e.message;
+        return false;
+      }
+    });
+    if (!ok) {
+      log.error(failure!);
+      throw ExitException.error();
+    }
+    return value;
+  }
+}

@@ -224,6 +224,54 @@ void main() {
     },
   );
 
+  group('Given an env setup with one entry for a zsh user, when applying,', () {
+    late EnvSetup setup;
+
+    setUp(() {
+      final home = _createTempDirectory().path;
+      setup = EnvSetup(
+        home: home,
+        entries: ['/a/bin'],
+        envFile: File(p.join(home, '.serverpod', 'env.sh')),
+        startupFiles: startupFilesFor(shell: '/bin/zsh', home: home),
+      );
+      setup.apply();
+    });
+
+    test('then the env file exports the entry', () {
+      expect(
+        setup.envFile.readAsStringSync(),
+        contains('export PATH="/a/bin":"\${PATH}"'),
+      );
+    });
+
+    test('then every startup file sources the env file', () {
+      for (final file in setup.startupFiles) {
+        expect(file.readAsStringSync(), contains(setup.sourceLine));
+      }
+    });
+
+    test('then it is up to date, so a rerun changes nothing', () {
+      expect(setup.isUpToDate, isTrue);
+    });
+  });
+
+  test(
+    'Given an env setup whose files are not written yet, '
+    'when checking whether it is up to date, then it is not',
+    () {
+      final home = _createTempDirectory().path;
+      final setup = EnvSetup(
+        home: home,
+        entries: ['/a/bin'],
+        envFile: File(p.join(home, '.serverpod', 'env.sh')),
+        startupFiles: startupFilesFor(shell: '/bin/zsh', home: home),
+      );
+
+      expect(setup.isUpToDate, isFalse);
+    },
+  );
+
   group('Given a startup file that does not source the env file,', () {
     late String home;
     late File startupFile;

@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:cli_tools/cli_tools.dart';
 import 'package:config/config.dart';
-import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
-import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
 import 'package:serverpod_cli/src/doctor/dart_sdk_check.dart';
 import 'package:serverpod_cli/src/doctor/doctor_check.dart';
 import 'package:serverpod_cli/src/doctor/doctor_fix.dart';
@@ -106,7 +104,7 @@ class DoctorCommand extends ServerpodCommand<DoctorOption> {
         }),
       );
     } else {
-      _printReport(results);
+      printDoctorReport(results);
     }
 
     if (!results.every((r) => r.isReady)) throw ExitException.error();
@@ -130,91 +128,38 @@ class DoctorCommand extends ServerpodCommand<DoctorOption> {
       throw ExitException.error();
     }
 
-    final home = LocalStorageManager.homeDirectory.path;
-    final serverpodDirectory = resourceManager.localStorageDirectory.path;
-    final installation = CliInstallation.resolve();
-    final entries = pathEntriesToAdd(
-      installation: installation,
-      managedExecutableExists: File(
-        installation.managedExecutable,
-      ).existsSync(),
-      serverpodDirectory: serverpodDirectory,
+    final env = EnvSetup.resolve(
+      home: LocalStorageManager.homeDirectory.path,
+      serverpodDirectory: resourceManager.localStorageDirectory.path,
+      shell: Platform.environment['SHELL'],
     );
-    if (entries.isEmpty) {
+    if (env.entries.isEmpty) {
       if (!quiet) log.info('Nothing for --fix to change.');
       return results;
     }
 
-    final envFile = File(p.join(serverpodDirectory, 'env.sh'));
-    final startupFiles = startupFilesFor(
-      shell: Platform.environment['SHELL'],
-      home: home,
-    );
-    final sourceLine = sourceLineFor(envFile, home: home);
-
     // A rerun with nothing new leaves every file alone.
-    final upToDate =
-        envFile.existsSync() &&
-        envFile.readAsStringSync() == envFileContent(entries) &&
-        startupFiles.every((f) => startupFileSources(f, envFile, home: home));
-    if (upToDate) {
+    if (env.isUpToDate) {
       if (!quiet) log.info('Nothing for --fix to change.');
-      return _runChecks(environment: _environmentWith(entries));
+      return _runChecks(environment: env.environment);
     }
 
-    if (!quiet) {
-      log.info(
-        [
-          'Doctor will write ${envFile.path} to put these first on PATH:',
-          for (final entry in entries) '  $entry',
-          if (startupFiles.isNotEmpty)
-            'and add `$sourceLine` to '
-                '${startupFiles.map((f) => f.path).join(' and ')}.'
-          else
-            'Your shell is not zsh or bash, so add `$sourceLine` to its '
-                'startup file yourself.',
-        ].join('\n'),
-        newParagraph: true,
-      );
-    }
+    if (!quiet) log.info(env.describe().join('\n'), newParagraph: true);
 
-    if (!yes && !await _confirm()) {
+    if (!yes && !await confirmChanges()) {
       log.info('Nothing changed.');
       return results;
     }
 
-    writeEnvFile(envFile, entries);
-    for (final startupFile in startupFiles) {
-      ensureSourced(startupFile, envFile, home: home);
-    }
+    env.apply();
     if (!quiet) {
       log.info(
         'Open a new terminal for the PATH change to take effect. Scripts that '
-        'run serverpod should run `$sourceLine` first.',
+        'run serverpod should run `${env.sourceLine}` first.',
       );
     }
 
-    return _runChecks(environment: _environmentWith(entries));
-  }
-
-  /// The process environment with the PATH a new shell has after sourcing
-  /// the env file for [entries].
-  Map<String, String> _environmentWith(List<String> entries) => {
-    ...Platform.environment,
-    'PATH': pathWith(entries, Platform.environment['PATH'] ?? ''),
-  };
-
-  Future<bool> _confirm() async {
-    if (!stdin.hasTerminal) {
-      log.error('No terminal to ask on. Re-run with --yes to approve.');
-      throw ExitException.error();
-    }
-    // The logger writes from another isolate; let it finish before the
-    // prompt goes straight to stdout.
-    await log.flush();
-    stdout.write('Apply these changes? [y/N] ');
-    final answer = stdin.readLineSync()?.trim().toLowerCase();
-    return answer == 'y' || answer == 'yes';
+    return _runChecks(environment: env.environment);
   }
 }
 
@@ -241,7 +186,8 @@ Future<List<DoctorCheckResult>> runDoctorChecks({
   ];
 }
 
-void _printReport(List<DoctorCheckResult> results) {
+/// Prints one line per check with its marker, then a summary line.
+void printDoctorReport(List<DoctorCheckResult> results) {
   for (final result in results) {
     final lines = [
       '[${result.status.marker}] ${result.title}: ${result.message}',

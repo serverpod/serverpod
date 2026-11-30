@@ -1,11 +1,103 @@
 import 'dart:io';
 
+import 'package:cli_tools/cli_tools.dart';
 import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/commands/upgrade/cli_installation.dart';
 import 'package:serverpod_cli/src/util/sdk_resolver.dart';
+import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
 /// The comment `doctor --fix` leaves above its line in a shell startup file.
 const envFileMarker = '# Added by `serverpod doctor --fix`.';
+
+/// The env file and startup lines that put Serverpod's tools on PATH, as
+/// `setup` and `doctor --fix` write them.
+class EnvSetup {
+  final String home;
+
+  /// The directories to put first on PATH, in order.
+  final List<String> entries;
+  final File envFile;
+  final List<File> startupFiles;
+
+  EnvSetup({
+    required this.home,
+    required this.entries,
+    required this.envFile,
+    required this.startupFiles,
+  });
+
+  /// What the machine needs, decided from what is installed under
+  /// [serverpodDirectory] and where `dart install` keeps the CLI.
+  factory EnvSetup.resolve({
+    required String home,
+    required String serverpodDirectory,
+    required String? shell,
+  }) {
+    final installation = CliInstallation.resolve();
+    return EnvSetup(
+      home: home,
+      entries: pathEntriesToAdd(
+        installation: installation,
+        managedExecutableExists: File(
+          installation.managedExecutable,
+        ).existsSync(),
+        serverpodDirectory: serverpodDirectory,
+      ),
+      envFile: File(p.join(serverpodDirectory, 'env.sh')),
+      startupFiles: startupFilesFor(shell: shell, home: home),
+    );
+  }
+
+  String get sourceLine => sourceLineFor(envFile, home: home);
+
+  /// Whether the files already hold what [apply] would write, so a rerun
+  /// leaves them alone.
+  bool get isUpToDate =>
+      envFile.existsSync() &&
+      envFile.readAsStringSync() == envFileContent(entries) &&
+      startupFiles.every((f) => startupFileSources(f, envFile, home: home));
+
+  /// What [apply] changes, one line each, for the user to approve.
+  List<String> describe() => [
+    'Write ${envFile.path} to put these first on PATH:',
+    for (final entry in entries) '  $entry',
+    if (startupFiles.isNotEmpty)
+      'and add `$sourceLine` to '
+          '${startupFiles.map((f) => f.path).join(' and ')}.'
+    else
+      'Your shell is not zsh or bash, so add `$sourceLine` to its startup '
+          'file yourself.',
+  ];
+
+  void apply() {
+    writeEnvFile(envFile, entries);
+    for (final startupFile in startupFiles) {
+      ensureSourced(startupFile, envFile, home: home);
+    }
+  }
+
+  /// The process environment with the PATH a shell has after sourcing the
+  /// env file, for checks that should see what a new terminal will.
+  Map<String, String> get environment => {
+    ...Platform.environment,
+    'PATH': pathWith(entries, Platform.environment['PATH'] ?? ''),
+  };
+}
+
+/// Asks on the terminal whether to go ahead. Exits when there is none, since
+/// `--yes` is how scripts approve.
+Future<bool> confirmChanges() async {
+  if (!stdin.hasTerminal) {
+    log.error('No terminal to ask on. Re-run with --yes to approve.');
+    throw ExitException.error();
+  }
+  // The logger writes from another isolate; let it finish before the
+  // prompt goes straight to stdout.
+  await log.flush();
+  stdout.write('Apply these changes? [y/N] ');
+  final answer = stdin.readLineSync()?.trim().toLowerCase();
+  return answer == 'y' || answer == 'yes';
+}
 
 /// Where the installer puts the Flutter SDK it manages, under
 /// [serverpodDirectory].
