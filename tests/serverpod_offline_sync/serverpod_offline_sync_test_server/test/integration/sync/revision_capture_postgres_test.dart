@@ -184,9 +184,25 @@ ANALYZE "crdt_data_tombstone";
             'when production capture requests only a new range from one space,',
             () {
               late OfflineSyncCapture capture;
-              late Map<String, String> plans;
+              late Map<String, _Scans> candidateScans;
 
               setUpAll(() async {
+                late Map<String, _Scans> beforeCandidates;
+                captureDatabase.afterMetadataRead = (model, transaction) async {
+                  if (model == CrdtDataField) return;
+                  final counters = await _scanCounters(raw, transaction, [
+                    'crdt_data_rows',
+                    'crdt_data_rows_space_revision_idx',
+                    'crdt_data_fields',
+                    'crdt_data_fields_space_revision_idx',
+                    'crdt_data_tombstone',
+                    'crdt_data_tombstone_space_revision_idx',
+                  ]);
+                  if (model == OfflineSyncSpace) beforeCandidates = counters;
+                  if (model == CrdtDataRow) {
+                    candidateScans = _scansSince(beforeCandidates, counters);
+                  }
+                };
                 capture =
                     await OfflineSyncEngine(
                       syncTables: [Person.t],
@@ -196,42 +212,88 @@ ANALYZE "crdt_data_tombstone";
                       checkpointsBySpaceUuid: {requested: 1},
                       peerId: 123,
                     );
-                plans = {};
-                for (final entry in captureDatabase.predicates.entries) {
-                  final result = await raw.db.unsafeQuery(
-                    'EXPLAIN SELECT * FROM "${entry.key}" WHERE ${entry.value}',
-                  );
-                  plans[entry.key] = result.map((row) => row.single).join('\n');
-                }
+                captureDatabase.afterMetadataRead = null;
+              });
+
+              test('then it captures no changes.', () {
+                expect(capture.changes, isEmpty);
               });
 
               test(
-                'then each captured predicate uses its tenant-leading revision index.',
+                'then candidate discovery reads only the new range of all three space revision indexes.',
                 () {
-                  expect(capture.changes, isEmpty);
-                  expect(plans, hasLength(3));
-                  for (final entry in plans.entries) {
-                    expect(
-                      entry.value,
-                      contains('${entry.key}_space_revision_idx'),
-                      reason: entry.value,
-                    );
-                    expect(entry.value, contains('Index Cond:'), reason: entry.value);
-                    expect(
-                      entry.value,
-                      contains('"spaceId" = 31'),
-                      reason: entry.value,
-                    );
-                    expect(
-                      entry.value,
-                      contains('"syncRevision" > 1'),
-                      reason: entry.value,
-                    );
-                  }
+                  expect(candidateScans, {
+                    'crdt_data_rows': (scans: 0, read: 0),
+                    'crdt_data_rows_space_revision_idx': (scans: 1, read: 0),
+                    'crdt_data_fields': (scans: 0, read: 0),
+                    'crdt_data_fields_space_revision_idx': (scans: 1, read: 0),
+                    'crdt_data_tombstone': (scans: 0, read: 0),
+                    'crdt_data_tombstone_space_revision_idx': (scans: 1, read: 0),
+                  });
                 },
               );
             },
           );
+
+          group('and a later deletion of one row in the requested space,', () {
+            setUpAll(() async {
+              await raw.db.unsafeSimpleExecute('''
+UPDATE "offline_sync_spaces" SET "syncRevision" = 2 WHERE "id" = 31;
+UPDATE "crdt_data_tombstone" SET "syncRevision" = 2 WHERE "rowId" = 1000;
+''');
+            });
+
+            group('when production capture requests the new range,', () {
+              late OfflineSyncCapture capture;
+              late Map<String, _Scans> fieldScans;
+
+              setUpAll(() async {
+                late Map<String, _Scans> beforeFields;
+                captureDatabase.afterMetadataRead = (model, transaction) async {
+                  if (model == OfflineSyncSpace) return;
+                  final counters = await _scanCounters(raw, transaction, [
+                    'crdt_data_fields',
+                    'crdt_data_fields_row_column_idx',
+                  ]);
+                  if (model == CrdtDataRow) beforeFields = counters;
+                  if (model == CrdtDataField) {
+                    fieldScans = _scansSince(beforeFields, counters);
+                  }
+                };
+                capture =
+                    await OfflineSyncEngine(
+                      syncTables: [Person.t],
+                      serializationManager: raw.db.serializationManager,
+                    ).captureChanges(
+                      collector,
+                      checkpointsBySpaceUuid: {requested: 1},
+                      peerId: 123,
+                    );
+                captureDatabase.afterMetadataRead = null;
+              });
+
+              test('then it emits only that deletion.', () {
+                expect(
+                  capture.changes.single,
+                  isA<CrdtMergeDelete>().having(
+                    (delete) => delete.uuidSpaceId,
+                    'uuidSpaceId',
+                    requested,
+                  ),
+                );
+              });
+
+              test(
+                "then field discovery reads only the candidate row's one field by row index.",
+                () {
+                  expect(fieldScans, {
+                    'crdt_data_fields': (scans: 0, read: 0),
+                    'crdt_data_fields_row_column_idx': (scans: 1, read: 1),
+                  });
+                },
+              );
+            });
+          });
         },
       );
 
@@ -289,3 +351,40 @@ ANALYZE "crdt_data_tombstone";
     },
   );
 }
+
+/// Sequential scans and rows read for a table; scans and entries read for an index.
+typedef _Scans = ({int scans, int read});
+
+/// PostgreSQL's scan counters for [relations] on [transaction]'s connection.
+/// They still hold that connection's earlier activity not yet reported, and
+/// nothing is reported while a transaction is open, so only the difference
+/// between two readings in one transaction tells what ran between them.
+Future<Map<String, _Scans>> _scanCounters(
+  Session session,
+  Transaction? transaction,
+  List<String> relations,
+) async {
+  final names = relations.map((relation) => "'$relation'").join(', ');
+  final result = await session.db.unsafeQuery(
+    'SELECT relation, pg_stat_get_xact_numscans(relation::regclass), '
+    'pg_stat_get_xact_tuples_returned(relation::regclass) '
+    'FROM unnest(ARRAY[$names]) AS relation',
+    transaction: transaction,
+  );
+  return {
+    for (final row in result)
+      row[0] as String: (scans: row[1] as int, read: row[2] as int),
+  };
+}
+
+/// What ran between the [before] and [after] readings of [_scanCounters].
+Map<String, _Scans> _scansSince(
+  Map<String, _Scans> before,
+  Map<String, _Scans> after,
+) => {
+  for (final MapEntry(key: relation, value: counters) in after.entries)
+    relation: (
+      scans: counters.scans - before[relation]!.scans,
+      read: counters.read - before[relation]!.read,
+    ),
+};

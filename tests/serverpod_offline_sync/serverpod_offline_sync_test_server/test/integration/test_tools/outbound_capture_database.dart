@@ -9,7 +9,11 @@ class OutboundCaptureDatabase extends OfflineSyncDatabase {
   Future<void> Function()? afterInsertMetadata;
   Future<void> Function()? afterSpaceBounds;
 
-  final predicates = <String, String>{};
+  /// Runs after the bounds, row metadata and field metadata reads, in the
+  /// capture's transaction, so a test can observe what the real reads did on
+  /// their connection.
+  Future<void> Function(Type model, database.Transaction? transaction)?
+  afterMetadataRead;
 
   @override
   Future<List<T>> find<T extends database.TableRow>({
@@ -37,13 +41,9 @@ class OutboundCaptureDatabase extends OfflineSyncDatabase {
       lockBehavior: lockBehavior,
     );
 
-    final tableName = switch (T) {
-      const (CrdtDataRow) => 'crdt_data_rows',
-      const (CrdtDataField) => 'crdt_data_fields',
-      const (CrdtDataDeleted) => 'crdt_data_tombstone',
-      _ => null,
-    };
-    if (tableName != null && where != null) predicates[tableName] = where.toString();
+    if (T == OfflineSyncSpace || T == CrdtDataRow || T == CrdtDataField) {
+      await afterMetadataRead?.call(T, transaction);
+    }
 
     if (T == OfflineSyncSpace) {
       final afterBounds = afterSpaceBounds;

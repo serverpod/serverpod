@@ -37,6 +37,8 @@ typedef DomainRowOwner = ({bool exists, int? spaceId});
 /// A cache of domain row owners by table name and row id.
 typedef DomainRowOwnerCache = Map<(String, UuidValue), DomainRowOwner>;
 
+typedef _OutboundPayloads = Map<(String, int, UuidValue), Map<String, dynamic>>;
+
 /// The shared CRDT synchronization logic used by both client and server nodes.
 class OfflineSyncEngine {
   /// Creates a new [OfflineSyncEngine] instance.
@@ -247,27 +249,11 @@ class OfflineSyncEngine {
   Stream<CrdtMergeInsert> _streamInserts(
     DatabaseSession session,
     Map<int, UuidValue> spaceUuidById,
+    List<CrdtDataRow> rows,
+    _OutboundPayloads domainRows,
     DomainRowOwnerCache ownerCache,
-    Transaction transaction, {
-    required Expression Function(CrdtDataRowTable) filter,
-  }) async* {
-    final rows = await CrdtDataRow.db.find(
-      session,
-      transaction: transaction,
-      where: filter,
-      include: CrdtDataRow.include(
-        tbl: CrdtSchemaTable.include(),
-        node: CrdtNode.include(),
-      ),
-    );
-
-    final attemptedValueFieldsByRowId = await _loadAttemptedValueFields(
-      session,
-      rows,
-      transaction,
-    );
-    final domainRows = await _loadOutboundRows(session, rows, transaction);
-
+    Transaction transaction,
+  ) async* {
     for (final row in rows) {
       final tableName = row.tbl!.name;
       if (!_syncTablesByName.containsKey(tableName)) continue;
@@ -329,7 +315,7 @@ class OfflineSyncEngine {
           table,
           dartName,
           values!,
-          attemptedValueFieldsByRowId[row.id!],
+          row.fields,
         ),
       );
     }
@@ -338,45 +324,29 @@ class OfflineSyncEngine {
   Stream<CrdtMergeUpdate> _streamUpdates(
     DatabaseSession session,
     Map<int, UuidValue> spaceUuidById,
+    List<CrdtDataField> fields,
+    _OutboundPayloads domainRows,
     DomainRowOwnerCache ownerCache,
-    Transaction transaction, {
-    required Expression Function(CrdtDataFieldTable) filter,
-  }) async* {
-    final fields = await CrdtDataField.db.find(
-      session,
-      transaction: transaction,
-      where: filter,
-      include: CrdtDataField.include(
-        row: CrdtDataRow.include(tbl: CrdtSchemaTable.include()),
-        column: CrdtSchemaColumn.include(),
-        node: CrdtNode.include(),
-        attemptedValue: CrdtDataAttemptedValue.include(),
-      ),
-    );
-
+    Transaction transaction,
+  ) async* {
     for (final field in fields) {
       final tableName = field.row!.tbl!.name;
       if (!_syncTablesByName.containsKey(tableName)) continue;
-      if (field.hlcDatetime == field.row!.hlcDatetime &&
-          field.hlcCounter == field.row!.hlcCounter &&
-          field.nodeId == field.row!.nodeId) {
-        continue;
-      }
-
       final spaceId = field.row!.spaceId;
       final spaceUuid = spaceUuidById[spaceId]!;
       final columnName = field.column!.name;
-      final columnValue = await _fetchOwnedColumnValue(
-        session,
-        tableName,
-        field.row!.uuidRowId,
-        columnName,
-        field.attemptedValue,
-        spaceId,
-        ownerCache,
-        transaction,
-      );
-      if (!columnValue.exists) {
+      final values = domainRows[(tableName, spaceId, field.row!.uuidRowId)];
+      final owner = values == null
+          ? await _readDomainRowOwner(
+              session,
+              tableName,
+              field.row!.uuidRowId,
+              ownerCache,
+              transaction,
+            )
+          : (exists: true, spaceId: spaceId);
+      ownerCache[(tableName, field.row!.uuidRowId)] = owner;
+      if (!owner.exists) {
         _throwPendingIntegrityViolation(
           crdtDataRowId: field.row!.id,
           type: OfflineSyncViolationType.missingDomainRow,
@@ -389,17 +359,32 @@ class OfflineSyncEngine {
           hlc: field.hlc,
         );
       }
-      if (columnValue.ownerSpaceId != spaceId) {
+      if (owner.spaceId != spaceId) {
         _throwPendingIntegrityViolation(
           crdtDataRowId: field.row!.id,
           type: OfflineSyncViolationType.ownershipCollision,
           operation: OfflineSyncViolationOperation.outboundUpdate,
           tableName: tableName,
           rowId: field.row!.uuidRowId,
-          ownerSpaceId: columnValue.ownerSpaceId,
+          ownerSpaceId: owner.spaceId,
           incomingSpaceUuid: spaceUuid,
           uuidNodeId: field.node!.uuidNodeId,
           hlc: field.hlc,
+        );
+      }
+
+      final attempted = field.attemptedValue;
+      final dynamic value;
+      if (attempted != null) {
+        value = attempted.value;
+      } else {
+        final column = _syncTablesByName[tableName]!.columns.singleWhere(
+          (c) => c.columnName == columnName,
+        );
+        value = _decodeColumnValue(
+          tableName,
+          columnName,
+          _decodeStructuredValue(session, column, values![columnName]),
         );
       }
 
@@ -411,7 +396,7 @@ class OfflineSyncEngine {
         uuidRowId: field.row!.uuidRowId,
         uuidNodeId: field.node!.uuidNodeId,
         columnName: columnName,
-        value: columnValue.value,
+        value: value,
       );
     }
   }
@@ -419,20 +404,10 @@ class OfflineSyncEngine {
   Stream<CrdtMergeDelete> _streamDeletes(
     DatabaseSession session,
     Map<int, UuidValue> spaceUuidById,
+    List<CrdtDataDeleted> tombstones,
     DomainRowOwnerCache ownerCache,
-    Transaction transaction, {
-    required Expression Function(CrdtDataDeletedTable) filter,
-  }) async* {
-    final tombstones = await CrdtDataDeleted.db.find(
-      session,
-      transaction: transaction,
-      where: filter,
-      include: CrdtDataDeleted.include(
-        row: CrdtDataRow.include(tbl: CrdtSchemaTable.include()),
-        node: CrdtNode.include(),
-      ),
-    );
-
+    Transaction transaction,
+  ) async* {
     for (final tombstone in tombstones) {
       if (!tombstone.reason.isSynced) continue;
 
@@ -475,30 +450,59 @@ class OfflineSyncEngine {
     }
   }
 
-  /// Loads outbound payloads in bounded batches within the metadata snapshot.
-  /// Grouping by table and owning space preserves the original ownership filter.
-  Future<Map<(String, int, UuidValue), Map<String, dynamic>>> _loadOutboundRows(
+  /// Loads insert and update payloads in bounded batches in the same snapshot.
+  /// An inserted row reads all its columns, an updated one only the columns its
+  /// pending facts changed. Even an attempted-value override loads the id to
+  /// verify domain ownership. Rows of a table and space share batches only when
+  /// they need the same columns, so one wide row never widens the others' reads.
+  Future<_OutboundPayloads> _loadOutboundRows(
     DatabaseSession session,
     List<CrdtDataRow> rows,
+    List<CrdtDataField> fields,
     Transaction transaction,
   ) async {
-    final groups = <(String, int), Set<UuidValue>>{};
+    final columnsByRow = <(String, int, UuidValue), Set<String>>{};
     for (final row in rows) {
       final tableName = row.tbl!.name;
-      if (!_syncTablesByName.containsKey(tableName) ||
-          !_classNamesByTableName.containsKey(tableName)) {
-        continue;
-      }
-      groups.putIfAbsent((tableName, row.spaceId), () => {}).add(row.uuidRowId);
+      final table = _syncTablesByName[tableName];
+      if (table == null || !_classNamesByTableName.containsKey(tableName)) continue;
+      columnsByRow[(tableName, row.spaceId, row.uuidRowId)] = {
+        'id',
+        for (final column in table.columns) column.columnName,
+      };
+    }
+    for (final field in fields) {
+      final row = field.row!;
+      final tableName = row.tbl!.name;
+      if (!_syncTablesByName.containsKey(tableName)) continue;
+      final columns = columnsByRow.putIfAbsent(
+        (tableName, row.spaceId, row.uuidRowId),
+        () => {'id'},
+      );
+      if (field.attemptedValue == null) columns.add(field.column!.name);
     }
 
-    final payloads = <(String, int, UuidValue), Map<String, dynamic>>{};
-    for (final MapEntry(key: (tableName, spaceId), value: ids) in groups.entries) {
+    final groups =
+        <(String, int, String), ({Set<UuidValue> ids, Set<String> columns})>{};
+    for (final MapEntry(key: (tableName, spaceId, id), value: columns)
+        in columnsByRow.entries) {
+      // Column positions name the set, so rows needing equal sets share a group.
+      final selected = [
+        for (final (index, column) in _syncTablesByName[tableName]!.columns.indexed)
+          if (columns.contains(column.columnName)) index,
+      ].join(',');
+      final group = (tableName, spaceId, selected);
+      groups.putIfAbsent(group, () => (ids: {}, columns: columns)).ids.add(id);
+    }
+
+    final payloads = _OutboundPayloads();
+    for (final MapEntry(key: (tableName, spaceId, _), value: group) in groups.entries) {
       for (final values in await _selectOwnedRows(
         session,
         _syncTablesByName[tableName]!,
         spaceId,
-        ids,
+        group.ids,
+        group.columns,
         transaction,
       )) {
         final id = _serializationManager.deserialize<UuidValue>(values['id']);
@@ -513,8 +517,8 @@ class OfflineSyncEngine {
   /// Each extra query costs a round trip; much longer lists plan slower.
   static const _payloadBatchSize = 1000;
 
-  /// Reads the rows in [ids] that [spaceId] still owns, [_payloadBatchSize] ids
-  /// per query, in [transaction]'s snapshot.
+  /// Reads [columnNames] of the rows in [ids] that [spaceId] still owns,
+  /// [_payloadBatchSize] ids per query, in [transaction]'s snapshot.
   ///
   /// The domain table and projected columns are only known at runtime, so a
   /// generated repository cannot express this query. One targeted SQL
@@ -524,9 +528,11 @@ class OfflineSyncEngine {
     Table table,
     int spaceId,
     Set<UuidValue> ids,
+    Set<String> columnNames,
     Transaction transaction,
   ) async {
     final projection = table.columns
+        .where((column) => columnNames.contains(column.columnName))
         .map(
           (column) =>
               '${_outboundColumnExpression(session, column)} '
@@ -587,76 +593,6 @@ class OfflineSyncEngine {
       ...columnMap,
       '__className__': dartName,
     });
-  }
-
-  /// Resolves a column value for outbound update sync.
-  ///
-  /// When [attempted] is present, returns its authored value instead of the
-  /// materialized domain column value. Columns without an attempted row are
-  /// read directly from the domain table. Both the table and column are
-  /// runtime schema values, so this cannot use a statically typed repository.
-  Future<({bool exists, int? ownerSpaceId, dynamic value})> _fetchOwnedColumnValue(
-    DatabaseSession session,
-    String tableName,
-    UuidValue rowId,
-    String columnName,
-    CrdtDataAttemptedValue? attempted,
-    int spaceId,
-    DomainRowOwnerCache ownerCache,
-    Transaction transaction,
-  ) async {
-    if (attempted != null) {
-      final owner = await _readDomainRowOwner(
-        session,
-        tableName,
-        rowId,
-        ownerCache,
-        transaction,
-      );
-      if (!owner.exists || owner.spaceId != spaceId) {
-        return (exists: owner.exists, ownerSpaceId: owner.spaceId, value: null);
-      }
-      return (
-        exists: true,
-        ownerSpaceId: spaceId,
-        value: attempted.value,
-      );
-    }
-
-    final encodedRowId = rowId.sqlLiteral();
-    final encodedSpaceId = spaceId.sqlLiteral();
-    final escapedTableName = tableName.escapeIdentifier();
-    final column = _syncTablesByName[tableName]!.columns.singleWhere(
-      (c) => c.columnName == columnName,
-    );
-    final result = await session.db.unsafeQuery(
-      'SELECT ${_outboundColumnExpression(session, column)} '
-      'FROM "$escapedTableName" '
-      'WHERE "id" = $encodedRowId AND "spaceId" = $encodedSpaceId '
-      'LIMIT 1',
-      transaction: transaction,
-    );
-    if (result.isNotEmpty) {
-      ownerCache[(tableName, rowId)] = (exists: true, spaceId: spaceId);
-      return (
-        exists: true,
-        ownerSpaceId: spaceId,
-        value: _decodeColumnValue(
-          tableName,
-          columnName,
-          _decodeStructuredValue(session, column, result.first[0]),
-        ),
-      );
-    }
-
-    final owner = await _readDomainRowOwner(
-      session,
-      tableName,
-      rowId,
-      ownerCache,
-      transaction,
-    );
-    return (exists: owner.exists, ownerSpaceId: owner.spaceId, value: null);
   }
 
   Future<DomainRowOwner> _readDomainRowOwner(
@@ -747,37 +683,6 @@ class OfflineSyncEngine {
 
     final space = await OfflineSyncSpace.db.findById(session, spaceId);
     return space?.uuidSpaceId;
-  }
-
-  /// Loads attempted-value metadata for outbound insert sync.
-  ///
-  /// Returns fields that currently have a [CrdtDataAttemptedValue] row, keyed
-  /// by CRDT row id. These are the columns whose domain-table value differs
-  /// from the durable authored fact.
-  Future<Map<int, List<CrdtDataField>>> _loadAttemptedValueFields(
-    DatabaseSession session,
-    List<CrdtDataRow> rows,
-    Transaction transaction,
-  ) async {
-    final rowIds = {for (final row in rows) ?row.id};
-    if (rowIds.isEmpty) return {};
-
-    final fields = await CrdtDataField.db.find(
-      session,
-      transaction: transaction,
-      where: (t) => t.rowId.inSet(rowIds) & t.attemptedValue.id.notEquals(null),
-      include: CrdtDataField.include(
-        column: CrdtSchemaColumn.include(),
-        attemptedValue: CrdtDataAttemptedValue.include(),
-      ),
-    );
-
-    final fieldsByRowId = <int, List<CrdtDataField>>{};
-    for (final field in fields) {
-      fieldsByRowId.putIfAbsent(field.rowId, () => []).add(field);
-    }
-
-    return fieldsByRowId;
   }
 
   String _outboundColumnExpression(DatabaseSession session, Column column) {
