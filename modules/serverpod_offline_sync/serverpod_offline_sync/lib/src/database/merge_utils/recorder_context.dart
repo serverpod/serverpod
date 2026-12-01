@@ -1140,6 +1140,83 @@ WHERE "id" IN (${rowIds.sqlLiteralList()})
     );
   }
 
+  /// Materializes distinct authored values after merge ownership and conflict
+  /// checks. Only unconstrained edits may use this path; projection writes
+  /// retain their ordering and unique-value parking through [updateDomainRows].
+  Future<void> updateUnconstrainedDomainRows(
+    Map<MergeRowKey, Map<String, Object?>> updatesByRow,
+    Transaction transaction,
+  ) async {
+    final groups =
+        <
+          (String table, String columns),
+          ({List<String> columns, Map<UuidValue, Map<String, Object?>> rows})
+        >{};
+
+    for (final MapEntry(key: row, value: updates) in updatesByRow.entries) {
+      if (updates.isEmpty) continue;
+
+      final columns = updates.keys.toList()..sort();
+      // SQL identifiers cannot contain NUL, so this distinguishes column sets
+      // without grouping on the authored values themselves.
+      final group = groups.putIfAbsent(
+        (row.$1, columns.join('\x00')),
+        () => (columns: columns, rows: {}),
+      );
+      group.rows[row.$2] = updates;
+    }
+
+    for (final MapEntry(key: (tableName, _), value: group) in groups.entries) {
+      final table = '"${tableName.escapeIdentifier()}"';
+      final names = [
+        for (final column in ['id', ...group.columns]) '"${column.escapeIdentifier()}"',
+      ];
+      // A first row of NULLs read through the table's row type gives each VALUES
+      // column its column's type, even when every new value is NULL or an
+      // untyped JSON/UUID literal. Its NULL id joins no row.
+      final typed = '(${names.map((name) => '(NULL::$table).$name').join(', ')})';
+      final assignments = names.skip(1).map((name) => '$name = "v".$name').join(', ');
+
+      final rows = group.rows.entries.toList();
+      for (var offset = 0; offset < rows.length; offset += _domainUpdateBatchSize) {
+        final batch = rows.skip(offset).take(_domainUpdateBatchSize).toList();
+        if (batch.length == 1) {
+          await updateDomainRows(
+            tableName,
+            {batch.single.key},
+            batch.single.value,
+            transaction,
+          );
+          continue;
+        }
+
+        final values = [
+          typed,
+          for (final MapEntry(key: id, value: updates) in batch)
+            '(${[
+              id.sqlLiteral(),
+              for (final column in group.columns) encodeDomainColumnValue(tableName, column, updates[column]),
+            ].join(', ')})',
+        ];
+        await database.unsafeExecute(
+          '''
+UPDATE $table AS "t"
+SET $assignments
+FROM (VALUES ${values.join(',\n')}) AS "v"(${names.join(', ')})
+WHERE "t"."id" = "v"."id"
+''',
+          transaction: transaction,
+        );
+      }
+    }
+  }
+
+  /// Rows per batched domain update. The join costs about the same per row at
+  /// any size, unlike a `CASE "id"` that searches its whole list for each row,
+  /// so this only bounds the statement text and its planning, as the outbound
+  /// payload reads do. Each further statement costs a round trip.
+  static const _domainUpdateBatchSize = 1000;
+
   /// The `id` column of every row of a result whose first column is a row id.
   Set<UuidValue> _rowIds(DatabaseResult result) => {
     for (final row in result) UuidValueJsonExtension.fromJson(row.first),
