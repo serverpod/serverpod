@@ -12,6 +12,7 @@ import '../recorder.dart';
 import '../session.dart';
 import '../unique_index_utils.dart';
 import 'database_helpers.dart';
+import 'merge_progress.dart';
 import 'types.dart';
 
 /// Whether a foreign key target row is absent, visible, or hidden.
@@ -77,6 +78,13 @@ class CrdtRecorderContext {
 
   /// A plain session over [database] for metadata queries.
   late final DatabaseSession databaseSession = database.session;
+
+  /// PostgreSQL stores merge progress in one statement; elsewhere the reference
+  /// writer issues one ORM write per table with the same effect.
+  late final MergeProgressWriter _mergeProgress =
+      database.dialect == DatabaseDialect.postgres
+      ? PostgresMergeProgressWriter(databaseSession)
+      : OrmMergeProgressWriter(databaseSession);
 
   /// Manages [OfflineSyncSpace] rows and their cache.
   late final OfflineSyncSpaceManager spaceManager = OfflineSyncSpaceManager(
@@ -246,78 +254,121 @@ class CrdtRecorderContext {
   int? sourcePeerIdFor(Transaction transaction) =>
       sourcePeerForTransaction[transaction];
 
-  Future<void> recordReceivedRevision(
-    int peerId,
-    int revision,
-    Transaction transaction,
-  ) => OfflineSyncPeerCheckpoint.db.upsert(
-    databaseSession,
-    [
-      OfflineSyncPeerCheckpoint(
-        spaceId: spaceIdFor(transaction),
-        peerId: peerId,
-        revision: revision,
-      ),
-    ],
-    conflictColumns: (t) => [t.spaceId, t.peerId],
-    updateColumns: (t) => [t.revision],
-    // Merges from one peer can commit out of bound order; never move back.
-    updateWhere: (t) => t.revision < revision,
-    transaction: transaction,
-    noReturn: true,
-  );
+  /// Stores the observed author clocks, the applying user's clock, the local
+  /// revision and the sender's complete receipt in the merge's transaction.
+  Future<void> persistMergeProgress(
+    List<OfflineSyncSpaceNode> progress,
+    Transaction transaction, {
+    int? receivedRevision,
+  }) async {
+    final receipt = receivedRevision == null
+        ? null
+        : OfflineSyncPeerCheckpoint(
+            spaceId: spaceIdFor(transaction),
+            peerId:
+                sourcePeerIdFor(transaction) ??
+                (throw StateError(
+                  'A received revision requires an authenticated peer.',
+                )),
+            revision: receivedRevision,
+          );
+    await _persistUserClock(
+      _userClockFor(transaction),
+      transaction,
+      receivedProgress: progress,
+      receivedReceipt: receipt,
+    );
+  }
 
   /// Stores the clock and the high-water mark of each space it was used in,
   /// when they moved. A transaction that only read stores nothing.
   Future<void> _persistUserClock(
     _UserClock userClock,
-    Transaction transaction,
-  ) async {
+    Transaction transaction, {
+    List<OfflineSyncSpaceNode>? receivedProgress,
+    OfflineSyncPeerCheckpoint? receivedReceipt,
+  }) async {
     final lastHlc = userClock.node.lastHlc;
-    if ((userClock.usedInSpaces.isEmpty && userClock.writtenRevisions.isEmpty) ||
-        lastHlc == null) {
-      return;
+    final clockUsed =
+        lastHlc != null &&
+        (userClock.usedInSpaces.isNotEmpty || userClock.writtenRevisions.isNotEmpty);
+    if (!clockUsed && (receivedProgress?.isNotEmpty ?? false)) {
+      throw StateError('Received progress has no applying clock.');
     }
-
-    if (lastHlc != userClock.persisted) {
-      await CrdtNode.db.updateWhere(
-        databaseSession,
-        columnValues: (t) => [t.lastHlc(lastHlc)],
-        where: (t) => t.id.equals(userClock.node.id),
-        transaction: transaction,
-        noReturn: true,
-      );
-    }
-
-    for (final spaceId in {
-      ...userClock.usedInSpaces,
-      ...userClock.writtenRevisions.keys,
-    }) {
-      final highWater = userClock.spaceHighWater[spaceId];
-      final revision = userClock.writtenRevisions[spaceId];
-      if (highWater != null && lastHlc <= highWater && revision == null) continue;
-      await OfflineSyncSpace.db.updateWhere(
-        databaseSession,
-        columnValues: (t) => [
-          t.lastHlc(lastHlc.maxBetween(highWater)),
-          if (revision != null) t.syncRevision(revision),
-        ],
-        where: (t) => t.id.equals(spaceId),
-        transaction: transaction,
-        noReturn: true,
-      );
-      userClock.spaceHighWater[spaceId] = lastHlc.maxBetween(highWater);
-      if (revision != null) {
-        databaseContext.recordSpaceChange(
-          transaction,
-          userClock.spaceUuids[spaceId]!,
-          revision,
+    final writeClock = clockUsed && lastHlc != userClock.persisted;
+    final spaces = <OfflineSyncSpace>[];
+    if (clockUsed) {
+      for (final spaceId in {
+        ...userClock.usedInSpaces,
+        ...userClock.writtenRevisions.keys,
+      }) {
+        final highWater = userClock.spaceHighWater[spaceId];
+        final storedRevision = userClock.storedRevisions[spaceId]!;
+        final revision = userClock.writtenRevisions[spaceId] ?? storedRevision;
+        final spaceHlc = lastHlc.maxBetween(highWater);
+        if (spaceHlc == highWater && revision == storedRevision) continue;
+        spaces.add(
+          OfflineSyncSpace(
+            id: spaceId,
+            uuidSpaceId: userClock.spaceUuids[spaceId],
+            lastHlc: spaceHlc,
+            syncRevision: revision,
+          ),
         );
       }
     }
-    userClock
-      ..persisted = lastHlc
-      ..usedInSpaces.clear();
+
+    if (receivedProgress != null) {
+      await _mergeProgress.write(
+        MergeProgress(
+          observedClocks: receivedProgress,
+          clock: writeClock ? userClock.node : null,
+          spaces: spaces,
+          receipt: receivedReceipt,
+        ),
+        transaction,
+      );
+    } else {
+      if (writeClock) {
+        await CrdtNode.db.updateWhere(
+          databaseSession,
+          columnValues: (t) => [t.lastHlc(lastHlc)],
+          where: (t) => t.id.equals(userClock.node.id),
+          transaction: transaction,
+          noReturn: true,
+        );
+      }
+      for (final space in spaces) {
+        await OfflineSyncSpace.db.updateWhere(
+          databaseSession,
+          columnValues: (t) => [
+            if (space.lastHlc != userClock.spaceHighWater[space.id])
+              t.lastHlc(space.lastHlc),
+            if (space.syncRevision != userClock.storedRevisions[space.id])
+              t.syncRevision(space.syncRevision),
+          ],
+          where: (t) => t.id.equals(space.id),
+          transaction: transaction,
+          noReturn: true,
+        );
+      }
+    }
+
+    for (final space in spaces) {
+      if (space.syncRevision != userClock.storedRevisions[space.id]) {
+        databaseContext.recordSpaceChange(
+          transaction,
+          space.uuidSpaceId,
+          space.syncRevision,
+        );
+      }
+      userClock.spaceHighWater[space.id!] = space.lastHlc;
+      userClock.storedRevisions[space.id!] = space.syncRevision;
+    }
+    if (clockUsed) userClock.persisted = lastHlc;
+    userClock.usedInSpaces.clear();
+    // Keep writtenRevisions: subsequent writes share this transaction's revision.
+    // storedRevisions prevents a second flush when no clock or revision changed.
   }
 
   /// CRDT schema ids by table name: `tableName -> (tableId, columnsByName)`.
