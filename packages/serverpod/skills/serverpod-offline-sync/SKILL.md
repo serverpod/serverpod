@@ -1,13 +1,13 @@
 ---
 name: serverpod-offline-sync
-description: Offline-first sync tables (models with database `sync`) and the serverpod_offline_sync module — modeling data that merges cleanly (child rows instead of List/Map fields, `double` sort positions, UUIDv5 ids for data-derived rows, bare UUIDs across spaces), writing only changed columns, tombstones and restore, spaces and sharing, setup. Use when designing, changing, reading or writing synced models. To predict or debug a merge outcome, use serverpod-offline-sync-metadata.
+description: Offline-first models with database `sync` (serverpod_offline_sync module) — setup, modeling data so merges keep what users meant, and reading and writing synced rows. Use when designing, changing, reading or writing synced models, or when synced data looks wrong after a sync.
 ---
 
 # Serverpod Offline Sync
 
 Models with `database: sync` get a table on the server (PostgreSQL) and on every client (SQLite). The app reads and writes its local database with the normal ORM; the `serverpod_offline_sync` module replicates the changes. Replicas never coordinate: each accepts writes offline and merges later, so the schema decides whether a merge keeps what users meant.
 
-What a merge does (details in [serverpod-offline-sync-metadata](../serverpod-offline-sync-metadata/SKILL.md)):
+What a merge does (details in [references/merge-semantics.md](references/merge-semantics.md)):
 
 - **Each column merges on its own, last writer wins.** Concurrent writes to different columns of a row both survive. On the same column, the latest timestamp wins and the other write is lost. A value is never merged internally: a `String`, `List`, `Map` or nested object is replaced whole.
 - **Deletes are tombstones.** Rows stay in the table and are hidden. Insert, delete and re-insert advance a generation that only grows.
@@ -17,7 +17,7 @@ The modeling rule that follows: **make concurrent edits land on different rows o
 
 ## Setup
 
-Add `serverpod_offline_sync_server` to the server package and `serverpod_offline_sync_client` to the client package (versions matching the project's Serverpod version), then enable the module in the server's `config/generator.yaml`:
+Add the `serverpod_offline_sync` module as in [serverpod-modules](../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. Its versions are its own, so pick one that supports the project's Serverpod version. The `offline_sync` nickname names `client.offlineSync`. Then enable the experimental option:
 
 ```yaml
 modules:
@@ -38,7 +38,7 @@ fields:
   title: String
 ```
 
-Generation adds a `UuidValue` id (`defaultPersist=random_v7`) and a `spaceId` ownership field when they are not declared, and wires the engine into the generated server. On the client, open a sync-wrapped session after sign-in and drive replication:
+Generation adds a `UuidValue` id (`defaultPersist=random_v7`) and a `spaceId` ownership field when they are not declared, and wires the engine into the generated server. On the client, open the database with `createSyncSession` instead of `createSession` (see [serverpod-database](../serverpod-database/SKILL.md#client-side-database)), after sign-in, and drive replication:
 
 ```dart
 final session = await client.createSyncSession(
@@ -216,7 +216,7 @@ Columns merge independently, so a pair edited on two devices can mix: the amount
 | Relationship | `onDelete` | Parent deleted on one device while a child is added or edited on another |
 | --- | --- | --- |
 | Child owned by its parent (task in project) | `Cascade` | The delete wins and the new child is hidden too. It returns if the parent is restored. |
-| Child must keep its parent alive | `Restrict` (or `NoAction`) | The delete is undone: the parent reappears with the child, which must go before the parent can be deleted again. |
+| Child must keep its parent alive | `Restrict`, `NoAction`, or none (Serverpod's default is `NoAction`) | The delete is undone: the parent reappears with the child, which must go before the parent can be deleted again. |
 | Optional association (assignee, category) | `SetNull`, nullable FK | The child stays and its reference reads `null`. It points back if the parent is restored. |
 | Fallback parent | `SetDefault` | Uses the column default only while that row exists in the same space. Rarely the right choice. |
 
@@ -289,7 +289,7 @@ Most reads and writes of synced data happen on the client. Server endpoints hand
 
 ## Changing a synced schema
 
-Peers refuse to sync unless their synced tables are identical. The handshake compares a hash of every sync table definition and fails with `OfflineSyncTablesHashMismatchException`. Any change to a sync table — adding or removing a column or table, a type, nullability, an index or a relation — means every client must update the app before it can sync again. Local changes wait until then. Design sync tables up front, batch schema changes, and gate sync on a minimum app version. Renames and type changes of columns with sync history need migration steps; see [schema evolution](../serverpod-offline-sync-metadata/SKILL.md#schema-evolution).
+Peers refuse to sync unless their synced tables are identical. The handshake compares a hash of every sync table definition and fails with `OfflineSyncTablesHashMismatchException`. Any change to a sync table — adding or removing a column or table, a type, nullability, an index or a relation — means every client must update the app before it can sync again. Local changes wait until then. Design sync tables up front, batch schema changes, and gate sync on a minimum app version. Renames and type changes of columns with sync history need migration steps; see [references/metadata.md](references/metadata.md#schema-evolution).
 
 ## Checklist
 
