@@ -15,6 +15,8 @@ import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     as _icw2tu00;
+import 'business/commit_hint.dart' as _iyifep2s;
+export 'business/commit_hint.dart';
 export 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     hide Protocol;
 
@@ -33,6 +35,9 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_iyifep2s.OfflineSyncCommitHint>,
+          _is.getType<_iyifep2s.OfflineSyncCommitHint?>,
+          _is.getType<Map<_is.UuidValue, int>>,
           _is.getType<_icw2tu00.Hlc>,
           _is.getType<_icw2tu00.Hlc?>,
         ],
@@ -40,7 +45,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _icw2tu00.Protocol.new,
           _isp.Protocol.new,
         ],
-        classNames: const ['Hlc'],
+        classNames: const [
+          'Hlc',
+          'OfflineSyncCommitHint',
+        ],
         classNamePrefix: 'serverpod_offline_sync.',
       );
 
@@ -92,6 +100,26 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _iyifep2s.OfflineSyncCommitHint) {
+      return _iyifep2s.OfflineSyncCommitHint.fromJson(data) as T;
+    }
+    if (t == _is.getType<_iyifep2s.OfflineSyncCommitHint?>()) {
+      return (data != null
+              ? _iyifep2s.OfflineSyncCommitHint.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == Map<_is.UuidValue, int>) {
+      return Map.fromEntries(
+            (data as List).map(
+              (e) => MapEntry(
+                deserialize<_is.UuidValue>(e['k']),
+                deserialize<int>(e['v']),
+              ),
+            ),
+          )
+          as T;
+    }
     if (t == _icw2tu00.Hlc) {
       return _icw2tu00.Hlc.fromJson(data) as T;
     }
@@ -114,6 +142,7 @@ class Protocol extends _is.DatabaseSerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _icw2tu00.Hlc => 'Hlc',
+      _iyifep2s.OfflineSyncCommitHint => 'OfflineSyncCommitHint',
       _ => null,
     };
   }
@@ -133,6 +162,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (data) {
       case _icw2tu00.Hlc():
         return 'Hlc';
+      case _iyifep2s.OfflineSyncCommitHint():
+        return 'OfflineSyncCommitHint';
     }
     className = _icw2tu00.Protocol().getClassNameForObject(data);
     if (className != null) return className;
@@ -151,6 +182,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Hlc') {
       return deserialize<_icw2tu00.Hlc>(data['data']);
+    }
+    if (dataClassName == 'OfflineSyncCommitHint') {
+      return deserialize<_iyifep2s.OfflineSyncCommitHint>(data['data']);
     }
     try {
       return _icw2tu00.Protocol().deserializeByClassName(data);
