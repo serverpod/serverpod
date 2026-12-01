@@ -264,11 +264,13 @@ fundamental to the design and can never be lifted.
   relation).
 - The only allowed non-synced-to-synced relation is `spaceId -> offline_sync_spaces.id`.
 - Non-nullable foreign-key relations must be declared as `deferred`.
-- Foreign-key action `onDelete=Restrict` must be replaced by `onDelete=NoAction`.
 
-Respecting these limitations, all other database invariants — including
-foreign-key actions — are preserved, with the exception of check constraints,
-which Serverpod does not support either.
+Respecting these limitations, all other database invariants — including every
+foreign-key action — are preserved, with the exception of check constraints,
+which Serverpod does not support either. On `database: sync` tables,
+`serverpod generate` emits `onDelete=Restrict` as `NO ACTION`, which gives the
+same guarantee at commit without failing mid-transaction while the engine
+applies merged rows out of order.
 
 #### Reserved values
 

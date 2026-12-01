@@ -722,10 +722,11 @@ void main() {
           isA<StateError>().having(
             (e) => e.message,
             'message',
-            'CRDT cannot synchronize tables with "onDelete=Restrict" foreign '
-                'keys, but 1 foreign key(s) use it: "person.organizationId". '
-                'Replace by "onDelete=NoAction" instead, which produces the '
-                'same effect.',
+            'CRDT requires "NO ACTION" instead of "RESTRICT" on synced '
+                'foreign keys, but 1 foreign key(s) use "RESTRICT": '
+                '"person.organizationId". Declare the models with "database: '
+                'sync" and run "serverpod generate", which emits '
+                '"onDelete=Restrict" as "NO ACTION".',
           ),
         ),
       );

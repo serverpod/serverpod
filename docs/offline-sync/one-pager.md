@@ -65,9 +65,8 @@ Due to the nature of merge conflicts, the package imposes some limitations on th
 - All 1:1 relations must have the foreign-key column nullable (`optional` relation).
 - The only allowed non-synced-to-synced relation is `spaceId -> offline_sync_spaces.id`.
 - Foreign-key relations that foreign-key projection cannot repair — non-nullable columns and composite relations — must be `deferred`.
-- `onDelete=Restrict` is unsupported on synced tables; use `onDelete=NoAction`.
 
-Respecting these limitations, all other database invariants, including foreign-key actions, are preserved - with the exception of check constraints, which are also not supported by Serverpod.
+Respecting these limitations, all other database invariants, including every foreign-key action, are preserved - with the exception of check constraints, which are also not supported by Serverpod. On `database: sync` tables, `serverpod generate` emits `onDelete=Restrict` as `NO ACTION`, which gives the same guarantee at commit without failing mid-transaction while the engine applies merged rows out of order.
 
 ### The end-user experience
 

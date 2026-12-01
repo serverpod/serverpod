@@ -165,10 +165,11 @@ class CrdtSchemaRegistry {
     );
     if (restrictForeignKeys.isNotEmpty) {
       throw StateError(
-        'CRDT cannot synchronize tables with "onDelete=Restrict" foreign keys, '
-        'but ${restrictForeignKeys.length} foreign key(s) use it: '
-        '${restrictForeignKeys.map((fk) => '"$fk"').join(', ')}. Replace by '
-        '"onDelete=NoAction" instead, which produces the same effect.',
+        'CRDT requires "NO ACTION" instead of "RESTRICT" on synced foreign '
+        'keys, but ${restrictForeignKeys.length} foreign key(s) use "RESTRICT": '
+        '${restrictForeignKeys.map((fk) => '"$fk"').join(', ')}. Declare the '
+        'models with "database: sync" and run "serverpod generate", which '
+        'emits "onDelete=Restrict" as "NO ACTION".',
       );
     }
   }
