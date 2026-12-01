@@ -71,10 +71,10 @@ abstract class DatabaseUtil {
   }
 }
 
-/// Exception thrown when an attempt to rollback to a savepoint in response
-/// to clean up after another exception fails.
+/// Exception thrown when rolling back to, or releasing, a savepoint fails while
+/// cleaning up after another exception.
 class RollbackToSavepointFailedException implements Exception {
-  /// The inner exception which caused the rollback to the savepoint to be attempted in the first place.
+  /// The error thrown by the failed rollback to, or release of, the savepoint.
   final Object innerException;
 
   /// Creates a new instance of a rollback failed exception, wrapping the [innerException].
