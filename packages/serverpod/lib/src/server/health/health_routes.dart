@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:meta/meta.dart';
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/authentication/service_authentication.dart';
 import 'package:serverpod/src/server/health_check.dart';
-import 'package:serverpod/src/server/serverpod.dart';
 
 /// Registers the standard Kubernetes-style health probes (`/livez`, `/readyz`,
 /// `/startupz`) on a [RelicRouter]. Mount via [RelicRouter.injectAt] (or call
@@ -62,13 +62,8 @@ class HealthRoutes implements RouterInjectable {
     return _healthResponse(request, response);
   }
 
-  Future<Result> _healthResponse(
-    Request request,
-    HealthResponse response,
-  ) async {
-    final isAuthenticated = await _isAuthenticatedHealthRequest(request);
-
-    if (isAuthenticated) {
+  Result _healthResponse(Request request, HealthResponse response) {
+    if (_isAuthenticatedHealthRequest(request)) {
       return Response(
         response.httpStatusCode,
         body: Body.fromString(
@@ -80,23 +75,19 @@ class HealthRoutes implements RouterInjectable {
     return Response(response.httpStatusCode);
   }
 
-  Future<bool> _isAuthenticatedHealthRequest(Request request) async {
+  /// Accepts the service or health check secret as `name:secret`. User auth is
+  /// deliberately not accepted: the body reveals infrastructure details.
+  bool _isAuthenticatedHealthRequest(Request request) {
+    final config = _serverpod.config;
     final authHeader = request.getAuthorizationHeaderValue(
-      _serverpod.config.validateHeaders,
+      config.validateHeaders,
     );
-    if (authHeader == null) return false;
+    final parts = unwrapAuthHeaderValue(authHeader)?.split(':');
+    if (parts == null || parts.length != 2) return false;
 
-    final authKey = unwrapAuthHeaderValue(authHeader);
-    if (authKey == null) return false;
-
-    final handler = _serverpod.authenticationHandler;
-    if (handler == null) return false;
-
-    try {
-      final authInfo = await handler(_serverpod.internalSession, authKey);
-      return authInfo != null;
-    } catch (e) {
-      return false;
-    }
+    final secret = parts[1];
+    return [config.serviceSecret, config.healthCheckSecret].any(
+      (accepted) => isValidServiceSecret(accepted) && accepted == secret,
+    );
   }
 }

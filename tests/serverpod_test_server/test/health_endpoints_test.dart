@@ -8,6 +8,8 @@ import 'package:serverpod_test_server/test_util/fake_health_indicator.dart';
 import 'package:test/test.dart';
 
 void main() {
+  const serviceSecret = 'service-secret-long-enough-for-tests';
+  const healthCheckSecret = 'health-check-secret-long-enough-for-tests';
   final portZeroConfig = ServerConfig(
     port: 0,
     publicScheme: 'http',
@@ -25,7 +27,11 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          serviceSecret: serviceSecret,
+          healthCheckSecret: healthCheckSecret,
+        ),
         authenticationHandler: (session, token) => Future.value(
           token == 'valid'
               ? AuthenticationInfo('test-user', {}, authId: 'valid')
@@ -67,12 +73,12 @@ void main() {
     );
 
     test(
-      'when calling GET /livez with valid authentication '
+      'when calling GET /livez with the health check secret '
       'then response is JSON with status pass',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/livez'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         expect(response.statusCode, 200);
@@ -81,7 +87,73 @@ void main() {
         expect(json['time'], isA<String>());
       },
     );
+
+    test(
+      'when calling GET /livez with the service secret '
+      'then response is JSON with status pass',
+      () async {
+        final response = await httpClient.get(
+          Uri.http('localhost:$port', '/livez'),
+          headers: {'Authorization': 'Bearer insights:$serviceSecret'},
+        );
+
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        expect(json['status'], 'pass');
+      },
+    );
+
+    test(
+      'when calling GET /livez with a valid user token '
+      'then response has no body',
+      () async {
+        final response = await httpClient.get(
+          Uri.http('localhost:$port', '/livez'),
+          headers: {'Authorization': 'Bearer valid'},
+        );
+
+        expect(response.body, isEmpty);
+      },
+    );
+
+    test(
+      'when calling GET /livez with a wrong secret '
+      'then response has no body',
+      () async {
+        final response = await httpClient.get(
+          Uri.http('localhost:$port', '/livez'),
+          headers: {'Authorization': 'Bearer probe:not-the-configured-secret'},
+        );
+
+        expect(response.body, isEmpty);
+      },
+    );
   });
+
+  test(
+    'Given a running server with a too short health check secret '
+    'when calling GET /livez with that secret '
+    'then response has no body',
+    () async {
+      final pod = Serverpod(
+        [],
+        Protocol(),
+        Endpoints(),
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: 'too-short',
+        ),
+      );
+      await pod.start();
+      addTearDown(() => pod.shutdown(exitProcess: false));
+
+      final response = await http.get(
+        Uri.http('localhost:${pod.server.port}', '/livez'),
+        headers: {'Authorization': 'Bearer probe:too-short'},
+      );
+
+      expect(response.body, isEmpty);
+    },
+  );
 
   group('Given a running server with no database', () {
     late Serverpod pod;
@@ -93,11 +165,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
       );
       await pod.start();
@@ -135,12 +205,12 @@ void main() {
     );
 
     test(
-      'when calling GET /readyz with valid authentication '
+      'when calling GET /readyz with the health check secret '
       'then response is JSON with status pass',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/readyz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         expect(response.statusCode, 200);
@@ -160,11 +230,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
       );
       await pod.start();
@@ -202,12 +270,12 @@ void main() {
     );
 
     test(
-      'when calling GET /startupz with valid authentication '
+      'when calling GET /startupz with the health check secret '
       'then response includes startup indicator',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/startupz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         expect(response.statusCode, 200);
@@ -235,11 +303,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
         healthConfig: HealthConfig(
           additionalStartupIndicators: [failingIndicator],
@@ -268,12 +334,12 @@ void main() {
     );
 
     test(
-      'when calling GET /startupz with valid authentication '
+      'when calling GET /startupz with the health check secret '
       'then response includes failure details',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/startupz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -299,11 +365,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [indicator],
@@ -332,12 +396,12 @@ void main() {
     );
 
     test(
-      'when calling GET /readyz with valid authentication '
+      'when calling GET /readyz with the health check secret '
       'then response includes indicator result',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/readyz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -365,11 +429,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [indicator],
@@ -398,12 +460,12 @@ void main() {
     );
 
     test(
-      'when calling GET /readyz with valid authentication '
+      'when calling GET /readyz with the health check secret '
       'then response includes failure details',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/readyz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -429,11 +491,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
         healthConfig: HealthConfig(
           cacheTtl: const Duration(seconds: 2),
@@ -502,11 +562,9 @@ void main() {
         [],
         Protocol(),
         Endpoints(),
-        config: ServerpodConfig(apiServer: portZeroConfig),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecret: healthCheckSecret,
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [slowIndicator],
@@ -535,12 +593,12 @@ void main() {
     );
 
     test(
-      'when calling GET /readyz with valid authentication '
+      'when calling GET /readyz with the health check secret '
       'then response indicates timeout failure',
       () async {
         final response = await httpClient.get(
           Uri.http('localhost:$port', '/readyz'),
-          headers: {'Authorization': 'Bearer valid'},
+          headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
         );
 
         final json = jsonDecode(response.body) as Map<String, dynamic>;

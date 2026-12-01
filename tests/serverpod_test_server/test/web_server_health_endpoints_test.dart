@@ -10,6 +10,7 @@ import 'package:serverpod_test_server/src/generated/endpoints.dart';
 import 'package:serverpod_test_server/test_util/fake_health_indicator.dart';
 
 void main() {
+  const healthCheckSecret = 'health-check-secret-long-enough-for-tests';
   final portZeroConfig = ServerConfig(
     port: 0,
     publicScheme: 'http',
@@ -29,11 +30,7 @@ void main() {
         config: ServerpodConfig(
           apiServer: portZeroConfig,
           webServer: portZeroConfig,
-        ),
-        authenticationHandler: (session, token) => Future.value(
-          token == 'valid'
-              ? AuthenticationInfo('test-user', {}, authId: 'valid')
-              : null,
+          healthCheckSecret: healthCheckSecret,
         ),
       );
       // Register a user route so the web server's lazy app is initialized
@@ -72,12 +69,12 @@ void main() {
       );
 
       test(
-        'when calling GET /$probe with valid authentication '
+        'when calling GET /$probe with the health check secret '
         'then response is JSON with status pass',
         () async {
           final response = await httpClient.get(
             Uri.http('localhost:$port', '/$probe'),
-            headers: {'Authorization': 'Bearer valid'},
+            headers: {'Authorization': 'Bearer probe:$healthCheckSecret'},
           );
 
           expect(response.statusCode, 200);
