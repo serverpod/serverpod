@@ -146,114 +146,129 @@ void main() {
             late AuthSuccess result;
             final authUserIds = <UuidValue>[];
 
-            setUp(() async {
-              final session = sessionBuilder.build();
-              result = await _register(
-                session,
-                provider,
-                tokenManager,
-                authUsers,
-                userProfiles,
-                anonymousIdp,
-                googleIdp,
-                emailConfig,
-              );
-              authUserIds.add(result.authUserId);
-            });
-
-            // The registration flow uses concurrent transactions internally,
-            // so database rollbacks cannot be used here; delete the created
-            // rows instead.
-            tearDown(() async {
-              final session = sessionBuilder.build();
-              await session.db.transaction((transaction) async {
-                final userIds = authUserIds.toSet();
-                await Future.wait([
-                  EmailAccount.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  GoogleAccount.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  AnonymousAccount.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  RefreshToken.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  ServerSideSession.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  UserProfile.db.deleteWhere(
-                    session,
-                    where: (t) => t.authUserId.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                  AuthUser.db.deleteWhere(
-                    session,
-                    where: (t) => t.id.inSet(userIds),
-                    transaction: transaction,
-                  ),
-                ]);
+            group('when registering,', () {
+              setUp(() async {
+                final session = sessionBuilder.build();
+                result = await _register(
+                  session,
+                  provider,
+                  tokenManager,
+                  authUsers,
+                  userProfiles,
+                  anonymousIdp,
+                  googleIdp,
+                  emailConfig,
+                );
+                authUserIds.add(result.authUserId);
               });
-              authUserIds.clear();
+
+              // The registration flow uses concurrent transactions
+              // internally, so database rollbacks cannot be used here;
+              // delete the created rows instead.
+              tearDown(() async {
+                final session = sessionBuilder.build();
+                await session.db.transaction((transaction) async {
+                  final userIds = authUserIds.toSet();
+                  await Future.wait([
+                    EmailAccount.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    GoogleAccount.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    AnonymousAccount.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    RefreshToken.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    ServerSideSession.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    UserProfile.db.deleteWhere(
+                      session,
+                      where: (t) => t.authUserId.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                    // Email flows record rate-limit attempts and secret
+                    // challenges without an auth user reference.
+                    RateLimitedRequestAttempt.db.deleteWhere(
+                      session,
+                      where: (t) => t.domain.equals('email'),
+                      transaction: transaction,
+                    ),
+                    SecretChallenge.db.deleteWhere(
+                      session,
+                      where: (_) => Constant.bool(true),
+                      transaction: transaction,
+                    ),
+                    AuthUser.db.deleteWhere(
+                      session,
+                      where: (t) => t.id.inSet(userIds),
+                      transaction: transaction,
+                    ),
+                  ]);
+                });
+                authUserIds.clear();
+              });
+
+              test(
+                'then the auth user carries the updated scopes.',
+                () async {
+                  final session = sessionBuilder.build();
+                  final user = await authUsers.get(
+                    session,
+                    authUserId: result.authUserId,
+                  );
+                  expect(user.scopes, {grantedScope});
+                },
+              );
+
+              test(
+                'then the returned scope names match the updated scopes.',
+                () {
+                  expect(result.scopeNames, {grantedScope.name});
+                },
+              );
+
+              test(
+                'then the validated token carries the updated scopes.',
+                () async {
+                  final session = sessionBuilder.build();
+                  final authentication = await tokenManager.validateToken(
+                    session,
+                    result.token,
+                  );
+                  expect(authentication, isNotNull);
+                  expect(authentication!.scopes, {grantedScope});
+                },
+              );
+
+              test(
+                'then the stored token carries the updated scopes.',
+                () async {
+                  final session = sessionBuilder.build();
+                  // For JWT this checks the refresh token's persisted scopes
+                  // too.
+                  final tokens = await tokenManager.listTokens(
+                    session,
+                    authUserId: result.authUserId,
+                  );
+                  expect(tokens, hasLength(1));
+                  expect(tokens.single.scopes, {grantedScope});
+                },
+              );
             });
-
-            test(
-              'then the auth user carries the updated scopes.',
-              () async {
-                final session = sessionBuilder.build();
-                final user = await authUsers.get(
-                  session,
-                  authUserId: result.authUserId,
-                );
-                expect(user.scopes, {grantedScope});
-              },
-            );
-
-            test(
-              'then the returned scope names match the updated scopes.',
-              () {
-                expect(result.scopeNames, {grantedScope.name});
-              },
-            );
-
-            test(
-              'then the validated token carries the updated scopes.',
-              () async {
-                final session = sessionBuilder.build();
-                final authentication = await tokenManager.validateToken(
-                  session,
-                  result.token,
-                );
-                expect(authentication, isNotNull);
-                expect(authentication!.scopes, {grantedScope});
-              },
-            );
-
-            test(
-              'then the stored token carries the updated scopes.',
-              () async {
-                final session = sessionBuilder.build();
-                // For JWT this checks the refresh token's persisted scopes too.
-                final tokens = await tokenManager.listTokens(
-                  session,
-                  authUserId: result.authUserId,
-                );
-                expect(tokens, hasLength(1));
-                expect(tokens.single.scopes, {grantedScope});
-              },
-            );
           },
         );
       }
