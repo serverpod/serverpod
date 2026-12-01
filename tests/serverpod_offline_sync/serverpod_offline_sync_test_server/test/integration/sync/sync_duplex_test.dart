@@ -1198,6 +1198,69 @@ void main() {
       });
     },
   );
+
+  group('Given a complete outbound batch with different clocks from two origins,', () {
+    late _Peer peer;
+    late UuidValue fast;
+    late UuidValue slow;
+    late List<CrdtMergeInsert> initial;
+    late OfflineSyncEndOfBatch first;
+    late Set<UuidValue> initialIds;
+
+    setUpAll(() async {
+      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      fast = const Uuid().v7obj();
+      slow = const Uuid().v7obj();
+      initial = [
+        _insert('fast ten').copyWith(uuidNodeId: fast, hlcCounter: 10),
+        _insert('fast eight').copyWith(uuidNodeId: fast, hlcCounter: 8),
+        _insert('slow five').copyWith(uuidNodeId: slow, hlcCounter: 5),
+      ];
+      await node.offlineSync.db.mergeChanges(initial, userId: testCrdtUserId);
+      peer = await _Peer.open(node: node);
+      first = await peer.waitFor<OfflineSyncEndOfBatch>();
+      initialIds = peer.events
+          .whereType<OfflineSyncMergeChunk>()
+          .expand((event) => event.changes)
+          .map((change) => change.uuidRowId)
+          .toSet();
+    });
+
+    group('when it is acknowledged after both origins commit newer rows,', () {
+      late List<CrdtMergeInsert> later;
+      late List<UuidValue> received;
+
+      setUpAll(() async {
+        later = [
+          _insert('fast eleven').copyWith(uuidNodeId: fast, hlcCounter: 11),
+          _insert('slow six').copyWith(uuidNodeId: slow, hlcCounter: 6),
+        ];
+        await peer.node.offlineSync.db.mergeChanges(later, userId: testCrdtUserId);
+
+        // The writer has an independent context. An inbound empty batch wakes
+        // this sender without relying on a polling timer to arrange the race.
+        peer.send(
+          OfflineSyncEndOfBatch(batchId: 1, finalForOnce: false, checkpoints: const []),
+        );
+        await peer.waitFor<OfflineSyncCommitted>();
+        peer.send(OfflineSyncCommitted(batchId: first.batchId));
+        final next = await peer.waitFor<OfflineSyncEndOfBatch>(
+          where: (event) => event.batchId > first.batchId,
+        );
+        received = peer.events
+            .whereType<OfflineSyncMergeChunk>()
+            .where((event) => event.batchId == next.batchId)
+            .expand((event) => event.changes)
+            .map((change) => change.uuidRowId)
+            .toList();
+      });
+
+      test('then only the newer rows are sent without skipping the slower origin.', () {
+        expect(initialIds, initial.map((change) => change.uuidRowId).toSet());
+        expect(received, unorderedEquals(later.map((change) => change.uuidRowId)));
+      });
+    });
+  });
 }
 
 class _Peer {
