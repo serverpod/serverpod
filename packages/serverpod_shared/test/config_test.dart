@@ -150,6 +150,34 @@ apiServer:
   );
 
   test(
+    'Given passwords with a health check secret when loading from Map then the health check secret is set.',
+    () {
+      var config = ServerpodConfig.loadFromMap(
+        runMode,
+        serverId,
+        {...passwords, 'healthCheckSecret': 'healthchecksecretthatislong'},
+        {},
+      );
+
+      expect(config.healthCheckSecret, 'healthchecksecretthatislong');
+    },
+  );
+
+  test(
+    'Given passwords without a health check secret when loading from Map then the health check secret is null.',
+    () {
+      var config = ServerpodConfig.loadFromMap(
+        runMode,
+        serverId,
+        passwords,
+        {},
+      );
+
+      expect(config.healthCheckSecret, isNull);
+    },
+  );
+
+  test(
     'Given a Serverpod config with insights server configuration when loading from Map then insights server configuration is set.',
     () {
       var serverpodConfig = '''

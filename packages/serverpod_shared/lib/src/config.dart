@@ -72,6 +72,10 @@ class ServerpodConfig {
   /// Authentication key for service protocol.
   late final String? serviceSecret;
 
+  /// Secret that unlocks the body of the health check endpoints (`/livez`,
+  /// `/readyz`, `/startupz`) without granting access to the service protocol.
+  final String? healthCheckSecret;
+
   /// Configuration for Session logs.
   final SessionLogConfig sessionLogs;
 
@@ -143,6 +147,7 @@ class ServerpodConfig {
     this.database,
     this.redis,
     this.serviceSecret,
+    this.healthCheckSecret,
     SessionLogConfig? sessionLogs,
     this.healthCheckInterval = const Duration(minutes: 1),
     this.experimentalDiagnosticHandlerTimeout = const Duration(seconds: 30),
@@ -258,6 +263,8 @@ class ServerpodConfig {
     var maxRequestSize = _readMaxRequestSize(configMap, environment);
 
     var serviceSecret = passwords[ServerpodPassword.serviceSecret.configKey];
+    var healthCheckSecret =
+        passwords[ServerpodPassword.healthCheckSecret.configKey];
 
     var databaseConfig = _databaseConfigMap(configMap, environment);
     var database = databaseConfig != null
@@ -344,6 +351,7 @@ class ServerpodConfig {
       database: database,
       redis: redis,
       serviceSecret: serviceSecret,
+      healthCheckSecret: healthCheckSecret,
       sessionLogs: sessionLogsConfig,
       futureCall: futureCallConfig,
       futureCallExecutionEnabled: futureCallExecutionEnabled,
@@ -405,6 +413,7 @@ class ServerpodConfig {
     DatabaseConfig? database,
     RedisConfig? redis,
     String? serviceSecret,
+    String? healthCheckSecret,
     SessionLogConfig? sessionLogs,
     Duration? healthCheckInterval,
     Duration? experimentalDiagnosticHandlerTimeout,
@@ -431,6 +440,7 @@ class ServerpodConfig {
       database: database ?? this.database,
       redis: redis ?? this.redis,
       serviceSecret: serviceSecret ?? this.serviceSecret,
+      healthCheckSecret: healthCheckSecret ?? this.healthCheckSecret,
       sessionLogs: sessionLogs ?? this.sessionLogs,
       healthCheckInterval: healthCheckInterval ?? this.healthCheckInterval,
       experimentalDiagnosticHandlerTimeout:

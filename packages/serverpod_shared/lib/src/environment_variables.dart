@@ -398,6 +398,9 @@ enum ServerpodPassword {
   /// The secret used by insights to authenticate the client.
   serviceSecret,
 
+  /// The secret that unlocks the body of the health check endpoints.
+  healthCheckSecret,
+
   /// The password for the redis broker.
   redisPassword,
   ;
@@ -407,6 +410,7 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'database',
       (ServerpodPassword.serviceSecret) => 'serviceSecret',
+      (ServerpodPassword.healthCheckSecret) => 'healthCheckSecret',
       (ServerpodPassword.redisPassword) => 'redis',
     };
   }
@@ -416,6 +420,7 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'SERVERPOD_DATABASE_PASSWORD',
       (ServerpodPassword.serviceSecret) => 'SERVERPOD_SERVICE_SECRET',
+      (ServerpodPassword.healthCheckSecret) => 'SERVERPOD_HEALTH_CHECK_SECRET',
       (ServerpodPassword.redisPassword) => 'SERVERPOD_REDIS_PASSWORD',
     };
   }
