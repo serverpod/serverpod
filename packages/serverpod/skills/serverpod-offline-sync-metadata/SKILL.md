@@ -69,7 +69,7 @@ Every column an update lists gets a fresh HLC from the local clock, **whether or
 | --- | --- | --- | --- |
 | 0 | `userInsert` | yes | inserted |
 | 1 | `userReinsert` | yes | restored by a user |
-| 2 | `foreignKeyRestrictRestore` | yes | deleted, but kept alive by a `NoAction`/`Restrict` child |
+| 2 | `foreignKeyRestrictRestore` | yes | deleted, but kept alive by a `Restrict`/`NoAction` child |
 | 3 | `userDelete` | no | deleted by a user |
 | 4 | `userCascadeDelete` | no | deleted by a local cascade |
 | 5 | `foreignKeyCascade` | no | hidden by a cascade from a merged parent delete |
@@ -93,13 +93,13 @@ When a parent deletion meets a child added or edited on another device:
 | `onDelete` | Outcome |
 | --- | --- |
 | `Cascade` | The child is hidden (`foreignKeyCascade`). If anything in the cascade closure blocks, the whole delete is withdrawn instead. |
-| `NoAction` (and `Restrict`) | The delete loses while a visible child references the parent. The parent becomes visible (`foreignKeyRestrictRestore`). |
+| `Restrict`/`NoAction` | The delete loses while a visible child references the parent. The parent becomes visible (`foreignKeyRestrictRestore`). |
 | `SetNull` | The child stays visible and its FK reads `null`. The authored id is kept (`foreignKeySetNull`), and it is restored with the parent. |
-| `SetDefault` | The FK reads the column default if that row is visible in the same space. Otherwise the delete is blocked, as with `NoAction`. |
+| `SetDefault` | The FK reads the column default if that row is visible in the same space. Otherwise the delete is blocked, as with `Restrict`. |
 
-Mixed chains apply atomically. If deleting A cascades to B, and B has a visible `NoAction` child C, the delete of A is withdrawn, and A, B and C all stay visible. A required FK whose parent is missing and cannot be repaired hides its row while keeping the authored value (`foreignKeyMissingParent`). Hidden children never block a parent deletion.
+Mixed chains apply atomically. If deleting A cascades to B, and B has a visible `Restrict` child C, the delete of A is withdrawn, and A, B and C all stay visible. A required FK whose parent is missing and cannot be repaired hides its row while keeping the authored value (`foreignKeyMissingParent`). Hidden children never block a parent deletion.
 
-Local deletes follow SQL semantics and are recorded as facts. `NoAction`/`Restrict` reject the delete while visible children exist. `Cascade` tombstones the visible descendants (`userCascadeDelete`). `SetNull`/`SetDefault` write the child FK columns as ordinary column updates with new HLCs. Only repairs that a merge forces are projections.
+Local deletes follow SQL semantics and are recorded as facts. `Restrict`/`NoAction` reject the delete while visible children exist. `Cascade` tombstones the visible descendants (`userCascadeDelete`). `SetNull`/`SetDefault` write the child FK columns as ordinary column updates with new HLCs. Only repairs that a merge forces are projections.
 
 ### Unique indexes
 
@@ -124,7 +124,7 @@ Devices A and B edit offline, then both sync.
 | A and B write `title` | Newer HLC wins |
 | A deletes a task; B edits it | Deleted. B's edit shows if the task is restored. |
 | A deletes a project (tasks `Cascade`); B adds a task | Project and the new task hidden |
-| A deletes a project (tasks `NoAction`); B adds a task | Project visible again, with B's task |
+| A deletes a project (tasks `Restrict`); B adds a task | Project visible again, with B's task |
 | A and B each create a list named "Groceries" (`unique(per=spaceId)`) | Two lists. The newer claim reads `Groceries__conflict__<id>`. |
 | A and B create a tag with the same UUIDv5 id | One tag; the newer creation's values win per column |
 | A deletes a UUIDv5 tag; B, which never had it, creates it | Deleted (1 < 2) |

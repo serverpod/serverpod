@@ -66,7 +66,7 @@ Everything else is ordinary generated CRUD against that `session`: `Note.db.inse
 | `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. Never set or rename it | It is the owning space, managed by the engine and local to each database. |
 | Relations connect sync tables only; no relation between a sync and a non-sync table | Non-synced rows have no merge history. |
 | Non-nullable foreign keys are `deferred` | Merges apply rows out of order; the check must wait for commit. |
-| `onDelete=Restrict` is emitted as `NO ACTION` | `RESTRICT` fires immediately, even on a deferred constraint. |
+| `onDelete=Restrict` is supported and emitted as `NO ACTION` | `RESTRICT` fires immediately, even on a deferred constraint; `NO ACTION` gives the same guarantee at commit. |
 | Unique indexes include `spaceId` and at least one `String`, nullable, or relation-free `UuidValue` column — write `unique(per=spaceId)` | Uniqueness is per space, and the engine needs a column it can rename on conflict. |
 | The only unique index without `spaceId` is one made solely of nullable relations, so one-to-one relations must be optional | A required foreign key has no value to fall back to on conflict. |
 | No persisted `scope=serverOnly` fields | Both ends share one schema, and every member's device holds every column. |
@@ -216,11 +216,11 @@ Columns merge independently, so a pair edited on two devices can mix: the amount
 | Relationship | `onDelete` | Parent deleted on one device while a child is added or edited on another |
 | --- | --- | --- |
 | Child owned by its parent (task in project) | `Cascade` | The delete wins and the new child is hidden too. It returns if the parent is restored. |
-| Child must keep its parent alive | `NoAction` | The delete is undone: the parent reappears with the child, which must go before the parent can be deleted again. |
+| Child must keep its parent alive | `Restrict` (or `NoAction`) | The delete is undone: the parent reappears with the child, which must go before the parent can be deleted again. |
 | Optional association (assignee, category) | `SetNull`, nullable FK | The child stays and its reference reads `null`. It points back if the parent is restored. |
 | Fallback parent | `SetDefault` | Uses the column default only while that row exists in the same space. Rarely the right choice. |
 
-Local deletes behave like a normal database, and their effects sync as user actions: `NoAction` rejects the delete while visible children exist, `Cascade` deletes visible children, and `SetNull` writes `null` into them.
+Local deletes behave like a normal database, and their effects sync as user actions: `Restrict`/`NoAction` reject the delete while visible children exist, `Cascade` deletes visible children, and `SetNull` writes `null` into them.
 
 ### Leave tombstones and tenancy to the engine
 
