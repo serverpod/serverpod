@@ -89,38 +89,116 @@ void main() {
         expect(config.errors, isEmpty);
       },
     );
+  });
 
-    group('when splitting a cloud invocation, ', () {
-      test('then the words after cloud are forwarded to scloud', () {
-        final split = splitCloudInvocation([
-          'cloud',
+  group('Given serverpod cloud run through the command runner', () {
+    late _FakeScloud scloud;
+    late ServerpodCommandRunner runner;
+
+    setUp(() {
+      scloud = _FakeScloud([0]);
+      runner =
+          ServerpodCommandRunner.createCommandRunner(
+            _SilentAnalytics(),
+            false,
+            Version(1, 1, 0),
+            preCommandHooks: false,
+          )..addCommand(
+            CloudCommand(start: scloud.start, install: scloud.install),
+          );
+    });
+
+    Future<void> run(List<String> args) => runner.run(args, env: const {});
+
+    test(
+      'when no words follow cloud, then scloud is launched without args',
+      () async {
+        await run(['cloud']);
+
+        expect(scloud.launches.single.args, isEmpty);
+      },
+    );
+
+    test(
+      'when words and options follow cloud, '
+      'then they are forwarded to scloud as written',
+      () async {
+        await run(['cloud', 'deploy', '--project', 'my-project', '-v']);
+
+        expect(scloud.launches.single.args, [
           'deploy',
           '--project',
           'my-project',
+          '-v',
         ]);
+      },
+    );
 
-        expect(split?.cloudArgs, ['deploy', '--project', 'my-project']);
-        expect(split?.runnerArgs, ['cloud']);
-      });
-
-      test('then global options before cloud stay on the runner', () {
-        final split = splitCloudInvocation([
+    test(
+      'when global options precede cloud, '
+      'then they are not forwarded to scloud',
+      () async {
+        await run([
           '--verbose',
+          '--experimental-features',
+          'all',
           'cloud',
-          '--help',
+          'deploy',
         ]);
 
-        expect(split?.runnerArgs, ['--verbose', 'cloud']);
-        expect(split?.cloudArgs, ['--help']);
-      });
+        expect(scloud.launches.single.args, ['deploy']);
+      },
+    );
 
-      test('then a completion request is left intact for the runner', () {
-        expect(
-          splitCloudInvocation(['__complete', '--verbose', 'cloud', 'deploy']),
-          isNull,
+    test(
+      'when --help follows cloud, then it is forwarded to scloud',
+      () async {
+        await run(['--verbose', 'cloud', 'deploy', '--verbose', '--help']);
+
+        expect(scloud.launches.single.args, ['deploy', '--verbose', '--help']);
+      },
+    );
+
+    test(
+      'when --version follows cloud, then it is forwarded to scloud',
+      () async {
+        await run(['cloud', '--version']);
+
+        expect(scloud.launches.single.args, ['--version']);
+      },
+    );
+
+    test(
+      'when -- follows cloud, then it is forwarded to scloud with the rest',
+      () async {
+        await run(['cloud', 'deploy', '--', 'x', '--y']);
+
+        expect(scloud.launches.single.args, ['deploy', '--', 'x', '--y']);
+      },
+    );
+
+    test(
+      'when scloud exits with an error, then that exit code is thrown',
+      () async {
+        scloud = _FakeScloud([3]);
+        runner =
+            ServerpodCommandRunner.createCommandRunner(
+              _SilentAnalytics(),
+              false,
+              Version(1, 1, 0),
+              preCommandHooks: false,
+            )..addCommand(
+              CloudCommand(start: scloud.start, install: scloud.install),
+            );
+
+        await expectLater(
+          run(['cloud', 'deploy']),
+          throwsA(
+            isA<ExitException>().having((e) => e.exitCode, 'exitCode', 3),
+          ),
         );
-      });
-    });
+      },
+    );
   });
 
   group('Given shell completion of serverpod cloud', () {

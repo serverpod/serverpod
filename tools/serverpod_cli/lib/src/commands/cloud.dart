@@ -53,81 +53,27 @@ typedef ScloudCompletionRequester =
       Map<String, String>? environment,
     });
 
-/// Arguments of `serverpod cloud` that are forwarded to `scloud`.
-///
-/// The framework parser rejects unknown options, and this command accepts any
-/// trailing words. [splitCloudInvocation] removes them before `run`, and the
-/// command reads them back from the context provider.
-class CloudArgs {
-  final List<String> args;
-
-  const CloudArgs(this.args);
-}
-
-const _globalFlags = {
-  '--quiet',
-  '-q',
-  '--verbose',
-  '-v',
-  '--analytics',
-  '--no-analytics',
-  '-a',
-  '--interactive',
-  '--no-interactive',
-  '--version',
-  '--help',
-  '-h',
-};
-
-const _globalOptionsWithValue = {'--experimental-features'};
-
-/// Splits a `cloud` invocation into the words the runner parses and the words
-/// forwarded to `scloud`.
-///
-/// Returns null when [args] does not select the `cloud` command. Global
-/// options before `cloud` stay on the runner. Every word after `cloud` is
-/// forwarded, including options and `--help`.
-({List<String> runnerArgs, List<String> cloudArgs})? splitCloudInvocation(
-  List<String> args,
-) {
-  var index = 0;
-  while (index < args.length) {
-    final arg = args[index];
-    if (arg == '--') return null;
-    if (_globalFlags.contains(arg)) {
-      index++;
-      continue;
-    }
-    final name = arg.split('=').first;
-    if (_globalOptionsWithValue.contains(name)) {
-      if (index + 1 >= args.length && !arg.contains('=')) return null;
-      index += arg.contains('=') ? 1 : 2;
-      continue;
-    }
-    if (arg.startsWith('-')) return null;
-    if (arg == 'cloud') {
-      return (
-        runnerArgs: args.sublist(0, index + 1),
-        cloudArgs: args.sublist(index + 1),
-      );
-    }
-    return null;
-  }
-  return null;
-}
-
 /// Forwards to the Serverpod Cloud CLI (`scloud`).
 ///
-/// Arguments after `cloud` are passed through. Shell completion of those
-/// arguments is answered by `scloud`.
+/// Every word after `cloud` is passed through unparsed, including options,
+/// `--help`, and `--`. Global options before `cloud` stay on the runner.
+/// Shell completion of the forwarded words is answered by `scloud`.
 class CloudCommand extends ServerpodCommand<OptionDefinition> {
-  /// [requestCompletion] asks an executable for a completion response.
-  /// `scloud` is asked, unless a test supplies another requester.
-  CloudCommand({ScloudCompletionRequester? requestCompletion})
-    : _requestCompletion = requestCompletion ?? requestCompletionFrom,
-      super(options: const []);
+  /// [requestCompletion] asks an executable for a completion response,
+  /// [start] launches `scloud`, and [install] installs it. The real `scloud`
+  /// is used, unless a test supplies replacements.
+  CloudCommand({
+    ScloudCompletionRequester? requestCompletion,
+    ScloudStarter? start,
+    ScloudInstaller? install,
+  }) : _requestCompletion = requestCompletion ?? requestCompletionFrom,
+       _start = start ?? _startScloud,
+       _install = install ?? _installScloud,
+       super(options: const []);
 
   final ScloudCompletionRequester _requestCompletion;
+  final ScloudStarter _start;
+  final ScloudInstaller _install;
 
   @override
   final name = 'cloud';
@@ -156,13 +102,10 @@ class CloudCommand extends ServerpodCommand<OptionDefinition> {
 
   @override
   Future<void> run(CommandContext<OptionDefinition, void> context) async {
-    final forwarded = context.provider.maybeFetch<CloudArgs>();
-    final scloudArgs = forwarded?.args ?? context.config.remainingPosArgs;
-
     final exitCode = await runScloud(
-      scloudArgs,
-      start: _startScloud,
-      install: _installScloud,
+      context.config.remainingPosArgs,
+      start: _start,
+      install: _install,
     );
 
     if (exitCode != 0) {
