@@ -133,7 +133,7 @@ development:
           environment: {
             'SERVERPOD_DATABASE_PASSWORD': 'password',
             'SERVERPOD_SERVICE_SECRET': 'secret',
-            'SERVERPOD_HEALTH_CHECK_SECRET': 'health',
+            'SERVERPOD_HEALTH_CHECK_SECRETS': 'health',
             'SERVERPOD_REDIS_PASSWORD': 'redis',
           },
         );
@@ -146,8 +146,8 @@ development:
       expect(passwords['serviceSecret'], 'secret');
     });
 
-    test('then the health check secret is set.', () {
-      expect(passwords['healthCheckSecret'], 'health');
+    test('then the health check secrets are set.', () {
+      expect(passwords['healthCheckSecrets'], 'health');
     });
 
     test('then the redis password is set.', () {
@@ -216,10 +216,10 @@ development:
         );
       });
 
-      test('SERVERPOD_HEALTH_CHECK_SECRET', () {
+      test('SERVERPOD_HEALTH_CHECK_SECRETS', () {
         expect(
           () => passwordManager.mergePasswords(
-            [(envName: 'SERVERPOD_HEALTH_CHECK_SECRET', alias: 'any')],
+            [(envName: 'SERVERPOD_HEALTH_CHECK_SECRETS', alias: 'any')],
             {},
           ),
           throwsA(isA<ArgumentError>()),
@@ -263,10 +263,10 @@ development:
         );
       });
 
-      test('healthCheckSecret', () {
+      test('healthCheckSecrets', () {
         expect(
           () => passwordManager.mergePasswords(
-            [(envName: 'ANY_CUSTOM_ENV', alias: 'healthCheckSecret')],
+            [(envName: 'ANY_CUSTOM_ENV', alias: 'healthCheckSecrets')],
             {},
           ),
           throwsA(isA<ArgumentError>()),

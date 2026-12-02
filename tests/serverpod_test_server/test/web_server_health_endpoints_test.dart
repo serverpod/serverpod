@@ -30,7 +30,7 @@ void main() {
         config: ServerpodConfig(
           apiServer: portZeroConfig,
           webServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
       );
       // Register a user route so the web server's lazy app is initialized

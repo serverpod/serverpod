@@ -75,8 +75,8 @@ class HealthRoutes implements RouterInjectable {
     return Response(response.httpStatusCode);
   }
 
-  /// Accepts the service or health check secret as `name:secret`. User auth is
-  /// deliberately not accepted: the body reveals infrastructure details.
+  /// Accepts the service or a health check secret as `name:secret`. User auth
+  /// is deliberately not accepted: the body reveals infrastructure details.
   bool _isAuthenticatedHealthRequest(Request request) {
     final config = _serverpod.config;
     final authHeader = request.getAuthorizationHeaderValue(
@@ -86,7 +86,7 @@ class HealthRoutes implements RouterInjectable {
     if (parts == null || parts.length != 2) return false;
 
     final secret = parts[1];
-    return [config.serviceSecret, config.healthCheckSecret].any(
+    return [config.serviceSecret, ...config.healthCheckSecrets].any(
       (accepted) => isValidServiceSecret(accepted) && accepted == secret,
     );
   }

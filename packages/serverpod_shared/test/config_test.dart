@@ -150,21 +150,35 @@ apiServer:
   );
 
   test(
-    'Given passwords with a health check secret when loading from Map then the health check secret is set.',
+    'Given passwords with a single health check secret when loading from Map then the health check secrets contain it.',
     () {
       var config = ServerpodConfig.loadFromMap(
         runMode,
         serverId,
-        {...passwords, 'healthCheckSecret': 'healthchecksecretthatislong'},
+        {...passwords, 'healthCheckSecrets': 'healthchecksecretthatislong'},
         {},
       );
 
-      expect(config.healthCheckSecret, 'healthchecksecretthatislong');
+      expect(config.healthCheckSecrets, ['healthchecksecretthatislong']);
     },
   );
 
   test(
-    'Given passwords without a health check secret when loading from Map then the health check secret is null.',
+    'Given passwords with comma-separated health check secrets when loading from Map then the health check secrets contain each trimmed secret.',
+    () {
+      var config = ServerpodConfig.loadFromMap(
+        runMode,
+        serverId,
+        {...passwords, 'healthCheckSecrets': 'firstsecret, secondsecret,'},
+        {},
+      );
+
+      expect(config.healthCheckSecrets, ['firstsecret', 'secondsecret']);
+    },
+  );
+
+  test(
+    'Given passwords without health check secrets when loading from Map then the health check secrets are empty.',
     () {
       var config = ServerpodConfig.loadFromMap(
         runMode,
@@ -173,7 +187,7 @@ apiServer:
         {},
       );
 
-      expect(config.healthCheckSecret, isNull);
+      expect(config.healthCheckSecrets, isEmpty);
     },
   );
 

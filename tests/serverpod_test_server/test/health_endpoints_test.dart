@@ -10,6 +10,7 @@ import 'package:test/test.dart';
 void main() {
   const serviceSecret = 'service-secret-long-enough-for-tests';
   const healthCheckSecret = 'health-check-secret-long-enough-for-tests';
+  const rotatedHealthCheckSecret = 'rotated-health-check-secret-for-tests';
   final portZeroConfig = ServerConfig(
     port: 0,
     publicScheme: 'http',
@@ -30,7 +31,7 @@ void main() {
         config: ServerpodConfig(
           apiServer: portZeroConfig,
           serviceSecret: serviceSecret,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret, rotatedHealthCheckSecret],
         ),
         authenticationHandler: (session, token) => Future.value(
           token == 'valid'
@@ -89,6 +90,20 @@ void main() {
     );
 
     test(
+      'when calling GET /livez with a second health check secret '
+      'then response is JSON with status pass',
+      () async {
+        final response = await httpClient.get(
+          Uri.http('localhost:$port', '/livez'),
+          headers: {'Authorization': 'Bearer probe:$rotatedHealthCheckSecret'},
+        );
+
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        expect(json['status'], 'pass');
+      },
+    );
+
+    test(
       'when calling GET /livez with the service secret '
       'then response is JSON with status pass',
       () async {
@@ -140,7 +155,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: 'too-short',
+          healthCheckSecrets: ['too-short'],
         ),
       );
       await pod.start();
@@ -167,7 +182,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
       );
       await pod.start();
@@ -232,7 +247,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
       );
       await pod.start();
@@ -305,7 +320,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
         healthConfig: HealthConfig(
           additionalStartupIndicators: [failingIndicator],
@@ -367,7 +382,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [indicator],
@@ -431,7 +446,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [indicator],
@@ -493,7 +508,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
         healthConfig: HealthConfig(
           cacheTtl: const Duration(seconds: 2),
@@ -564,7 +579,7 @@ void main() {
         Endpoints(),
         config: ServerpodConfig(
           apiServer: portZeroConfig,
-          healthCheckSecret: healthCheckSecret,
+          healthCheckSecrets: [healthCheckSecret],
         ),
         healthConfig: HealthConfig(
           additionalReadinessIndicators: [slowIndicator],

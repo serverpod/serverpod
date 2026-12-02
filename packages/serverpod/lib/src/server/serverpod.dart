@@ -763,11 +763,10 @@ class Serverpod {
       }
     }
 
-    if (config.healthCheckSecret != null &&
-        !isValidServiceSecret(config.healthCheckSecret)) {
+    if (!config.healthCheckSecrets.every(isValidServiceSecret)) {
       log.warning(
-        'Invalid healthCheckSecret in password file, it will not unlock '
-        'health check details.',
+        'Invalid secret in healthCheckSecrets in password file, it will not '
+        'unlock health check details.',
       );
     }
   }
