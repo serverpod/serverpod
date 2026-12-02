@@ -163,7 +163,7 @@ class Device {
     final stream = diagnostic.run(
       () => client!.offlineSync.syncContinuously(
         session!,
-        onMergeSuccess: (_, hlc) {
+        onMergeSuccess: (_, hlc, _) {
           if (generation != _generation) return;
           // The engine reports its checkpoint high-water mark after a merge
           // or a peer commit acknowledgement. It is not the latency of

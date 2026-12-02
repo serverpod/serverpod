@@ -21,9 +21,11 @@ import '../sync/exceptions.dart';
 import '../sync/integrity_violation.dart';
 import 'includes.dart';
 import 'merge_utils/database_helpers.dart';
+import 'native_watch_effects.dart';
 import 'recorder.dart';
 import 'session.dart';
 import 'tombstone.dart';
+import 'watch_aware_database.dart';
 
 part 'space.dart';
 part 'space_transaction.dart';
@@ -92,9 +94,13 @@ class OfflineSyncDatabase implements Database {
          _delegate,
          context: _context,
          persistentUserId: persistentUserId,
-       );
+       ),
+       _passThrough = WatchAwareDatabase(_delegate, _context);
 
   final Database _delegate;
+
+  /// Receives the calls Offline Sync passes through without tracking.
+  final WatchAwareDatabase _passThrough;
   final OfflineSyncDatabaseContext _context;
   final List<Table> _syncTables;
   final int _syncBatchSize;
@@ -166,7 +172,11 @@ class OfflineSyncDatabase implements Database {
   /// rolls back and throws [OfflineSyncCancelledException]. The transaction
   /// boundary waits for cleanup; cancellation does not interrupt an executing
   /// SQL statement or undo a transaction already committing.
-  Future<void> mergeChanges(
+  ///
+  /// Returns an immutable, conservative set of domain tables affected by this
+  /// committed merge, including indirect visibility projections. Replayed or
+  /// clock-only merges return an empty set.
+  Future<Set<String>> mergeChanges(
     CrdtMergeSet mergeSet, {
     UuidValue? userId,
     UuidValue? spaceId,
@@ -175,7 +185,7 @@ class OfflineSyncDatabase implements Database {
     int? sourcePeerId,
     int? receivedRevision,
   }) async {
-    if (mergeSet.isEmpty && receivedRevision == null) return;
+    if (mergeSet.isEmpty && receivedRevision == null) return const {};
     if (receivedRevision != null && (sourcePeerId == null || receivedRevision < 0)) {
       throw ArgumentError('A received revision requires an authenticated peer.');
     }
@@ -189,7 +199,7 @@ class OfflineSyncDatabase implements Database {
           'A user ID is required when merging changes without a persistent user.',
         ));
     final effectiveSpaceId = spaceId ?? effectiveUserId;
-    await OfflineSyncDiagnostics.measure(
+    return OfflineSyncDiagnostics.measure(
       'merge',
       () => _context.runMerge(effectiveUserId, effectiveSpaceId, () async {
         cancellation?.throwIfCancelled();
@@ -202,7 +212,7 @@ class OfflineSyncDatabase implements Database {
         );
         cancellation?.throwIfCancelled();
         try {
-          await _transactionAs<void>(
+          return await _transactionAs<Set<String>>(
             effectiveUserId,
             effectiveSpaceId,
             (tx) async {
@@ -224,6 +234,7 @@ class OfflineSyncDatabase implements Database {
               } finally {
                 sourcePeerForTransaction.remove(tx);
               }
+              return _context.watchEffects.affectedTables(tx);
             },
             authoring: false,
             cancellation: cancellation,
@@ -336,6 +347,16 @@ class OfflineSyncDatabase implements Database {
   ///
   /// Like Serverpod's watch, this is unsupported on PostgreSQL. Raw SQL in caller
   /// expressions still requires [alsoTriggerOnTables] for its dependencies.
+  ///
+  /// Results refresh when queried rows or relationships change, including when
+  /// rows become hidden or visible or the user's access to a space changes.
+  /// Unrelated changes may be skipped. The stream can still emit unchanged
+  /// results, for example after writing the same values or changing another
+  /// row in a queried table.
+  ///
+  /// If your app changes Offline Sync metadata outside these write methods, set
+  /// [OfflineSyncDatabaseContext.filterMetadataChanges] to false so watches
+  /// continue to reflect those changes.
   @override
   Stream<List<T>> watch<T extends TableRow>({
     Expression? where,
@@ -484,6 +505,7 @@ class OfflineSyncDatabase implements Database {
           await _recorder.lockUserClock(tx);
           return action(tx);
         }),
+        uncertain: false,
       );
     }
 
@@ -492,7 +514,7 @@ class OfflineSyncDatabase implements Database {
     final storesOwnClock = !_recorder.hasActiveUserClock(transaction);
     return _recorder.withUserClock(transaction, (tx) async {
       await _recorder.lockUserClock(tx);
-      return DatabaseUtil.runInTransactionOrSavepoint(_delegate, tx, (tx) async {
+      return _context.watchEffects.isolate(_delegate, tx, (tx) async {
         final result = await action(tx);
         if (storesOwnClock) await _recorder.persistUserClock(tx);
         return result;
@@ -510,7 +532,7 @@ class OfflineSyncDatabase implements Database {
     if (rows.isEmpty) return [];
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>(rows.first.table)) {
-      return _delegate.insert<T>(
+      return _passThrough.insert<T>(
         rows,
         transaction: transaction,
         ignoreConflicts: ignoreConflicts,
@@ -608,7 +630,7 @@ class OfflineSyncDatabase implements Database {
     if (rows.isEmpty) return [];
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>(rows.first.table)) {
-      return _delegate.upsert<T>(
+      return _passThrough.upsert<T>(
         rows,
         conflictColumns: conflictColumns,
         updateColumns: updateColumns,
@@ -830,7 +852,7 @@ class OfflineSyncDatabase implements Database {
     if (rows.isEmpty) return [];
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>(rows.first.table)) {
-      return _delegate.update<T>(
+      return _passThrough.update<T>(
         rows,
         columns: columns,
         transaction: transaction,
@@ -871,7 +893,7 @@ class OfflineSyncDatabase implements Database {
   }) async {
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>(row.table)) {
-      return _delegate.updateRow<T>(
+      return _passThrough.updateRow<T>(
         row,
         columns: columns,
         transaction: transaction,
@@ -969,7 +991,7 @@ class OfflineSyncDatabase implements Database {
   }) async {
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>()) {
-      return _delegate.updateWhere<T>(
+      return _passThrough.updateWhere<T>(
         columnValues: columnValues,
         where: where,
         limit: limit,
@@ -1082,7 +1104,7 @@ class OfflineSyncDatabase implements Database {
   }) async {
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>()) {
-      return _delegate.deleteWhere<T>(
+      return _passThrough.deleteWhere<T>(
         where: where,
         orderBy: orderBy,
         orderByList: orderByList,
@@ -1244,6 +1266,7 @@ class OfflineSyncDatabase implements Database {
         return cancellation == null ? run() : cancellation.run(tx, run);
       },
       settings: settings,
+      uncertain: authoring,
     );
   }
 
@@ -1432,7 +1455,7 @@ class OfflineSyncDatabase implements Database {
     Transaction? transaction,
     QueryParameters? parameters,
   }) async {
-    return _delegate.unsafeExecute(
+    return _passThrough.unsafeExecute(
       query,
       timeoutInSeconds: timeoutInSeconds,
       transaction: transaction,
@@ -1447,7 +1470,7 @@ class OfflineSyncDatabase implements Database {
     Transaction? transaction,
     QueryParameters? parameters,
   }) async {
-    return _delegate.unsafeQuery(
+    return _passThrough.unsafeQuery(
       query,
       timeoutInSeconds: timeoutInSeconds,
       transaction: transaction,
@@ -1461,7 +1484,7 @@ class OfflineSyncDatabase implements Database {
     int? timeoutInSeconds,
     Transaction? transaction,
   }) async {
-    return _delegate.unsafeSimpleExecute(
+    return _passThrough.unsafeSimpleExecute(
       query,
       timeoutInSeconds: timeoutInSeconds,
       transaction: transaction,
@@ -1474,7 +1497,7 @@ class OfflineSyncDatabase implements Database {
     int? timeoutInSeconds,
     Transaction? transaction,
   }) async {
-    return _delegate.unsafeSimpleQuery(
+    return _passThrough.unsafeSimpleQuery(
       query,
       timeoutInSeconds: timeoutInSeconds,
       transaction: transaction,

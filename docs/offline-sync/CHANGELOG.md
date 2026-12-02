@@ -1,3 +1,18 @@
+## Unreleased
+
+- fix: Filter unrelated SQLite metadata notifications using in-memory transaction
+  effects while retaining native notifications for domain writes, visibility
+  projections, and membership changes. No triggers or notification tables are used.
+  Ordinary non-synchronized table writes, tombstone writes, and raw SQL that
+  does not name the CRDT row table preserve metadata filtering.
+  Transactional effects are recorded after successful writes. Standalone metadata
+  calls, including upserts, retain filtering after their effects are acknowledged.
+  Membership snapshots prevent missed grant/revoke changes, and schema-qualified
+  watch dependencies use SQLite's unqualified notification names.
+- feat: BREAKING. `onMergeSuccess` receives affected domain table names as its third
+  argument. `mergeChanges` returns the same conservative set after commit.
+  `mergeInboundBatch` returns both `syncedHlc` and `affectedTables`.
+
 ## 0.0.12
 
 - fix: BREAKING. Each user has their own clock per database, so users writing

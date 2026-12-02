@@ -750,6 +750,8 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
       columns: (t) => [t.visibility],
       transaction: transaction,
     );
+
+    databaseContext.recordVisibleRows(toUpdate, transaction);
   }
 
   Future<void> applyRowVisibilityFromUserTombstone(
@@ -1138,6 +1140,8 @@ WHERE "id" IN (${rowIds.sqlLiteralList()})
 ''',
       transaction: transaction,
     );
+
+    databaseContext.watchEffects.record(transaction, {tableName});
   }
 
   /// Materializes distinct authored values after merge ownership and conflict
@@ -1207,6 +1211,7 @@ WHERE "t"."id" = "v"."id"
 ''',
           transaction: transaction,
         );
+        databaseContext.watchEffects.record(transaction, {tableName});
       }
     }
   }

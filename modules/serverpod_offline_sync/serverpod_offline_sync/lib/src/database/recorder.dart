@@ -24,6 +24,7 @@ import 'merge_utils/foreign_key_projector.dart';
 import 'merge_utils/recorder_context.dart';
 import 'merge_utils/types.dart';
 import 'merge_utils/unique_resolver.dart';
+import 'native_watch_effects.dart';
 import 'schema.dart';
 import 'session.dart';
 import 'unique_index_utils.dart';
@@ -72,6 +73,7 @@ class OfflineSyncDatabaseContext {
     required DatabaseSerializationManager serializationManager,
     int? maxConcurrentMerges,
     this.onCommittedSpaces,
+    this.filterMetadataChanges = true,
   }) : _tableDefinitions = serializationManager.getTargetTableDefinitions(),
        _mergeAdmission = maxConcurrentMerges == null
            ? null
@@ -141,16 +143,20 @@ class OfflineSyncDatabaseContext {
   }
 
   /// Publishes coalesced hints only after the database transaction completes.
+  /// Its watch effects are sealed before commit and published after it. Every
+  /// watch queries again after an [uncertain] transaction; pass false only
+  /// when each write in [action] records the tables it changes.
   @internal
   Future<R> runTransaction<R>(
     Database database,
     TransactionFunction<R> action, {
     TransactionSettings? settings,
     bool verifySavepoints = false,
+    bool uncertain = true,
   }) async {
     final changed = <UuidValue, int>{};
     final pending = _TransactionSpaceChanges(verifySavepoints: verifySavepoints);
-    final result = await OfflineSyncDiagnostics.transaction<R>(
+    final result = await watchEffects.transaction<R>(
       database,
       (transaction) async {
         _transactionChanges[transaction] = pending;
@@ -161,6 +167,7 @@ class OfflineSyncDatabaseContext {
         }
       },
       settings: settings,
+      uncertain: uncertain,
     );
 
     if (verifySavepoints && pending.markers.isNotEmpty) {
@@ -255,9 +262,51 @@ class OfflineSyncDatabaseContext {
   /// The list of tables to sync with CRDT.
   final List<Table> syncTables;
 
+  /// Whether watches may skip metadata events using this context's write cache.
+  ///
+  /// Set to false when CRDT metadata is written directly through the underlying
+  /// database, another isolate, an independently owned database connection,
+  /// or indirectly through custom triggers or views.
+  /// Domain-table and membership notifications are always observed natively.
+  /// An unobserved transaction passed to Offline Sync also disables this
+  /// optimization for the shared context's lifetime.
+  final bool filterMetadataChanges;
+
   final List<TableDefinition> _tableDefinitions;
 
+  NativeWatchEffects? _watchEffects;
+
+  /// Shared by wrappers over the same delegate or engine context.
+  @internal
+  NativeWatchEffects get watchEffects => _watchEffects ??= NativeWatchEffects();
+
+  /// Binds wrappers to their shared native-event bookkeeping.
+  @internal
+  void bindWatchEffects(Database database) {
+    _watchEffects = NativeWatchEffects.bind(
+      database,
+      _watchEffects,
+      filterMetadataChanges: filterMetadataChanges,
+    );
+  }
+
+  /// Records domain owners of rows whose visibility can change.
+  @internal
+  void recordVisibleRows(Iterable<CrdtDataRow> rows, Transaction transaction) {
+    final tables = <String>{};
+    for (final row in rows) {
+      final name = tableNameForId(row.tblId);
+      if (name == null) {
+        watchEffects.unknown(transaction);
+        return;
+      }
+      tables.add(name);
+    }
+    if (tables.isNotEmpty) watchEffects.record(transaction, tables);
+  }
+
   _CrdtSchema? _schema;
+  Map<int, String>? _tableNamesById;
   Future<_CrdtSchema>? _schemaFuture;
   Future<void>? _projectionRebuildFuture;
   var _registryChanged = false;
@@ -273,7 +322,11 @@ class OfflineSyncDatabaseContext {
 
     final schemaFuture = _schemaFuture ??= _loadSchema(session);
     try {
-      _schema = await schemaFuture;
+      final schema = await schemaFuture;
+      _tableNamesById = {
+        for (final entry in schema.entries) entry.value.$1: entry.key,
+      };
+      _schema = schema;
     } catch (_) {
       if (identical(_schemaFuture, schemaFuture)) {
         _schemaFuture = null;
@@ -330,6 +383,10 @@ class OfflineSyncDatabaseContext {
   /// table is not registered for CRDT synchronization.
   @internal
   int? tableIdForName(String tableName) => schema[tableName]?.$1;
+
+  /// Resolves a cached schema identity without requiring initialization.
+  @internal
+  String? tableNameForId(int id) => _tableNamesById?[id];
 
   /// Synced tables by table name.
   @internal
@@ -502,7 +559,7 @@ class CrdtMutationRecorder {
   Future<void> _rebuildProjectionsForAllSpaces() async {
     final spaces = await OfflineSyncSpace.db.find(_session);
     for (final space in spaces) {
-      await _db.transaction((tx) async {
+      await _databaseContext.watchEffects.transaction(_db, (tx) async {
         spaceForTransaction[tx] = space;
         try {
           await _foreignKeyProjector.project(tx);
@@ -1080,6 +1137,13 @@ class CrdtMutationRecorder {
     Transaction transaction, {
     ProjectionAttemptsByField attempts = const {},
   }) async {
+    if (insertedRows.isEmpty) return;
+
+    _databaseContext.watchEffects.record(
+      transaction,
+      {insertedRows.first.table.tableName},
+    );
+
     validateAuthoredRows(insertedRows, null, attempts: attempts);
     await _forTrackedRows(insertedRows, transaction, (
       tableName,
@@ -1120,6 +1184,13 @@ class CrdtMutationRecorder {
     List<T> reinsertedRows,
     Transaction transaction,
   ) async {
+    if (reinsertedRows.isEmpty) return;
+
+    _databaseContext.watchEffects.record(
+      transaction,
+      {reinsertedRows.first.table.tableName},
+    );
+
     await _forTrackedRows(reinsertedRows, transaction, (
       tableName,
       rowIds,
@@ -1225,6 +1296,13 @@ class CrdtMutationRecorder {
     Map<MergeRowKey, Map<String, Object?>> upsertInputs = const {},
     Set<String> upsertConflictColumns = const {},
   }) async {
+    if (updatedRows.isEmpty) return;
+
+    _databaseContext.watchEffects.record(
+      transaction,
+      {updatedRows.first.table.tableName},
+    );
+
     await _foreignKeyProjector.assertVisibleTargets(updatedRows, columns, transaction);
 
     await _forTrackedRows(updatedRows, transaction, (

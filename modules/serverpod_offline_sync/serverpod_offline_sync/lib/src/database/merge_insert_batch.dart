@@ -156,6 +156,7 @@ extension on CrdtMutationRecorder {
       updateWhere: first.row.table.offlineSyncSpaceIdColumn!.equals(spaceId),
       transaction: transaction,
     );
+    _databaseContext.watchEffects.record(transaction, {first.change.tableName});
     final insertedIds = {for (final row in inserted) row.id};
     for (final pending in group) {
       final insert = pending.change;

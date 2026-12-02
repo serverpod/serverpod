@@ -1989,6 +1989,8 @@ class CrdtForeignKeyProjector {
       columns: (t) => [t.visibility],
       transaction: transaction,
     );
+
+    _context.databaseContext.recordVisibleRows(toUpdate, transaction);
   }
 
   Future<ProjectionPlan> _materializeValues({
