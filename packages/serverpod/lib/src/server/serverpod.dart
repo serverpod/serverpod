@@ -754,13 +754,20 @@ class Serverpod {
     }
 
     if (Features.enableInsights) {
-      if (_isValidSecret(config.serviceSecret)) {
+      if (isValidServiceSecret(config.serviceSecret)) {
         _insightsServer = _configureInsightsServer();
       } else {
         log.warning(
           'Invalid serviceSecret in password file, Insights server disabled.',
         );
       }
+    }
+
+    if (!config.healthCheckSecrets.every(isValidServiceSecret)) {
+      log.warning(
+        'Invalid secret in healthCheckSecrets in password file, it will not '
+        'unlock health check details.',
+      );
     }
   }
 
@@ -1546,10 +1553,6 @@ class Serverpod {
         await Future.delayed(const Duration(seconds: 10));
       }
     }
-  }
-
-  bool _isValidSecret(String? secret) {
-    return secret != null && secret.isNotEmpty && secret.length > 20;
   }
 
   String _getCommandLineArgsString() {
