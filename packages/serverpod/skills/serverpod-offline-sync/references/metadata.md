@@ -1,6 +1,6 @@
 # Offline sync metadata
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: where the engine stores sync state, how to inspect it, and the migration steps it needs. What the state means for merges is in [merge-semantics.md](merge-semantics.md). Read metadata only to debug; never write it, and never write sync tables with raw SQL.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill: where the engine stores sync state and how to inspect it. What the state means for merges is in [merge-semantics.md](merge-semantics.md), and the migration steps that edit it are in [schema-changes.md](schema-changes.md). Apart from those steps, read metadata but never write it, and never write sync tables with raw SQL.
 
 ## Tables
 
@@ -31,7 +31,7 @@ Metadata copies no row data except authored values while they are projected. An 
 | 2 | `foreignKeyRestrictRestore` | yes | projection: a deleted parent kept by a `Restrict`/`NoAction` child |
 | 3 | `userDelete` | no | a delete |
 | 4 | `userCascadeDelete` | no | a local cascade |
-| 5 | `foreignKeyCascade` | no | projection: a cascade from a merged parent delete |
+| 5 | `foreignKeyCascade` | no | projection: a merge hid its parent, or a required parent is missing |
 
 ## Inspecting a row
 
@@ -52,12 +52,3 @@ final rows = await CrdtDataRow.db.find(
   ),
 );
 ```
-
-## Schema evolution
-
-On startup the engine reconciles `crdt_schema_tables` and `crdt_schema_columns` with the generated schema. When a change is unsafe, it throws `OfflineSyncSchemaReconciliationException`, names the table and column, and changes nothing. Fix it by editing the SQL of the migration that makes the change (see [Serverpod Migrations](../../serverpod-migrations/SKILL.md)):
-
-- **Rename.** A migration drops one column and adds another. When the dropped column has field metadata, the engine can't tell a rename from a drop. Update its `crdt_schema_columns.name` (or `crdt_schema_tables.name` for a table) to rename it, or delete its schema row for a real drop.
-- **Type change of a column with projected values.** In the same migration transaction, convert the domain column, then the matching `crdt_data_attempted_value.value` envelopes, and, last, the column's type identity in `crdt_schema_columns`. The exception names the expected values.
-
-Adding a column, or dropping one with no rename, needs no extra step.
