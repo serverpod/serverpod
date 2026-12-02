@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:serverpod_shared/development_notifications.dart';
-import 'package:serverpod_shared/log.dart' show serverpodLogEvent;
+import 'package:serverpod_cli/src/commands/start/development_notifications.dart';
+import 'package:serverpod_cli/src/util/desktop_notifier.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
 
@@ -13,12 +13,15 @@ class DevelopmentNotificationProbe {
     this.process,
     this.vm,
     this.port,
+    this._notifications,
+    this._desktop,
   );
   final Directory directory;
   final Process process;
   final VmService vm;
   final int port;
-  static final token = List.filled(64, 'a').join();
+  final DevelopmentNotifications _notifications;
+  final _Desktop _desktop;
   static late Directory _fixtureDirectory;
 
   static Future<void> prepare() async {
@@ -42,7 +45,7 @@ class DevelopmentNotificationProbe {
 
   static Future<DevelopmentNotificationProbe> start({
     String mode = 'development',
-    bool withRunner = true,
+    bool enableDevelopmentNotifications = true,
     String publicHost = 'localhost',
   }) async {
     final dir = await Directory.systemTemp.createTemp('auth_notification_');
@@ -59,7 +62,6 @@ class DevelopmentNotificationProbe {
         mode,
         publicHost,
       ],
-      environment: {developmentNotificationTokenEnv: withRunner ? token : ''},
     );
     final error = StringBuffer();
     process.stderr.transform(utf8.decoder).listen(error.write);
@@ -91,7 +93,23 @@ class DevelopmentNotificationProbe {
         uri.replace(scheme: 'ws', path: '${uri.path}ws').toString(),
       );
       await vm.streamListen(EventStreams.kExtension);
-      return DevelopmentNotificationProbe._(dir, process, vm, port);
+      final desktop = _Desktop();
+      final notifications = DevelopmentNotifications(
+        runMode: mode,
+        projectName: 'Notification test',
+        enableDevelopmentNotifications: enableDevelopmentNotifications,
+        notifier: desktop,
+        isCI: false,
+        environment: const {},
+      );
+      return DevelopmentNotificationProbe._(
+        dir,
+        process,
+        vm,
+        port,
+        notifications,
+        desktop,
+      );
     } catch (_) {
       process.kill();
       await process.exitCode;
@@ -100,7 +118,13 @@ class DevelopmentNotificationProbe {
     }
   }
 
-  Future<({List<String> notifications, List<String> alerts, int emailsSent})>
+  Future<
+    ({
+      List<({String title, String body})> notifications,
+      List<String> alerts,
+      int emailsSent,
+    })
+  >
   send({
     String? overrideMode,
     bool noRequest = false,
@@ -108,20 +132,18 @@ class DevelopmentNotificationProbe {
     Map<String, String> headers = const {},
     String address = 'localhost',
   }) async {
-    final notifications = <String>[];
+    final firstNotification = _desktop.messages.length;
     final alerts = <String>[];
     final barrier = Completer<void>();
     final subscription = vm.onExtensionEvent.listen((event) {
-      if (event.extensionKind == serverpodLogEvent) {
+      _notifications.handleEvent(event);
+      if (event.extensionKind == 'ext.serverpod.log') {
         final data = event.extensionData!.data;
         final metadata = data['metadata'];
         if (data['type'] == 'log' &&
             metadata is Map &&
             metadata['alert'] == true) {
           alerts.add(data['message'] as String);
-          if (metadata[developmentNotificationTokenMetadata] == token) {
-            notifications.add(data['message'] as String);
-          }
         }
       } else if (event.extensionKind == 'ext.notificationTest.complete') {
         barrier.complete();
@@ -147,7 +169,9 @@ class DevelopmentNotificationProbe {
       }
       await barrier.future.timeout(const Duration(seconds: 5));
       return (
-        notifications: notifications,
+        notifications: _desktop.messages
+            .skip(firstNotification)
+            .toList(growable: false),
         alerts: alerts,
         emailsSent:
             (jsonDecode(body) as Map<String, dynamic>)['emailsSent'] as int,
@@ -159,6 +183,7 @@ class DevelopmentNotificationProbe {
   }
 
   Future<void> close() async {
+    _notifications.close();
     await vm.dispose();
     await process.stdin.close();
     await process.exitCode.timeout(
@@ -169,5 +194,16 @@ class DevelopmentNotificationProbe {
       },
     );
     await directory.delete(recursive: true);
+  }
+}
+
+// Only the OS desktop boundary is substituted. Events pass through the real CLI.
+class _Desktop extends DesktopNotifier {
+  final messages = <({String title, String body})>[];
+
+  @override
+  Future<bool> show({required String title, required String body}) async {
+    messages.add((title: title, body: body));
+    return true;
   }
 }

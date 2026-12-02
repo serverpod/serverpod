@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:serverpod_cli/src/commands/start/development_notifications.dart';
 import 'package:serverpod_cli/src/util/desktop_notifier.dart';
-import 'package:serverpod_shared/development_notifications.dart';
 import 'package:serverpod_shared/log.dart' show serverpodLogEvent;
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
@@ -26,9 +25,9 @@ void main() {
 
     tearDown(() => notifications.close());
 
-    test('when the server publishes an eligible code, '
+    test('when an unchanged server publishes its existing alert, '
         'then it reaches the desktop without a terminal subscriber.', () async {
-      notifications.handleEvent(_event(notifications.environment));
+      notifications.handleEvent(_event());
       await desktop.delivered.future;
 
       expect(desktop.messages, [
@@ -39,19 +38,10 @@ void main() {
       ]);
     });
 
-    test('when an event belongs to another server process, '
-        'then it never reaches the desktop.', () {
-      notifications.handleEvent(
-        _event({developmentNotificationTokenEnv: 'b' * 64}),
-      );
-
-      expect(desktop.messages, isEmpty);
-    });
-
     test('when a Flutter event contains the alert metadata, '
         'then it never reaches the desktop.', () {
       notifications.handleEvent(
-        _event(notifications.environment, kind: 'Flutter.Error'),
+        _event(kind: 'Flutter.Error'),
       );
 
       expect(desktop.messages, isEmpty);
@@ -60,26 +50,24 @@ void main() {
     test('when an alert contains terminal control characters, '
         'then the malformed event never reaches the desktop.', () {
       notifications.handleEvent(
-        _event(notifications.environment, code: '\x1b[31m123456'),
+        _event(code: '\x1b[31m123456'),
       );
 
       expect(desktop.messages, isEmpty);
     });
 
-    test('when an ordinary log carries a matching token, '
+    test('when an ordinary log resembles an alert, '
         'then it never reaches the desktop.', () {
       notifications.handleEvent(
-        _event(notifications.environment, alert: false),
+        _event(alert: false),
       );
 
       expect(desktop.messages, isEmpty);
     });
 
-    test('when an alert lacks server request eligibility, '
+    test('when a scope event carries alert metadata, '
         'then it never reaches the desktop.', () {
-      notifications.handleEvent(
-        _event(notifications.environment, eligible: false),
-      );
+      notifications.handleEvent(_event(type: 'scope_start'));
 
       expect(desktop.messages, isEmpty);
     });
@@ -88,7 +76,6 @@ void main() {
         'then its text is passed unchanged to the desktop boundary.', () async {
       notifications.handleEvent(
         _event(
-          notifications.environment,
           message: r'Local task: $(echo hello) & ready',
         ),
       );
@@ -103,7 +90,7 @@ void main() {
     test('when an alert exceeds the display limit, '
         'then it never reaches the desktop.', () {
       notifications.handleEvent(
-        _event(notifications.environment, message: 'a' * 1025),
+        _event(message: 'a' * 1025),
       );
 
       expect(desktop.messages, isEmpty);
@@ -112,7 +99,7 @@ void main() {
     test('when an alert message has the wrong type, '
         'then it is ignored without throwing.', () {
       notifications.handleEvent(
-        _event(notifications.environment, message: 123456),
+        _event(message: 123456),
       );
 
       expect(desktop.messages, isEmpty);
@@ -121,7 +108,7 @@ void main() {
     test('when the server is disposed before an event arrives, '
         'then stale events never reach the desktop.', () {
       notifications.close();
-      notifications.handleEvent(_event(notifications.environment));
+      notifications.handleEvent(_event());
 
       expect(desktop.messages, isEmpty);
     });
@@ -130,13 +117,13 @@ void main() {
         'then only the newest pending code is delivered next.', () async {
       desktop.hold = Completer<void>();
       notifications.handleEvent(
-        _event(notifications.environment, code: '111111'),
+        _event(code: '111111'),
       );
       notifications.handleEvent(
-        _event(notifications.environment, code: '222222'),
+        _event(code: '222222'),
       );
       notifications.handleEvent(
-        _event(notifications.environment, code: '333333'),
+        _event(code: '333333'),
       );
       desktop.hold!.complete();
       await desktop.secondDelivery.future;
@@ -151,10 +138,10 @@ void main() {
         'then the pending code is discarded.', () async {
       desktop.hold = Completer<void>();
       notifications.handleEvent(
-        _event(notifications.environment, code: '111111'),
+        _event(code: '111111'),
       );
       notifications.handleEvent(
-        _event(notifications.environment, code: '222222'),
+        _event(code: '222222'),
       );
       notifications.close();
       desktop.hold!.complete();
@@ -166,120 +153,206 @@ void main() {
     });
   });
 
-  test(
-    'Given a project that has not opted into notifications, '
-    'when its development runner receives an alert, '
-    'then no desktop notification or usable child capability is produced.',
-    () {
-      final desktop = _Desktop();
-      final runner = DevelopmentNotifications(
-        runMode: 'development',
-        projectName: 'My app',
-        notifier: desktop,
-        isCI: false,
-        environment: {developmentNotificationTokenEnv: 'a' * 64},
-      );
-      addTearDown(runner.close);
-
-      runner.handleEvent(_event({developmentNotificationTokenEnv: 'a' * 64}));
-
-      expect(desktop.messages, isEmpty);
-      expect(runner.environment, {developmentNotificationTokenEnv: ''});
-    },
-  );
-
-  test('Given a production runner, when notifications are configured, '
-      'then its child receives no usable notification capability.', () {
+  test('Given a project that has not opted into notifications, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
     final runner = DevelopmentNotifications(
-      runMode: 'production',
+      runMode: 'development',
       projectName: 'My app',
-      enableDevelopmentNotifications: true,
+
+      notifier: desktop,
       isCI: false,
       environment: const {},
     );
     addTearDown(runner.close);
 
-    expect(runner.environment, {developmentNotificationTokenEnv: ''});
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
   });
 
-  test('Given a CI runner, when development mode is selected, '
-      'then its child receives no usable notification capability.', () {
+  test('Given a project explicitly opting out of notifications, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
+    final runner = DevelopmentNotifications(
+      runMode: 'development',
+      projectName: 'My app',
+      enableDevelopmentNotifications: false,
+      notifier: desktop,
+      isCI: false,
+      environment: const {},
+    );
+    addTearDown(runner.close);
+
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
+  });
+
+  test('Given a production runner with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
+    final runner = DevelopmentNotifications(
+      runMode: 'production',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: desktop,
+      isCI: false,
+      environment: const {},
+    );
+    addTearDown(runner.close);
+
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
+  });
+
+  test('Given a staging runner with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
+    final runner = DevelopmentNotifications(
+      runMode: 'staging',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: desktop,
+      isCI: false,
+      environment: const {},
+    );
+    addTearDown(runner.close);
+
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
+  });
+
+  test('Given a test-mode runner with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
+    final runner = DevelopmentNotifications(
+      runMode: 'test',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: desktop,
+      isCI: false,
+      environment: const {},
+    );
+    addTearDown(runner.close);
+
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
+  });
+
+  test('Given a CI runner with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
     final runner = DevelopmentNotifications(
       runMode: 'development',
       projectName: 'My app',
       enableDevelopmentNotifications: true,
+      notifier: desktop,
       isCI: true,
       environment: const {},
     );
     addTearDown(runner.close);
 
-    expect(runner.environment, {developmentNotificationTokenEnv: ''});
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
   });
 
-  test('Given an SSH session, when development mode is selected, '
-      'then its child receives no usable notification capability.', () {
+  test('Given an SSH connection with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
     final runner = DevelopmentNotifications(
       runMode: 'development',
       projectName: 'My app',
       enableDevelopmentNotifications: true,
+      notifier: desktop,
       isCI: false,
       environment: const {'SSH_CONNECTION': 'remote connection'},
     );
     addTearDown(runner.close);
 
-    expect(runner.environment, {developmentNotificationTokenEnv: ''});
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
   });
 
-  test(
-    'Given a restarted development server, when a new runner handler is created, '
-    'then the previous child capability is not reused.',
-    () {
-      final first = DevelopmentNotifications(
-        runMode: 'development',
-        projectName: 'My app',
-        enableDevelopmentNotifications: true,
-        isCI: false,
-        environment: const {},
-      );
-      final second = DevelopmentNotifications(
-        runMode: 'development',
-        projectName: 'My app',
-        enableDevelopmentNotifications: true,
-        isCI: false,
-        environment: const {},
-      );
-      addTearDown(first.close);
-      addTearDown(second.close);
+  test('Given an SSH client session with notifications enabled, '
+      'when a server alert arrives, '
+      'then no desktop notification is delivered.', () {
+    final desktop = _Desktop();
+    final runner = DevelopmentNotifications(
+      runMode: 'development',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: desktop,
+      isCI: false,
+      environment: const {'SSH_CLIENT': 'remote client'},
+    );
+    addTearDown(runner.close);
 
-      expect(first.environment, isNot(second.environment));
-      expect(
-        isValidDevelopmentNotificationToken(
-          second.environment[developmentNotificationTokenEnv]!,
-        ),
-        isTrue,
-      );
-    },
-  );
+    runner.handleEvent(_event());
+
+    expect(desktop.messages, isEmpty);
+  });
+
+  test('Given a restarted development runner, '
+      'when an old event and a new live event arrive, '
+      'then only the new server alert is delivered.', () async {
+    final oldDesktop = _Desktop();
+    final newDesktop = _Desktop();
+    final oldRunner = DevelopmentNotifications(
+      runMode: 'development',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: oldDesktop,
+      isCI: false,
+      environment: const {},
+    );
+    final newRunner = DevelopmentNotifications(
+      runMode: 'development',
+      projectName: 'My app',
+      enableDevelopmentNotifications: true,
+      notifier: newDesktop,
+      isCI: false,
+      environment: const {},
+    );
+    addTearDown(newRunner.close);
+    oldRunner.close();
+
+    oldRunner.handleEvent(_event(code: '111111'));
+    newRunner.handleEvent(_event(code: '222222'));
+    await newDesktop.delivered.future;
+
+    expect(oldDesktop.messages, isEmpty);
+    expect(
+      newDesktop.messages.single.body,
+      'Login code for user@example.com: 222222',
+    );
+  });
 }
 
-Event _event(
-  Map<String, String> environment, {
+Event _event({
   String kind = serverpodLogEvent,
+  String type = 'log',
   String code = '123456',
   Object? message,
   bool alert = true,
-  bool eligible = true,
 }) => Event(
   extensionKind: kind,
   extensionData: ExtensionData.parse({
-    'type': 'log',
+    'type': type,
     'message': message ?? 'Login code for user@example.com: <$code>',
-    'metadata': {
-      'alert': alert,
-      if (eligible)
-        developmentNotificationTokenMetadata:
-            environment[developmentNotificationTokenEnv],
-    },
+    'metadata': {'alert': alert},
   }),
 );
 

@@ -7,6 +7,7 @@ import 'package:serverpod_cli/src/create/template_context.dart';
 import 'package:serverpod_cli/src/create/template_renderer.dart';
 import 'package:source_span/source_span.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   late Directory directory;
@@ -86,7 +87,7 @@ void main() {
   });
 
   test('Given a new fullstack project, '
-      'when its server pubspec template is rendered, '
+      'when the CLI configures its rendered server pubspec, '
       'then CLI notifications are enabled by default.', () async {
     await File(
       '../../templates/serverpod_templates/projectname_server/pubspec.yaml',
@@ -96,12 +97,13 @@ void main() {
       [pubspec.path],
       TemplateContext(template: ServerpodTemplateType.fullstack),
     );
+    enableDevelopmentNotificationsForNewProject(pubspec);
 
     expect(loadDevelopmentNotificationsEnabled(pubspec), isTrue);
   });
 
   test('Given a new server project without Flutter, '
-      'when its server pubspec template is rendered, '
+      'when the CLI configures its rendered server pubspec, '
       'then CLI notifications are enabled by default.', () async {
     await File(
       '../../templates/serverpod_templates/projectname_server/pubspec.yaml',
@@ -111,7 +113,36 @@ void main() {
       [pubspec.path],
       TemplateContext(template: ServerpodTemplateType.server),
     );
+    enableDevelopmentNotificationsForNewProject(pubspec);
 
     expect(loadDevelopmentNotificationsEnabled(pubspec), isTrue);
+  });
+
+  test('Given a new project with scripts and companion apps, '
+      'when the CLI enables desktop notifications, '
+      'then the existing CLI settings are preserved.', () async {
+    await pubspec.writeAsString('''
+name: example_server
+serverpod:
+  scripts:
+    build: dart run build.dart
+  flutter_apps:
+    example:
+      path: ../example_flutter
+''');
+
+    enableDevelopmentNotificationsForNewProject(pubspec);
+    final configured = loadYaml(await pubspec.readAsString());
+
+    expect(configured, {
+      'name': 'example_server',
+      'serverpod': {
+        'scripts': {'build': 'dart run build.dart'},
+        'flutter_apps': {
+          'example': {'path': '../example_flutter'},
+        },
+        'enable_development_notifications': true,
+      },
+    });
   });
 }

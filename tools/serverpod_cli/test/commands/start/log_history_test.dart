@@ -6,7 +6,6 @@ import 'package:serverpod_cli/src/commands/start/log_history.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
 import 'package:serverpod_cli/src/runner/runner_event.dart';
 import 'package:serverpod_cli/src/runner/runner_snapshot.dart';
-import 'package:serverpod_shared/development_notifications.dart';
 import 'package:serverpod_shared/log.dart';
 import 'package:serverpod_tui/serverpod_tui.dart';
 import 'package:test/test.dart';
@@ -36,36 +35,6 @@ void main() {
   setUp(() {
     history = StartLogHistory();
   });
-
-  test(
-    'Given an eligible development alert, '
-    'when the runner records it, '
-    'then history and attached clients retain the alert without its capability.',
-    () async {
-      final token = 'a' * 64;
-      final event = _logEvent({
-        'type': 'log',
-        'message': 'Login code: <123456>',
-        'metadata': {
-          'alert': true,
-          developmentNotificationTokenMetadata: token,
-        },
-      });
-      final forwarded = history.events.first;
-
-      history.recordServerLogEvent(event);
-      final liveEntry = (await forwarded as ServerLogEvent).entry;
-      final retainedEntry = history.serverEntries.single as LogEntry;
-
-      expect(retainedEntry.message, 'Login code: <123456>');
-      expect(retainedEntry.metadata, {'alert': true});
-      expect(liveEntry.metadata, {'alert': true});
-      expect(event.extensionData!.data['metadata'], {
-        'alert': true,
-        developmentNotificationTokenMetadata: token,
-      });
-    },
-  );
 
   group('Given a client history mirroring a runner history,', () {
     late StartLogHistory client;

@@ -1339,10 +1339,7 @@ Future<WatchLoopSetupResult> setupWatchLoop({
           notifications.close();
           logHistory.discardActiveServerScopes();
         },
-        environment: {
-          ...portOverrideEnvironment(portOverrides),
-          ...notifications.environment,
-        },
+        environment: portOverrideEnvironment(portOverrides),
       );
       await serverProcess.start(dillPath: dillPath);
       await serverProcess.connectToVmService();

@@ -21,16 +21,19 @@ void main() {
     });
 
     test('when a native client requests a login code over loopback, '
-        'then the runner receives the normal verification code.', () async {
+        'then the CLI displays the normal verification code.', () async {
       final result = await probe.send();
 
       expect(result.notifications, [
-        'Login code for user@example.com: <123456>',
+        (
+          title: 'Notification test — Serverpod development',
+          body: 'Login code for user@example.com: 123456',
+        ),
       ]);
     });
 
     test('when a local browser requests a registration code, '
-        'then the runner receives its registration code.', () async {
+        'then the CLI displays its registration code.', () async {
       final result = await probe.send(
         purpose: 'Registration',
         headers: {
@@ -39,16 +42,22 @@ void main() {
       );
 
       expect(result.notifications, [
-        'Registration code for user@example.com: <ABC123>',
+        (
+          title: 'Notification test — Serverpod development',
+          body: 'Registration code for user@example.com: ABC123',
+        ),
       ]);
     });
 
     test('when a local client requests a password reset, '
-        'then the runner receives its reset code.', () async {
+        'then the CLI displays its reset code.', () async {
       final result = await probe.send(purpose: 'Password reset');
 
       expect(result.notifications, [
-        'Password reset code for user@example.com: <ABC123>',
+        (
+          title: 'Notification test — Serverpod development',
+          body: 'Password reset code for user@example.com: ABC123',
+        ),
       ]);
     });
 
@@ -58,7 +67,12 @@ void main() {
       () async {
         final result = await probe.send(purpose: 'Custom alert');
 
-        expect(result.notifications, ['Local task completed: <ready>']);
+        expect(result.notifications, [
+          (
+            title: 'Notification test — Serverpod development',
+            body: 'Local task completed: ready',
+          ),
+        ]);
       },
     );
 
@@ -71,7 +85,7 @@ void main() {
     });
 
     test('when a non-loopback peer supplies local Host and Origin, '
-        'then the socket address still prevents a notification.', () async {
+        'then the CLI still displays the existing alert.', () async {
       final interfaces = await NetworkInterface.list(
         type: InternetAddressType.IPv4,
       );
@@ -90,108 +104,60 @@ void main() {
         },
       );
 
-      expect(result.notifications, isEmpty);
+      expect(
+        result.notifications.single.body,
+        'Login code for user@example.com: 123456',
+      );
     });
 
     test('when an internal sender has no HTTP request, '
-        'then no alert is eligible for a notification.', () async {
+        'then its existing alert still reaches the desktop.', () async {
       final result = await probe.send(noRequest: true);
 
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a remote website sends a loopback request, '
-        'then its Origin prevents a notification.', () async {
-      final result = await probe.send(
-        headers: {'Origin': 'https://example.com'},
+      expect(
+        result.notifications.single.body,
+        'Login code for user@example.com: 123456',
       );
-
-      expect(result.notifications, isEmpty);
-      expect(result.alerts, ['Login code for user@example.com: <123456>']);
     });
 
-    test('when a sandboxed website sends an opaque Origin, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(headers: {'Origin': 'null'});
+    test(
+      'when a request carries remote Host and Origin and forwarding headers, '
+      'then those headers do not change CLI delivery.',
+      () async {
+        final result = await probe.send(
+          headers: {
+            'Host': 'example.com:${probe.port}',
+            'Origin': 'https://example.com',
+            'Forwarded': 'for=203.0.113.1',
+            'X-Forwarded-For': '203.0.113.1',
+          },
+        );
 
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a browser supplies a localhost-looking remote domain, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(
-        headers: {'Origin': 'http://localhost.example.com'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a browser supplies a malformed Origin with a path, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(
-        headers: {'Origin': 'http://localhost/path'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a DNS-rebinding request carries a remote Host, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(
-        headers: {'Host': 'example.com:${probe.port}'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when the Host does not match the listener port, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(headers: {'Host': 'localhost:1'});
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a proxy forwards a remote client through loopback, '
-        'then its Forwarded header prevents a notification.', () async {
-      final result = await probe.send(
-        headers: {'Forwarded': 'for=203.0.113.1'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a proxy claims a loopback client address, '
-        'then X-Forwarded-For cannot authorize a notification.', () async {
-      final result = await probe.send(
-        headers: {'X-Forwarded-For': '127.0.0.1'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
-
-    test('when a proxy forwards a Host header, '
-        'then no alert is eligible for a notification.', () async {
-      final result = await probe.send(
-        headers: {'X-Forwarded-Host': 'localhost'},
-      );
-
-      expect(result.notifications, isEmpty);
-    });
+        expect(
+          result.notifications.single.body,
+          'Login code for user@example.com: 123456',
+        );
+        expect(result.alerts, ['Login code for user@example.com: <123456>']);
+      },
+    );
   });
 
-  group('Given a development server started without a runner capability,', () {
+  group('Given a development runner with notifications disabled,', () {
     late DevelopmentNotificationProbe probe;
 
     setUpAll(() async {
-      probe = await DevelopmentNotificationProbe.start(withRunner: false);
+      probe = await DevelopmentNotificationProbe.start(
+        enableDevelopmentNotifications: false,
+      );
       addTearDown(probe.close);
     });
 
     test('when a local client requests a code, '
-        'then no alert is eligible for a notification.', () async {
+        'then no desktop notification is delivered.', () async {
       final result = await probe.send();
 
       expect(result.notifications, isEmpty);
+      expect(result.alerts, ['Login code for user@example.com: <123456>']);
     });
   });
 
@@ -206,15 +172,18 @@ void main() {
     });
 
     test('when a loopback client requests a code, '
-        'then no alert is eligible for a notification.', () async {
+        'then the opted-in CLI displays the existing alert.', () async {
       final result = await probe.send();
 
-      expect(result.notifications, isEmpty);
+      expect(
+        result.notifications.single.body,
+        'Login code for user@example.com: 123456',
+      );
     });
   });
 
   group(
-    'Given a production server with a runner notification token,',
+    'Given an opted-in runner launching a production server,',
     () {
       late DevelopmentNotificationProbe probe;
 
@@ -236,7 +205,7 @@ void main() {
 
       test(
         'when the email run-mode override claims development, '
-        'then the actual server mode still prevents notifications.',
+        'then the runner launch mode still prevents desktop delivery.',
         () async {
           final result = await probe.send(overrideMode: 'development');
 
@@ -247,7 +216,7 @@ void main() {
   );
 
   group(
-    'Given a staging server with a runner notification token,',
+    'Given an opted-in runner launching a staging server,',
     () {
       late DevelopmentNotificationProbe probe;
 
@@ -270,7 +239,7 @@ void main() {
   );
 
   group(
-    'Given a test-mode server with a runner notification token,',
+    'Given an opted-in runner launching a test-mode server,',
     () {
       late DevelopmentNotificationProbe probe;
 
@@ -280,7 +249,7 @@ void main() {
       });
 
       test('when a loopback client requests a code, '
-          'then no alert is eligible for a notification.', () async {
+          'then no desktop notification is delivered.', () async {
         final result = await probe.send();
 
         expect(result.notifications, isEmpty);

@@ -8,11 +8,9 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod/src/server/features.dart';
 import 'package:serverpod/src/server/log_manager/session_log_manager.dart';
 import 'package:serverpod/src/server/serverpod.dart';
-import 'package:serverpod_shared/development_notifications.dart';
 import 'package:serverpod_shared/log.dart' as shared show log, LogConvenience;
 
 import '../cache/caches.dart';
-import 'development_notifications.dart';
 
 /// A listener that will be called when the session is about to close.
 typedef WillCloseListener = FutureOr<void> Function(Session session);
@@ -261,19 +259,9 @@ abstract class Session implements DatabaseSession {
   /// Logs [message] as an alert. Works like [log], but the `serverpod` CLI
   /// shows it as a copyable alert in its terminal UI. Wrap a copyable segment
   /// in angle brackets, e.g. `'Code: <123456>'`. Other log destinations treat
-  /// it as a regular log message. An opted-in local CLI runner can also show
-  /// desktop notifications for direct loopback requests in development mode.
+  /// it as a regular log message.
   void alert(String message, {LogLevel? level}) {
-    log(
-      message,
-      level: level,
-      metadata: {
-        'alert': true,
-        developmentNotificationTokenMetadata: ?developmentNotificationToken(
-          this,
-        ),
-      },
-    );
+    log(message, level: level, metadata: {'alert': true});
   }
 }
 
