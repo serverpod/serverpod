@@ -262,6 +262,7 @@ Future<void> _runPreCommandHooks(
 
   final command = context.next?.command;
   if (command is DoctorCommand || command is SetupCommand) return;
+  if (command is CompletionCommand) return;
 
   await _preCommandEnvironmentChecks();
   await _preCommandWelcome(context);
