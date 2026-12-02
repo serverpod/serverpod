@@ -17,9 +17,9 @@ import 'package:serverpod_cli/src/util/directory.dart';
 import 'package:serverpod_cli/src/util/sdk_resolver.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
-import 'create.dart' show CreateCommand;
+import 'create.dart' show CreateCommand, CreateOption;
 import 'doctor.dart' show DoctorCommand;
-import 'quickstart.dart' show QuickstartCommand;
+import 'quickstart.dart' show QuickstartCommand, QuickstartOption;
 import 'serverpod_command.dart';
 import 'setup.dart' show SetupCommand;
 import 'upgrade.dart' show UpgradeCommand;
@@ -88,22 +88,19 @@ Uri? welcomePageUrl({
 ///
 /// `create` and `quickstart` given the name `.` upgrade the project found from
 /// the current directory instead, so that form is not a new project. A name
-/// that cannot be read, such as when `--help` leaves the mandatory name
-/// missing, is not that form.
+/// that is left out, as in `create --help`, is not that form either.
 bool createsNewProject({
   required Object? command,
   required Configuration<OptionDefinition> config,
 }) {
-  if (command is! CreateCommand && command is! QuickstartCommand) {
-    return false;
-  }
-  final String? projectName;
-  try {
-    projectName = config.findValueOf<String>(argName: 'name');
-  } on InvalidParseStateError {
-    return false;
-  }
-  return projectName != '.';
+  final OptionDefinition<String>? nameOption = switch (command) {
+    CreateCommand() => CreateOption.name,
+    QuickstartCommand() => QuickstartOption.name,
+    _ => null,
+  };
+  if (nameOption == null) return false;
+  if (config.error(nameOption) != null) return true;
+  return config.value(nameOption) != '.';
 }
 
 /// Pops the web browser on the first and 20th run.
