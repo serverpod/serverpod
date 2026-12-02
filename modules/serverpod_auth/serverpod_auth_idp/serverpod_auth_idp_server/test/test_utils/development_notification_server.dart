@@ -95,7 +95,13 @@ Future<void> main(List<String> args) async {
   // regression test. This fixture emits only the fixed dummy codes above.
   final server = await app.serve(address: InternetAddress.anyIPv4, port: 0);
   port = server.port;
-  stdout.writeln('READY:$port');
+  // HTTP readiness does not imply that the VM service has finished starting.
+  final service = await developer.Service.controlWebServer(enable: true);
+  final uri = service.serverUri;
+  if (uri == null) throw StateError('VM service did not start.');
+  stdout.writeln(
+    'READY:${jsonEncode({'port': port, 'vmServiceUri': uri.toString()})}',
+  );
   await stdin.drain<void>();
   await app.close(force: true);
   exit(0);

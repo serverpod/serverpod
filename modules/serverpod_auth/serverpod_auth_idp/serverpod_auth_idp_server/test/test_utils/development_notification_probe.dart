@@ -49,12 +49,10 @@ class DevelopmentNotificationProbe {
     await File('${dir.path}/config/passwords.yaml').writeAsString(
       'shared:\n  emailSecretHashPepper: test-pepper\n  scloudAuthEmailKey: test-token\n',
     );
-    final info = File('${dir.path}/vm.json');
     final process = await Process.start(
       Platform.resolvedExecutable,
       [
         '--enable-vm-service=0',
-        '--write-service-info=${info.path}',
         '${_fixtureDirectory.path}/server.dill',
         dir.path,
         mode,
@@ -64,13 +62,17 @@ class DevelopmentNotificationProbe {
     );
     final error = StringBuffer();
     process.stderr.transform(utf8.decoder).listen(error.write);
-    final ready = Completer<int>();
+    final ready = Completer<({int port, Uri vmServiceUri})>();
     process.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen((line) {
           if (line.startsWith('READY:')) {
-            ready.complete(int.parse(line.substring(6)));
+            final data = jsonDecode(line.substring(6)) as Map<String, dynamic>;
+            ready.complete((
+              port: data['port'] as int,
+              vmServiceUri: Uri.parse(data['vmServiceUri'] as String),
+            ));
           }
         });
     unawaited(
@@ -81,10 +83,9 @@ class DevelopmentNotificationProbe {
       }),
     );
     try {
-      final port = await ready.future.timeout(const Duration(seconds: 45));
-      final json =
-          jsonDecode(await info.readAsString()) as Map<String, dynamic>;
-      final uri = Uri.parse(json['uri'] as String);
+      final (:port, vmServiceUri: uri) = await ready.future.timeout(
+        const Duration(seconds: 45),
+      );
       final vm = await vmServiceConnectUri(
         uri.replace(scheme: 'ws', path: '${uri.path}ws').toString(),
       );

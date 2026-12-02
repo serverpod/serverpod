@@ -17,9 +17,8 @@ void main() {
 
     setUpAll(() async {
       probe = await DevelopmentNotificationProbe.start();
+      addTearDown(probe.close);
     });
-
-    tearDownAll(() => probe.close());
 
     test('when a native client requests a login code over loopback, '
         'then the runner receives the normal verification code.', () async {
@@ -184,9 +183,8 @@ void main() {
 
     setUpAll(() async {
       probe = await DevelopmentNotificationProbe.start(withRunner: false);
+      addTearDown(probe.close);
     });
-
-    tearDownAll(() => probe.close());
 
     test('when an opted-in client requests a code, '
         'then no notification event is published.', () async {
@@ -203,9 +201,8 @@ void main() {
       probe = await DevelopmentNotificationProbe.start(
         publicHost: 'example.com',
       );
+      addTearDown(probe.close);
     });
-
-    tearDownAll(() => probe.close());
 
     test('when a loopback client requests a code, '
         'then no notification event is published.', () async {
@@ -222,9 +219,8 @@ void main() {
 
       setUpAll(() async {
         probe = await DevelopmentNotificationProbe.start(mode: 'production');
+        addTearDown(probe.close);
       });
-
-      tearDownAll(() => probe.close());
 
       test(
         'when a loopback client requests a code, '
@@ -256,9 +252,8 @@ void main() {
 
       setUpAll(() async {
         probe = await DevelopmentNotificationProbe.start(mode: 'staging');
+        addTearDown(probe.close);
       });
-
-      tearDownAll(() => probe.close());
 
       test(
         'when a loopback client requests a code, '
@@ -280,9 +275,8 @@ void main() {
 
       setUpAll(() async {
         probe = await DevelopmentNotificationProbe.start(mode: 'test');
+        addTearDown(probe.close);
       });
-
-      tearDownAll(() => probe.close());
 
       test('when a loopback client requests a code, '
           'then no notification event is published.', () async {
