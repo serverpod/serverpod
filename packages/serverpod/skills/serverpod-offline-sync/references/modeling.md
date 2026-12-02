@@ -1,6 +1,6 @@
 # Modeling synced data
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: the rules generation enforces, what to sync, and the patterns that make merges keep what users meant.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill: the rules generation enforces, what to sync, and patterns that make merges keep what users meant.
 
 ## Rules generation enforces
 
@@ -28,12 +28,14 @@ At startup the engine also rejects unique indexes over JSON-typed columns (`List
 
 ## Patterns
 
-### Collections are child rows, not `List`/`Map` fields
+Each pattern prevents an edit from being lost or mixed when devices change the same data concurrently. They are defaults, not rules: where that cannot happen, such as data only one device edits, or where the app accepts it, a simpler model is fine. Names in the examples are illustrations.
+
+### Collections that several devices edit are child rows
 
 A `List`, `Map`, `Set` or nested model field is one column. Two devices adding an item offline each write the whole collection, and one addition is lost.
 
 ```yaml
-# Don't
+# One column: concurrent additions overwrite each other
 class: Recipe
 table: recipe
 database: sync
@@ -43,7 +45,7 @@ fields:
 ```
 
 ```yaml
-# Do
+# Child rows: concurrent additions both survive
 class: Ingredient
 table: ingredient
 database: sync
@@ -54,11 +56,11 @@ fields:
   position: double
 ```
 
-Now concurrent additions are separate rows, and editing one ingredient's quantity never touches another. Keep collection-typed fields only for values that are always replaced as a whole (see [Values that change together](#values-that-change-together)).
+Now concurrent additions are separate rows, and editing one ingredient's quantity never touches another. A `List`, `Map` or nested-model field suits a value that is replaced as a whole (see [Values that change together](#values-that-change-together)) or that only one device edits.
 
-### Ordering uses `double` positions
+### Ordering with fractional positions
 
-An integer index must be renumbered on every move. That writes every sibling, and concurrent moves interleave into duplicates and gaps. Store a fractional position and write only the moved row:
+An integer index must be renumbered on every move. That writes every sibling, and concurrent moves interleave into duplicates and gaps. Store a fractional `double` position, under any name, and write only the moved row:
 
 ```dart
 /// A position between two neighbours; null means the edge of the list.
@@ -153,7 +155,7 @@ A `likes: int` updated by read-modify-write loses concurrent increments. Store o
 
 ### Values that change together
 
-Columns merge independently, so a pair edited on two devices can mix: the amount from one device, the currency from the other. Store values that are only meaningful together as one field of a serializable class (for example `price: Money`). Split data that is edited independently into separate columns or rows. A long text field is one value: two concurrent edits of a note body keep only one version. When collaborative editing of long text matters, store blocks as child rows with a `position`.
+Columns merge independently, so a pair edited on two devices can mix: the amount from one device, the currency from the other. Store values that are only meaningful together as one field of a serializable class (for example `price: Money`). Split data that is edited independently into separate columns or rows. A long text field is one value: two concurrent edits of a note body keep only one version. When collaborative editing of long text matters, store blocks as child rows ordered by a fractional position.
 
 ### Choosing `onDelete`
 
