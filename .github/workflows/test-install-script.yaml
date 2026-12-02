@@ -9,6 +9,8 @@ on:
       - "tools/serverpod_cli/install/**"
       - "tools/serverpod_cli/lib/src/doctor/**"
       - "tools/serverpod_cli/lib/src/commands/doctor.dart"
+      - "tools/serverpod_cli/lib/src/commands/setup.dart"
+      - "tools/serverpod_cli/lib/src/setup/**"
       - ".github/workflows/test-install-script.yaml"
   push:
     branches:
@@ -17,6 +19,8 @@ on:
       - "tools/serverpod_cli/install/**"
       - "tools/serverpod_cli/lib/src/doctor/**"
       - "tools/serverpod_cli/lib/src/commands/doctor.dart"
+      - "tools/serverpod_cli/lib/src/commands/setup.dart"
+      - "tools/serverpod_cli/lib/src/setup/**"
       - ".github/workflows/test-install-script.yaml"
   workflow_dispatch:
 
