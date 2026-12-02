@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_shared/log.dart' as shared;
 import 'package:serverpod_test_server/src/generated/endpoints.dart';
 import 'package:serverpod_test_server/src/generated/protocol.dart';
 import 'package:serverpod_test_server/test_util/fake_health_indicator.dart';
@@ -167,6 +168,68 @@ void main() {
       );
 
       expect(response.body, isEmpty);
+    },
+  );
+
+  test(
+    'Given a too short health check secret '
+    'when creating the server '
+    'then a warning about the invalid secret is logged',
+    () async {
+      final logWriter = shared.TestLogWriter();
+      shared.logWriter.add(logWriter);
+      addTearDown(() => shared.logWriter.remove(logWriter));
+
+      final pod = Serverpod(
+        [],
+        Protocol(),
+        Endpoints(),
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecrets: ['too-short'],
+        ),
+      );
+      addTearDown(() => pod.shutdown(exitProcess: false));
+      await shared.log.flush();
+
+      expect(
+        logWriter.entries.where(
+          (e) =>
+              e.level == shared.LogLevel.warning &&
+              e.message.contains('Invalid secret in healthCheckSecrets'),
+        ),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'Given a valid health check secret '
+    'when creating the server '
+    'then no warning about an invalid secret is logged',
+    () async {
+      final logWriter = shared.TestLogWriter();
+      shared.logWriter.add(logWriter);
+      addTearDown(() => shared.logWriter.remove(logWriter));
+
+      final pod = Serverpod(
+        [],
+        Protocol(),
+        Endpoints(),
+        config: ServerpodConfig(
+          apiServer: portZeroConfig,
+          healthCheckSecrets: [healthCheckSecret],
+        ),
+      );
+      addTearDown(() => pod.shutdown(exitProcess: false));
+      await shared.log.flush();
+
+      expect(
+        logWriter.entries.where(
+          (e) => e.message.contains('Invalid secret in healthCheckSecrets'),
+        ),
+        isEmpty,
+      );
     },
   );
 
