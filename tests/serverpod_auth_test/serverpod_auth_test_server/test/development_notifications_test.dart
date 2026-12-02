@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-import '../test_utils/development_notification_probe.dart';
+import 'test_utils/development_notification_probe.dart';
 
 void main() {
   setUpAll(DevelopmentNotificationProbe.prepare);

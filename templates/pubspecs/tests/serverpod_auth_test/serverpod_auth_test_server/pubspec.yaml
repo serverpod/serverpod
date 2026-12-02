@@ -26,5 +26,7 @@ dev_dependencies:
   serverpod_auth_core_client: SERVERPOD_VERSION
   serverpod_auth_test_client:
     path: ../serverpod_auth_test_client
+  serverpod_shared: SERVERPOD_VERSION
   serverpod_test: SERVERPOD_VERSION
   test: ^1.25.5
+  vm_service: '>=13.0.0 <16.0.0'
