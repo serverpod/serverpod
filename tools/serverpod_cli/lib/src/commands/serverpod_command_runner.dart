@@ -349,6 +349,15 @@ class ServerpodCommandRunner extends BetterCommandRunner<GlobalOption, void> {
 
     log.logLevel = logLevel;
   }
+
+  /// Skips analytics for the global `--version` option.
+  @override
+  Future<bool> determineAnalyticsSettings(
+    CommandContext<GlobalOption, void> context,
+  ) async {
+    if (_isRunningVersion(context)) return false;
+    return super.determineAnalyticsSettings(context);
+  }
 }
 
 bool _isRunningVersion(CommandContext<GlobalOption, void> rootContext) {
