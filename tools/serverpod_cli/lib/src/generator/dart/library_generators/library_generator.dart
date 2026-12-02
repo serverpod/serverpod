@@ -1357,13 +1357,23 @@ return deserializeByClassName(value);
           (c) => c
             ..name = 'Modules'
             ..fields.addAll([
+              Field(
+                (f) => f
+                  ..modifier = FieldModifier.final$
+                  ..name = '_client'
+                  ..type = refer('Client'),
+              ),
               for (var module in config.modules)
                 Field(
                   (f) => f
                     ..late = true
                     ..modifier = FieldModifier.final$
                     ..name = module.nickname
-                    ..type = refer('Caller', module.dartImportUrl(false)),
+                    ..type = refer('Caller', module.dartImportUrl(false))
+                    ..assignment = refer(
+                      'Caller',
+                      module.dartImportUrl(false),
+                    ).call([refer('_client')]).code,
                 ),
             ])
             ..constructors.add(
@@ -1376,17 +1386,9 @@ return deserializeByClassName(value);
                         ..name = 'client',
                     ),
                   )
-                  ..body = Block.of([
-                    for (var module in config.modules)
-                      refer(module.nickname)
-                          .assign(
-                            refer(
-                              'Caller',
-                              module.dartImportUrl(false),
-                            ).call([refer('client')]),
-                          )
-                          .statement,
-                  ]),
+                  ..initializers.add(
+                    refer('_client').assign(refer('client')).code,
+                  ),
               ),
             ),
         ),
@@ -1408,7 +1410,10 @@ return deserializeByClassName(value);
                     ..late = true
                     ..modifier = FieldModifier.final$
                     ..name = endpointDef.name
-                    ..type = refer(getEndpointClassName(endpointDef.name)),
+                    ..type = refer(getEndpointClassName(endpointDef.name))
+                    ..assignment = refer(
+                      getEndpointClassName(endpointDef.name),
+                    ).call([refer('this')]).code,
                 ),
             if (hasModules)
               Field(
@@ -1416,7 +1421,8 @@ return deserializeByClassName(value);
                   ..late = true
                   ..modifier = FieldModifier.final$
                   ..name = 'modules'
-                  ..type = refer('Modules'),
+                  ..type = refer('Modules')
+                  ..assignment = refer('Modules').call([refer('this')]).code,
               ),
           ])
           ..constructors.add(
@@ -1567,21 +1573,6 @@ return deserializeByClassName(value);
                     refer('super').call([refer('client')]).code,
                   );
               }
-              c.body = Block.of([
-                for (var endpointDef in protocolDefinition.endpoints)
-                  if (!endpointDef.isAbstract)
-                    refer(endpointDef.name)
-                        .assign(
-                          refer(
-                            getEndpointClassName(endpointDef.name),
-                          ).call([refer('this')]),
-                        )
-                        .statement,
-                if (hasModules)
-                  refer(
-                    'modules',
-                  ).assign(refer('Modules').call([refer('this')])).statement,
-              ]);
             }),
           )
           ..methods.addAll(
