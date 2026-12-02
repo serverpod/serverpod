@@ -18,7 +18,6 @@ dev_dependencies:
 
 serverpod:
   # Show local development session alerts as desktop notifications.
-  # Existing projects opt in here; production and remote requests are excluded.
   enable_development_notifications: true
 
 # {{#flutterApp}}
