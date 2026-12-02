@@ -976,23 +976,19 @@ class EndpointUserProfile extends _iacc.EndpointUserProfileEditBase {
 }
 
 class Modules {
-  Modules(Client client) {
-    serverpod_auth_bridge = _iabc.Caller(client);
-    serverpod_auth_core = _iacc.Caller(client);
-    serverpod_auth_idp = _iaic.Caller(client);
-    serverpod_auth_migration = _iamc.Caller(client);
-    auth = _i312scxx.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iabc.Caller serverpod_auth_bridge;
+  final Client _client;
 
-  late final _iacc.Caller serverpod_auth_core;
+  late final _iabc.Caller serverpod_auth_bridge = _iabc.Caller(_client);
 
-  late final _iaic.Caller serverpod_auth_idp;
+  late final _iacc.Caller serverpod_auth_core = _iacc.Caller(_client);
 
-  late final _iamc.Caller serverpod_auth_migration;
+  late final _iaic.Caller serverpod_auth_idp = _iaic.Caller(_client);
 
-  late final _i312scxx.Caller auth;
+  late final _iamc.Caller serverpod_auth_migration = _iamc.Caller(_client);
+
+  late final _i312scxx.Caller auth = _i312scxx.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -1021,60 +1017,49 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    appleAccount = EndpointAppleAccount(this);
-    authTest = EndpointAuthTest(this);
-    unauthenticatedRequireLoginAuthTest =
-        EndpointUnauthenticatedRequireLoginAuthTest(this);
-    authenticatedStreamingTest = EndpointAuthenticatedStreamingTest(this);
-    emailAccountBackwardsCompatibilityTest =
-        EndpointEmailAccountBackwardsCompatibilityTest(this);
-    emailAccount = EndpointEmailAccount(this);
-    firebaseAccount = EndpointFirebaseAccount(this);
-    gitHubAccount = EndpointGitHubAccount(this);
-    googleAccountBackwardsCompatibilityTest =
-        EndpointGoogleAccountBackwardsCompatibilityTest(this);
-    googleAccount = EndpointGoogleAccount(this);
-    jwtRefresh = EndpointJwtRefresh(this);
-    passkeyAccount = EndpointPasskeyAccount(this);
-    passwordImportingEmailAccount = EndpointPasswordImportingEmailAccount(this);
-    userProfile = EndpointUserProfile(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointAppleAccount appleAccount;
+  late final EndpointAppleAccount appleAccount = EndpointAppleAccount(this);
 
-  late final EndpointAuthTest authTest;
+  late final EndpointAuthTest authTest = EndpointAuthTest(this);
 
   late final EndpointUnauthenticatedRequireLoginAuthTest
-  unauthenticatedRequireLoginAuthTest;
+  unauthenticatedRequireLoginAuthTest =
+      EndpointUnauthenticatedRequireLoginAuthTest(this);
 
-  late final EndpointAuthenticatedStreamingTest authenticatedStreamingTest;
+  late final EndpointAuthenticatedStreamingTest authenticatedStreamingTest =
+      EndpointAuthenticatedStreamingTest(this);
 
   late final EndpointEmailAccountBackwardsCompatibilityTest
-  emailAccountBackwardsCompatibilityTest;
+  emailAccountBackwardsCompatibilityTest =
+      EndpointEmailAccountBackwardsCompatibilityTest(this);
 
-  late final EndpointEmailAccount emailAccount;
+  late final EndpointEmailAccount emailAccount = EndpointEmailAccount(this);
 
-  late final EndpointFirebaseAccount firebaseAccount;
+  late final EndpointFirebaseAccount firebaseAccount = EndpointFirebaseAccount(
+    this,
+  );
 
-  late final EndpointGitHubAccount gitHubAccount;
+  late final EndpointGitHubAccount gitHubAccount = EndpointGitHubAccount(this);
 
   late final EndpointGoogleAccountBackwardsCompatibilityTest
-  googleAccountBackwardsCompatibilityTest;
+  googleAccountBackwardsCompatibilityTest =
+      EndpointGoogleAccountBackwardsCompatibilityTest(this);
 
-  late final EndpointGoogleAccount googleAccount;
+  late final EndpointGoogleAccount googleAccount = EndpointGoogleAccount(this);
 
-  late final EndpointJwtRefresh jwtRefresh;
+  late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
-  late final EndpointPasskeyAccount passkeyAccount;
+  late final EndpointPasskeyAccount passkeyAccount = EndpointPasskeyAccount(
+    this,
+  );
 
   late final EndpointPasswordImportingEmailAccount
-  passwordImportingEmailAccount;
+  passwordImportingEmailAccount = EndpointPasswordImportingEmailAccount(this);
 
-  late final EndpointUserProfile userProfile;
+  late final EndpointUserProfile userProfile = EndpointUserProfile(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

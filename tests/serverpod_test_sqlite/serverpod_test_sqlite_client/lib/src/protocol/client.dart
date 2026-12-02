@@ -69,17 +69,15 @@ class EndpointTestTools extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    auth = _iacc.Caller(client);
-    auth_idp = _iaic.Caller(client);
-    shared_module = _iyerxm0e.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iacc.Caller auth;
+  final Client _client;
 
-  late final _iaic.Caller auth_idp;
+  late final _iacc.Caller auth = _iacc.Caller(_client);
 
-  late final _iyerxm0e.Caller shared_module;
+  late final _iaic.Caller auth_idp = _iaic.Caller(_client);
+
+  late final _iyerxm0e.Caller shared_module = _iyerxm0e.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -108,14 +106,11 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    testTools = EndpointTestTools(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointTestTools testTools;
+  late final EndpointTestTools testTools = EndpointTestTools(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
