@@ -7,6 +7,7 @@ import 'package:serverpod_cli/src/runner/line_sink.dart';
 import 'package:serverpod_cli/src/runner/runner_event.dart';
 import 'package:serverpod_cli/src/runner/runner_snapshot.dart';
 import 'package:serverpod_cli/src/util/strip_ansi.dart';
+import 'package:serverpod_shared/development_notifications.dart';
 import 'package:serverpod_shared/log.dart';
 import 'package:serverpod_tui/serverpod_tui.dart'
     show BoundedQueueList, CompletedOperation, TrackedOperation;
@@ -216,7 +217,18 @@ class StartLogHistory {
 
     switch (data['type'] as String?) {
       case 'log':
-        final entry = decodeLogEntry(data, fallbackScopeLabel: 'server');
+        // Keep the eligibility capability out of history, attach snapshots,
+        // and runner log files. Delivery consumes the original live event.
+        final metadata = data['metadata'];
+        final entry = decodeLogEntry({
+          ...data,
+          if (metadata is Map)
+            'metadata': {
+              for (final key in metadata.keys)
+                if (key != developmentNotificationTokenMetadata)
+                  key: metadata[key],
+            },
+        }, fallbackScopeLabel: 'server');
         serverEntries.add(entry);
         _emit(ServerLogEvent(entry, duplicatesLine: true));
         onServerEntry?.call(entry);

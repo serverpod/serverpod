@@ -2,67 +2,27 @@ import 'package:serverpod_shared/development_notifications.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Given a development notification payload,', () {
-    late Map<String, Object?> payload;
+  test('Given a fresh runner capability, '
+      'when its format is validated, '
+      'then 64 lowercase hex characters are accepted.', () {
+    expect(isValidDevelopmentNotificationToken('ab01' * 16), isTrue);
+  });
 
-    setUp(() {
-      payload = {
-        'token': List.filled(64, 'a').join(),
-        'appName': 'My app',
-        'email': 'user@example.com',
-        'code': '123456',
-        'purpose': 'Login',
-      };
-    });
+  test('Given a capability with a trailing newline, '
+      'when its format is validated, '
+      'then it is rejected.', () {
+    expect(isValidDevelopmentNotificationToken('${'a' * 64}\n'), isFalse);
+  });
 
-    test('when decoded, then all delivery fields survive a round trip.', () {
-      final notification = DevelopmentAuthNotification.tryFromJson(payload);
+  test('Given an empty inherited capability, '
+      'when its format is validated, '
+      'then it is rejected.', () {
+    expect(isValidDevelopmentNotificationToken(''), isFalse);
+  });
 
-      expect(notification?.toJson(), payload);
-    });
-
-    test('when the code contains a newline, then the payload is rejected.', () {
-      payload['code'] = '123456\n';
-      final notification = DevelopmentAuthNotification.tryFromJson(payload);
-
-      expect(notification, isNull);
-    });
-
-    test(
-      'when the capability contains a trailing newline, then the payload is rejected.',
-      () {
-        payload['token'] = '${payload['token']}\n';
-        final notification = DevelopmentAuthNotification.tryFromJson(payload);
-
-        expect(notification, isNull);
-      },
-    );
-
-    test(
-      'when the title exceeds the display limit, then the payload is rejected.',
-      () {
-        payload['appName'] = List.filled(65, 'a').join();
-        final notification = DevelopmentAuthNotification.tryFromJson(payload);
-
-        expect(notification, isNull);
-      },
-    );
-
-    test(
-      'when a field has the wrong type, then decoding fails without throwing.',
-      () {
-        payload['code'] = 123456;
-        final notification = DevelopmentAuthNotification.tryFromJson(payload);
-
-        expect(notification, isNull);
-      },
-    );
-
-    test('when the purpose is unknown, then the payload is rejected.', () {
-      payload['purpose'] = 'Execute command';
-      final notification = DevelopmentAuthNotification.tryFromJson(payload);
-
-      expect(notification, isNull);
-    });
+  test('Given a capability containing non-hex text, '
+      'when its format is validated, '
+      'then it is rejected.', () {
+    expect(isValidDevelopmentNotificationToken('g' * 64), isFalse);
   });
 }

@@ -1,1 +1,1 @@
-- feat: Adds opt-in desktop notifications for local development email authentication codes, enabled by default in new projects.
+- feat: Adds opt-in CLI desktop notifications for local development session alerts, including email authentication codes, enabled by default in new projects.

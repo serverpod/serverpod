@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/server/log_manager/session_log.dart'
+    show sessionLog;
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart';
 
@@ -37,25 +39,21 @@ Future<void> main(List<String> args) async {
     final client = ServerpodCloudEmailClient(
       baseUrl: 'http://localhost:$port/cloud',
     );
-    final config = options['enabled'] == null
-        ? ServerpodCloudEmailIdpConfig(
-            appDisplayName: 'Notification test',
-            runMode: options['overrideMode'] as String?,
-            emailClient: client,
-          )
-        : ServerpodCloudEmailIdpConfig(
-            appDisplayName: 'Notification test',
-            enableDevelopmentNotifications:
-                options['enabled'] as bool? ?? false,
-            runMode: options['overrideMode'] as String?,
-            emailClient: client,
-          );
+    final config = ServerpodCloudEmailIdpConfig(
+      appDisplayName: 'Notification test',
+      runMode: options['overrideMode'] as String?,
+      emailClient: client,
+    );
     final session = _RequestSession(
       pod.server,
       options['noRequest'] == true ? null : request,
     );
     try {
       switch (options['purpose']) {
+        case 'Custom alert':
+          session.alert('Local task completed: <ready>');
+        case 'Ordinary log':
+          session.log('Login code for user@example.com: <123456>');
         case 'Registration':
           await config.sendRegistrationVerificationCode!(
             session,
@@ -85,6 +83,7 @@ Future<void> main(List<String> args) async {
       client.close();
       await session.close();
     }
+    await sessionLog.flush();
     // Ordered on the same VM stream: negative assertions need no timing sleep.
     developer.postEvent('ext.notificationTest.complete', {});
     return Response.ok(
@@ -112,7 +111,7 @@ class _RequestSession extends Session {
     : super(
         server: server,
         request: request,
-        enableLogging: false,
+        enableLogging: true,
         endpoint: 'email',
         method: 'send',
       );

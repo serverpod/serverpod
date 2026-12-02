@@ -5,18 +5,24 @@ import 'dart:math';
 import 'package:ci/ci.dart' as ci;
 import 'package:serverpod_cli/src/util/desktop_notifier.dart';
 import 'package:serverpod_shared/development_notifications.dart';
+import 'package:serverpod_shared/log.dart' show serverpodLogEvent;
+import 'package:serverpod_tui/serverpod_tui.dart' show AlertMessage;
 import 'package:vm_service/vm_service.dart';
 
-/// Handles transient auth events only in the runner that owns the server.
+/// Presents eligible session alerts only in the runner that owns the server.
 /// Attach clients, log replay, and Flutter VM events never enter this path.
 class DevelopmentNotifications {
   DevelopmentNotifications({
     required String runMode,
+    required String projectName,
+    bool enableDevelopmentNotifications = false,
     DesktopNotifier? notifier,
     bool? isCI,
     Map<String, String>? environment,
-  }) : _notifier = notifier ?? DesktopNotifier(),
+  }) : _projectName = projectName,
+       _notifier = notifier ?? DesktopNotifier(),
        _enabled =
+           enableDevelopmentNotifications &&
            runMode == 'development' &&
            !(isCI ?? ci.isCI) &&
            !(environment ?? Platform.environment).containsKey(
@@ -24,10 +30,11 @@ class DevelopmentNotifications {
            ) &&
            !(environment ?? Platform.environment).containsKey('SSH_CLIENT');
 
+  final String _projectName;
   final DesktopNotifier _notifier;
   final bool _enabled;
   final String _token = _createToken();
-  DevelopmentAuthNotification? _pending;
+  String? _pending;
   bool _sending = false;
   bool _closed = false;
 
@@ -38,18 +45,27 @@ class DevelopmentNotifications {
 
   /// Accepts only fresh events belonging to this server process.
   void handleEvent(Event event) {
-    if (_closed ||
-        !_enabled ||
-        event.extensionKind != developmentAuthNotificationEvent) {
+    if (_closed || !_enabled || event.extensionKind != serverpodLogEvent) {
       return;
     }
-    final notification = DevelopmentAuthNotification.tryFromJson(
-      event.extensionData?.data ?? const {},
-    );
-    if (notification == null || notification.token != _token) return;
-    // Bounded coalescing: a burst retains only its newest code while a system
-    // helper is running. Never grow a queue of obsolete verification codes.
-    _pending = notification;
+    final data = event.extensionData?.data;
+    if (data == null || data['type'] != 'log') return;
+    final metadata = data['metadata'];
+    if (metadata is! Map ||
+        metadata['alert'] != true ||
+        metadata[developmentNotificationTokenMetadata] != _token) {
+      return;
+    }
+    final message = data['message'];
+    if (message is! String ||
+        message.trim().isEmpty ||
+        message.length > 1024 ||
+        RegExp(r'[\x00-\x08\x0b-\x1f\x7f]').hasMatch(message)) {
+      return;
+    }
+    // Keep the alert wording and the same copy-markup rendering as the TUI.
+    // A burst retains only its newest alert while a system helper is running.
+    _pending = AlertMessage.parse(message).displayText;
     if (!_sending) unawaited(_deliver());
   }
 
@@ -60,9 +76,8 @@ class DevelopmentNotifications {
         final notification = _pending!;
         _pending = null;
         await _notifier.show(
-          title: '${notification.appName} — Serverpod development',
-          body:
-              '${notification.purpose} code: ${notification.code}\n${notification.email}',
+          title: '$_projectName — Serverpod development',
+          body: notification,
         );
       }
     } finally {

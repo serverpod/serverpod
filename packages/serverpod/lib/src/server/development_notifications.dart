@@ -1,36 +1,20 @@
-import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_shared/development_notifications.dart';
 
-/// Posts an eligible development code to the local runner's VM connection.
-/// Missing context always disables the shortcut; normal delivery is unaffected.
-void notifyDevelopmentEmailCode(
-  Session session, {
-  required String appName,
-  required String email,
-  required String code,
-  required String purpose,
-}) {
+/// Marks an alert as eligible for the local runner, without changing its text.
+/// Request context is available here, but cannot be inferred from CLI logs.
+String? developmentNotificationToken(Session session) {
+  final token = Platform.environment[developmentNotificationTokenEnv];
+  if (token == null || !isValidDevelopmentNotificationToken(token)) return null;
   if (session.serverpod.runMode != ServerpodRunMode.development ||
       !isLoopbackHost(session.serverpod.config.apiServer.publicHost)) {
-    return;
+    return null;
   }
-  final token = Platform.environment[developmentNotificationTokenEnv];
-  if (token == null || !DevelopmentAuthNotification.isValidToken(token)) return;
   final request = session.request;
-  if (request == null || !isLocalDevelopmentRequest(request)) return;
-
-  final notification = DevelopmentAuthNotification.tryFromJson({
-    'token': token,
-    'appName': appName,
-    'email': email,
-    'code': code,
-    'purpose': purpose,
-  });
-  if (notification == null) return;
-  developer.postEvent(developmentAuthNotificationEvent, notification.toJson());
+  if (request == null || !isLocalDevelopmentRequest(request)) return null;
+  return token;
 }
 
 /// Checks the actual connection peer, never a proxy-provided client address.

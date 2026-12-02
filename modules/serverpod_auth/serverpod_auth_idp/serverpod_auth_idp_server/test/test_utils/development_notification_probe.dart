@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:serverpod_shared/development_notifications.dart';
+import 'package:serverpod_shared/log.dart' show serverpodLogEvent;
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
 
@@ -99,19 +100,29 @@ class DevelopmentNotificationProbe {
     }
   }
 
-  Future<({List<Map<String, dynamic>> notifications, int emailsSent})> send({
-    bool? enabled = true,
+  Future<({List<String> notifications, List<String> alerts, int emailsSent})>
+  send({
     String? overrideMode,
     bool noRequest = false,
     String purpose = 'Login',
     Map<String, String> headers = const {},
     String address = 'localhost',
   }) async {
-    final notifications = <Map<String, dynamic>>[];
+    final notifications = <String>[];
+    final alerts = <String>[];
     final barrier = Completer<void>();
     final subscription = vm.onExtensionEvent.listen((event) {
-      if (event.extensionKind == developmentAuthNotificationEvent) {
-        notifications.add(event.extensionData!.data);
+      if (event.extensionKind == serverpodLogEvent) {
+        final data = event.extensionData!.data;
+        final metadata = data['metadata'];
+        if (data['type'] == 'log' &&
+            metadata is Map &&
+            metadata['alert'] == true) {
+          alerts.add(data['message'] as String);
+          if (metadata[developmentNotificationTokenMetadata] == token) {
+            notifications.add(data['message'] as String);
+          }
+        }
       } else if (event.extensionKind == 'ext.notificationTest.complete') {
         barrier.complete();
       }
@@ -124,7 +135,6 @@ class DevelopmentNotificationProbe {
       headers.forEach(request.headers.set);
       request.write(
         jsonEncode({
-          'enabled': enabled,
           'overrideMode': overrideMode,
           'noRequest': noRequest,
           'purpose': purpose,
@@ -138,6 +148,7 @@ class DevelopmentNotificationProbe {
       await barrier.future.timeout(const Duration(seconds: 5));
       return (
         notifications: notifications,
+        alerts: alerts,
         emailsSent:
             (jsonDecode(body) as Map<String, dynamic>)['emailsSent'] as int,
       );

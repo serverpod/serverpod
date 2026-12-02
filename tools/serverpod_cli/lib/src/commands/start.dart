@@ -32,6 +32,7 @@ import 'package:serverpod_cli/src/commands/status.dart'
 import 'package:serverpod_cli/src/commands/stop.dart' show awaitRunnerShutdown;
 import 'package:serverpod_cli/src/commands/watcher.dart';
 import 'package:serverpod_cli/src/config/config.dart';
+import 'package:serverpod_cli/src/config/development_notifications_config.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
 import 'package:serverpod_cli/src/config_info/config_info.dart';
 import 'package:serverpod_cli/src/generator/generation_staleness.dart';
@@ -1320,6 +1321,10 @@ Future<WatchLoopSetupResult> setupWatchLoop({
     Future<ServerProcess> serverProcessFactory(String? dillPath) async {
       final notifications = DevelopmentNotifications(
         runMode: runModeFromServerArgs(serverArgs.value),
+        projectName: config.name,
+        enableDevelopmentNotifications: loadDevelopmentNotificationsEnabled(
+          serverPubspecFile,
+        ),
       );
       final serverProcess = ServerProcess(
         serverDir: serverDir,
