@@ -855,6 +855,25 @@ void main() {
     );
 
     test(
+      'when --help is requested for a command that lacks a mandatory value, '
+      'then the feature announcement is printed',
+      () async {
+        await fixture.run([...featureArgs, 'create', '--help']);
+
+        expect(fixture.logOutput.messages, contains(featureMessage));
+      },
+    );
+
+    test(
+      'when the help command is run, then the feature announcement is printed',
+      () async {
+        await fixture.run([...featureArgs, 'help', 'create']);
+
+        expect(fixture.logOutput.messages, contains(featureMessage));
+      },
+    );
+
+    test(
       'when --version is requested, then the feature announcement is skipped',
       () async {
         await fixture.run([...featureArgs, '--version']);
@@ -863,6 +882,38 @@ void main() {
         expect(
           fixture.logOutput.messages,
           contains('Serverpod version: 1.1.0'),
+        );
+      },
+    );
+
+    test(
+      'when --version follows a command, '
+      'then the feature announcement is skipped',
+      () async {
+        await fixture.run([
+          ...featureArgs,
+          MockCommand.commandName,
+          '--version',
+        ]);
+
+        expect(fixture.logOutput.messages, isNot(contains(featureMessage)));
+        expect(
+          fixture.logOutput.messages,
+          contains('Serverpod version: 1.1.0'),
+        );
+      },
+    );
+
+    test(
+      'when --help is requested together with --version, '
+      'then the usage is printed with the feature announcement',
+      () async {
+        await fixture.run([...featureArgs, '--version', '--help']);
+
+        expect(fixture.logOutput.messages, contains(featureMessage));
+        expect(
+          fixture.logOutput.messages,
+          isNot(contains('Serverpod version: 1.1.0')),
         );
       },
     );
