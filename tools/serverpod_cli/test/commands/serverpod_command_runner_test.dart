@@ -388,7 +388,8 @@ void main() {
       List<OptionDefinition> options,
       List<String> args,
     ) {
-      return Configuration.resolve(options: options, args: args);
+      // Keeps the errors on the configuration, like the command framework does.
+      return Configuration.resolveNoExcept(options: options, args: args);
     }
 
     test('when create is given a project name, '
@@ -446,6 +447,28 @@ void main() {
       );
     });
 
+    test('when create is given no project name, '
+        'then it is treated as creating a new project', () {
+      expect(
+        createsNewProject(
+          command: CreateCommand(),
+          config: configuration(CreateOption.values, []),
+        ),
+        isTrue,
+      );
+    });
+
+    test('when quickstart is given no project name, '
+        'then it is treated as creating a new project', () {
+      expect(
+        createsNewProject(
+          command: QuickstartCommand(),
+          config: configuration(QuickstartOption.values, []),
+        ),
+        isTrue,
+      );
+    });
+
     test('when a command that works in a project is checked, '
         'then it does not create a new project', () {
       expect(
@@ -498,6 +521,12 @@ void main() {
 
       tearDown(() => initializeCliAnalytics(CliAnalytics.disabled()));
 
+      Future<Map<String, int>> countedInvocations() async {
+        await cliAnalytics.flush();
+        final metadata = await ProjectMetadataStore.loadOrCreate(serverDir);
+        return metadata.commandInvocations;
+      }
+
       Future<Map<String, int>> runFrom(
         String directory,
         List<String> args,
@@ -506,9 +535,7 @@ void main() {
           () => runner.run(args, env: const {}),
           getCurrentDirectory: () => Directory(directory),
         );
-        await cliAnalytics.flush();
-        final metadata = await ProjectMetadataStore.loadOrCreate(serverDir);
-        return metadata.commandInvocations;
+        return countedInvocations();
       }
 
       test(
@@ -575,6 +602,87 @@ void main() {
           ]);
 
           expect(invocations, {MockCommand.commandName: 1});
+        },
+      );
+
+      test(
+        'when --help is requested for a command from the server directory, '
+        'then the server counts the invocation',
+        () async {
+          final invocations = await runFrom(serverDir, [
+            MockCommand.commandName,
+            '--help',
+          ]);
+
+          expect(invocations, {MockCommand.commandName: 1});
+        },
+      );
+
+      test(
+        'when --help is requested for create without a project name '
+        'from the server directory, '
+        'then the server does not count the invocation',
+        () async {
+          final invocations = await runFrom(serverDir, ['create', '--help']);
+
+          expect(invocations, isEmpty);
+        },
+      );
+
+      test(
+        'when --help is requested for create with "." '
+        'from the server directory, '
+        'then the server counts the invocation',
+        () async {
+          final invocations = await runFrom(serverDir, [
+            'create',
+            '.',
+            '--help',
+          ]);
+
+          expect(invocations, {'create': 1});
+        },
+      );
+
+      test(
+        'when --version follows a command from the server directory, '
+        'then the server does not count the invocation',
+        () async {
+          final invocations = await runFrom(serverDir, [
+            MockCommand.commandName,
+            '--version',
+          ]);
+
+          expect(invocations, isEmpty);
+        },
+      );
+
+      test(
+        'when a command is given an unknown option from the server directory, '
+        'then the server does not count the invocation',
+        () async {
+          await expectLater(
+            runFrom(serverDir, [MockCommand.commandName, '--not-an-option']),
+            throwsA(isA<UsageException>()),
+          );
+
+          expect(await countedInvocations(), isEmpty);
+        },
+      );
+
+      test(
+        'when an option value of a command is completed '
+        'from the server directory, '
+        'then the server does not count the invocation',
+        () async {
+          final invocations = await runFrom(serverDir, [
+            '__complete',
+            MockCommand.commandName,
+            '--experimental-features',
+            '',
+          ]);
+
+          expect(invocations, isEmpty);
         },
       );
     },
