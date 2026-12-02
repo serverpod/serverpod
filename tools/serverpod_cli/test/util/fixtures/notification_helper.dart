@@ -5,7 +5,10 @@ import 'dart:io';
 Future<void> main(List<String> args) async {
   if (args.first == 'fail') exit(1);
   if (args.first == 'wait') {
-    await File(args[1]).writeAsString('$pid');
+    // Publish readiness only after the complete PID has been written.
+    final pending = File('${args[1]}.tmp');
+    await pending.writeAsString('$pid');
+    await pending.rename(args[1]);
     Timer.periodic(const Duration(seconds: 1), (_) {});
     return;
   }
