@@ -1,17 +1,42 @@
-## Unreleased
+## 0.0.13
 
-- fix: Filter unrelated SQLite metadata notifications using in-memory transaction
-  effects while retaining native notifications for domain writes, visibility
-  projections, and membership changes. No triggers or notification tables are used.
-  Ordinary non-synchronized table writes, tombstone writes, and raw SQL that
-  does not name the CRDT row table preserve metadata filtering.
-  Transactional effects are recorded after successful writes. Standalone metadata
-  calls, including upserts, retain filtering after their effects are acknowledged.
-  Membership snapshots prevent missed grant/revoke changes, and schema-qualified
-  watch dependencies use SQLite's unqualified notification names.
-- feat: BREAKING. `onMergeSuccess` receives affected domain table names as its third
-  argument. `mergeChanges` returns the same conservative set after commit.
-  `mergeInboundBatch` returns both `syncedHlc` and `affectedTables`.
+> [!IMPORTANT]
+> This version is not compatible with earlier ones. Upgrade the server and all
+> clients together, and start from empty client and server databases: data
+> written by earlier versions doesn't sync after the upgrade.
+
+- feat: BREAKING. Sends sync batches both ways over one stream, and each side
+  acknowledges a batch after committing it.
+- fix: BREAKING. Keeps progress as per-space revisions instead of HLCs, so
+  synced rows are no longer re-uploaded and older changes relayed late are no
+  longer skipped.
+- feat: BREAKING. Passes the changed domain tables to the `onMergeSuccess`
+  callback as a third argument.
+- feat: Wakes up sync streams on other processes on commit through Serverpod's
+  message central when Redis is enabled, for a 2.3× speedup in cross-node
+  wake-ups.
+- feat: Adds opt-in sync timing events for benchmarking the package. Import
+  them through `package:serverpod_offline_sync/diagnostics.dart`.
+- fix: Stops re-running unrelated SQLite `watch` streams when a write changes
+  only sync metadata.
+- fix: Rolls back the unfinished merge and drops queued ones when a sync is
+  cancelled.
+- fix: Rebuilds stored projections once per database instead of once per session.
+- perf: Merges new rows about 2× faster, unique conflicts 2.4× and foreign-key
+  chains 3.8×, with up to 49× fewer queries.
+- perf: Replaces polling for changes with a wake-up on commit, delivering writes
+  to other devices 4× faster.
+- perf: Batches outbound reads and PostgreSQL edits, making multi-row updates on
+  the server 2.9× faster.
+- perf: Holds fewer database connections while merges wait, by queueing merge
+  requests in memory first. Database locks still act as a fallback.
+- perf: Shares one recovery scan per database across idle streams instead of
+  running one per sync stream.
+- perf: Reduces memory consumption during continuous sync by releasing rows
+  that were sent to the other peer.
+- docs: Clarifies that `onDelete=Restrict` is supported and is generated as
+  `NO ACTION` on synced tables.
+- chore: Requires Serverpod `^4.1.2`.
 
 ## 0.0.12
 
