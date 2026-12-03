@@ -90,29 +90,38 @@ Future<void> downloadFlutterArchive(
 /// there, and returns the SDK root.
 ///
 /// Goes through the system `tar` or `unzip` because the SDK holds symbolic
-/// links and executable bits that pure-Dart extraction does not keep.
+/// links and executable bits that pure-Dart extraction does not keep. The
+/// archive is unpacked beside the target first, so a failure leaves an
+/// existing Flutter untouched and the final step is a rename.
 Future<String> extractFlutterArchive(
   File archive,
   String serverpodDirectory,
 ) async {
   final root = managedFlutterRootIn(serverpodDirectory);
-  final existing = Directory(root);
-  if (existing.existsSync()) existing.deleteSync(recursive: true);
-  Directory(serverpodDirectory).createSync(recursive: true);
+  final parent = Directory(serverpodDirectory)..createSync(recursive: true);
+  final stage = parent.createTempSync('.flutter-');
+  try {
+    final (executable, arguments) = archive.path.endsWith('.zip')
+        ? ('unzip', ['-q', archive.path, '-d', stage.path])
+        : ('tar', ['-xJf', archive.path, '-C', stage.path]);
+    final result = await Process.run(executable, arguments);
+    if (result.exitCode != 0) {
+      throw FlutterInstallException(
+        'Unpacking ${archive.path} with $executable failed:\n${result.stderr}',
+      );
+    }
+    final unpacked = Directory(p.join(stage.path, 'flutter'));
+    if (!isFlutterSdk(unpacked.path)) {
+      throw const FlutterInstallException(
+        'The Flutter archive did not unpack to a Flutter SDK.',
+      );
+    }
 
-  final (executable, arguments) = archive.path.endsWith('.zip')
-      ? ('unzip', ['-q', archive.path, '-d', serverpodDirectory])
-      : ('tar', ['-xJf', archive.path, '-C', serverpodDirectory]);
-  final result = await Process.run(executable, arguments);
-  if (result.exitCode != 0) {
-    throw FlutterInstallException(
-      'Unpacking ${archive.path} with $executable failed:\n${result.stderr}',
-    );
-  }
-  if (!isFlutterSdk(root)) {
-    throw FlutterInstallException(
-      'The Flutter archive did not unpack to an SDK at $root.',
-    );
+    final existing = Directory(root);
+    if (existing.existsSync()) existing.deleteSync(recursive: true);
+    unpacked.renameSync(root);
+  } finally {
+    if (stage.existsSync()) stage.deleteSync(recursive: true);
   }
   return root;
 }
