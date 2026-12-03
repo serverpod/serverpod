@@ -99,6 +99,16 @@ enum CreateOption<V> implements OptionDefinition<V> {
           'Can also be specified as the first argument.',
       mandatory: true,
     ),
+  ),
+  org(
+    StringOption(
+      argName: 'org',
+      helpText:
+          'The organization identifier in reverse-domain notation for the '
+          'Flutter app, e.g. com.example. Passed to `flutter create --org`. '
+          'Defaults to space.serverpod.',
+      customValidator: _validateOrg,
+    ),
   );
 
   static const _templateGroup = MutuallyExclusive(
@@ -132,6 +142,19 @@ void _validateIdeOptions(List<CreateIdeOption> options) {
   if (options.contains(CreateIdeOption.none) && options.length > 1) {
     throw const FormatException(
       '"none" cannot be combined with other IDE options.',
+    );
+  }
+}
+
+final _orgPattern = RegExp(
+  r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)*$',
+);
+
+void _validateOrg(String org) {
+  if (!_orgPattern.hasMatch(org)) {
+    throw const FormatException(
+      'The organization must be dot-separated segments of letters, numbers, '
+      'and underscores, each starting with a letter, e.g. com.example.',
     );
   }
 }
@@ -174,6 +197,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
     var template = commandConfig.value(CreateOption.template);
     var force = commandConfig.value(CreateOption.force);
     var name = commandConfig.value(CreateOption.name);
+    var org = commandConfig.optionalValue(CreateOption.org);
 
     // Get interactive flag from global configuration
     final interactive = serverpodRunner.globalConfiguration.optionalValue(
@@ -244,6 +268,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
         force,
         template: template,
         interactive: true,
+        org: org,
       );
       return;
     }
@@ -254,6 +279,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
       interactive: interactive,
       context: context,
       analyticsMethod: 'create',
+      org: org,
     );
 
     if (result is! CreateSuccess) {
