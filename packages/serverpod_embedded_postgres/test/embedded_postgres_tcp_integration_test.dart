@@ -113,8 +113,35 @@ void main() {
     );
 
     test(
+      'when start runs again after the password file was made owner-only, '
+      'then the file keeps that mode.',
+      () async {
+        var options = EmbeddedPostgresOptions(
+          dataDir: Directory(p.join(tmpRoot.path, '.serverpod', 'pgdata')),
+          databaseName: 'projectname',
+          transport: const TcpTransport(),
+          detach: true,
+        );
+        var passwordFile = File(
+          p.join(tmpRoot.path, '.serverpod', 'postgres.password'),
+        );
+        await (await EmbeddedPostgres.start(options)).stop();
+        expect(
+          Process.runSync('chmod', ['600', passwordFile.path]).exitCode,
+          0,
+        );
+
+        await (await EmbeddedPostgres.start(options)).stop();
+
+        expect(passwordFile.statSync().modeString(), 'rw-------');
+      },
+      skip: Platform.isWindows ? 'Windows has no POSIX file modes' : null,
+      timeout: const Timeout(Duration(seconds: 180)),
+    );
+
+    test(
       'when an explicit password is provided via TcpTransport, '
-      'then it is used',
+      'then it is used.',
       () async {
         var pgDataDir = Directory(p.join(tmpRoot.path, '.serverpod', 'pgdata'));
         var explicit = 'super-secret-dev-pw';
