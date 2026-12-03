@@ -1,0 +1,1 @@
+- fix: Supports null-containing sets consistently in column `inSet` and `notInSet` filters.
