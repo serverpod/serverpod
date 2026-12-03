@@ -174,10 +174,17 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     // Flutter's first run builds its tool and fills its cache, which takes
     // minutes. Done here, without a timeout, so the checks afterwards see a
     // Flutter that answers right away.
+    await _runFlutterOnce(root);
+    return root;
+  }
+
+  /// Runs `flutter --version` on the SDK at [flutterRoot], which builds its
+  /// tool and fetches its Dart SDK on a first run.
+  Future<void> _runFlutterOnce(String flutterRoot) async {
     final ok = await log.progress(
       'Setting up Flutter (its first run takes a few minutes)',
       () async {
-        final result = await Process.run(flutterExecutableIn(root), [
+        final result = await Process.run(flutterExecutableIn(flutterRoot), [
           '--version',
         ]);
         return result.exitCode == 0;
@@ -190,15 +197,17 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
       );
       throw ExitException.error();
     }
-    return root;
   }
 
   Future<void> _installCli(String flutterRoot) async {
+    // A reused Flutter that has never run has no Dart SDK in its cache yet.
     final dartSdk = embeddedDartSdkIn(flutterRoot);
+    if (!isDartSdk(dartSdk)) await _runFlutterOnce(flutterRoot);
     if (!isDartSdk(dartSdk)) {
       log.error(
-        'The Flutter at $flutterRoot has no Dart SDK in bin/cache yet. Run '
-        '`flutter --version` once, then run `serverpod setup` again.',
+        'The Flutter at $flutterRoot has no Dart SDK in bin/cache even after '
+        '`flutter --version`. Run `flutter doctor` to see what is wrong with '
+        'it, then run `serverpod setup` again.',
       );
       throw ExitException.error();
     }
