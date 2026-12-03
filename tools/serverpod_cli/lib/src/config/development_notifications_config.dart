@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:source_span/source_span.dart';
 import 'package:yaml/yaml.dart';
 
+import '../util/serverpod_cli_logger.dart';
 import '../util/yaml_util.dart';
 
 /// Reads the CLI-only opt-in from the server pubspec. Absent means disabled.
@@ -14,10 +14,11 @@ bool loadDevelopmentNotificationsEnabled(File serverPubspecFile) {
   final setting = serverpod.nodes['enable_development_notifications'];
   if (setting == null) return false;
   if (setting.value is! bool) {
-    throw SourceSpanFormatException(
-      'The "serverpod: enable_development_notifications" property must be a boolean.',
-      setting.span,
+    log.warning(
+      'The "serverpod: enable_development_notifications" property must be a boolean. '
+      'Development notifications are disabled.',
     );
+    return false;
   }
   return setting.value as bool;
 }

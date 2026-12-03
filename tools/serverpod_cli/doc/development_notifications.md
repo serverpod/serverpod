@@ -14,7 +14,8 @@ serverpod:
   enable_development_notifications: true
 ```
 
-An absent setting or `false` disables notifications. The server pubspec template
+An absent setting or `false` disables notifications. An invalid value logs a
+warning and disables notifications without interrupting the server restart. The server pubspec template
 enables them for new server and fullstack projects; existing projects and upgrades
 keep their configuration. Restart the server after changing the setting: the
 runner reads it each time it launches a child.

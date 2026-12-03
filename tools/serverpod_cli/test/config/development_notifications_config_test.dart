@@ -5,20 +5,28 @@ import 'package:serverpod_cli/src/create/create.dart'
     show ServerpodTemplateType;
 import 'package:serverpod_cli/src/create/template_context.dart';
 import 'package:serverpod_cli/src/create/template_renderer.dart';
-import 'package:source_span/source_span.dart';
+import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
+import 'package:serverpod_logging_cli/serverpod_logging_cli.dart';
+import 'package:serverpod_shared/log_io.dart' show LogLevel, TestLogWriter;
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
   late Directory directory;
   late File pubspec;
+  late TestLogWriter writer;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('notification_config_');
     pubspec = File('${directory.path}/pubspec.yaml');
+    writer = TestLogWriter();
+    initializeLoggerWith(ServerpodCliLogger(writer));
   });
 
-  tearDown(() => directory.delete(recursive: true));
+  tearDown(() async {
+    await closeLogger();
+    await directory.delete(recursive: true);
+  });
 
   test('Given an existing project without CLI settings, '
       'when its notification setting is loaded, '
@@ -58,14 +66,21 @@ void main() {
 
   test('Given a notification setting containing text instead of a boolean, '
       'when it is loaded, '
-      'then the invalid opt-in is rejected.', () async {
+      'then notifications are disabled with a warning.', () async {
     await pubspec.writeAsString(
       'serverpod:\n  enable_development_notifications: "true"\n',
     );
 
+    final enabled = loadDevelopmentNotificationsEnabled(pubspec);
+    await log.flush();
+
+    expect(enabled, isFalse);
+    expect(writer.entries, hasLength(1));
+    expect(writer.entries.single.level, LogLevel.warning);
     expect(
-      () => loadDevelopmentNotificationsEnabled(pubspec),
-      throwsA(isA<SourceSpanFormatException>()),
+      writer.entries.single.message,
+      'The "serverpod: enable_development_notifications" property must be a boolean. '
+      'Development notifications are disabled.',
     );
   });
 
