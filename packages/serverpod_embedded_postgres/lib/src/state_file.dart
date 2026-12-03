@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:pub_semver/pub_semver.dart';
+import 'package:serverpod_shared/serverpod_shared.dart' show FileWriteEx;
 
 import 'transport.dart';
 import 'transport_listeners.dart';
@@ -85,12 +86,10 @@ class EmbeddedPostgresState {
     );
   }
 
-  /// Atomically writes [state] to [stateFile] (write `.tmp`, rename).
+  /// Atomically writes [state] to [stateFile].
   static void writeAtomic(File stateFile, EmbeddedPostgresState state) {
-    var tmp = File('${stateFile.path}.tmp');
-    tmp.parent.createSync(recursive: true);
-    tmp.writeAsStringSync(jsonEncode(state.toJson()));
-    tmp.renameSync(stateFile.path);
+    stateFile.parent.createSync(recursive: true);
+    stateFile.writeAsStringAtomicallySync(jsonEncode(state.toJson()));
   }
 
   /// Reads the state at [stateFile], or null if missing / malformed.
