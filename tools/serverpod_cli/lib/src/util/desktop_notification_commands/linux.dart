@@ -10,7 +10,7 @@ class LinuxDesktopNotificationCommand extends DesktopNotificationCommand {
         '--expire-time=15000',
         '--',
         title,
-        const HtmlEscape().convert(body),
+        const HtmlEscape(HtmlEscapeMode.element).convert(body),
       ]);
 
   /// Creates a command only on Linux with an X11 or Wayland display.

@@ -117,6 +117,29 @@ void main() {
     },
   );
 
+  test(
+    'Given a Linux desktop and punctuation in an alert, '
+    'when resolving a notification, '
+    'then quotes and slashes stay literal while XML markup is escaped.',
+    () {
+      final command = DesktopNotificationCommand.resolve(
+        title: 'My app',
+        body: "o'hara@example.com /a&b <code>",
+        operatingSystem: 'linux',
+        environment: const {'DISPLAY': ':0'},
+        findWslPowerShell: () => null,
+      )!;
+
+      expect(command.arguments, [
+        '--app-name=Serverpod',
+        '--expire-time=15000',
+        '--',
+        'My app',
+        "o'hara@example.com /a&amp;b &lt;code&gt;",
+      ]);
+    },
+  );
+
   test('Given a headless Linux host, '
       'when resolving a notification, '
       'then desktop delivery is unavailable.', () {
