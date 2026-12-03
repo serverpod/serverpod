@@ -74,6 +74,8 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     // to the user when it is the wrong version or will not run.
     final FlutterArchive? flutterToInstall;
     switch (flutter.status) {
+      // Misconfigured is the Flutter a previous run installed, found on disk
+      // but not on PATH. It is reused as is; the env step below adds the entry.
       case DoctorStatus.ready || DoctorStatus.misconfigured:
         flutterToInstall = null;
       case DoctorStatus.missing:
