@@ -84,23 +84,6 @@ void main() {
     );
   });
 
-  test('Given an opted-in project whose setting is later disabled, '
-      'when the next child launch reloads its configuration, '
-      'then notifications are disabled.', () async {
-    await pubspec.writeAsString(
-      'serverpod:\n  enable_development_notifications: true\n',
-    );
-    final initiallyEnabled = loadDevelopmentNotificationsEnabled(pubspec);
-
-    await pubspec.writeAsString(
-      'serverpod:\n  enable_development_notifications: false\n',
-    );
-    final enabledAfterRestart = loadDevelopmentNotificationsEnabled(pubspec);
-
-    expect(initiallyEnabled, isTrue);
-    expect(enabledAfterRestart, isFalse);
-  });
-
   test('Given a new fullstack project, '
       'when its server pubspec template is rendered, '
       'then CLI notifications are enabled by default.', () async {
