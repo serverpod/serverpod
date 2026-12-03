@@ -217,8 +217,7 @@ void main() {
         expect('. "\$HOME/.serverpod/env.sh"'.allMatches(rc), hasLength(1));
       });
 
-      test('then .zprofile is created and sources the env file once, so '
-          'login shells get the PATH too', () {
+      test('then .zprofile is created and sources the env file once', () {
         expect(home.zprofile.existsSync(), isTrue);
         expect(
           '. "\$HOME/.serverpod/env.sh"'.allMatches(
@@ -228,10 +227,12 @@ void main() {
         );
       });
 
-      test('then the first run re-checks with the new PATH and finds the '
-          'managed CLI', () {
-        expect(first.stdout, contains('[✓] Serverpod CLI:'));
-      });
+      test(
+        'then the first run re-checks with the new PATH and finds the managed CLI',
+        () {
+          expect(first.stdout, contains('[✓] Serverpod CLI:'));
+        },
+      );
 
       test('then the second run proposes no changes', () {
         expect(second.stdout, isNot(contains('Setup will:')));
