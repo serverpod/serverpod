@@ -53,9 +53,9 @@ class FlutterInstallException implements Exception {
 
 /// Downloads [archive] to [target] and verifies its sha256.
 ///
-/// Throws [FlutterInstallException] when the request fails or the hash does
-/// not match, leaving no file behind. [client] stands in for a real one in
-/// tests.
+/// Throws [FlutterInstallException] when the request fails, the connection
+/// drops, or the hash does not match, leaving no file behind. [client] stands
+/// in for a real one in tests.
 Future<void> downloadFlutterArchive(
   FlutterArchive archive,
   File target, {
@@ -64,6 +64,8 @@ Future<void> downloadFlutterArchive(
   final owned = client == null;
   final http.Client c = client ?? http.Client();
   try {
+    // A GET through `send` follows redirects, so a file download has no
+    // happy status other than 200.
     final response = await c.send(http.Request('GET', archive.url));
     if (response.statusCode != 200) {
       throw FlutterInstallException(
@@ -72,18 +74,36 @@ Future<void> downloadFlutterArchive(
     }
     target.parent.createSync(recursive: true);
     await response.stream.pipe(target.openWrite());
-
-    final digest = await sha256.bind(target.openRead()).first;
-    if (digest.toString() != archive.sha256) {
-      target.deleteSync();
-      throw FlutterInstallException(
-        'The Flutter archive from ${archive.url} did not match its checksum. '
-        'Try again, and report it if it keeps happening.',
-      );
-    }
+  } on http.ClientException catch (e) {
+    throw _downloadFailed(archive, target, e);
+  } on IOException catch (e) {
+    throw _downloadFailed(archive, target, e);
   } finally {
     if (owned) c.close();
   }
+
+  final digest = await sha256.bind(target.openRead()).first;
+  if (digest.toString() != archive.sha256) {
+    target.deleteSync();
+    throw FlutterInstallException(
+      'The Flutter archive from ${archive.url} did not match its checksum. '
+      'Try again, and report it if it keeps happening.',
+    );
+  }
+}
+
+/// The error for a download that broke off, after removing what [target]
+/// holds of it.
+FlutterInstallException _downloadFailed(
+  FlutterArchive archive,
+  File target,
+  Object error,
+) {
+  if (target.existsSync()) target.deleteSync();
+  return FlutterInstallException(
+    'Downloading ${archive.url} failed: $error\n'
+    'Check your connection and run `serverpod setup` again.',
+  );
 }
 
 /// Unpacks [archive] into [serverpodDirectory], replacing any Flutter already

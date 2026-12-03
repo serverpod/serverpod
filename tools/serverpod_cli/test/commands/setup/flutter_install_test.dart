@@ -112,6 +112,29 @@ void main() {
   );
 
   test(
+    'Given a connection that drops, when downloading, '
+    'then it fails as an install error naming the URL and leaves no file',
+    () async {
+      final target = _target();
+      final client = MockClient(
+        (request) async => throw http.ClientException('reset', request.url),
+      );
+
+      await expectLater(
+        downloadFlutterArchive(_archive, target, client: client),
+        throwsA(
+          isA<FlutterInstallException>().having(
+            (e) => e.message,
+            'message',
+            contains(_archive.url.toString()),
+          ),
+        ),
+      );
+      expect(target.existsSync(), isFalse);
+    },
+  );
+
+  test(
     'Given an archive whose content does not match its hash, '
     'when downloading, then it fails and the file is removed',
     () async {
