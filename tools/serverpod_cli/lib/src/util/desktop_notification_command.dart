@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-
 import 'desktop_notification_commands/linux.dart';
 import 'desktop_notification_commands/macos.dart';
 import 'desktop_notification_commands/windows.dart';
@@ -25,30 +23,21 @@ class DesktopNotificationCommand {
     required String body,
     String? operatingSystem,
     Map<String, String>? environment,
-    String? wslPowerShell,
+    String? Function()? findWslPowerShell,
   }) {
     final os = operatingSystem ?? Platform.operatingSystem;
     final env = environment ?? Platform.environment;
     if (os == 'macos') {
       return MacOsDesktopNotificationCommand(title: title, body: body);
     }
-    if (os == 'windows' || (os == 'linux' && wslPowerShell != null)) {
-      final root = env['SystemRoot'] ?? env['WINDIR'];
-      if (os == 'windows' && (root == null || root.isEmpty)) return null;
-      return WindowsDesktopNotificationCommand(
-        executable:
-            wslPowerShell ??
-            p.windows.join(
-              root!,
-              'System32',
-              'WindowsPowerShell',
-              'v1.0',
-              'powershell.exe',
-            ),
-        title: title,
-        body: body,
-      );
-    }
+    final windows = WindowsDesktopNotificationCommand.tryResolve(
+      title: title,
+      body: body,
+      operatingSystem: os,
+      environment: env,
+      findWslPowerShell: findWslPowerShell,
+    );
+    if (windows != null) return windows;
     if (os == 'linux' &&
         (env['DISPLAY']?.isNotEmpty == true ||
             env['WAYLAND_DISPLAY']?.isNotEmpty == true)) {

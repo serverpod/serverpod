@@ -8,7 +8,8 @@ import 'package:test/test.dart';
 void main() {
   test(
     'Given macOS and text with quotes and script syntax, '
-    'when resolving a notification, then the text stays in separate arguments.',
+    'when resolving a notification, '
+    'then the text stays in separate arguments.',
     () {
       const body = 'Code 123456 for a"&\$(doSomething)@example.com';
       final command = DesktopNotificationCommand.resolve(
@@ -26,7 +27,8 @@ void main() {
 
   test(
     'Given Windows and text with PowerShell syntax, '
-    'when resolving a notification, then the payload stays out of the script.',
+    'when resolving a notification, '
+    'then the payload stays out of the script.',
     () {
       const body = 'Code 123456 for \$(Start-Process calc) & <x>';
       final command = DesktopNotificationCommand.resolve(
@@ -53,13 +55,14 @@ void main() {
   );
 
   test('Given WSL without a Linux display, '
-      'when resolving a notification, then it uses the Windows helper.', () {
+      'when resolving a notification, '
+      'then it uses the Windows helper.', () {
     final command = DesktopNotificationCommand.resolve(
       title: 'My app',
       body: '123456',
       operatingSystem: 'linux',
       environment: const {},
-      wslPowerShell:
+      findWslPowerShell: () =>
           '/mnt/d/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
     )!;
 
@@ -72,13 +75,15 @@ void main() {
 
   test(
     'Given a Linux desktop and markup in a recipient, '
-    'when resolving a notification, then markup and option prefixes stay literal.',
+    'when resolving a notification, '
+    'then markup and option prefixes stay literal.',
     () {
       final command = DesktopNotificationCommand.resolve(
         title: '--help',
         body: 'a&b <test>',
         operatingSystem: 'linux',
         environment: const {'WAYLAND_DISPLAY': 'wayland-0'},
+        findWslPowerShell: () => null,
       )!;
 
       expect(command.arguments, [
@@ -91,13 +96,15 @@ void main() {
     },
   );
 
-  test('Given a headless Linux host, when resolving a notification, '
+  test('Given a headless Linux host, '
+      'when resolving a notification, '
       'then desktop delivery is unavailable.', () {
     final command = DesktopNotificationCommand.resolve(
       title: 'My app',
       body: '123456',
       operatingSystem: 'linux',
       environment: const {},
+      findWslPowerShell: () => null,
     );
 
     expect(command, isNull);
@@ -120,7 +127,8 @@ void main() {
     });
 
     test(
-      'when it receives metacharacters, then they arrive as data without shell evaluation.',
+      'when it receives metacharacters, '
+      'then they arrive as data without shell evaluation.',
       () async {
         final output = File('${directory.path}/received.json');
         final result = await notifier.execute(
@@ -142,7 +150,8 @@ void main() {
     );
 
     test(
-      'when the helper exits with an error, then delivery fails without throwing.',
+      'when the helper exits with an error, '
+      'then delivery fails without throwing.',
       () async {
         final result = await notifier.execute(
           DesktopNotificationCommand(Platform.resolvedExecutable, [
@@ -156,7 +165,8 @@ void main() {
     );
 
     test(
-      'when the helper is missing, then delivery fails without throwing.',
+      'when the helper is missing, '
+      'then delivery fails without throwing.',
       () async {
         final result = await notifier.execute(
           DesktopNotificationCommand(
@@ -170,7 +180,8 @@ void main() {
     );
 
     test(
-      'when the runner closes, then its active helper is terminated.',
+      'when the runner closes, '
+      'then its active helper is terminated.',
       () async {
         final pidFile = File('${directory.path}/helper.pid');
         final delivery = notifier.execute(
@@ -199,7 +210,8 @@ void main() {
       },
     );
 
-    test('when the helper hangs, then the deadline terminates it.', () async {
+    test('when the helper hangs, '
+        'then the deadline terminates it.', () async {
       final pidFile = File('${directory.path}/helper.pid');
       final result = await notifier.execute(
         DesktopNotificationCommand(Platform.resolvedExecutable, [

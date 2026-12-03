@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-
 import 'desktop_notification_command.dart';
 
 export 'desktop_notification_command.dart' show DesktopNotificationCommand;
@@ -22,7 +20,6 @@ class DesktopNotifier {
     final command = DesktopNotificationCommand.resolve(
       title: title,
       body: body,
-      wslPowerShell: _wslPowerShell(),
     );
     if (command == null) return false;
     return execute(command);
@@ -77,30 +74,5 @@ class DesktopNotifier {
     process.kill(
       Platform.isWindows ? ProcessSignal.sigterm : ProcessSignal.sigkill,
     );
-  }
-
-  static String? _wslPowerShell() {
-    if (!Platform.isLinux) return null;
-    try {
-      final release = File('/proc/sys/kernel/osrelease').readAsStringSync();
-      if (!release.toLowerCase().contains('microsoft')) return null;
-      // WSL may exclude Windows executables from PATH, or mount Windows on a
-      // drive other than C. Do not use WSL_DISTRO_NAME as the only detector.
-      for (final drive in Directory('/mnt').listSync().whereType<Directory>()) {
-        if (!RegExp(r'^[a-zA-Z]$').hasMatch(p.basename(drive.path))) continue;
-        final executable = p.join(
-          drive.path,
-          'Windows',
-          'System32',
-          'WindowsPowerShell',
-          'v1.0',
-          'powershell.exe',
-        );
-        if (File(executable).existsSync()) return executable;
-      }
-    } on FileSystemException {
-      // No accessible Windows tool: normal log delivery remains available.
-    }
-    return null;
   }
 }

@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 
 import '../desktop_notification_command.dart';
 
@@ -28,6 +31,63 @@ class WindowsDesktopNotificationCommand extends DesktopNotificationCommand {
                'Serverpod-${title.hashCode.toUnsigned(32).toRadixString(16)}',
          }),
        );
+
+  /// Finds PowerShell on native Windows or a Windows drive mounted by WSL.
+  static WindowsDesktopNotificationCommand? tryResolve({
+    required String title,
+    required String body,
+    required String operatingSystem,
+    required Map<String, String> environment,
+    String? Function()? findWslPowerShell,
+  }) {
+    final String? executable;
+    if (operatingSystem == 'windows') {
+      final root = environment['SystemRoot'] ?? environment['WINDIR'];
+      if (root == null || root.isEmpty) return null;
+      executable = p.windows.join(
+        root,
+        'System32',
+        'WindowsPowerShell',
+        'v1.0',
+        'powershell.exe',
+      );
+    } else if (operatingSystem == 'linux') {
+      executable = (findWslPowerShell ?? _wslPowerShell)();
+    } else {
+      return null;
+    }
+    if (executable == null) return null;
+    return WindowsDesktopNotificationCommand(
+      executable: executable,
+      title: title,
+      body: body,
+    );
+  }
+
+  static String? _wslPowerShell() {
+    if (!Platform.isLinux) return null;
+    try {
+      final release = File('/proc/sys/kernel/osrelease').readAsStringSync();
+      if (!release.toLowerCase().contains('microsoft')) return null;
+      // WSL may exclude Windows executables from PATH, or mount Windows on a
+      // drive other than C. Do not use WSL_DISTRO_NAME as the only detector.
+      for (final drive in Directory('/mnt').listSync().whereType<Directory>()) {
+        if (!RegExp(r'^[a-zA-Z]$').hasMatch(p.basename(drive.path))) continue;
+        final executable = p.join(
+          drive.path,
+          'Windows',
+          'System32',
+          'WindowsPowerShell',
+          'v1.0',
+          'powershell.exe',
+        );
+        if (File(executable).existsSync()) return executable;
+      }
+    } on FileSystemException {
+      // No accessible Windows tool: normal log delivery remains available.
+    }
+    return null;
+  }
 }
 
 // An existing Windows PowerShell sender avoids app installation/registration.
