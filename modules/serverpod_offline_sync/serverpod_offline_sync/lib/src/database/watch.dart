@@ -31,12 +31,16 @@ extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
         serializationManager,
         where,
         queryInclude,
-        whereVisible: (table) {
+        whereReadable: (table, {required includeHidden}) {
           if (table.id is! ColumnUuid ||
               !_context.isCrdtTrackedTableName(table.tableName)) {
             return null;
           }
-          return _watchVisibility(table, visibleSpaceIds: visibleSpaceIds);
+          return _watchVisibility(
+            table,
+            visibleSpaceIds: visibleSpaceIds,
+            includeHidden: includeHidden,
+          );
         },
       );
       return _delegate.watch<T>(
@@ -116,7 +120,14 @@ extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
         'WHERE ${member.userUuid.equals(userId)} ORDER BY visible_space';
   }
 
-  Expression _watchVisibility(Table table, {List<int>? visibleSpaceIds}) {
+  /// Filters [table] to the watching user's spaces, and to visible rows unless
+  /// [includeHidden]. Without a persistent user, the watch is an admin read
+  /// and [includeHidden] needs no predicate.
+  Expression? _watchVisibility(
+    Table table, {
+    required bool includeHidden,
+    List<int>? visibleSpaceIds,
+  }) {
     final spaceColumn =
         table.offlineSyncSpaceIdColumn ??
         (throw StateError('Synced table "${table.tableName}" has no spaceId column.'));
@@ -140,6 +151,7 @@ extension _OfflineSyncDatabaseWatch on OfflineSyncDatabase {
         'WHERE ${member.userUuid.equals(userId)})',
       );
     }
+    if (includeHidden) return memberSpaces;
 
     return crdtRowVisibilityPredicate(
       table,

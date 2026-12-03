@@ -193,4 +193,135 @@ void main() {
       );
     },
   );
+
+  group("Given live and deleted people in two users' spaces,", () {
+    late Person live;
+    late Person deleted;
+    late Person otherLive;
+    late Person otherDeleted;
+
+    setUp(() async {
+      (live, deleted) = await _insertLiveAndDeleted(testCrdtUserId);
+      (otherLive, otherDeleted) = await _insertLiveAndDeleted(const Uuid().v7obj());
+    });
+
+    test(
+      "when finding with includeHiddenRows inside the first user's transaction, "
+      "then only that user's live and deleted rows are returned.",
+      () async {
+        final rows = await session.db.transactionForUser(
+          testCrdtUserId,
+          (tx) => Person.db.find(
+            session,
+            where: (t) => t.includeHiddenRows,
+            transaction: tx,
+          ),
+        );
+
+        expect(rows.map((row) => row.id).toSet(), {live.id, deleted.id});
+      },
+    );
+
+    test(
+      "when counting with includeHiddenRows inside the first user's transaction, "
+      "then only that user's rows are counted.",
+      () async {
+        final count = await session.db.transactionForUser(
+          testCrdtUserId,
+          (tx) => Person.db.count(
+            session,
+            where: (t) => t.includeHiddenRows,
+            transaction: tx,
+          ),
+        );
+
+        expect(count, 2);
+      },
+    );
+
+    test(
+      'when finding with includeHiddenRows without a user, '
+      "then every user's live and deleted rows are returned.",
+      () async {
+        final rows = await Person.db.find(session, where: (t) => t.includeHiddenRows);
+
+        expect(rows.map((row) => row.id).toSet(), {
+          live.id,
+          deleted.id,
+          otherLive.id,
+          otherDeleted.id,
+        });
+      },
+    );
+  });
+
+  group(
+    'Given a city with a citizen, and a deleted person of another space '
+    'that references the city,',
+    () {
+      late City city;
+      late Person citizen;
+
+      setUp(() async {
+        city = await session.db.transactionForUser(
+          testCrdtUserId,
+          (tx) =>
+              City.db.insertRow(session, City(name: 'Springfield'), transaction: tx),
+        );
+        citizen = await session.db.transactionForUser(
+          testCrdtUserId,
+          (tx) => Person.db.insertRow(
+            session,
+            Person(name: 'citizen', cityId: city.id),
+            transaction: tx,
+          ),
+        );
+        final (_, foreign) = await _insertLiveAndDeleted(const Uuid().v7obj());
+        // Offline Sync rejects references across spaces, but a merge can leave
+        // a hidden row that still holds one. Write it below Offline Sync.
+        await Person.db.updateRow(
+          testSession,
+          foreign.copyWith(cityId: city.id),
+          columns: (t) => [t.cityId],
+        );
+      });
+
+      test(
+        "when the first user includes the city's citizens with includeHiddenRows, "
+        "then the other space's person is left out.",
+        () async {
+          final result = await session.db.transactionForUser(
+            testCrdtUserId,
+            (tx) => City.db.findById(
+              session,
+              city.id!,
+              include: City.include(
+                citizens: Person.includeList(where: (t) => t.includeHiddenRows),
+              ),
+              transaction: tx,
+            ),
+          );
+
+          expect(result!.citizens!.map((row) => row.id), [citizen.id]);
+        },
+      );
+    },
+  );
 }
+
+/// Inserts a live and a deleted person in [userId]'s personal space.
+Future<(Person, Person)> _insertLiveAndDeleted(UuidValue userId) =>
+    session.db.transactionForUser(userId, (tx) async {
+      final live = await Person.db.insertRow(
+        session,
+        Person(name: 'live'),
+        transaction: tx,
+      );
+      final deleted = await Person.db.insertRow(
+        session,
+        Person(name: 'deleted'),
+        transaction: tx,
+      );
+      await Person.db.deleteRow(session, deleted, transaction: tx);
+      return (live, deleted);
+    });

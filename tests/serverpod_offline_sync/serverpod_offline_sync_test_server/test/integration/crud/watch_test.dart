@@ -1154,6 +1154,41 @@ void main() {
     });
   });
 
+  group("Given a deleted person and another user's person,", () {
+    late Person deleted;
+
+    setUp(() async {
+      deleted = await Person.db.insertRow(session, Person(name: 'Deleted'));
+      await Person.db.deleteRow(session, deleted);
+      await session.db.transactionForUser(
+        const Uuid().v7obj(),
+        (tx) => Person.db.insertRow(session, Person(name: 'Other'), transaction: tx),
+      );
+    });
+
+    test(
+      'when finding with includeHiddenRows, '
+      'then only the deleted person is returned.',
+      () async {
+        final rows = await Person.db.find(session, where: (t) => t.includeHiddenRows);
+
+        expect(rows.map((row) => row.id), [deleted.id]);
+      },
+    );
+
+    test(
+      'when watching with includeHiddenRows, '
+      'then only the deleted person is emitted.',
+      () async {
+        final events = _watch(
+          Person.db.watch(session, where: (t) => t.includeHiddenRows, throttle: null),
+        );
+
+        expect((await _next(events)).map((row) => row.id), [deleted.id]);
+      },
+    );
+  });
+
   group('Given a shared person whose membership watch is waiting to read,', () {
     late Person shared;
     late OfflineSyncSpace space;

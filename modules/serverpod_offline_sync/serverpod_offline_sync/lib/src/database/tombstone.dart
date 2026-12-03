@@ -31,8 +31,11 @@ final class _IncludeHiddenSentinel extends Expression<String> {
 extension IncludeTombstonedRows on Table {
   /// Expression that bypasses the CRDT tombstone/visibility filter.
   ///
-  /// When included in a `where` clause, all rows are returned — including those
-  /// that are tombstoned (soft-deleted) — instead of being hidden.
+  /// When included in a `where` clause, hidden rows — including those that are
+  /// tombstoned (soft-deleted) — are returned along with visible ones. The
+  /// query still reads only its spaces: those of the persistent user or of the
+  /// `transactionForUser` user. Admin reads, without a user, return the rows of
+  /// every space.
   ///
   /// Example:
   /// ```dart
@@ -74,9 +77,9 @@ extension IncludeTombstonedRows on Table {
 /// single [IncludeObject]).
 ///
 /// If [where] contains the [IncludeTombstonedRows.includeHiddenRows] sentinel
-/// anywhere in the expression tree, the visibility filter is skipped for the
-/// root table. The sentinel itself renders as the inert SQL literal `TRUE`, so
-/// it is left in place without producing invalid SQL.
+/// anywhere in the expression tree, the root table keeps only the space filter
+/// and skips the visibility filter. The sentinel itself renders as the inert
+/// SQL literal `TRUE`, so it is left in place without producing invalid SQL.
 @internal
 Expression? mergeWhereWithTombstone<T extends TableRow>(
   DatabaseSerializationManager serializationManager,
@@ -89,26 +92,41 @@ Expression? mergeWhereWithTombstone<T extends TableRow>(
     serializationManager,
     where,
     include,
-    whereVisible: (table) => table.whereVisibleOnCrdtRow(tableIdForName, spaceIds),
+    whereReadable: (table, {required includeHidden}) => table.whereReadableOnCrdtRow(
+      tableIdForName,
+      spaceIds,
+      includeHidden: includeHidden,
+    ),
   );
 }
 
+/// Builds the predicate a query adds for [table]: rows outside the query's
+/// spaces are always left out, and hidden rows too unless [includeHidden].
+/// Returns null when [table] needs no predicate.
+@internal
+typedef ReadablePredicate =
+    Expression? Function(Table table, {required bool includeHidden});
+
 /// Adds visibility predicates to a query-owned include graph and root filter.
+///
+/// The [IncludeTombstonedRows.includeHiddenRows] sentinel in [where], or in an
+/// [IncludeList]'s where, asks [whereReadable] for that table's space filter
+/// only.
 @internal
 Expression? mergeWhereWithVisibility<T extends TableRow>(
   DatabaseSerializationManager serializationManager,
   Expression? where,
   Include? include, {
-  required Expression? Function(Table) whereVisible,
+  required ReadablePredicate whereReadable,
 }) {
   final includeObjectPredicates = _walkIncludeGraphForTombstone(
     include,
-    whereVisible: whereVisible,
+    whereReadable: whereReadable,
   );
   final rootTable = serializationManager.getTableForType(T);
-  final rootPredicate = rootTable == null || _includesHiddenSentinel(where)
+  final rootPredicate = rootTable == null
       ? null
-      : whereVisible(rootTable);
+      : whereReadable(rootTable, includeHidden: _includesHiddenSentinel(where));
 
   return _mergeWhereOptional(
     _mergeWhereOptional(where, rootPredicate),
@@ -120,17 +138,18 @@ Expression? mergeWhereWithVisibility<T extends TableRow>(
 /// that list. Only object joins in the current SELECT contribute to its WHERE.
 Expression? _walkIncludeGraphForTombstone(
   Include? inc, {
-  required Expression? Function(Table) whereVisible,
+  required ReadablePredicate whereReadable,
   Table? joinedTable,
 }) {
   if (inc == null) return null;
   if (inc is IncludeList) {
-    if (!_includesHiddenSentinel(inc.where)) {
-      inc.where = _mergeWhereOptional(inc.where, whereVisible(inc.table));
-    }
+    final readable = whereReadable(
+      inc.table,
+      includeHidden: _includesHiddenSentinel(inc.where),
+    );
     inc.where = _mergeWhereOptional(
-      inc.where,
-      _walkIncludeGraphForTombstone(inc.include, whereVisible: whereVisible),
+      _mergeWhereOptional(inc.where, readable),
+      _walkIncludeGraphForTombstone(inc.include, whereReadable: whereReadable),
     );
     return null;
   }
@@ -142,14 +161,17 @@ Expression? _walkIncludeGraphForTombstone(
     if (nested is IncludeObject) {
       childTable = (joinedTable ?? inc.table).getRelationTable(entry.key);
       if (childTable != null) {
-        predicates = _mergeWhereOptional(predicates, whereVisible(childTable));
+        predicates = _mergeWhereOptional(
+          predicates,
+          whereReadable(childTable, includeHidden: false),
+        );
       }
     }
     predicates = _mergeWhereOptional(
       predicates,
       _walkIncludeGraphForTombstone(
         nested,
-        whereVisible: whereVisible,
+        whereReadable: whereReadable,
         joinedTable: childTable,
       ),
     );
@@ -208,16 +230,20 @@ extension on Table {
   /// registered for CRDT synchronization. Keeps rows when the id is null
   /// (unmatched [IncludeObject] joins) or no hidden CRDT row matches.
   ///
+  /// With [includeHidden], only the isolation filter is returned, so hidden
+  /// rows of other spaces stay out; admin reads then need no predicate.
+  ///
   /// With spaces, rows are isolated to them (`spaceId IN (<spaces>)`) and
   /// checked against those spaces' tombstones with a correlated `NOT EXISTS`
   /// probe covered by the (spaceId, tblId, uuidRowId) unique index. Without a
   /// space (admin reads), there is no isolation filter and the probe is
   /// keyed by the row's own `spaceId` column instead — covered by the same
   /// index — so a row stays visible while its owning space sees it.
-  Expression? whereVisibleOnCrdtRow(
+  Expression? whereReadableOnCrdtRow(
     CrdtTableIdResolver tableIdForName,
-    OfflineSyncSpaceIdsResolver spaceIds,
-  ) {
+    OfflineSyncSpaceIdsResolver spaceIds, {
+    required bool includeHidden,
+  }) {
     if (id is! ColumnUuid) return null;
     final tableId = tableIdForName(tableName);
     if (tableId == null) return null;
@@ -236,6 +262,10 @@ extension on Table {
     if (effectiveSpaceIds != null && effectiveSpaceIds.isEmpty) {
       return id.equals(null) | const Expression('FALSE');
     }
+    final domainSpaceFilter = effectiveSpaceIds == null
+        ? null
+        : spaceColumn.inSet(effectiveSpaceIds.toSet());
+    if (includeHidden) return domainSpaceFilter;
 
     return crdtRowVisibilityPredicate(
       this,
@@ -245,9 +275,7 @@ extension on Table {
             ? '${crdtRow.spaceId} = $spaceColumn'
             : '${crdtRow.spaceId} IN (${effectiveSpaceIds.sqlLiteralList()})',
       ),
-      domainSpaceFilter: effectiveSpaceIds == null
-          ? null
-          : spaceColumn.inSet(effectiveSpaceIds.toSet()),
+      domainSpaceFilter: domainSpaceFilter,
     );
   }
 }
