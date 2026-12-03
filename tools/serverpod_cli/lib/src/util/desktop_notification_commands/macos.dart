@@ -10,6 +10,16 @@ class MacOsDesktopNotificationCommand extends DesktopNotificationCommand {
         title,
         body,
       ], input: _appleScript);
+
+  /// Creates a command only on macOS.
+  static MacOsDesktopNotificationCommand? tryResolve({
+    required String title,
+    required String body,
+    required String operatingSystem,
+  }) {
+    if (operatingSystem != 'macos') return null;
+    return MacOsDesktopNotificationCommand(title: title, body: body);
+  }
 }
 
 const _appleScript = '''

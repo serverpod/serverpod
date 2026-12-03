@@ -74,6 +74,27 @@ void main() {
   });
 
   test(
+    'Given WSL with a Linux display and an available Windows helper, '
+    'when resolving a notification, '
+    'then it uses the Windows desktop.',
+    () {
+      final command = DesktopNotificationCommand.resolve(
+        title: 'My app',
+        body: '123456',
+        operatingSystem: 'linux',
+        environment: const {'DISPLAY': ':0'},
+        findWslPowerShell: () =>
+            '/mnt/d/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
+      )!;
+
+      expect(
+        command.executable,
+        '/mnt/d/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
+      );
+    },
+  );
+
+  test(
     'Given a Linux desktop and markup in a recipient, '
     'when resolving a notification, '
     'then markup and option prefixes stay literal.',
@@ -109,6 +130,24 @@ void main() {
 
     expect(command, isNull);
   });
+
+  test(
+    'Given an unsupported OS with desktop-related environment variables, '
+    'when resolving a notification, '
+    'then desktop delivery is unavailable.',
+    () {
+      final command = DesktopNotificationCommand.resolve(
+        title: 'My app',
+        body: '123456',
+        operatingSystem: 'android',
+        environment: const {'DISPLAY': ':0', 'SystemRoot': r'C:\Windows'},
+        findWslPowerShell: () =>
+            '/mnt/d/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
+      );
+
+      expect(command, isNull);
+    },
+  );
 
   group('Given a desktop notification subprocess,', () {
     late Directory directory;

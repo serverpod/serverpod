@@ -53,7 +53,10 @@ delivery and verification remain the responsibility of the unchanged auth code.
 | Linux desktop | `notify-send` | Requires the utility and a desktop notification service. |
 
 Platform commands share a `DesktopNotificationCommand` base, with separate macOS,
-Windows, and Linux implementations. WSL reuses the Windows implementation.
+Windows, and Linux implementations. Each implementation owns its eligibility
+rules; the resolver tries them in that order and returns the first supported
+command. WSL reuses the Windows implementation, which takes precedence over a
+Linux display when Windows PowerShell is available.
 `DesktopNotifier` owns process execution, deadlines, and disposal for every
 platform.
 

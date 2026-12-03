@@ -27,21 +27,29 @@ class DesktopNotificationCommand {
   }) {
     final os = operatingSystem ?? Platform.operatingSystem;
     final env = environment ?? Platform.environment;
-    if (os == 'macos') {
-      return MacOsDesktopNotificationCommand(title: title, body: body);
-    }
-    final windows = WindowsDesktopNotificationCommand.tryResolve(
-      title: title,
-      body: body,
-      operatingSystem: os,
-      environment: env,
-      findWslPowerShell: findWslPowerShell,
-    );
-    if (windows != null) return windows;
-    if (os == 'linux' &&
-        (env['DISPLAY']?.isNotEmpty == true ||
-            env['WAYLAND_DISPLAY']?.isNotEmpty == true)) {
-      return LinuxDesktopNotificationCommand(title: title, body: body);
+    // Windows precedes Linux so WSL uses the Windows desktop when available.
+    for (final tryResolve in [
+      () => MacOsDesktopNotificationCommand.tryResolve(
+        title: title,
+        body: body,
+        operatingSystem: os,
+      ),
+      () => WindowsDesktopNotificationCommand.tryResolve(
+        title: title,
+        body: body,
+        operatingSystem: os,
+        environment: env,
+        findWslPowerShell: findWslPowerShell,
+      ),
+      () => LinuxDesktopNotificationCommand.tryResolve(
+        title: title,
+        body: body,
+        operatingSystem: os,
+        environment: env,
+      ),
+    ]) {
+      final command = tryResolve();
+      if (command != null) return command;
     }
     return null;
   }
