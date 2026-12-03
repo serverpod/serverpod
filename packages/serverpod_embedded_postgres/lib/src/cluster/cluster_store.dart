@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:serverpod_shared/serverpod_shared.dart' show FileWriteEx;
 
 import '../binary/executable.dart';
 import '../exceptions.dart';
@@ -202,7 +203,7 @@ class ClusterStore {
     );
     var rewritten = rewriteManagedBlock(original, body);
     if (rewritten != original) {
-      conf.writeAsStringSync(rewritten);
+      conf.writeAsStringAtomicallySync(rewritten);
     }
   }
 }
