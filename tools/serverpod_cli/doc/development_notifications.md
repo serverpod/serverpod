@@ -52,6 +52,11 @@ delivery and verification remain the responsibility of the unchanged auth code.
 | WSL | Windows PowerShell through interop | Finds Windows drive mounts even when Windows is missing from PATH. |
 | Linux desktop | `notify-send` | Requires the utility and a desktop notification service. |
 
+Platform commands share a `DesktopNotificationCommand` base, with separate macOS,
+Windows, and Linux implementations. WSL reuses the Windows implementation.
+`DesktopNotifier` owns process execution, deadlines, and disposal for every
+platform.
+
 No shell interprets alert text. Bodies are limited to 1024 characters and reject
 control characters other than tabs and newlines. Helper output is drained without
 logging codes. Helpers have an eight-second deadline and are terminated on child

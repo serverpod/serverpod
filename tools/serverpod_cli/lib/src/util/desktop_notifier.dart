@@ -1,88 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// A text notification command, with content kept separate from script syntax.
-class DesktopNotificationCommand {
-  const DesktopNotificationCommand(
-    this.executable,
-    this.arguments, {
-    this.input,
-  });
+import 'desktop_notification_command.dart';
 
-  final String executable;
-  final List<String> arguments;
-  final String? input;
-
-  /// Resolves existing OS tools. Returns null on unsupported/headless hosts.
-  static DesktopNotificationCommand? resolve({
-    required String title,
-    required String body,
-    String? operatingSystem,
-    Map<String, String>? environment,
-    String? wslPowerShell,
-  }) {
-    final os = operatingSystem ?? Platform.operatingSystem;
-    final env = environment ?? Platform.environment;
-    if (os == 'macos') {
-      return DesktopNotificationCommand('/usr/bin/osascript', [
-        '-l',
-        'AppleScript',
-        '-',
-        title,
-        body,
-      ], input: _appleScript);
-    }
-    if (os == 'windows' || (os == 'linux' && wslPowerShell != null)) {
-      final root = env['SystemRoot'] ?? env['WINDIR'];
-      if (os == 'windows' && (root == null || root.isEmpty)) return null;
-      final executable =
-          wslPowerShell ??
-          p.windows.join(
-            root!,
-            'System32',
-            'WindowsPowerShell',
-            'v1.0',
-            'powershell.exe',
-          );
-      final encoded = base64Encode(
-        _powerShell.codeUnits
-            .expand((unit) => [unit & 255, unit >> 8])
-            .toList(),
-      );
-      return DesktopNotificationCommand(
-        executable,
-        [
-          '-NoLogo',
-          '-NoProfile',
-          '-NonInteractive',
-          '-EncodedCommand',
-          encoded,
-        ],
-        input: jsonEncode({
-          'title': title,
-          'body': body,
-          'group':
-              'Serverpod-${title.hashCode.toUnsigned(32).toRadixString(16)}',
-        }),
-      );
-    }
-    if (os == 'linux' &&
-        (env['DISPLAY']?.isNotEmpty == true ||
-            env['WAYLAND_DISPLAY']?.isNotEmpty == true)) {
-      return DesktopNotificationCommand('notify-send', [
-        '--app-name=Serverpod',
-        '--expire-time=15000',
-        '--',
-        title,
-        const HtmlEscape().convert(body),
-      ]);
-    }
-    return null;
-  }
-}
+export 'desktop_notification_command.dart' show DesktopNotificationCommand;
 
 /// Best-effort desktop delivery without installing or registering an app.
 ///
@@ -181,35 +104,3 @@ class DesktopNotifier {
     return null;
   }
 }
-
-const _appleScript = '''
-on run argv
-  display notification (item 2 of argv) with title (item 1 of argv)
-end run
-''';
-
-// An existing Windows PowerShell sender avoids app installation/registration.
-// This intentionally has no activation action or clipboard side effect.
-const _powerShell = r'''
-$ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'
-[Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
-[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-$data = [Console]::In.ReadToEnd() | ConvertFrom-Json
-$null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
-$null = [Windows.UI.Notifications.ToastNotification, Windows.UI.Notifications, ContentType = WindowsRuntime]
-$null = [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
-$appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
-$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId)
-if ($notifier.Setting.ToString() -ne 'Enabled') { exit 1 }
-$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-$xml.LoadXml('<toast duration="long"><visual><binding template="ToastGeneric"><text></text><text></text></binding></visual><audio silent="true"/></toast>')
-$nodes = $xml.GetElementsByTagName('text')
-$null = $nodes.Item(0).AppendChild($xml.CreateTextNode($data.title))
-$null = $nodes.Item(1).AppendChild($xml.CreateTextNode($data.body))
-$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
-$toast.Tag = 'auth'
-$toast.Group = $data.group
-$toast.ExpirationTime = [DateTimeOffset]::Now.AddMinutes(1)
-$notifier.Show($toast)
-''';
