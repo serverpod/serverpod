@@ -13,7 +13,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 | `crdt_schema_tables`, `crdt_schema_columns` | synced table, column | name, column type, Dart type, nullability |
 | `crdt_data_rows` (`CrdtDataRow`) | domain row | insertion HLC and node, space, table, `uuidRowId`, `visibility` |
 | `crdt_data_fields` (`CrdtDataField`) | column written after insert | HLC and node of the column's latest write. Without a row, the column has the insertion HLC. |
-| `crdt_data_tombstone` (`CrdtDataDeleted`) | row with a recorded generation (none means generation 1) | `clFlag`, the row's generation (odd present, even deleted), and `reason` |
+| `crdt_data_tombstone` (`CrdtDataDeleted`) | row with a recorded generation (none means generation 1) | `clFlag`, the row's generation (odd present, even deleted), `reason`, and the HLC of the latest delete or restore (`hlcDatetime`, `hlcCounter`) |
 | `crdt_data_attempted_value` (`CrdtDataAttemptedValue`) | column whose domain value is projected | the authored `value` and its [projection reason](merge-semantics.md#projection-reasons) |
 | `offline_sync_peers`, `offline_sync_peer_checkpoints` | peer, space and peer | delivery receipts |
 | `offline_sync_integrity_violations` | rejected change | ownership collisions, unauthorized writes, missing rows |

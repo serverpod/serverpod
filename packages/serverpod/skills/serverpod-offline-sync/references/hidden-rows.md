@@ -30,7 +30,7 @@ final task = await Task.db.findFirstRow(
 ```
 
 - The result mixes visible and hidden rows. To tell them apart, run the query again without `includeHiddenRows` and compare ids, or read each row's visibility as shown below.
-- `includeHiddenRows` also drops the space filter. The query returns rows from every space stored in that database: on a client, spaces the user has lost access to; on the server, every user's rows. Scope it by a parent read without `includeHiddenRows`, as in the include example. Never send an unscoped result to a client.
+- `includeHiddenRows` keeps the space filter, so a query returns hidden rows only from the user's spaces.
 - A hidden row reads released unique values, such as `Groceries__hidden__<rowId>` for a `String`, so it never blocks its value.
 
 ## Why a row is hidden

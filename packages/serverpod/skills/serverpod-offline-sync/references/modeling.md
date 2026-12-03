@@ -7,7 +7,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 - The id is a `UuidValue`, so rows created on many devices never collide.
 - `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. It is the owning space, managed by the engine and local to each database: never set it.
 - Relations only connect sync tables to each other, because non-synced rows have no merge history.
-- Non-nullable foreign keys are `deferred`, because merges apply rows out of order and the check must wait for commit. For the same reason, `onDelete=Restrict` is emitted as `NO ACTION`: `RESTRICT` fires immediately, even on a deferred constraint, while `NO ACTION` gives the same guarantee at commit.
+- Non-nullable foreign keys must be marked `deferred`, because merges apply rows out of order and the check must wait for commit. For the same reason, `onDelete=Restrict` is emitted as `NO ACTION`: `RESTRICT` fires immediately, even on a deferred constraint, while `NO ACTION` gives the same guarantee at commit.
 - Unique indexes include `spaceId`, since uniqueness is per space (write `unique(per=spaceId)`), and at least one column the engine can rename on conflict: a `String`, a nullable column, or a `UuidValue` without a relation.
 - The only unique index without `spaceId` is one made solely of nullable relations, since a required foreign key has no value to fall back to on conflict. One-to-one relations must therefore be optional.
 

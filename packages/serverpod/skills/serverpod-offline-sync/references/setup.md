@@ -4,15 +4,12 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Add the module
 
-Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. The `offline_sync` nickname names `client.offlineSync`. Then enable the experimental option:
+Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. The `offline_sync` nickname names `client.offlineSync`:
 
 ```yaml
 modules:
   serverpod_offline_sync:
     nickname: offline_sync
-
-experimental_features:
-  databaseSync: true
 ```
 
 Declare synced models with `database: sync`, then generate and create a migration as usual (see [serverpod-migrations](../../serverpod-migrations/SKILL.md)). Sync tables appear in both the server and client migrations.
@@ -29,7 +26,7 @@ Generation adds a `UuidValue` id (`defaultPersist=random_v7`) and a `spaceId` ow
 
 ## Open the local database
 
-On the client, open the database with `createSyncSession` instead of `createSession` (see [serverpod-database](../../serverpod-database/SKILL.md#client-side-database)), after sign-in:
+On the client, open the database with `createSyncSession` instead of `createSession` (see [serverpod-database](../../serverpod-database/SKILL.md#client-side-database)), after sign-in. It returns an `OfflineSyncDatabaseSession`, which is a `DatabaseSession` but not a `ClientDatabaseSession`, so use `OfflineSyncDatabaseSession` for fields and parameters:
 
 ```dart
 final session = await client.createSyncSession(

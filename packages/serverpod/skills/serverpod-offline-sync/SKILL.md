@@ -50,4 +50,4 @@ The same applies to batch `update` and to `updateWhere`, which writes every list
 
 - **Writes to a shared space run in that space**, inside `session.db.transactionForUser(userId, fn, spaceId: spaceUuid)`. Otherwise inserts land in the personal space, and updates or deletes of shared rows find no rows. See [spaces.md](references/spaces.md).
 - **Server code runs inside `transactionForUser`.** Outside it, writes throw and reads return every user's rows.
-- **Never write sync tables with raw SQL**, and never write the engine's metadata tables.
+- **Never write sync tables with raw SQL**, and never write the engine's metadata tables, except in the migration steps in [schema-changes.md](references/schema-changes.md).
