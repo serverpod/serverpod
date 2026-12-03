@@ -28,6 +28,8 @@ class DevelopmentNotifications {
            ) &&
            !(environment ?? Platform.environment).containsKey('SSH_CLIENT');
 
+  static const _maxBodyLength = 1024;
+
   final String _projectName;
   final DesktopNotifier _notifier;
   final bool _enabled;
@@ -50,13 +52,20 @@ class DevelopmentNotifications {
     final message = data['message'];
     if (message is! String ||
         message.trim().isEmpty ||
-        message.length > 1024 ||
         RegExp(r'[\x00-\x08\x0b-\x1f\x7f]').hasMatch(message)) {
       return;
     }
     // Keep the alert wording and the same copy-markup rendering as the TUI.
     // A burst retains only its newest alert while a system helper is running.
-    _pending = AlertMessage.parse(message).displayText;
+    var displayText = AlertMessage.parse(message).displayText;
+    if (displayText.length > _maxBodyLength) {
+      var end = _maxBodyLength - 1;
+      // Keep a UTF-16 surrogate pair intact at the cut before the ellipsis.
+      final last = displayText.codeUnitAt(end - 1);
+      if (last >= 0xd800 && last <= 0xdbff) end--;
+      displayText = '${displayText.substring(0, end)}…';
+    }
+    _pending = displayText;
     if (!_sending) unawaited(_deliver());
   }
 

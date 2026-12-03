@@ -88,12 +88,37 @@ void main() {
     });
 
     test('when an alert exceeds the display limit, '
-        'then it never reaches the desktop.', () {
+        'then it delivers a bounded preview with an ellipsis.', () async {
       notifications.handleEvent(
         _event(message: 'a' * 1025),
       );
+      await desktop.delivered.future;
 
-      expect(desktop.messages, isEmpty);
+      expect(desktop.messages.single.body, '${'a' * 1023}…');
+    });
+
+    test('when an alert fits exactly at the display limit, '
+        'then its full text is delivered.', () async {
+      notifications.handleEvent(_event(message: 'a' * 1024));
+      await desktop.delivered.future;
+
+      expect(desktop.messages.single.body, 'a' * 1024);
+    });
+
+    test('when a surrogate pair crosses the truncation boundary, '
+        'then the preview ends before the intact character.', () async {
+      notifications.handleEvent(_event(message: '${'a' * 1022}😀suffix'));
+      await desktop.delivered.future;
+
+      expect(desktop.messages.single.body, '${'a' * 1022}…');
+    });
+
+    test('when copy markup surrounds text that fits the display limit, '
+        'then the displayed text is not truncated.', () async {
+      notifications.handleEvent(_event(message: '<${'a' * 1024}>'));
+      await desktop.delivered.future;
+
+      expect(desktop.messages.single.body, 'a' * 1024);
     });
 
     test('when an alert message has the wrong type, '

@@ -61,8 +61,10 @@ Linux display when Windows PowerShell is available.
 `DesktopNotifier` owns process execution, deadlines, and disposal for every
 platform.
 
-No shell interprets alert text. Bodies are limited to 1024 characters and reject
-control characters other than tabs and newlines. Helper output is drained without
+No shell interprets alert text. After copy markup is removed, long bodies are
+truncated to a preview of at most 1024 UTF-16 code units including an ellipsis,
+without splitting a surrogate pair. Alerts containing control characters other
+than tabs and newlines are rejected. Helper output is drained without
 logging codes. Helpers have an eight-second deadline and are terminated on child
 teardown. While one runs, only the newest pending alert is retained.
 
