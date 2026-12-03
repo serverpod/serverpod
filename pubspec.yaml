@@ -45,6 +45,12 @@ melos:
         # util/template_packages.
         post: cd "$MELOS_ROOT_PATH" && util/pub_get_non_workspace && util/pub_get_templates
   scripts:
+    skills_get:
+      description: >-
+        Install optional dependency skills with interactive selection. Pass
+        `-- -p <package>` to select a package or `-- --all` to install all skills.
+      run: dart run skills@ get
+      stdio: inherit
     # The lint scripts analyze the workspace and, via
     # util/analyze_non_workspace, the packages that are not workspace members.
     # Melos is a dev_dependency rather than a global install, so it is not on
