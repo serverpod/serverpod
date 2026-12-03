@@ -34,6 +34,7 @@ import 'package:skills/src/ide/ide.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
 import 'copier.dart';
+import 'reserved_project_names.dart';
 import 'template_renderer.dart';
 
 enum ServerpodTemplateType {
@@ -174,6 +175,12 @@ Future<CreateResult> performCreate(
       'Invalid project name. Project names can only contain letters, numbers, '
       'and underscores.',
     );
+    return CreateFailure();
+  }
+
+  final reservedReason = reservedProjectNames[name];
+  if (reservedReason != null) {
+    _logError('Invalid project name. "$name" is reserved. $reservedReason');
     return CreateFailure();
   }
 
