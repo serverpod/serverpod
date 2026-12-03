@@ -58,10 +58,6 @@ class InterProcessLock {
     while (true) {
       try {
         file.createSync(exclusive: true);
-        file.writeAsStringSync(token);
-        final lock = InterProcessLock._(file, token);
-        if (heartbeatInterval != null) lock._startHeartbeat(heartbeatInterval);
-        return lock;
       } on FileSystemException {
         // Read once so the staleness check and the reclaim target the same lock.
         final observed = _readOrEmpty(file);
@@ -82,7 +78,24 @@ class InterProcessLock {
             maxPollInterval.inMicroseconds,
           ),
         );
+        continue;
       }
+
+      try {
+        file.writeAsStringSync(token, flush: true);
+      } catch (_) {
+        // Without its token the file reads as a live lock until the age
+        // backstop expires.
+        try {
+          file.deleteSync();
+        } catch (_) {
+          // The write error is the one worth reporting.
+        }
+        rethrow;
+      }
+      final lock = InterProcessLock._(file, token);
+      if (heartbeatInterval != null) lock._startHeartbeat(heartbeatInterval);
+      return lock;
     }
   }
 
