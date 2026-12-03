@@ -141,14 +141,61 @@ void main() {
   });
 
   test('Given fish as the login shell, when picking the startup files, '
-      'then there are none', () {
-    expect(startupFilesFor(shell: '/usr/bin/fish', home: _home), isEmpty);
+      'then it is a file of its own in conf.d', () {
+    final files = startupFilesFor(shell: '/usr/bin/fish', home: _home);
+
+    expect(files.map((f) => f.path), [
+      p.join(_home, '.config', 'fish', 'conf.d', 'serverpod.fish'),
+    ]);
   });
 
   test('Given no login shell, when picking the startup files, '
       'then there are none', () {
     expect(startupFilesFor(shell: null, home: _home), isEmpty);
   });
+
+  test('Given zsh, bash, fish, and nushell, when picking the shell family, '
+      'then zsh and bash are POSIX, fish is fish, and nushell is unknown', () {
+    expect(shellFamilyFor('/bin/zsh'), ShellFamily.posix);
+    expect(shellFamilyFor('/usr/bin/bash'), ShellFamily.posix);
+    expect(shellFamilyFor('/usr/bin/fish'), ShellFamily.fish);
+    expect(shellFamilyFor('/usr/bin/nu'), isNull);
+    expect(shellFamilyFor(null), isNull);
+  });
+
+  test(
+    'Given two PATH entries, when writing the env file for fish, '
+    'then each is prepended once in fish syntax',
+    () {
+      final content = envFileContent([
+        '/a/bin',
+        '/b c/bin',
+      ], family: ShellFamily.fish);
+
+      expect(
+        content,
+        contains(
+          'contains -- "/a/bin" \$PATH; or set -gx PATH "/a/bin" \$PATH',
+        ),
+      );
+      expect(content, contains('"/b c/bin"'));
+      expect(content, isNot(contains('export')));
+    },
+  );
+
+  test(
+    'Given an env file under the home directory, '
+    'when building its source line for fish, then it uses `source`',
+    () {
+      final line = sourceLineFor(
+        File(p.join(_home, '.serverpod', 'env.fish')),
+        home: _home,
+        family: ShellFamily.fish,
+      );
+
+      expect(line, 'source "\$HOME/${p.join('.serverpod', 'env.fish')}"');
+    },
+  );
 
   group('Given two PATH entries, when writing the env file,', () {
     late String content;
@@ -234,6 +281,7 @@ void main() {
       setup = EnvSetup(
         home: home,
         entries: ['/a/bin'],
+        family: ShellFamily.posix,
         envFile: File(p.join(home, '.serverpod', 'env.sh')),
         startupFiles: startupFilesFor(shell: '/bin/zsh', home: home),
       );
@@ -266,11 +314,65 @@ void main() {
       final setup = EnvSetup(
         home: home,
         entries: ['/a/bin'],
+        family: ShellFamily.posix,
         envFile: File(p.join(home, '.serverpod', 'env.sh')),
         startupFiles: startupFilesFor(shell: '/bin/zsh', home: home),
       );
 
       expect(setup.isUpToDate, isFalse);
+    },
+  );
+
+  group('Given an env setup for a fish user, when applying,', () {
+    late EnvSetup setup;
+
+    setUp(() {
+      final home = _createTempDirectory().path;
+      setup = EnvSetup(
+        home: home,
+        entries: ['/a/bin'],
+        family: ShellFamily.fish,
+        envFile: File(p.join(home, '.serverpod', 'env.fish')),
+        startupFiles: startupFilesFor(shell: '/usr/bin/fish', home: home),
+      );
+      setup.apply();
+    });
+
+    test('then conf.d/serverpod.fish sources env.fish', () {
+      expect(
+        setup.startupFiles.single.readAsStringSync(),
+        contains('source "\$HOME/${p.join('.serverpod', 'env.fish')}"'),
+      );
+    });
+
+    test('then the env file is in fish syntax', () {
+      expect(setup.envFile.readAsStringSync(), contains('set -gx PATH'));
+    });
+
+    test('then it is up to date, so a rerun changes nothing', () {
+      expect(setup.isUpToDate, isTrue);
+    });
+  });
+
+  test(
+    'Given a shell setup does not know, when resolving the env setup, '
+    'then the POSIX env file is written but no startup file is touched',
+    () {
+      final home = _createTempDirectory().path;
+      final setup = EnvSetup(
+        home: home,
+        entries: ['/a/bin'],
+        family: shellFamilyFor('/usr/bin/nu'),
+        envFile: File(p.join(home, '.serverpod', 'env.sh')),
+        startupFiles: startupFilesFor(shell: '/usr/bin/nu', home: home),
+      );
+
+      setup.apply();
+
+      expect(setup.shellKnown, isFalse);
+      expect(setup.envFile.existsSync(), isTrue);
+      expect(setup.startupFiles, isEmpty);
+      expect(setup.sourceLine, '. "\$HOME/${p.join('.serverpod', 'env.sh')}"');
     },
   );
 

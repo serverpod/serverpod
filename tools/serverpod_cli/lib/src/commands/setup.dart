@@ -97,13 +97,15 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     final installation = CliInstallation.resolve();
     final installCli = !File(installation.managedExecutable).existsSync();
 
+    final shell = Platform.environment['SHELL'];
     EnvSetup resolveEnv() => EnvSetup.resolve(
       home: home,
       serverpodDirectory: serverpodDirectory,
-      shell: Platform.environment['SHELL'],
+      shell: shell,
     );
+    final envBefore = resolveEnv();
 
-    if (flutterToInstall == null && !installCli && resolveEnv().isUpToDate) {
+    if (flutterToInstall == null && !installCli && envBefore.isUpToDate) {
       printDoctorReport(results);
       if (!results.every((r) => r.isReady)) throw ExitException.error();
       return;
@@ -116,8 +118,13 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
           '  install Flutter $pinnedFlutterVersion to $managedFlutterRoot',
         if (installCli)
           '  install the Serverpod CLI with `dart install serverpod_cli`',
-        '  write ${p.join(serverpodDirectory, 'env.sh')} with the PATH '
-            'entries they need and source it from your shell startup files',
+        if (envBefore.shellKnown)
+          '  write ${envBefore.envFile.path} with the PATH entries they need '
+              'and source it from your shell startup files'
+        else
+          '  write ${envBefore.envFile.path} with the PATH entries they need '
+              '(your shell, ${shell ?? 'unknown'}, is not zsh, bash, or '
+              'fish, so you will have to source it yourself)',
       ].join('\n'),
       newParagraph: true,
     );
@@ -135,8 +142,21 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     if (installCli) await _installCli(flutterRoot);
 
     final env = resolveEnv();
-    if (!env.isUpToDate) {
-      env.apply();
+    if (!env.isUpToDate) env.apply();
+
+    if (!env.shellKnown) {
+      // Nothing sources the env file for this shell, so the checks run
+      // against the real environment and show the PATH still missing.
+      log.warning(
+        'Add this line to your shell\'s startup file, then open a new '
+        'terminal:\n  ${env.sourceLine}',
+        newParagraph: true,
+      );
+      printDoctorReport(await runDoctorChecks());
+      throw ExitException.error();
+    }
+
+    if (!envBefore.isUpToDate) {
       log.info(
         'Open a new terminal for the PATH change to take effect. Scripts that '
         'run serverpod should run `${env.sourceLine}` first.',
