@@ -71,7 +71,7 @@ Here, you will find the code for Serverpod's tooling.
 
 #### `modules`
 
-These are 1st party modules for Serverpod. Currently, we maintain an authentication module and a chat module. Modules contain server, client, Flutter code, and definitions for database tables.
+These are 1st party modules for Serverpod. Currently, we maintain an authentication module. Modules contain server, client, Flutter code, and definitions for database tables.
 
 #### `integrations`
 
