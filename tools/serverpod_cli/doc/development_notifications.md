@@ -14,11 +14,10 @@ serverpod:
   enable_development_notifications: true
 ```
 
-An absent setting or `false` disables notifications. The CLI's project-creation
-code enables them for new server and fullstack projects; existing projects and
-upgrades keep their configuration. The project templates contain no
-notification-specific setting. Restart the server after changing the setting:
-the runner reads it each time it launches a child.
+An absent setting or `false` disables notifications. The server pubspec template
+enables them for new server and fullstack projects; existing projects and upgrades
+keep their configuration. Restart the server after changing the setting: the
+runner reads it each time it launches a child.
 
 All implementation lives in `serverpod_cli`. Neither `serverpod`,
 `serverpod_shared`, nor an auth module has notification-specific code. Existing
@@ -69,5 +68,7 @@ to be verified. No permission prompt appeared on the tested Mac; fresh-account
 behavior was not established. Copy actions are not implemented: an unregistered
 PowerShell listener did not receive Notification Center activation in the probes.
 
-Integration tests in the auth test server feed real HTTP-triggered email and
-session alerts through the CLI handler, substituting only the OS desktop boundary.
+CLI tests cover alert delivery, launch exclusions, queue and restart behavior,
+configuration defaults rendered from the templates, and native helper commands.
+Subprocess tests exercise data transport, errors, deadlines, and disposal. The
+existing server alert format and auth callbacks are unchanged by this feature.

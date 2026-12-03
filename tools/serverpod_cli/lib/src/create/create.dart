@@ -9,7 +9,6 @@ import 'package:cli_tools/cli_tools.dart';
 import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:serverpod_cli/src/analytics/cli_analytics.dart';
-import 'package:serverpod_cli/src/config/development_notifications_config.dart';
 import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
 import 'package:serverpod_cli/src/create/database_setup.dart';
@@ -280,12 +279,6 @@ Future<CreateResult> performCreate(
   }
 
   success &= await _renderTemplates(writtenPaths, context);
-
-  if (success && template.hasServer) {
-    enableDevelopmentNotificationsForNewProject(
-      File(p.join(serverpodDirs.serverDir.path, 'pubspec.yaml')),
-    );
-  }
 
   success &= await log.progress('Getting workspace dependencies.', () {
     return CommandLineTools.pubGet(serverpodDirs.projectDir);

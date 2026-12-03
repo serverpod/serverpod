@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:source_span/source_span.dart';
 import 'package:yaml/yaml.dart';
-import 'package:yaml_edit/yaml_edit.dart';
 
 import '../util/yaml_util.dart';
 
@@ -21,16 +20,4 @@ bool loadDevelopmentNotificationsEnabled(File serverPubspecFile) {
     );
   }
   return setting.value as bool;
-}
-
-/// Enables desktop alerts when the CLI creates a new server project.
-/// Existing projects and upgrades retain their explicitly configured behavior.
-void enableDevelopmentNotificationsForNewProject(File serverPubspecFile) {
-  final contents = serverPubspecFile.readAsStringSync();
-  final editor = YamlEditor(contents);
-  if (loadYamlMap(contents)['serverpod'] == null) {
-    editor.update(['serverpod'], <String, Object?>{});
-  }
-  editor.update(['serverpod', 'enable_development_notifications'], true);
-  serverPubspecFile.writeAsStringSync(editor.toString());
 }
