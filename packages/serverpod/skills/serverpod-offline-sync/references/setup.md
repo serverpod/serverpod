@@ -57,7 +57,9 @@ await session.close();
 
 - `syncOnce` throws when the exchange fails.
 - `syncContinuously` does not reconnect. `subscription.done` completes when the server closes the stream and completes with the error when sync fails. Handle that error, and start a new subscription after a delay, when connectivity returns or when the app resumes.
-- Both take `onMergeSuccess: (spaceUuid, syncedHlc, affectedTables) { ... }`, called after each space's merge. `affectedTables` names the domain tables whose rows or visibility may have changed.
+- Both take `onMergeSuccess: (event) { ... }`, called for each space after each committed batch. An `OfflineSyncReceivedMerge` reports changes received from the server, and its `affectedTables` names the domain tables whose rows or visibility may have changed. An `OfflineSyncSentMerge` reports local changes the server acknowledged.
+- On the server, `pod.configureOfflineSync(onMergeSuccess: (session, event) async { ... })` in the startup code receives the events of every sync session on the pod. There, an `OfflineSyncReceivedMerge` reports a client's upload, for example to notify the other members of `event.spaceUuid`. The sync waits for the callback, so queue long work.
+- Merge events are notifications, not durable delivery: an interrupted session can skip one, and a retried batch can report one again.
 - Grants, role changes and revokes apply on the next sync cycle, without restarting sync.
 
 Retrying does not fix these failures:
