@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:meta/meta.dart';
 import 'package:serverpod_serialization/serverpod_serialization.dart';
 
 import '../../serverpod_database.dart';
@@ -278,13 +277,6 @@ class ColumnUuid extends ColumnComparable<UuidValue> {
   Expression _encodeValueForQuery(UuidValue value) => EscapedExpression(value);
 }
 
-/// The id column of a [Table] with a [UuidValue] id. Created by [Table] only.
-@internal
-class ColumnUuidId extends ColumnUuid with _IdColumnSetOperations<UuidValue> {
-  /// Creates the id column of [table].
-  ColumnUuidId(Table table) : super('id', table, hasDefault: true);
-}
-
 /// A [Column] holding [Uri].
 class ColumnUri extends _ValueOperatorColumn<Uri>
     with _NullableColumnDefaultOperations<Uri> {
@@ -328,13 +320,6 @@ class ColumnInt extends ColumnComparable<int>
 
   @override
   Expression _encodeValueForQuery(int value) => Expression(value);
-}
-
-/// The id column of a [Table] with an [int] id. Created by [Table] only.
-@internal
-class ColumnIntId extends ColumnInt with _IdColumnSetOperations<int> {
-  /// Creates the id column of [table].
-  ColumnIntId(Table table) : super('id', table, hasDefault: true);
 }
 
 /// A [Column] holding an [double].
@@ -689,72 +674,45 @@ mixin _NullableColumnDefaultOperations<T> on _ValueOperatorColumn<T> {
     return _IsDistinctFromExpression(this, _encodeValueForQuery(value));
   }
 
-  /// Creates and [Expression] checking if the value in the column is included
-  /// in the specified set of values.
-  /// If the set is empty, the expression will always be false and match no
-  /// rows.
-  Expression inSet(Set<T> values) {
-    if (values.isEmpty) {
-      return Constant.bool(false);
-    }
+  /// Creates an [Expression] checking membership in [values].
+  /// An empty set matches no rows. A set containing null also matches rows
+  /// where the column is null, including columns of an absent joined row.
+  ///
+  /// The covariant parameter preserves existing subclass overrides that accept
+  /// only non-nullable sets. Such overrides retain their own null restrictions.
+  Expression inSet(covariant Set<T?> values) {
+    if (values.isEmpty) return Constant.bool(false);
 
-    var valuesAsExpressions = values
-        .map((e) => _encodeValueForQuery(e))
-        .toList();
+    final valuesAsExpressions = [
+      for (final value in values)
+        if (value != null) _encodeValueForQuery(value),
+    ];
+    if (valuesAsExpressions.isEmpty) return _IsNullExpression(this);
 
-    return _InSetExpression(this, valuesAsExpressions);
+    final expression = _InSetExpression(this, valuesAsExpressions);
+    return values.contains(null)
+        ? expression | _IsNullExpression(this)
+        : expression;
   }
 
-  /// Creates and [Expression] checking if the value in the column is NOT
-  /// included in the specified set of values.
-  /// If the set is empty, the expression will always be true and match all
-  /// rows.
-  Expression notInSet(Set<T> values) {
-    if (values.isEmpty) {
-      return Constant.bool(true);
-    }
+  /// Creates an [Expression] checking non-membership in [values].
+  /// An empty set matches all rows. Rows where the column is null are included
+  /// unless [values] contains null, in which case they are excluded.
+  ///
+  /// As with [inSet], existing narrower subclass overrides remain valid.
+  Expression notInSet(covariant Set<T?> values) {
+    if (values.isEmpty) return Constant.bool(true);
 
-    var valuesAsExpressions = values
-        .map((e) => _encodeValueForQuery(e))
-        .toList();
+    final valuesAsExpressions = [
+      for (final value in values)
+        if (value != null) _encodeValueForQuery(value),
+    ];
+    if (valuesAsExpressions.isEmpty) return _IsNotNullExpression(this);
 
-    return _NotInSetExpression(this, valuesAsExpressions) |
-        _IsNullExpression(this);
-  }
-}
-
-/// Widens [inSet] and [notInSet] of an id column to sets of nullable values.
-///
-/// [Table.id] is typed by the table's id type, which is nullable in generated
-/// tables (`Table<int?>`), so callers pass a `Set<int?>`. Without the wider
-/// parameter, that set fails the run-time type check of the `Set<int>`
-/// parameter of [ColumnInt].
-///
-/// A null in the set matches a null id, the same way [equals] does with null.
-/// The id of a table joined through an optional relation can be null.
-mixin _IdColumnSetOperations<T extends Object>
-    on _NullableColumnDefaultOperations<T> {
-  @override
-  Expression inSet(Set<T?> values) {
-    var nonNullValues = values.nonNulls.toSet();
-    if (!values.contains(null)) return super.inSet(nonNullValues);
-    if (nonNullValues.isEmpty) return _IsNullExpression(this);
-
-    return super.inSet(nonNullValues) | _IsNullExpression(this);
-  }
-
-  @override
-  Expression notInSet(Set<T?> values) {
-    var nonNullValues = values.nonNulls.toSet();
-    if (!values.contains(null)) return super.notInSet(nonNullValues);
-    if (nonNullValues.isEmpty) return _IsNotNullExpression(this);
-
-    var valuesAsExpressions = nonNullValues
-        .map((e) => _encodeValueForQuery(e))
-        .toList();
-
-    return _NotInSetExpression(this, valuesAsExpressions) &
-        _IsNotNullExpression(this);
+    final expression = _NotInSetExpression(this, valuesAsExpressions);
+    return values.contains(null)
+        ? expression & _IsNotNullExpression(this)
+        : expression | _IsNullExpression(this);
   }
 }
 
