@@ -5,7 +5,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 ## Rules generation enforces
 
 - The id is a `UuidValue`, so rows created on many devices never collide.
-- `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. It is the owning space, managed by the engine and local to each database, so do not add a tenant column of your own.
+- `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. It is the owning space, managed by the engine and local to each database: never set it.
 - Relations only connect sync tables to each other, because non-synced rows have no merge history.
 - Non-nullable foreign keys are `deferred`, because merges apply rows out of order and the check must wait for commit. For the same reason, `onDelete=Restrict` is emitted as `NO ACTION`: `RESTRICT` fires immediately, even on a deferred constraint, while `NO ACTION` gives the same guarantee at commit.
 - Unique indexes include `spaceId`, since uniqueness is per space (write `unique(per=spaceId)`), and at least one column the engine can rename on conflict: a `String`, a nullable column, or a `UuidValue` without a relation.
@@ -19,10 +19,11 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 - **Rows never change space.** `spaceId` is immutable, and an id is unique across all spaces. Moving an item means inserting a copy with a new id in the target space and deleting the original.
 - **Shared spaces are created on the server**, so a client cannot create one offline. When sharing is central (projects, family lists), create the space together with the shareable entity through an endpoint. Otherwise data starts in the personal space and is copied into a shared space when shared. See [spaces.md](spaces.md#creating-a-shared-space).
 - **Reference data** that synced rows relate to, such as categories or countries, must be an enum or sync data in each space.
+- **Leave deletion and ownership to the engine.** Add no `isDeleted` column, since a delete already hides the row (see [hidden-rows.md](hidden-rows.md)), and no tenant column, since the owning space is `spaceId`.
 
 ## Patterns
 
-Each pattern prevents an edit from being lost or mixed when devices change the same data concurrently. They are defaults, not rules: where that cannot happen, such as data only one device edits, or where the app accepts it, a simpler model is fine. Names in the examples are illustrations.
+Every pattern follows one principle: **make concurrent edits land on different rows or different columns, and make "the same thing created twice" land on the same row**, so that no edit is lost or mixed. The patterns are defaults, not rules: where no edit can be lost or mixed, such as data only one device edits, or where the app accepts the loss, a simpler model is fine. Names in the examples are illustrations.
 
 ### Collections that several devices edit are child rows
 

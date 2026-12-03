@@ -18,7 +18,7 @@ Each user has a personal space, whose UUID is the user id, and can be a member o
   ```
 
 - `spaceId:` requires write access: a non-member gets `OfflineSyncSpaceMembershipException`, and a `readOnly` member gets `OfflineSyncSpaceRoleException`, before anything is written. Read without `spaceId:`; reads already cover all of the user's spaces.
-- Since `spaceId` reads as `null`, keep each shared space's UUID in the data, for example a `spaceUuid: UuidValue` field on the root row (`Project`), and find a child's space through its root.
+- `spaceId` is set by the engine and reads as `null`, so keep each shared space's UUID in the data, for example a `spaceUuid: UuidValue` field on the root row (`Project`), and find a child's space through its root.
 - To write to several spaces in one local commit, use `session.db.transactionForSpaces(userId, {spaceA, spaceB}, (spaces) async { await spaces.runForSpace(spaceA, (tx) async { ... }); })`. Await each `runForSpace`. The spaces still replicate independently.
 
 ## Creating a shared space

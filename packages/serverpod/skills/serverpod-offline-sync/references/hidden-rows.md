@@ -2,7 +2,7 @@
 
 Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
-A row is hidden when it is deleted, directly or with its parent, or when a merge hides it. Hidden rows stay in the table, and `find`, `findFirstRow`, `findById`, `count`, `watch` and `include` lists leave them out.
+A row is hidden when it is deleted, directly or with its parent, or when a merge hides it.
 
 ## Reading hidden rows
 
