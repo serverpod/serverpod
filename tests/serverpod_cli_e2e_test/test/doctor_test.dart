@@ -237,6 +237,18 @@ void main() {
       test('then the second run proposes no changes', () {
         expect(second.stdout, isNot(contains('Setup will:')));
       });
+
+      test('then the second run reports the same checks and exit code as '
+          'the first, even though this shell never sourced the env file', () {
+        expect(
+          second.exitCode,
+          first.exitCode,
+          reason: second.stdout as String,
+        );
+        expect(second.stdout, contains('[✓] Flutter:'));
+        expect(second.stdout, contains('[✓] Serverpod CLI:'));
+        expect(second.stdout, contains('Open a new terminal'));
+      });
     },
     skip: Platform.isWindows ? 'setup is not supported on Windows.' : null,
   );
@@ -270,6 +282,14 @@ void main() {
       test('then setup proposes no changes', () {
         expect(rerun.stdout, isNot(contains('Setup will:')));
       });
+
+      test(
+        'then setup reports Flutter and the CLI as ready for a new shell',
+        () {
+          expect(rerun.stdout, contains('[✓] Flutter:'));
+          expect(rerun.stdout, contains('[✓] Serverpod CLI:'));
+        },
+      );
     },
     skip: Platform.isWindows ? 'setup is not supported on Windows.' : null,
   );

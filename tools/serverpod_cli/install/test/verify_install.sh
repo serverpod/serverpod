@@ -17,6 +17,22 @@ fail() { printf 'verify: %s\n' "$*" >&2; exit 1; }
 [ $# -gt 0 ] || fail "pass the startup files the installer should have edited"
 
 [ -f "$env_file" ] || fail "$env_file was not written"
+
+# Before this shell sources the env file, as a user who runs the installer
+# twice from the same terminal does. Setup must find nothing to change and
+# still exit 0.
+echo "verify: a rerun from a shell that has not sourced the env file changes nothing"
+env_before="$(cat "$env_file")"
+startup_before="$(cat "$@")"
+sh "$script" --yes
+[ "$env_before" = "$(cat "$env_file")" ] || fail "the rerun rewrote $env_file differently"
+[ "$startup_before" = "$(cat "$@")" ] || fail "the rerun changed a startup file: $*"
+for startup in "$@"; do
+  # shellcheck disable=SC2016 # the literal $HOME is what the installer writes
+  lines="$(grep -c '\. "\$HOME/.serverpod/env.sh"' "$startup" || true)"
+  [ "$lines" = "1" ] || fail "expected one source line in $startup, found $lines"
+done
+
 # shellcheck source=/dev/null
 . "$env_file"
 
@@ -35,17 +51,5 @@ echo "verify: a project can be created"
 project_dir="$(mktemp -d)"
 (cd "$project_dir" && serverpod create ci_project --template server --no-interactive --no-analytics)
 [ -f "$project_dir/ci_project/ci_project_server/pubspec.yaml" ] || fail "serverpod create left no server package"
-
-echo "verify: a rerun changes nothing"
-env_before="$(cat "$env_file")"
-startup_before="$(cat "$@")"
-sh "$script" --yes
-[ "$env_before" = "$(cat "$env_file")" ] || fail "the rerun rewrote $env_file differently"
-[ "$startup_before" = "$(cat "$@")" ] || fail "the rerun changed a startup file: $*"
-for startup in "$@"; do
-  # shellcheck disable=SC2016 # the literal $HOME is what the installer writes
-  lines="$(grep -c '\. "\$HOME/.serverpod/env.sh"' "$startup" || true)"
-  [ "$lines" = "1" ] || fail "expected one source line in $startup, found $lines"
-done
 
 echo "verify: ok"

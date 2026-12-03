@@ -106,9 +106,7 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
     final envBefore = resolveEnv();
 
     if (flutterToInstall == null && !installCli && envBefore.isUpToDate) {
-      printDoctorReport(results);
-      if (!results.every((r) => r.isReady)) throw ExitException.error();
-      return;
+      return _finish(envBefore);
     }
 
     log.info(
@@ -143,7 +141,16 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
 
     final env = resolveEnv();
     if (!env.isUpToDate) env.apply();
+    await _finish(env);
+  }
 
+  /// Reports what a new shell will see once [env] is sourced, and exits
+  /// non-zero when that is still not everything Serverpod needs.
+  ///
+  /// Shared by a run that changed things and a rerun that found nothing to
+  /// change, so both agree: the shell setup ran in may not have sourced the
+  /// env file yet, and that is not a failure.
+  Future<void> _finish(EnvSetup env) async {
     if (!env.shellKnown) {
       // Nothing sources the env file for this shell, so the checks run
       // against the real environment and show the PATH still missing.
@@ -156,7 +163,8 @@ class SetupCommand extends ServerpodCommand<SetupOption> {
       throw ExitException.error();
     }
 
-    if (!envBefore.isUpToDate) {
+    final currentPath = Platform.environment['PATH'] ?? '';
+    if (pathWith(env.entries, currentPath) != currentPath) {
       log.info(
         'Open a new terminal for the PATH change to take effect. Scripts that '
         'run serverpod should run `${env.sourceLine}` first.',
