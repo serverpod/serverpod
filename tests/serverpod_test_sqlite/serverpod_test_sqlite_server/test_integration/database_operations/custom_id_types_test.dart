@@ -12,6 +12,26 @@ void main() {
       session = sessionBuilder.build();
     });
 
+    test(
+      'Given a row with a nullable DateTime primary key, '
+      'when finding it with a set of IDs containing null, '
+      'then the persisted row is returned.',
+      () async {
+        final timestamp = DateTime.utc(2026, 1, 2);
+        await DateTimeIdDefaultPersist.db.insertRow(
+          session,
+          DateTimeIdDefaultPersist(id: timestamp, value: 'timestamp key'),
+        );
+
+        final found = await DateTimeIdDefaultPersist.db.find(
+          session,
+          where: (table) => table.id.inSet({timestamp, null}),
+        );
+
+        expect(found.map((row) => row.id), [timestamp]);
+      },
+    );
+
     group('Given rows with caller-supplied String IDs,', () {
       late List<StringIdModel> rows;
 

@@ -149,4 +149,46 @@ void main() {
       },
     );
   });
+
+  test(
+    'Given a nullable DateTime primary key, '
+    'when filtering with a set literal, '
+    'then the filter accepts timestamps and null.',
+    () {
+      final table = Table<DateTime?>(tableName: 'events');
+      final timestamp = DateTime.utc(2026, 1, 2);
+
+      final filter = table.id.inSet({timestamp, null});
+
+      expect(
+        filter.toString(),
+        '("events"."id" IN (\'"2026-01-02T00:00:00.000Z"\') OR "events"."id" IS NULL)',
+      );
+    },
+  );
+
+  test(
+    'Given a caller-supplied integer primary key, '
+    'when creating its table, '
+    'then the ID has no database default.',
+    () {
+      final table = Table<int>(tableName: 'external', idHasDefault: false);
+
+      expect(table.id.hasDefault, isFalse);
+    },
+  );
+
+  test(
+    'Given a caller-supplied UUID primary key, '
+    'when creating its table, '
+    'then the ID has no database default.',
+    () {
+      final table = Table<UuidValue>(
+        tableName: 'external',
+        idHasDefault: false,
+      );
+
+      expect(table.id.hasDefault, isFalse);
+    },
+  );
 }
