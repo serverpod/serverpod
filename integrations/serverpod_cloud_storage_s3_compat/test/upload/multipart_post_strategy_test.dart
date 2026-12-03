@@ -146,6 +146,59 @@ void main() {
     });
 
     test(
+      'when creating direct upload description for an image without metadata, '
+      'then its Content-Type comes from the file name and is signed in the policy',
+      () async {
+        final description = await strategy.createUploadDescription(
+          accessKey: 'AKIAIOSFODNN7EXAMPLE',
+          secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+          bucket: 'my-bucket',
+          region: 'us-east-1',
+          path: 'images/photo.jpg',
+          expiration: const Duration(minutes: 10),
+          maxFileSize: 1024,
+          public: true,
+          endpoints: endpoints,
+        );
+        final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+        final fields = data['request-fields'] as Map<String, dynamic>;
+        final policy =
+            jsonDecode(
+                  utf8.decode(base64.decode(fields['Policy'] as String)),
+                )
+                as Map<String, dynamic>;
+
+        expect(fields['Content-Type'], 'image/jpeg');
+        expect(
+          policy['conditions'],
+          contains(equals({'Content-Type': 'image/jpeg'})),
+        );
+      },
+    );
+
+    test(
+      'when creating direct upload description for an unknown file type, '
+      'then application/octet-stream is used as fallback',
+      () async {
+        final description = await strategy.createUploadDescription(
+          accessKey: 'AKIAIOSFODNN7EXAMPLE',
+          secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+          bucket: 'my-bucket',
+          region: 'us-east-1',
+          path: 'data/file.unknownext',
+          expiration: const Duration(minutes: 10),
+          maxFileSize: 1024,
+          public: true,
+          endpoints: endpoints,
+        );
+        final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+        final fields = data['request-fields'] as Map<String, dynamic>;
+
+        expect(fields['Content-Type'], 'application/octet-stream');
+      },
+    );
+
+    test(
       'when creating direct upload description with metadata, '
       'then metadata is included in request fields',
       () async {
