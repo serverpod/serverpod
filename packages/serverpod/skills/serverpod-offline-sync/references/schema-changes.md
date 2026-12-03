@@ -1,10 +1,10 @@
 # Changing a synced schema
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: what a schema change costs once the app is released, and the migration steps some changes need.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Every change needs an app update
 
-Peers refuse to sync unless their synced tables are identical. The handshake compares a hash of every sync table definition and fails with `OfflineSyncTablesHashMismatchException`. Any change to a sync table — adding or removing a column or table, a type, nullability, an index or a relation — means every client must update the app before it can sync again. Local changes wait until then. Design sync tables up front, batch schema changes, and gate sync on a minimum app version.
+The sync handshake compares a hash of every sync table definition and fails with `OfflineSyncTablesHashMismatchException` unless both sides match. Any change to a sync table — adding or removing a column or table, a type, nullability, an index or a relation — means every client must update the app before it can sync again. Local changes wait until then. Design sync tables up front, batch schema changes, and gate sync on a minimum app version.
 
 ## Migration steps
 

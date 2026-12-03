@@ -1,10 +1,10 @@
 # Setting up offline sync
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: adding the module, opening the local database, running sync, and refreshing the UI.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Add the module
 
-Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. Its versions are its own, so pick one that supports the project's Serverpod version. The `offline_sync` nickname names `client.offlineSync`. Then enable the experimental option:
+Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. The `offline_sync` nickname names `client.offlineSync`. Then enable the experimental option:
 
 ```yaml
 modules:

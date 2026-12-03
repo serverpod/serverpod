@@ -50,10 +50,10 @@ The same applies to batch `update` and to `updateWhere`, which writes every list
 
 ### Everything else
 
-- **Deleted rows stay hidden.** `deleteRow`, `delete` and `deleteWhere` record a tombstone, and queries, includes and watches leave the row out. Never add `isDeleted` columns. To read or restore deleted rows, see [hidden-rows.md](references/hidden-rows.md).
+- **Deleted rows stay hidden** from queries, includes and watches, so never add `isDeleted` columns. To read or restore them, see [hidden-rows.md](references/hidden-rows.md).
 - **Writes to a shared space run in that space**, inside `session.db.transactionForUser(userId, fn, spaceId: spaceUuid)`. Otherwise inserts land in the personal space, and updates or deletes of shared rows find no rows. See [spaces.md](references/spaces.md).
 - **Server code runs inside `transactionForUser`.** Outside it, writes throw and reads return every user's rows.
-- **Unique values can read as a replacement** after a merge, such as `Groceries__conflict__<rowId>`. Show it so the user can pick another value (see [modeling.md](references/modeling.md#uniqueness-flags-conflicts-it-never-merges-rows)).
+- **Show renamed unique values**, such as `Groceries__conflict__<rowId>`, so the user can pick another value (see [modeling.md](references/modeling.md#uniqueness-flags-conflicts-it-never-merges-rows)).
 - **`spaceId` reads as `null`.** Never set it. Keep a shared space's UUID in the data when the app needs it.
 - **Never write sync tables with raw SQL**, and never write the engine's metadata tables.
 
@@ -65,7 +65,7 @@ Required:
 - [ ] Shared-space writes run in `transactionForUser(..., spaceId:)`; server code always runs in `transactionForUser`.
 - [ ] Links across spaces and to users are `UuidValue` fields without `relation`.
 - [ ] Endpoints that manage spaces authorize the caller first.
-- [ ] No raw SQL writes, `isDeleted` columns or `serverOnly` fields on sync tables.
+- [ ] No raw SQL writes or `isDeleted` columns on sync tables.
 
 Guidelines, for data that devices edit concurrently. Each one prevents a lost or mixed edit ([modeling.md](references/modeling.md#patterns) says which); another design is fine where that cannot happen or the app accepts it:
 

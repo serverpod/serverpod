@@ -1,6 +1,6 @@
 # Offline sync metadata
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: where the engine stores sync state and how to inspect it. What the state means for merges is in [merge-semantics.md](merge-semantics.md), and the migration steps that edit it are in [schema-changes.md](schema-changes.md). Apart from those steps, read metadata but never write it, and never write sync tables with raw SQL.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Tables
 
@@ -20,7 +20,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill: where the engine 
 
 The domain row's `spaceId` holds this database's integer for the owning space (`offline_sync_spaces.id`). It differs between databases and is never synced.
 
-Metadata copies no row data except authored values while they are projected. An insert adds one `crdt_data_rows` row. The first write of a column after insert adds one `crdt_data_fields` row, which later writes update. A delete adds the tombstone row when missing, and later deletes and restores update it.
+Metadata copies no row data except authored values while they are projected.
 
 `crdt_data_rows.visibility` is serialized by index:
 

@@ -1,8 +1,8 @@
 # Deleted and hidden rows
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: reading deleted rows, building a trash, and restoring rows.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
-`deleteRow`, `delete` and `deleteWhere` keep the row in its table and record a tombstone. A row is also hidden when it is deleted with its parent, or when a merge hides it. Hidden rows are left out of `find`, `findFirstRow`, `findById`, `count`, `watch` and `include` lists, and are never removed from the table.
+A row is hidden when it is deleted, directly or with its parent, or when a merge hides it. Hidden rows stay in the table, and `find`, `findFirstRow`, `findById`, `count`, `watch` and `include` lists leave them out.
 
 ## Reading hidden rows
 

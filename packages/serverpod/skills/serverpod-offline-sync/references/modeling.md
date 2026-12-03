@@ -1,30 +1,24 @@
 # Modeling synced data
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill: the rules generation enforces, what to sync, and patterns that make merges keep what users meant.
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Rules generation enforces
 
-| Rule | Why |
-| --- | --- |
-| The id is a `UuidValue` | Rows are created on many devices and must never collide. |
-| `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. Never set or rename it | It is the owning space, managed by the engine and local to each database. |
-| Relations connect sync tables only; no relation between a sync and a non-sync table | Non-synced rows have no merge history. |
-| Non-nullable foreign keys are `deferred` | Merges apply rows out of order; the check must wait for commit. |
-| `onDelete=Restrict` is supported and emitted as `NO ACTION` | `RESTRICT` fires immediately, even on a deferred constraint; `NO ACTION` gives the same guarantee at commit. |
-| Unique indexes include `spaceId` and at least one `String`, nullable, or relation-free `UuidValue` column — write `unique(per=spaceId)` | Uniqueness is per space, and the engine needs a column it can rename on conflict. |
-| The only unique index without `spaceId` is one made solely of nullable relations, so one-to-one relations must be optional | A required foreign key has no value to fall back to on conflict. |
-| No persisted `scope=serverOnly` fields | Both ends share one schema, and every member's device holds every column. |
-
-At startup the engine also rejects unique indexes over JSON-typed columns (`List`, `Map`, nested model classes) and composite foreign keys.
+- The id is a `UuidValue`, so rows created on many devices never collide.
+- `spaceId: int?` relates to `offline_sync_spaces` with `onDelete=Cascade`. It is the owning space, managed by the engine and local to each database, so do not add a tenant column of your own.
+- Relations only connect sync tables to each other, because non-synced rows have no merge history.
+- Non-nullable foreign keys are `deferred`, because merges apply rows out of order and the check must wait for commit. For the same reason, `onDelete=Restrict` is emitted as `NO ACTION`: `RESTRICT` fires immediately, even on a deferred constraint, while `NO ACTION` gives the same guarantee at commit.
+- Unique indexes include `spaceId`, since uniqueness is per space (write `unique(per=spaceId)`), and at least one column the engine can rename on conflict: a `String`, a nullable column, or a `UuidValue` without a relation.
+- The only unique index without `spaceId` is one made solely of nullable relations, since a required foreign key has no value to fall back to on conflict. One-to-one relations must therefore be optional.
 
 ## Decide what syncs
 
 - **Sync data that users author and own:** notes, tasks, lists, documents, preferences, team workspaces.
 - **Keep data that needs one authority in normal tables behind endpoints:** handles unique across all users, balances, stock reservations, anything one user must not overwrite for another, secrets. Merges cannot enforce these, so those features need connectivity.
-- **A space is the unit of sharing and of write access.** Every member syncs every row of a space, with `readOnly` or `readWrite` access to all of them. There are no per-row or per-column permissions; put data with different audiences in different spaces.
+- **A space is the unit of sharing and of write access.** Members have `readOnly` or `readWrite` access to all of its rows. There are no per-row or per-column permissions; put data with different audiences in different spaces.
 - **Rows never change space.** `spaceId` is immutable, and an id is unique across all spaces. Moving an item means inserting a copy with a new id in the target space and deleting the original.
 - **Shared spaces are created on the server**, so a client cannot create one offline. When sharing is central (projects, family lists), create the space together with the shareable entity through an endpoint. Otherwise data starts in the personal space and is copied into a shared space when shared. See [spaces.md](spaces.md#creating-a-shared-space).
-- **Reference data** (categories, countries) cannot be a non-sync table that synced rows relate to. Use an enum, or keep the rows as sync data in each space.
+- **Reference data** that synced rows relate to, such as categories or countries, must be an enum or sync data in each space.
 
 ## Patterns
 
@@ -101,7 +95,7 @@ UuidValue taskTagId(UuidValue taskId, UuidValue tagId) =>
     const Uuid().v5obj(taskId.uuid, 'tag:${tagId.uuid}');
 ```
 
-- **Namespace with something owned by the same space**: the space UUID, or the id of a row in that space. Ids are unique across all spaces. If two spaces derive the same id, the second one to sync fails with an ownership-collision integrity violation, and that client stops syncing until it is fixed.
+- **Namespace with something owned by the same space**: the space UUID, or the id of a row in that space. If two spaces derive the same id, the second one to sync fails with an ownership-collision integrity violation, and that client stops syncing until it is fixed.
 - **"Ensure it exists"** with `Tag.db.insert(session, [tag], ignoreConflicts: true)`: a visible row is left untouched. To also overwrite chosen columns, use `upsertRow(session, tag, conflictColumns: (t) => [t.id], updateColumns: (t) => [t.color])`. Both revive the row if it was deleted locally.
 - **Join rows** whose two foreign keys are required cannot have a valid unique index. A UUIDv5 id built from both parents is how to deduplicate them.
 - **Deletion wins over unaware creation.** A device that never received the row creates it at the first generation, which loses to a delete made elsewhere. A device that has the tombstone revives the row by inserting it again.
@@ -125,7 +119,7 @@ Prefer non-nullable `String` unique columns: a renamed value can be shown to the
 
 ### References across spaces, and to users, are bare UUIDs
 
-Foreign keys only connect rows in the same space: a local write that references another space's row fails, and a merged one is repaired as a missing parent. For links between spaces, and to auth users (which are not synced), store the id without `relation`:
+A foreign key to another space's row fails on a local write and is repaired as a missing parent after a merge. For links between spaces, and to auth users (which are not synced), store the id without `relation`:
 
 ```yaml
 class: Favorite # in the user's personal space
@@ -167,7 +161,3 @@ Columns merge independently, so a pair edited on two devices can mix: the amount
 | Fallback parent | `SetDefault` | Uses the column default only while that row exists in the same space. Rarely the right choice. |
 
 Local deletes behave like a normal database, and their effects sync as user actions: `Restrict`/`NoAction` reject the delete while visible children exist, `Cascade` deletes visible children, and `SetNull` writes `null` into them.
-
-### Leave tombstones and tenancy to the engine
-
-Do not add `isDeleted` or `deletedAt` columns for deletion: `deleteRow` already tombstones and hides the row (see [hidden-rows.md](hidden-rows.md)). Do not add your own tenant column either; the owning space is `spaceId`.

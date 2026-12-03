@@ -1,12 +1,12 @@
 # How offline sync merges
 
-Reference for the [Serverpod Offline Sync](../SKILL.md) skill. Use it to predict a merge outcome or explain synced data that looks wrong. Where this state is stored is in [metadata.md](metadata.md).
+Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Facts and projection
 
-The engine replicates **facts** and derives the **visible database** from them on every replica.
+The engine syncs **facts** and their metadata, never the **projection** that each replica derives from them.
 
-- **Facts** are what users author: a row insertion, a column write, a delete or a restore. Each is stamped with a hybrid logical clock (HLC) and the node that wrote it. Only facts are synced, always with the values the user wrote.
+- **Facts** are what users author: a row insertion, a column write, a delete or a restore. Each is stamped with a hybrid logical clock (HLC) and the node that wrote it.
 - **Projection** is computed from the facts and the schema: which rows are visible, which foreign keys are repaired, which unique values are renamed. Every replica computes the same projection from the same facts, whatever their order, batching or repetition. Projection never creates facts and never advances a clock.
 
 So a value read from a domain row can differ from the value written. The written value is kept, and the row returns to it when the cause goes away.
@@ -24,7 +24,7 @@ An HLC is `(datetime, counter, node)`, compared in that order, so the node id br
 ## Merge rules
 
 - **Insert.** The row's columns take its insertion HLC. When an insert arrives for an id that already exists in the same space (both devices created it, as with a UUIDv5 id), each column keeps the newer of the two writes. The newer creation therefore wins every column not edited after it, and an older one changes nothing.
-- **Column writes.** Every column an update lists gets a fresh HLC, **whether or not its value changed**. For each `(row, column)`, the value with the greatest HLC wins. Values are opaque: a `String`, `List`, `Map` or serialized object is replaced whole.
+- **Column writes.** Every column an update lists gets a fresh HLC, **whether or not its value changed**, and for each `(row, column)` the value with the greatest HLC wins.
 - **Existence.** Each row has a generation: 1 on insert, the next even number on a local delete, the next odd number on a local restore (inserting the deleted row again). Odd is present, even is deleted, and a merge keeps the **higher generation**, whatever the HLCs. The side that went through more insert/delete transitions wins: a restore beats the delete it saw (3 > 2), and a delete made after more transitions elsewhere beats that restore (4 > 3).
   - An edit never restores a row. An edit merged into a deleted row is kept in the hidden row.
   - A fresh insert from a device that never had the row is generation 1, so it cannot revive a deleted row.
@@ -76,23 +76,3 @@ Each projected value records the stage that chose it:
 | `foreignKeyMissingParent` | unchanged, but the row is hidden: the parent is missing and no action can repair it |
 | `uniqueConflict` | a release value, because an older claim holds the authored one |
 | `hiddenUniqueRelease` | a release value, because the row is hidden |
-
-## Examples
-
-Devices A and B change the same data offline, then both sync.
-
-| Concurrent changes | Result |
-| --- | --- |
-| A writes `title`, B writes `done`, each with `columns:` | Both kept. |
-| A saves the full row after changing `title`; B writes `done` | A also re-wrote `done` with its old value, and the newer HLC wins it, so B's edit can be lost. |
-| A and B write `title` | The newer HLC wins. |
-| A deletes a task; B edits it | Deleted. B's value is kept in the hidden row; a later restore keeps it only if the restoring device had received it. |
-| A deletes a project; B adds a task to it (`Restrict`, `NoAction` or no `onDelete`) | The project is visible again, with B's task. |
-| A deletes a project; B adds a task to it (`Cascade`) | The project and B's task are hidden. |
-| A deletes a project; B adds a task to it (`SetNull`) | The project is deleted; B's task is visible with a `null` project. |
-| A and B each create a list named "Groceries" (`unique(per=spaceId)`) | Two lists; the newer claim reads `Groceries__conflict__<rowId>`. |
-| A and B create a tag with the same UUIDv5 id | One tag; the newer creation's values win per column. |
-| A deletes a UUIDv5 tag; B, which never had it, creates it | Deleted (1 < 2). |
-| A deletes a UUIDv5 tag; B had it, deleted it and inserted it again | Visible (3 > 2). |
-| A and B each append to a `List<String>` field | One list wins; the other append is lost. |
-| A and B add child rows | Both kept. |
