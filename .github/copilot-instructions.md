@@ -298,13 +298,11 @@ flutter run
 
 - **`legacy/serverpod_auth`**: Legacy authentication module (Google, Apple, Email, Firebase)
 - **`serverpod_auth`**: New authentication system
-- **`legacy/serverpod_chat`**: Legacy real-time chat module (frozen at Serverpod 4.0.0-beta.0, uses hosted dependencies instead of the monorepo overrides)
 
 ### Examples (`/examples/`)
 
 - **`auth`**: New authentication example
 - **`legacy/auth_example`**: Legacy authentication example demonstrating old auth flows
-- **`legacy/chat`**: Legacy real-time chat application
 
 ### Tests (`/tests/`)
 
