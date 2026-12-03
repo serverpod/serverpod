@@ -7076,22 +7076,22 @@
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod",
-      "version": "20260824182259319"
+      "version": "20261016112037532"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_auth_core",
-      "version": "20260924105232991"
+      "version": "20261016112140362"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_auth_idp",
-      "version": "20260924105404509"
+      "version": "20261125164232178"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_test_shared_module",
-      "version": "20260824182514685"
+      "version": "20261016112309302"
     }
   ],
   "migrationApiVersion": 1

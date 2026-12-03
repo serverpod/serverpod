@@ -1607,7 +1607,9 @@ CREATE TABLE "serverpod_future_call" (
     "serializedObject" TEXT,
     "serverId" TEXT NOT NULL,
     "identifier" TEXT,
-    "scheduling" TEXT
+    "scheduling" TEXT,
+    "serializedRetryPolicy" TEXT,
+    "failedAttempts" INTEGER NOT NULL DEFAULT (0)
 ) STRICT;
 
 -- Indexes
@@ -1936,6 +1938,23 @@ CREATE TABLE "serverpod_auth_idp_email_account" (
 
 -- Indexes
 CREATE UNIQUE INDEX "serverpod_auth_idp_email_account_email" ON "serverpod_auth_idp_email_account" ("email");
+
+
+--
+-- Class EmailAccountOtpLoginRequest as table serverpod_auth_idp_email_account_otp_login_request
+--
+CREATE TABLE "serverpod_auth_idp_email_account_otp_login_request" (
+    "id" BLOB PRIMARY KEY DEFAULT (unhex(printf('%012x', CAST(unixepoch('now', 'subsecond') * 1000 AS INTEGER)) || '7' || substr(hex(randomblob(2)), 2, 3) || substr('89AB', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(8)), 2, 15))),
+    "createdAt" INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsecond') * 1000 AS INTEGER)),
+    "email" TEXT NOT NULL,
+    "challengeId" BLOB NOT NULL,
+    "completeChallengeId" BLOB,
+    CONSTRAINT "serverpod_auth_idp_email_account_otp_login_request_fk_0" FOREIGN KEY ("challengeId") REFERENCES "serverpod_auth_idp_secret_challenge" ("id") ON DELETE CASCADE ON UPDATE NO ACTION,
+    CONSTRAINT "serverpod_auth_idp_email_account_otp_login_request_fk_1" FOREIGN KEY ("completeChallengeId") REFERENCES "serverpod_auth_idp_secret_challenge" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+) STRICT;
+
+-- Indexes
+CREATE UNIQUE INDEX "serverpod_auth_idp_email_account_otp_login_request_email" ON "serverpod_auth_idp_email_account_otp_login_request" ("email");
 
 
 --
@@ -2325,6 +2344,10 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
     ('serverpod_auth_idp_email_account', 'id', 'uuid', NULL),
     ('serverpod_auth_idp_email_account', 'authUserId', 'uuid', NULL),
     ('serverpod_auth_idp_email_account', 'createdAt', 'timestampWithoutTimeZone', NULL),
+    ('serverpod_auth_idp_email_account_otp_login_request', 'id', 'uuid', NULL),
+    ('serverpod_auth_idp_email_account_otp_login_request', 'createdAt', 'timestampWithoutTimeZone', NULL),
+    ('serverpod_auth_idp_email_account_otp_login_request', 'challengeId', 'uuid', NULL),
+    ('serverpod_auth_idp_email_account_otp_login_request', 'completeChallengeId', 'uuid', NULL),
     ('serverpod_auth_idp_email_account_password_reset_request', 'id', 'uuid', NULL),
     ('serverpod_auth_idp_email_account_password_reset_request', 'emailAccountId', 'uuid', NULL),
     ('serverpod_auth_idp_email_account_password_reset_request', 'createdAt', 'timestampWithoutTimeZone', NULL),
@@ -2364,41 +2387,41 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
 -- MIGRATION VERSION FOR serverpod_test_sqlite
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod_test_sqlite', '20261009154453712-custom-id-types', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('serverpod_test_sqlite', '20261202235735962-custom-id-types', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20261009154453712-custom-id-types', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261202235735962-custom-id-types', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod', '20260824182259319', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('serverpod', '20261016112037532', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20260824182259319', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261016112037532', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod_auth_core
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod_auth_core', '20260924105232991', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('serverpod_auth_core', '20261016112140362', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20260924105232991', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261016112140362', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod_auth_idp
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod_auth_idp', '20260924105404509', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('serverpod_auth_idp', '20261125164232178', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20260924105404509', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261125164232178', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod_test_shared_module
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod_test_shared_module', '20260824182514685', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('serverpod_test_shared_module', '20261016112309302', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20260824182514685', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261016112309302', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 
 COMMIT;
