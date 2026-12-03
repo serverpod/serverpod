@@ -35,16 +35,43 @@ extension FileEx on FileSystemEntity {
 extension FileWriteEx on File {
   /// Writes [contents] to a temp file and renames it over this one.
   ///
-  /// Unlike [writeAsString], readers never see it empty or part-written.
+  /// Unlike [writeAsString], readers never see it empty or part-written. It
+  /// flushes the temp file to disk before the rename, so that holds after a
+  /// system crash too.
   Future<void> writeAsStringAtomically(String contents) async {
     final tempFile = File(
       '$path.${DateTime.now().microsecondsSinceEpoch}.tmp',
     );
-    await tempFile.writeAsString(contents, flush: true);
     try {
+      await tempFile.writeAsString(contents, flush: true);
       await tempFile.rename(path);
     } catch (_) {
-      await tempFile.deleteIfExists();
+      try {
+        await tempFile.deleteIfExists();
+      } catch (_) {
+        // The write or rename error is the one worth reporting.
+      }
+      rethrow;
+    }
+  }
+
+  /// Writes [contents] to a temp file and renames it over this one, blocking
+  /// until done.
+  ///
+  /// The synchronous form of [writeAsStringAtomically].
+  void writeAsStringAtomicallySync(String contents) {
+    final tempFile = File(
+      '$path.${DateTime.now().microsecondsSinceEpoch}.tmp',
+    );
+    try {
+      tempFile.writeAsStringSync(contents, flush: true);
+      tempFile.renameSync(path);
+    } catch (_) {
+      try {
+        if (tempFile.existsSync()) tempFile.deleteSync();
+      } catch (_) {
+        // The write or rename error is the one worth reporting.
+      }
       rethrow;
     }
   }
