@@ -121,6 +121,32 @@ $ dart run melos bootstrap
 
 The project is now set up and ready for development.
 
+### Optional AI agent skills
+
+If you use an AI coding agent, you can install skills provided by the repository's
+Dart dependencies. From the repository root, run:
+
+```bash
+$ dart run melos run skills_get
+```
+
+The command lets you select which skills to install. To limit the selection to a
+specific dependency, pass its package name with `-p` (replace `package_name` below):
+
+```bash
+$ dart run melos run skills_get -- -p package_name
+```
+
+To install all available skills without selection prompts, pass `-- --all`.
+This can include Serverpod's own skills, which describe using the framework and
+may conflict with changes you are making to it. Choose only the skills relevant
+to your work.
+
+Skills installation is opt-in and is not part of `melos bootstrap` or CI. Local
+`.config/dart_skills/` directories are ignored by Git. See the
+[package skills documentation](https://dart.dev/tools/package-skills) for more
+options.
+
 ### Activating the CLI
 
 Activate the `serverpod` command from your cloned repository by running the following commands:
