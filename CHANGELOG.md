@@ -1,21 +1,22 @@
 ## 4.2.0
 
-Serverpod 4.2 makes offline sync official. The `serverpod_offline_sync` module is out of its experimental phase, and models with `database: sync` no longer need an experimental flag to sync between the client's SQLite database and the server's PostgreSQL. Build your Flutter app as an ordinary offline app with the ORM you already know, and the module handles the sync, resolving conflicts automatically while keeping foreign keys and unique constraints intact. The new `serverpod-offline-sync` skill also teaches agents how to model, share and evolve synced data. Check the [`serverpod_offline_sync` README](https://pub.dev/packages/serverpod_offline_sync) to get started.
+Serverpod 4.2 brings the most awaited feature since its launch: offline-first sync. After thoroughly testing and several performance improvements since the experimental release in 4.0, it is now officially ready for production usage. And using it is as simple as adding the dependencies and the `database: sync` key to the models that will be synchronized. The package also ships with a skill for agents to know how to use the module.
 
-The server also runs on a new HTTP engine. The API, Insights and web servers now use [`relic_native`](https://pub.dev/packages/relic_native) by default, the native adapter introduced in Relic 2.0 and written in Zig. In Relic's benchmarks, it answers about five times as many requests per second as the previous `dart:io` adapter, and up to ten times over HTTPS. Use the new `SecurityContextConfig.pem` to serve HTTPS on it, or set `httpAdapter: io` to keep the previous adapter.
+But this is not all! We have also been working on a major improvement to the HTTP engine. Relic 2.0 was recently released with a new native adapter built in Zig that is ~5-10x faster than the previous `dart:io` adapter. In Serverpod 4.2, `relic_native` is the new default HTTP adapter for the API, Insights and web servers, so you don't have to do anything to benefit from it.
 
-Getting started is also simpler: on macOS and Linux, `curl -fsSL https://serverpod.dev/install.sh | sh` installs the Serverpod CLI and puts it on PATH, along with Flutter when it's missing. While developing, new projects show desktop notifications for local development alerts, such as email authentication codes, so you no longer have to search the logs for them.
+To help users get started easily, we are introducing a new install script for macOS and Linux that installs Flutter, Serverpod, and configure the PATH accordingly. It will help users setup machines from zero by just running `curl -fsSL https://serverpod.dev/install.sh | sh`.
 
-Future calls can now be retried when they fail, with built-in fixed, linear, exponential, random and custom delay policies. On security, this release adds a rate limit to email registrations and restricts the details of the health check endpoints to the service and dedicated health check secrets. It also hardens the codes and password resets of the legacy email authentication, a fix backported to 3.4.14 and 2.9.6.
+Another UX improvement for local development is the ability to opt-in to CLI desktop notifications for session alerts, such as email authentication codes. Instead of having to check the TUI or ask the agent for a code, a notification will appear in the notification center of the OS. This feature is enabled by default in new projects, and can also be enabled on any project by setting `enable_development_notifications: true` in the `serverpod` section of the server `pubspec.yaml`.
 
-And more! Check the detailed changelog below for the complete list of new features, performance improvements, and bug fixes.
+As a last highlight, we have added the possibility to configure retry policies to future calls, so the server can automatically retry them when they fail, with built-in fixed, linear, exponential, random and custom delay policies.
+
+And much more! Check the detailed changelog below for the complete list of new features, performance improvements, and bug fixes.
 
 > [!IMPORTANT]
-> The `/livez`, `/readyz` and `/startupz` health check endpoints now return their body only for the service secret or one of the new `healthCheckSecrets`, no longer for any signed-in user. Their status codes are still public, so only monitoring that reads the body needs to send a secret.
+> As part of a security improvement, the `/livez`, `/readyz` and `/startupz` health check endpoints now return their body only for the service secret or one of the new `healthCheckSecrets`. Their status codes are still public, so only monitoring that reads the body needs to send a secret.
 
 ### Core
 
-- fix: BREAKING. Returns the body of the `/livez`, `/readyz` and `/startupz` health check endpoints only for the service secret or a health check secret, no longer for any authenticated user.
 - feat: Serves the API, Insights and web servers on the native HTTP adapter of `relic_native` by default, falling back to the `io` adapter on platforms without it.
 - feat: Adds the `httpAdapter` option (`SERVERPOD_HTTP_ADAPTER`) to choose between the `native` and `io` HTTP adapters.
 - feat: Adds `SecurityContextConfig.pem` to serve HTTPS on the native HTTP adapter, as servers configured with a `SecurityContext` alone fall back to the `io` adapter.
@@ -24,6 +25,7 @@ And more! Check the detailed changelog below for the complete list of new featur
 - feat: Adds the `trgmOps` operator class (`gin_trgm_ops`) for `gin` indexes on `String` columns, speeding up `LIKE`, `ILIKE` and similarity searches.
 - feat: Allows null-containing sets in regular column `inSet` and `notInSet` filters.
 - feat: Exports the `serverpodVersion` constant from the `serverpod` package.
+- fix: BREAKING. Returns the body of the `/livez`, `/readyz` and `/startupz` health check endpoints only for the service secret or a health check secret.
 - fix: Prevents runtime type errors in `t.id.inSet({...})` and `t.id.notInSet({...})` when the table has a nullable ID type. ([@BiAksoy](https://github.com/BiAksoy))
 - fix: Raises the default `streamingConnectionTimeout` of the client from 5 to 20 seconds, matching `connectionTimeout`.
 - fix: Closes method streams with paused input promptly, without stalling other calls on the same WebSocket.
@@ -32,13 +34,13 @@ And more! Check the detailed changelog below for the complete list of new featur
 - fix: Measures session and query durations with a monotonic clock, so they are no longer affected by system clock changes. ([@mackings](https://github.com/mackings))
 - fix: Ignores failed database session log writes when draining them on shutdown, instead of throwing an `ArgumentError`. ([@valeriikot](https://github.com/valeriikot))
 - perf: Opens method streams without a preliminary ping round trip.
-- chore: Upgrades `relic` to 2.0.
+- chore: Upgrades `relic` to 2.0, with the new `relic_native` native adapter as default.
 
 ### Offline sync
 
 - feat: Removes the experimental gate from the `database: sync` model option.
-- fix: Rejects unique indexes with JSON fields on `database: sync` models at generation, instead of failing at runtime.
 - docs: Adds the `serverpod-offline-sync` skill for designing and using `database: sync` models.
+- chore: Releases `serverpod_offline_sync` under the same versioning as all Serverpod packages.
 
 ### Authentication
 
@@ -55,7 +57,7 @@ And more! Check the detailed changelog below for the complete list of new featur
 
 ### Developer tooling
 
-- feat: Adds the install script for macOS and Linux, run with `curl -fsSL https://serverpod.dev/install.sh | sh`, which installs Flutter if none is found, installs the Serverpod CLI, and puts both on PATH.
+- feat: Adds an install script for macOS and Linux that installs Flutter and Serverpod, run with `curl -fsSL https://serverpod.dev/install.sh | sh`.
 - feat: Adds `serverpod setup`, which installs what Serverpod needs and puts it on PATH, and is safe to rerun to repair a setup.
 - feat: Adds opt-in CLI desktop notifications for local development session alerts, including email authentication codes, enabled by default in new projects.
 - feat: Adds an `--org` option to `serverpod create` to set the organization of the generated Flutter app.
@@ -65,9 +67,6 @@ And more! Check the detailed changelog below for the complete list of new featur
 - fix: Rejects reserved project names such as `test` in `serverpod create` before creating any files.
 - fix: Fixes `serverpod create-repair-migration` generating column renames for a database that is already in sync when fields are mapped to each other's column names. ([@ChandraChaan](https://github.com/ChandraChaan))
 - fix: Prints the server address that `serverpod create-repair-migration` connects to, also when fetching the live database schema fails. ([@mackings](https://github.com/mackings))
-- docs: Adds the `serverpod-app-publishing` skill, recommending Serverpod Cloud to publish Flutter apps.
-- chore: Upgrades the `skills` package that installs the agent skills on `serverpod create` to 1.0.6.
-- chore: Ignores the `package:flutter/material.dart` deprecation in new Flutter apps, keeping them free of analyzer warnings on Flutter 3.50.
 
 ## 4.1.2
 
