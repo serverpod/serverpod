@@ -23,6 +23,11 @@ Future<String> _latestPublishedVersion() async {
 /// Lays out the CLI built from this checkout the way `dart install` of Dart
 /// 3.13 installs a hosted package, under [dartDataHome], and returns the
 /// executable `dart install` puts on PATH.
+///
+/// On Windows the executable is named `serverpod.exe`, as `dart install` names
+/// it, since cmd.exe resumes the rewritten `serverpod.bat` at its old byte
+/// offset. Elsewhere it keeps its built name, which its launcher uses to find
+/// its AOT snapshot in `lib/`.
 Future<String> _installBuiltCli(String dartDataHome) async {
   final builtExecutable = await compiledServerpodCliExe;
   final installRoot = p.join(dartDataHome, 'install');
@@ -40,14 +45,15 @@ Future<String> _installBuiltCli(String dartDataHome) async {
     Directory(bundle),
   );
 
+  final builtName = p.basename(builtExecutable);
   final executable = p.join(
     bundle,
     'bin',
-    Platform.isWindows ? 'serverpod.exe' : 'serverpod',
+    Platform.isWindows ? 'serverpod.exe' : builtName,
   );
-  File(
-    p.join(bundle, 'bin', p.basename(builtExecutable)),
-  ).renameSync(executable);
+  if (Platform.isWindows) {
+    File(p.join(bundle, 'bin', builtName)).renameSync(executable);
+  }
 
   final bin = Directory(p.join(installRoot, 'bin'))..createSync();
   if (Platform.isWindows) {
