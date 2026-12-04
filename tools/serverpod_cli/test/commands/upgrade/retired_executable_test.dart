@@ -12,6 +12,11 @@ Directory _createTempDirectory() {
   return directory;
 }
 
+/// An environment whose Dart data home is `<root>/data`.
+Map<String, String> _dataHomeIn(Directory root) => {
+  'DART_DATA_HOME': p.join(root.path, 'data'),
+};
+
 /// Creates `<root>/bundle/bin/serverpod[.exe]` holding `old`, laid out like
 /// an app bundle `dart install` writes.
 String _createBundledExecutable(Directory root) {
@@ -35,11 +40,12 @@ void main() {
     () {
       final root = _createTempDirectory();
       final executable = _createBundledExecutable(root);
-      final retiredDirectory = p.join(root.path, 'retired');
+      final environment = _dataHomeIn(root);
+      final retiredDirectory = retiredExecutablesDirectory(environment);
 
       final retiredPath = retireExecutable(
         executable,
-        directory: retiredDirectory,
+        environment: environment,
       );
 
       expect(p.isWithin(retiredDirectory, retiredPath), isTrue);
@@ -55,13 +61,14 @@ void main() {
     () {
       final root = _createTempDirectory();
       final executable = _createBundledExecutable(root);
-      final retiredDirectory = p.join(root.path, 'retired');
+      final environment = _dataHomeIn(root);
+      final retiredDirectory = retiredExecutablesDirectory(environment);
       final earlier = retireExecutable(
         executable,
-        directory: retiredDirectory,
+        environment: environment,
       );
 
-      retireExecutable(executable, directory: retiredDirectory);
+      retireExecutable(executable, environment: environment);
 
       expect(Directory(retiredDirectory).listSync(), hasLength(2));
       expect(File(earlier).existsSync(), isTrue);
@@ -74,12 +81,13 @@ void main() {
     'then it throws and nothing is retired',
     () {
       final root = _createTempDirectory();
-      final retiredDirectory = p.join(root.path, 'retired');
+      final environment = _dataHomeIn(root);
+      final retiredDirectory = retiredExecutablesDirectory(environment);
 
       expect(
         () => retireExecutable(
           p.join(root.path, 'bundle', 'bin', 'serverpod'),
-          directory: retiredDirectory,
+          environment: environment,
         ),
         throwsA(isA<FileSystemException>()),
       );
@@ -93,14 +101,15 @@ void main() {
     'then the retired directory is emptied',
     () {
       final root = _createTempDirectory();
-      final retiredDirectory = p.join(root.path, 'retired');
+      final environment = _dataHomeIn(root);
+      final retiredDirectory = retiredExecutablesDirectory(environment);
       for (final name in ['serverpod.exe.100.old', 'serverpod.exe.200.old']) {
         File(p.join(retiredDirectory, name))
           ..createSync(recursive: true)
           ..writeAsStringSync('old');
       }
 
-      deleteRetiredExecutables(directory: retiredDirectory);
+      deleteRetiredExecutables(environment: environment);
 
       expect(Directory(retiredDirectory).listSync(), isEmpty);
     },
@@ -112,11 +121,21 @@ void main() {
     'then nothing is created',
     () {
       final root = _createTempDirectory();
-      final retiredDirectory = p.join(root.path, 'retired');
+      final environment = _dataHomeIn(root);
+      final retiredDirectory = retiredExecutablesDirectory(environment);
 
-      deleteRetiredExecutables(directory: retiredDirectory);
+      deleteRetiredExecutables(environment: environment);
 
       expect(Directory(retiredDirectory).existsSync(), isFalse);
+    },
+  );
+
+  test(
+    'Given no Dart data home in the environment, '
+    'when deleting retired executables, '
+    'then it returns normally',
+    () {
+      expect(() => deleteRetiredExecutables(environment: {}), returnsNormally);
     },
   );
 
@@ -162,7 +181,7 @@ void main() {
           File(probe).copySync(executable);
 
           final result = await Process.run(executable, [
-            p.join(root.path, 'retired'),
+            p.join(root.path, 'data'),
           ]);
 
           expect(
