@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cli_tools/cli_tools.dart';
+import 'package:meta/meta.dart';
 import 'package:serverpod_cli/src/util/sdk_resolver.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
@@ -79,7 +80,16 @@ class CommandLineTools {
   /// ID, e.g. `space.serverpod.my_project`.
   static const _flutterAppOrg = 'space.serverpod';
 
-  static Future<bool> flutterCreate(Directory dir) async {
+  /// Arguments for the `flutter create` run by [flutterCreate].
+  @visibleForTesting
+  static List<String> flutterCreateArguments({String? org}) => [
+    'create',
+    '--org',
+    org ?? _flutterAppOrg,
+    '.',
+  ];
+
+  static Future<bool> flutterCreate(Directory dir, {String? org}) async {
     log.debug('Running `flutter create .` in ${dir.path}', newParagraph: true);
 
     final executable = await _flutterExecutableOrReport('create');
@@ -87,7 +97,7 @@ class CommandLineTools {
 
     var exitCode = await _runProcessWithDefaultLogger(
       executable: executable,
-      arguments: ['create', '--org', _flutterAppOrg, '.'],
+      arguments: flutterCreateArguments(org: org),
       workingDirectory: dir.path,
     );
 

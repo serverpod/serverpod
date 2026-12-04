@@ -245,6 +245,7 @@ class MigrationGenerator {
     } catch (e) {
       throw MigrationLiveDatabaseDefinitionException(
         exception: e.toString(),
+        address: insightsAddress,
       );
     } finally {
       client.close();
@@ -253,6 +254,7 @@ class MigrationGenerator {
     var migration = generateDatabaseMigration(
       databaseSource: liveDatabase,
       databaseTarget: dstDatabaseForDialect,
+      sourceIsLiveDatabase: true,
     );
 
     var warnings = migration.warnings;

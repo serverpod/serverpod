@@ -34,6 +34,7 @@ import 'package:skills/src/ide/ide.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
 import 'copier.dart';
+import 'reserved_project_names.dart';
 import 'template_renderer.dart';
 
 enum ServerpodTemplateType {
@@ -133,6 +134,9 @@ Future<CreateResult> performCreate(
   /// Identifies which command scaffolded the project (`create` or `quickstart`)
   /// for the `cli.project_created` event. Omit to skip the event.
   String? analyticsMethod,
+
+  /// Organization for the Flutter app, passed to `flutter create --org`.
+  String? org,
 }) async {
   _errorBuffer.clear();
   // Resolve where the project will be created relative to [workingDirectory]
@@ -171,6 +175,12 @@ Future<CreateResult> performCreate(
       'Invalid project name. Project names can only contain letters, numbers, '
       'and underscores.',
     );
+    return CreateFailure();
+  }
+
+  final reservedReason = reservedProjectNames[name];
+  if (reservedReason != null) {
+    _logError('Invalid project name. "$name" is reserved. $reservedReason');
     return CreateFailure();
   }
 
@@ -288,7 +298,10 @@ Future<CreateResult> performCreate(
     success &= await log.progress(
       'Creating Flutter app platform files.',
       () {
-        return CommandLineTools.flutterCreate(serverpodDirs.flutterDir);
+        return CommandLineTools.flutterCreate(
+          serverpodDirs.flutterDir,
+          org: org,
+        );
       },
     );
     await log.progress('Updating Flutter app MacOS entitlements.', () {
