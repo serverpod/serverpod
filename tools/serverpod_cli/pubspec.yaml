@@ -59,7 +59,7 @@ dependencies:
   serverpod_service_client: 4.1.2
   serverpod_shared: 4.1.2
   serverpod_tui: ^0.14.0
-  skills: ^0.3.1
+  skills: ^1.0.6
   source_span: ^1.10.0
   stream_channel: ^2.1.1
   stream_transform: ^2.1.0
