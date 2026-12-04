@@ -71,7 +71,7 @@ Here, you will find the code for Serverpod's tooling.
 
 #### `modules`
 
-These are 1st party modules for Serverpod. Currently, we maintain an authentication module and a chat module. Modules contain server, client, Flutter code, and definitions for database tables.
+These are 1st party modules for Serverpod. Currently, we maintain an authentication module. Modules contain server, client, Flutter code, and definitions for database tables.
 
 #### `integrations`
 
@@ -120,6 +120,32 @@ $ dart run melos bootstrap
 > Use `bootstrap` rather than a plain `dart pub get`. Both resolve the pub workspace, but only `bootstrap` also resolves the packages that are deliberately not workspace members, which are listed with the reason for each in `util/non_workspace_packages`. After a plain `dart pub get` those packages will not analyze, test, or resolve in your IDE.
 
 The project is now set up and ready for development.
+
+### Optional AI agent skills
+
+If you use an AI coding agent, you can install skills provided by the repository's
+Dart dependencies. From the repository root, run:
+
+```bash
+$ dart run melos run skills_get
+```
+
+The command lets you select which skills to install. To limit the selection to a
+specific dependency, pass its package name with `-p` (replace `package_name` below):
+
+```bash
+$ dart run melos run skills_get -- -p package_name
+```
+
+To install all available skills without selection prompts, pass `-- --all`.
+This can include Serverpod's own skills, which describe using the framework and
+may conflict with changes you are making to it. Choose only the skills relevant
+to your work.
+
+Skills installation is opt-in and is not part of `melos bootstrap` or CI. Local
+`.config/dart_skills/` directories are ignored by Git. See the
+[package skills documentation](https://dart.dev/tools/package-skills) for more
+options.
 
 ### Activating the CLI
 

@@ -10,7 +10,6 @@ import 'package:serverpod_cli/src/analyzer/models/definitions.dart';
 import 'package:serverpod_cli/src/analyzer/models/utils/model_relation_utils.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/model_relations.dart';
 import 'package:serverpod_cli/src/config/config.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 
 /// The field every synced model must declare to hold the owner space of a row.
 const String syncSpaceIdFieldName = 'spaceId';
@@ -23,12 +22,9 @@ const String syncSpacesTableName = 'offline_sync_spaces';
 const String syncModuleName = 'serverpod_offline_sync';
 
 extension GeneratorConfigSyncModule on GeneratorConfig {
-  /// The `serverpod_offline_sync` module, when the `databaseSync` experimental
-  /// feature is enabled and the module is a dependency of the project.
+  /// The `serverpod_offline_sync` module, when it is a dependency of the
+  /// project.
   ModuleConfig? get syncModule {
-    if (!isExperimentalFeatureEnabled(ExperimentalFeature.databaseSync)) {
-      return null;
-    }
     for (var module in modules) {
       if (module.name == syncModuleName) return module;
     }

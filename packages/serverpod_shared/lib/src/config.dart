@@ -72,6 +72,11 @@ class ServerpodConfig {
   /// Authentication key for service protocol.
   late final String? serviceSecret;
 
+  /// Secrets that unlock the body of the health check endpoints (`/livez`,
+  /// `/readyz`, `/startupz`) without granting access to the service protocol.
+  /// Several can be valid at once, so a secret can be rotated without a gap.
+  final List<String> healthCheckSecrets;
+
   /// Configuration for Session logs.
   final SessionLogConfig sessionLogs;
 
@@ -143,6 +148,7 @@ class ServerpodConfig {
     this.database,
     this.redis,
     this.serviceSecret,
+    this.healthCheckSecrets = const [],
     SessionLogConfig? sessionLogs,
     this.healthCheckInterval = const Duration(minutes: 1),
     this.experimentalDiagnosticHandlerTimeout = const Duration(seconds: 30),
@@ -258,6 +264,12 @@ class ServerpodConfig {
     var maxRequestSize = _readMaxRequestSize(configMap, environment);
 
     var serviceSecret = passwords[ServerpodPassword.serviceSecret.configKey];
+    var healthCheckSecrets =
+        (passwords[ServerpodPassword.healthCheckSecrets.configKey] ?? '')
+            .split(',')
+            .map((secret) => secret.trim())
+            .where((secret) => secret.isNotEmpty)
+            .toList();
 
     var databaseConfig = _databaseConfigMap(configMap, environment);
     var database = databaseConfig != null
@@ -344,6 +356,7 @@ class ServerpodConfig {
       database: database,
       redis: redis,
       serviceSecret: serviceSecret,
+      healthCheckSecrets: healthCheckSecrets,
       sessionLogs: sessionLogsConfig,
       futureCall: futureCallConfig,
       futureCallExecutionEnabled: futureCallExecutionEnabled,
@@ -405,6 +418,7 @@ class ServerpodConfig {
     DatabaseConfig? database,
     RedisConfig? redis,
     String? serviceSecret,
+    List<String>? healthCheckSecrets,
     SessionLogConfig? sessionLogs,
     Duration? healthCheckInterval,
     Duration? experimentalDiagnosticHandlerTimeout,
@@ -431,6 +445,7 @@ class ServerpodConfig {
       database: database ?? this.database,
       redis: redis ?? this.redis,
       serviceSecret: serviceSecret ?? this.serviceSecret,
+      healthCheckSecrets: healthCheckSecrets ?? this.healthCheckSecrets,
       sessionLogs: sessionLogs ?? this.sessionLogs,
       healthCheckInterval: healthCheckInterval ?? this.healthCheckInterval,
       experimentalDiagnosticHandlerTimeout:

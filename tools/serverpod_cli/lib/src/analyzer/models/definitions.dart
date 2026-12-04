@@ -565,8 +565,7 @@ enum ModelDatabaseDefinition {
 
   /// The table exists on both sides, like [all], and is additionally
   /// synchronized between the client and the server through the
-  /// `serverpod_offline_sync` package. Requires the `databaseSync`
-  /// experimental feature.
+  /// `serverpod_offline_sync` package.
   sync,
 }
 
