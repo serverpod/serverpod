@@ -378,10 +378,10 @@ Future<void> _configureAgentSkillsAndMcp({
     );
 
     await log.progress('Installing agent skills', () async {
-      // skills 1.0 logs through package:logging. Keep that traffic on a
-      // detached logger so it does not leak into Logger.root, and forward it
-      // the way the old stdout/stderr sinks did: progress at debug, failures
-      // into the error buffer.
+      // getSkills requires a package:logging Logger. A detached logger keeps
+      // its records off Logger.root and lets us forward them to the CLI log.
+      // skills' internal classes log through their own named loggers, which
+      // publish to Logger.root and are dropped since nothing listens there.
       final skillsLogger = logging.Logger.detached('skills');
       final subscription = skillsLogger.onRecord.listen((record) {
         if (record.level >= logging.Level.SEVERE) {
@@ -397,8 +397,9 @@ Future<void> _configureAgentSkillsAndMcp({
           serverpodDirs.projectDir.path,
         );
 
-        // allFlag installs every skill without a dialog. Project creation
-        // already chose the agents, and a prompt would fight the TUI.
+        // Without allFlag and a DialogSupport, getSkills only lists the
+        // available skills and returns false. allFlag also makes the prune
+        // step remove global git sources that have no installs on disk.
         final success = await getSkills(
           agents: context.ides.toSkillAgents,
           workspace: workspace,
