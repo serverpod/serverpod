@@ -29,6 +29,7 @@ import 'package:serverpod_cli/src/util/string_validators.dart';
 import 'package:serverpod_shared/serverpod_shared.dart';
 import 'package:skills/skills.dart';
 import 'package:skills/src/agent/agent.dart';
+import 'package:skills/src/core/migration.dart';
 import 'package:skills/src/core/workspace_resolver.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
@@ -396,6 +397,11 @@ Future<void> _configureAgentSkillsAndMcp({
         final workspace = await const WorkspaceResolver().resolve(
           serverpodDirs.projectDir.path,
         );
+
+        // getSkills does not migrate manifests written by skills 0.x, such
+        // as in projects created by older CLIs that are being upgraded.
+        // Unmigrated package keys make it delete the skills it just installed.
+        await runMigrations(workspace.rootPath, null);
 
         // Without allFlag and a DialogSupport, getSkills only lists the
         // available skills and returns false. allFlag also makes the prune
