@@ -1,0 +1,2 @@
+- fix: Prevents runtime type errors in `t.id.inSet({...})` and `t.id.notInSet({...})` when the table has a nullable ID type.
+- feat: Allows null-containing sets in regular column `inSet` and `notInSet` filters.
