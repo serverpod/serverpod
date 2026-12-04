@@ -3,15 +3,19 @@ import 'dart:io';
 import 'package:dart_data_home/dart_data_home.dart';
 import 'package:path/path.dart' as p;
 
-/// Where [retireExecutable] moves executables to.
+/// Where [retireExecutable] moves executables to, in the Dart data home that
+/// [environment] names.
 ///
 /// Under the same Dart data home as the `dart install` root, so moving an
 /// executable here is a rename on the same volume.
-String get retiredExecutablesDirectory =>
-    p.join(getDartDataHome('serverpod_cli'), 'retired');
+String retiredExecutablesDirectory([Map<String, String>? environment]) =>
+    p.join(
+      getDartDataHome('serverpod_cli', environment: environment),
+      'retired',
+    );
 
-/// Moves the running [executable] into [directory], puts a copy back in its
-/// place, and returns where the running one went.
+/// Moves the running [executable] into [retiredExecutablesDirectory], puts a
+/// copy back in its place, and returns where the running one went.
 ///
 /// Windows refuses to delete an executable while it runs, which makes
 /// `dart install` fail to remove the app bundle of the CLI doing the upgrade.
@@ -21,8 +25,11 @@ String get retiredExecutablesDirectory =>
 ///
 /// Throws a [FileSystemException] if [executable] cannot be moved or copied.
 /// A failed copy moves it back first.
-String retireExecutable(String executable, {String? directory}) {
-  final retiredDirectory = directory ?? retiredExecutablesDirectory;
+String retireExecutable(
+  String executable, {
+  Map<String, String>? environment,
+}) {
+  final retiredDirectory = retiredExecutablesDirectory(environment);
   Directory(retiredDirectory).createSync(recursive: true);
 
   // Windows reuses PIDs, and a rename cannot replace an executable that an
@@ -53,10 +60,11 @@ String retireExecutable(String executable, {String? directory}) {
 
 /// Deletes the executables retired by earlier upgrades, leaving any that are
 /// still running for a later call.
-void deleteRetiredExecutables({String? directory}) {
-  final retiredDirectory = Directory(directory ?? retiredExecutablesDirectory);
-
+void deleteRetiredExecutables({Map<String, String>? environment}) {
   try {
+    final retiredDirectory = Directory(
+      retiredExecutablesDirectory(environment),
+    );
     for (final entity in retiredDirectory.listSync()) {
       try {
         entity.deleteSync();
@@ -64,7 +72,8 @@ void deleteRetiredExecutables({String? directory}) {
         // Still running. Deleted by a later call.
       }
     }
-  } on FileSystemException {
-    // No directory, or cleanup failed. Neither fails the command being run.
+  } catch (_) {
+    // No Dart data home, no directory, or cleanup failed. None of them fails
+    // the command being run.
   }
 }
