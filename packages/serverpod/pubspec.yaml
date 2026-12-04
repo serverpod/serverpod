@@ -2,7 +2,7 @@
 # Mode: development
 
 name: serverpod
-version: 4.1.2
+version: 4.2.0
 description: Serverpod is the ultimate app-stack for agentic coding. It is a complete, open-source solution for your app, backend, website, and database, all using Flutter and Dart.
 repository: https://github.com/serverpod/serverpod
 homepage: https://serverpod.dev
@@ -37,9 +37,9 @@ dependencies:
   redis: ^4.0.0
   relic: 2.0.0
   relic_native: 2.0.0
-  serverpod_database: 4.1.2
-  serverpod_serialization: 4.1.2
-  serverpod_shared: 4.1.2
+  serverpod_database: 4.2.0
+  serverpod_serialization: 4.2.0
+  serverpod_shared: 4.2.0
   synchronized: ^3.1.0
   system_resources_2: ^2.2.2
   uuid: ^4.5.3
@@ -49,6 +49,6 @@ dependencies:
   yaml: ^3.1.2
 
 dev_dependencies:
-  serverpod_lints: 4.1.2
+  serverpod_lints: 4.2.0
   test: ^1.25.5
   test_descriptor: ^2.0.2
