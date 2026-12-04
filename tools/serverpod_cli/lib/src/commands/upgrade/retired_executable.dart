@@ -23,12 +23,19 @@ String get retiredExecutablesDirectory =>
 /// A failed copy moves it back first.
 String retireExecutable(String executable, {String? directory}) {
   final retiredDirectory = directory ?? retiredExecutablesDirectory;
-  final retiredPath = p.join(
-    retiredDirectory,
-    '${p.basename(executable)}.$pid.old',
-  );
-
   Directory(retiredDirectory).createSync(recursive: true);
+
+  // Windows reuses PIDs, and a rename cannot replace an executable that an
+  // earlier upgrade retired and that still runs.
+  String retiredPath;
+  var attempt = 0;
+  do {
+    retiredPath = p.join(
+      retiredDirectory,
+      '${p.basename(executable)}.$pid.${attempt++}.old',
+    );
+  } while (File(retiredPath).existsSync());
+
   File(executable).renameSync(retiredPath);
   try {
     File(retiredPath).copySync(executable);

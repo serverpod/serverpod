@@ -49,6 +49,26 @@ void main() {
   );
 
   test(
+    'Given an executable retired earlier under the same PID, '
+    'when retiring it again, '
+    'then the earlier one is kept',
+    () {
+      final root = _createTempDirectory();
+      final executable = _createBundledExecutable(root);
+      final retiredDirectory = p.join(root.path, 'retired');
+      final earlier = retireExecutable(
+        executable,
+        directory: retiredDirectory,
+      );
+
+      retireExecutable(executable, directory: retiredDirectory);
+
+      expect(Directory(retiredDirectory).listSync(), hasLength(2));
+      expect(File(earlier).existsSync(), isTrue);
+    },
+  );
+
+  test(
     'Given no executable at the path, '
     'when retiring it, '
     'then it throws and nothing is retired',
