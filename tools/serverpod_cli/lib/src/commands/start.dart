@@ -16,6 +16,7 @@ import 'package:serverpod_cli/src/commands/messages.dart';
 import 'package:serverpod_cli/src/commands/runner_options.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
+import 'package:serverpod_cli/src/commands/start/development_notifications.dart';
 import 'package:serverpod_cli/src/commands/start/file_watcher.dart';
 import 'package:serverpod_cli/src/commands/start/flutter_app_manager.dart';
 import 'package:serverpod_cli/src/commands/start/kernel_compiler.dart';
@@ -31,6 +32,7 @@ import 'package:serverpod_cli/src/commands/status.dart'
 import 'package:serverpod_cli/src/commands/stop.dart' show awaitRunnerShutdown;
 import 'package:serverpod_cli/src/commands/watcher.dart';
 import 'package:serverpod_cli/src/config/config.dart';
+import 'package:serverpod_cli/src/config/development_notifications_config.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
 import 'package:serverpod_cli/src/config_info/config_info.dart';
 import 'package:serverpod_cli/src/generator/generation_staleness.dart';
@@ -1317,6 +1319,13 @@ Future<WatchLoopSetupResult> setupWatchLoop({
     late final WatchSession session;
     VmServiceProxy? proxy;
     Future<ServerProcess> serverProcessFactory(String? dillPath) async {
+      final notifications = DevelopmentNotifications(
+        runMode: runModeFromServerArgs(serverArgs.value),
+        projectName: config.name,
+        enableDevelopmentNotifications: loadDevelopmentNotificationsEnabled(
+          serverPubspecFile,
+        ),
+      );
       final serverProcess = ServerProcess(
         serverDir: serverDir,
         target: target,
@@ -1326,10 +1335,11 @@ Future<WatchLoopSetupResult> setupWatchLoop({
         vmServiceInfoFile: podInfoFile,
         stdoutSink: serverStdoutSink,
         stderrSink: serverStderrSink,
-        onDispose: logHistory.discardActiveServerScopes,
-        environment: portOverrides.isEmpty
-            ? null
-            : portOverrideEnvironment(portOverrides),
+        onDispose: () {
+          notifications.close();
+          logHistory.discardActiveServerScopes();
+        },
+        environment: portOverrideEnvironment(portOverrides),
       );
       await serverProcess.start(dillPath: dillPath);
       await serverProcess.connectToVmService();
@@ -1337,6 +1347,7 @@ Future<WatchLoopSetupResult> setupWatchLoop({
         event,
       ) {
         logHistory.recordServerLogEvent(event);
+        notifications.handleEvent(event);
         if (event.extensionKind == serverpodAddressesEvent) {
           reportServerAddresses(
             ServerpodAddresses.fromJson(event.extensionData?.data ?? const {}),
