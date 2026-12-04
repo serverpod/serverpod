@@ -355,6 +355,8 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - perf: Activates the staleness check on the `generate` command to avoid redundant work. Use `--force` to bypass.
 - chore: Generates stable import prefixes on generated code to reduce conflicts and diff noise.
 
+## 3.4.14
+
 - fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user. Backported from 4.2.0.
 - fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
 - fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
