@@ -14,8 +14,7 @@ void main() {
   /// Commits one synchronized row in [user]'s personal space through the
   /// database the server's interceptor gives its sessions.
   Future<void> writeAs(Session session, UuidValue user) {
-    final db =
-        offlineSyncDatabaseInterceptor(session, session.db) as OfflineSyncDatabase;
+    final db = offlineSyncDatabaseInterceptor(session, session.db);
     return db.transactionForUser(
       user,
       (tx) => db.insertRow(

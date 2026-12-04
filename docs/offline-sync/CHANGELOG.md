@@ -4,6 +4,11 @@
   They returned the rows of every space in the database: other users' rows in a
   server `transactionForUser`, and the rows of spaces the user lost access to on
   clients.
+- feat: Lets server code call `transactionForUser` and `transactionForSpaces`
+  on `session.db`, which Serverpod types as a plain `Database`. These calls and
+  `offlineSyncDb` also work in `withServerpod` tests, where `serverpod_test`
+  puts a proxy in front of the database. Writes through them there need
+  `rollbackDatabase: RollbackDatabase.disabled`.
 
 ## 0.0.13
 

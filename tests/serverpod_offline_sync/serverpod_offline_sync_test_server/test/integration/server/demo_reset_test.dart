@@ -59,7 +59,7 @@ void main() {
               replica,
               client.Person(name: 'originally authored by the reset replica'),
             );
-            await serverSession.offlineSyncDb.transactionForUser(user, (tx) async {
+            await serverSession.db.transactionForUser(user, (tx) async {
               await server.Person.db.insertRow(
                 serverSession,
                 server.Person(name: 'originally authored by the server'),
@@ -212,7 +212,7 @@ void main() {
               replica,
               client.Person(name: 'client fact'),
             );
-            await serverSession.offlineSyncDb.transactionForUser(user, (tx) async {
+            await serverSession.db.transactionForUser(user, (tx) async {
               await server.Person.db.insertRow(
                 serverSession,
                 server.Person(name: 'server fact'),

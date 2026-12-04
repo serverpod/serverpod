@@ -47,6 +47,15 @@ final clockNodeForTransaction = _ScopedTransactionBindings<CrdtNode>();
 @internal
 final sourcePeerForTransaction = _ScopedTransactionBindings<int>();
 
+/// The first [OfflineSyncDatabase] created around each delegate database.
+///
+/// A proxy in front of an [OfflineSyncDatabase], such as the database that
+/// `serverpod_test` gives its sessions, hides it but forwards
+/// [Database.analyzer], whose `database` is the delegate. This leads from the
+/// delegate back to the [OfflineSyncDatabase].
+@internal
+final offlineSyncDatabaseByDelegate = Expando<OfflineSyncDatabase>();
+
 /// Database proxy that runs insert/update/delete ORM operations inside a
 /// transaction to record each change in the CRDT tables.
 class OfflineSyncDatabase implements Database {
@@ -95,7 +104,9 @@ class OfflineSyncDatabase implements Database {
          context: _context,
          persistentUserId: persistentUserId,
        ),
-       _passThrough = WatchAwareDatabase(_delegate, _context);
+       _passThrough = WatchAwareDatabase(_delegate, _context) {
+    offlineSyncDatabaseByDelegate[_delegate] ??= this;
+  }
 
   final Database _delegate;
 

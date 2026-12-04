@@ -281,8 +281,7 @@ class BenchmarkEndpoint extends Endpoint {
     Map<String, dynamic> input,
   ) async {
     final id = UuidValue.withValidation(input['userId'] as String);
-    final db = session.db as sync.OfflineSyncDatabase;
-    return db.transactionForUser(id, (transaction) async {
+    return session.db.transactionForUser(id, (transaction) async {
       return snapshotOf({
         'person': (await Person.db.find(
           session,

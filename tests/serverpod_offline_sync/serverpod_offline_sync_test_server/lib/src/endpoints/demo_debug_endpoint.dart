@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart'
-    show IncludeTombstonedRows, OfflineSyncDatabase, OfflineSyncSpace;
+    show IncludeTombstonedRows, OfflineSyncDatabaseTransactions, OfflineSyncSpace;
 import 'package:serverpod_offline_sync_test_shared/demo_reset.dart';
 
 import '../generated/protocol.dart';
@@ -31,14 +31,9 @@ class DemoDebugEndpoint extends Endpoint {
       session.authenticated!.userIdentifier,
     );
 
-    final db = session.db;
-    if (db is! OfflineSyncDatabase) {
-      return _loadRows(session, null, includeHidden: false, spaceId: null);
-    }
-
     // Run the reads in the caller's space so the snapshot reflects what this
     // user sees, not an unscoped admin view across every space.
-    return db.transactionForUser(userId, (transaction) async {
+    return session.db.transactionForUser(userId, (transaction) async {
       final space = await OfflineSyncSpace.db.findFirstRow(
         session,
         where: (t) => t.uuidSpaceId.equals(userId),
@@ -74,16 +69,9 @@ class DemoDebugEndpoint extends Endpoint {
       session.authenticated!.userIdentifier,
     );
 
-    final db = session.db;
-    if (db is! OfflineSyncDatabase) {
-      throw StateError('This endpoint only works with a CRDT database.');
-    }
-
     final tag = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
 
-    // TODO: Expose the [transactionForUser] through an extension method on the
-    // base [Database] class so the cast is unnecessary.
-    await db.transactionForUser(userId, (transaction) async {
+    await session.db.transactionForUser(userId, (transaction) async {
       switch (kind) {
         case 'basicGraph':
           final city = await City.db.insertRow(

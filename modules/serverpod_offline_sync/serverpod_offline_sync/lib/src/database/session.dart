@@ -134,13 +134,60 @@ extension DatabaseSessionExtension on Database {
 
 /// Convenience access to a CRDT-aware database from a wrapped session.
 extension OfflineSyncDatabaseAccess on DatabaseSession {
-  /// Returns the wrapped [OfflineSyncDatabase] for this session.
-  OfflineSyncDatabase get offlineSyncDb {
-    final database = db;
-    if (database is OfflineSyncDatabase) return database;
-    throw StateError(
-      'This database session is not wrapped with OfflineSyncDatabaseSession. '
-      'Use OfflineSyncDatabaseSession.wraps(...) before accessing offlineSyncDb.',
-    );
-  }
+  /// Returns the [OfflineSyncDatabase] behind this session's database.
+  ///
+  /// It is also found behind a proxy that forwards [Database.analyzer], such as
+  /// the database that `serverpod_test` gives its sessions.
+  OfflineSyncDatabase get offlineSyncDb => _offlineSyncDatabaseBehind(db);
+}
+
+/// Offline sync transactions on a database typed as a plain [Database], such
+/// as a server session's `db`.
+///
+/// Each forwards to the [OfflineSyncDatabase] behind the database, found as
+/// [OfflineSyncDatabaseAccess.offlineSyncDb] finds it. Where the database is
+/// typed as an [OfflineSyncDatabase], its own methods apply instead.
+extension OfflineSyncDatabaseTransactions on Database {
+  /// Runs [OfflineSyncDatabase.transactionForUser] on the
+  /// [OfflineSyncDatabase] behind this database.
+  Future<R> transactionForUser<R>(
+    UuidValue userId,
+    TransactionFunction<R> transactionFunction, {
+    UuidValue? spaceId,
+    TransactionSettings? settings,
+  }) => _offlineSyncDatabaseBehind(this).transactionForUser<R>(
+    userId,
+    transactionFunction,
+    spaceId: spaceId,
+    settings: settings,
+  );
+
+  /// Runs [OfflineSyncDatabase.transactionForSpaces] on the
+  /// [OfflineSyncDatabase] behind this database.
+  Future<R> transactionForSpaces<R>(
+    UuidValue userId,
+    Set<UuidValue> spaceIds,
+    Future<R> Function(OfflineSyncSpacesTransaction spaces) action, {
+    TransactionSettings? settings,
+  }) => _offlineSyncDatabaseBehind(this).transactionForSpaces<R>(
+    userId,
+    spaceIds,
+    action,
+    settings: settings,
+  );
+}
+
+/// The [OfflineSyncDatabase] that [database] is, or that a proxy in front of it
+/// hides but forwards the analyzer of.
+OfflineSyncDatabase _offlineSyncDatabaseBehind(Database database) {
+  if (database is OfflineSyncDatabase) return database;
+  final behindProxy = offlineSyncDatabaseByDelegate[database.analyzer.database];
+  if (behindProxy != null) return behindProxy;
+  throw StateError(
+    'This database is not an OfflineSyncDatabase. On a client, open it with '
+    'createSyncSession or OfflineSyncDatabaseSession.wraps(...). On a server, '
+    'construct Serverpod with '
+    '`databaseInterceptor: offlineSyncDatabaseInterceptor` and call '
+    '`pod.initializeOfflineSync(...)` before the session is created.',
+  );
 }
