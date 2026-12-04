@@ -344,7 +344,8 @@ class EmailIdpAccountCreationUtil {
     );
   }
 
-  /// Deletes registration attempts according to [olderThan].
+  /// {@template email_idp_account_creation_util.delete_registration_attempts}
+  /// Deletes the log of registration attempts.
   ///
   /// If [olderThan] is [Duration.zero], this removes all matching attempts,
   /// including those timestamped at or after the current time.
@@ -356,6 +357,9 @@ class EmailIdpAccountCreationUtil {
   /// Other durations remove only attempts strictly older than [olderThan].
   ///
   /// If [email] is provided, only attempts for the given email will be deleted.
+  /// Passing it with [olderThan] set to [Duration.zero] allows a user to start
+  /// a new registration even though they hit the rate limit.
+  /// {@endtemplate}
   Future<void> deleteRegistrationAttempts(
     Session session, {
     required Duration? olderThan,
@@ -513,6 +517,8 @@ class EmailIdpAccountCreationUtilsConfig {
   final int registrationVerificationCodeAllowedAttempts;
 
   /// The maximum number of registration attempts allowed within the timeframe.
+  ///
+  /// Defaults to allowing at most 3 attempts in the last hour.
   final RateLimit maxRegistrationAttempts;
 
   /// Function for sending the registration verification code.
@@ -525,7 +531,10 @@ class EmailIdpAccountCreationUtilsConfig {
     required this.registrationVerificationCodeGenerator,
     required this.registrationVerificationCodeLifetime,
     required this.registrationVerificationCodeAllowedAttempts,
-    required this.maxRegistrationAttempts,
+    this.maxRegistrationAttempts = const RateLimit(
+      timeframe: Duration(hours: 1),
+      maxAttempts: 3,
+    ),
     required this.sendRegistrationVerificationCode,
     required this.onAfterAccountCreated,
   });

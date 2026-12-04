@@ -67,13 +67,11 @@ class EmailIdpAdmin {
     );
   }
 
-  /// Deletes all registration attempts for an email.
-  ///
-  /// This is useful when you want to allow a user to start a new registration
-  /// even though they have hit the rate limit.
-  Future<void> deleteRegistrationAttemptsForEmail(
+  /// {@macro email_idp_account_creation_util.delete_registration_attempts}
+  Future<void> deleteRegistrationAttempts(
     Session session, {
-    required String email,
+    Duration? olderThan,
+    String? email,
     Transaction? transaction,
   }) async {
     return DatabaseUtil.runInTransactionOrSavepoint(
@@ -81,27 +79,8 @@ class EmailIdpAdmin {
       transaction,
       (transaction) => _utils.accountCreation.deleteRegistrationAttempts(
         session,
-        olderThan: Duration.zero,
+        olderThan: olderThan,
         email: email,
-        transaction: transaction,
-      ),
-    );
-  }
-
-  /// Deletes all registration attempts outside the time window that is checked
-  /// upon registration requests, as configured in
-  /// [EmailIdpConfig.maxRegistrationAttempts].
-  Future<void> deleteExpiredRegistrationAttempts(
-    Session session, {
-    Transaction? transaction,
-  }) async {
-    return DatabaseUtil.runInTransactionOrSavepoint(
-      session.db,
-      transaction,
-      (transaction) => _utils.accountCreation.deleteRegistrationAttempts(
-        session,
-        olderThan: null,
-        email: null,
         transaction: transaction,
       ),
     );

@@ -876,13 +876,14 @@ void main() {
       });
 
       test(
-        'when deleteRegistrationAttemptsForEmail is called then user can start registration again',
+        'when deleteRegistrationAttempts is called with the email and olderThan zero then user can start registration again',
         () async {
           await withClock(attemptClock, () async {
             await session.db.transaction(
               (transaction) =>
-                  fixture.emailIdp.admin.deleteRegistrationAttemptsForEmail(
+                  fixture.emailIdp.admin.deleteRegistrationAttempts(
                     session,
+                    olderThan: Duration.zero,
                     email: email.toUpperCase(),
                     transaction: transaction,
                   ),
@@ -949,14 +950,13 @@ void main() {
       });
 
       test(
-        'when deleteExpiredRegistrationAttempts is called then only the expired attempt is deleted',
+        'when deleteRegistrationAttempts is called without arguments then only the expired attempt is deleted',
         () async {
           await session.db.transaction(
-            (transaction) =>
-                fixture.emailIdp.admin.deleteExpiredRegistrationAttempts(
-                  session,
-                  transaction: transaction,
-                ),
+            (transaction) => fixture.emailIdp.admin.deleteRegistrationAttempts(
+              session,
+              transaction: transaction,
+            ),
           );
 
           final attempts = await RateLimitedRequestAttempt.db.find(
