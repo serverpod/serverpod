@@ -1,1 +1,0 @@
-- fix: Rejects unique indexes with JSON fields on `database: sync` models at generation, instead of failing at runtime.
