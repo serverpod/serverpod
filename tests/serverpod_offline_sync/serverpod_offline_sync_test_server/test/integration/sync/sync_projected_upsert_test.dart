@@ -13,7 +13,7 @@ void main() {
     late UniqueNullable loser;
 
     setUp(() async {
-      source = await syncNode(await createAdditionalTestSession(), [UniqueNullable.t]);
+      source = await syncNode(await createAdditionalTestSession(), syncTables);
       winner = UniqueNullable(id: const Uuid().v7obj(), value: 0);
       loser = UniqueNullable(id: const Uuid().v7obj(), value: 0);
       await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
@@ -23,7 +23,7 @@ void main() {
         source.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [UniqueNullable.t],
+        tables: syncTables,
       );
     });
 
@@ -31,9 +31,7 @@ void main() {
       late SyncNode target;
 
       setUp(() async {
-        target = await syncNode(await createAdditionalTestSession(), [
-          UniqueNullable.t,
-        ]);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
         await source.offlineSync.db.transactionForUser(
           testCrdtUserId,
           (tx) => UniqueNullable.db.upsertRow(
@@ -62,9 +60,7 @@ void main() {
       late SyncNode target;
 
       setUp(() async {
-        target = await syncNode(await createAdditionalTestSession(), [
-          UniqueNullable.t,
-        ]);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
         await source.offlineSync.db.transactionForUser(
           testCrdtUserId,
           (tx) => UniqueNullable.db.upsertRow(
@@ -157,9 +153,7 @@ void main() {
       late UniqueOverlapping loser;
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), [
-          UniqueOverlapping.t,
-        ]);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         final winner = UniqueOverlapping(
           id: const Uuid().v7obj(),
           first: 'a',
@@ -183,7 +177,7 @@ void main() {
           node.offlineSync,
           loser,
           space: testCrdtUserId,
-          tables: [UniqueOverlapping.t],
+          tables: syncTables,
         );
       });
 

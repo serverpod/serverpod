@@ -13,7 +13,7 @@ void main() {
     setUpAll(() async {
       app = OfflineSyncDatabaseSession.wraps(
         await createAdditionalTestSession(),
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await app.db.initialize();

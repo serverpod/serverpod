@@ -17,7 +17,7 @@ void main() {
     () async {
       final fresh = OfflineSyncDatabaseSession.wraps(
         testSession,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: const Uuid().v7obj(),
       );
       final events = _watch(Person.db.watch(fresh, throttle: null));
@@ -124,10 +124,10 @@ void main() {
     setUp(() async {
       final externalWriterSession = OfflineSyncDatabaseSession.wraps(
         testSession,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
         context: OfflineSyncDatabaseContext(
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           serializationManager: testSession.db.serializationManager,
           filterMetadataChanges: false,
         ),
@@ -587,7 +587,7 @@ void main() {
       () async {
         final outsider = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           persistentUserId: const Uuid().v7obj(),
         );
         final ours = _watch(City.db.watch(session, include: include, throttle: null));
@@ -906,7 +906,7 @@ void main() {
     () async {
       final admin = OfflineSyncDatabaseSession.wraps(
         testSession,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
       );
       await Person.db.insertRow(session, Person(name: 'Personal'));
       await session.db.transactionForUser(
@@ -1208,7 +1208,7 @@ void main() {
       gate = _WatchReadGateDatabase(testSession.db);
       final watched = OfflineSyncDatabase(
         gate,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       events = await _record(watched.watch<Person>(throttle: null));
@@ -1267,7 +1267,7 @@ void main() {
       gate = _WatchReadGateDatabase(testSession.db);
       final watched = OfflineSyncDatabase(
         gate,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       events = await _record(watched.watch<Person>(throttle: null));
@@ -1330,7 +1330,7 @@ void main() {
       gate = _WatchReadGateDatabase(testSession.db);
       final watched = OfflineSyncDatabase(
         gate,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       events = await _record(watched.watch<Person>(throttle: null));
@@ -1691,7 +1691,7 @@ void main() {
       final peerRaw = await createAdditionalTestSession();
       peer = OfflineSyncDatabaseSession.wraps(
         peerRaw,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await peer.db.initialize();
@@ -1832,7 +1832,7 @@ void main() {
     setUp(() async {
       peer = OfflineSyncDatabaseSession.wraps(
         await createAdditionalTestSession(),
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       person = await Person.db.insertRow(peer, Person(name: 'Arrived'));
@@ -1883,7 +1883,7 @@ void main() {
       setUp(() async {
         writer = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           persistentUserId: testCrdtUserId,
         );
         await writer.db.initialize();

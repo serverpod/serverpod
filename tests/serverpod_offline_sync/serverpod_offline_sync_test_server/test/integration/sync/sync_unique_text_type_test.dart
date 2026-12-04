@@ -15,8 +15,8 @@ void main() {
     const value = '550E8400-E29B-41D4-A716-446655440111';
 
     setUpAll(() async {
-      source = await syncNode(await createAdditionalTestSession(), [Unique.t]);
-      target = await syncNode(await createAdditionalTestSession(), [Unique.t]);
+      source = await syncNode(await createAdditionalTestSession(), syncTables);
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       winner = Unique(id: const Uuid().v7obj(), name: value);
       loser = Unique(id: const Uuid().v7obj(), name: value);
       await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
@@ -26,7 +26,7 @@ void main() {
         source.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [Unique.t],
+        tables: syncTables,
       );
     });
 
@@ -56,8 +56,8 @@ void main() {
     final value = UuidValue.fromString('550e8400-e29b-41d4-a716-446655440111');
 
     setUpAll(() async {
-      source = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      source = await syncNode(await createAdditionalTestSession(), syncTables);
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       winner = UniqueUuid(id: const Uuid().v7obj(), value: value);
       loser = UniqueUuid(id: const Uuid().v7obj(), value: value);
       await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
@@ -67,7 +67,7 @@ void main() {
         source.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [UniqueUuid.t],
+        tables: syncTables,
       );
     });
 

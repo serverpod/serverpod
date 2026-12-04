@@ -21,8 +21,6 @@ import '../test_tools/sync_topology.dart';
 void main() {
   initTestClientSession();
 
-  final syncTables = [Unique.t];
-
   /// Every row with its visibility, ordered by id so nodes compare directly.
   Future<String> render(SyncNode node) async {
     final rows = await Unique.db.find(

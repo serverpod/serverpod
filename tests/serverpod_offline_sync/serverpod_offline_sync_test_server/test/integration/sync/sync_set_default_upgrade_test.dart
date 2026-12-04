@@ -18,8 +18,8 @@ void main() {
     late Company company;
 
     setUpAll(() async {
-      device = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      final peer = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      device = await syncNode(await createAdditionalTestSession(), syncTables);
+      final peer = await syncNode(await createAdditionalTestSession(), syncTables);
       final original = Town(id: const Uuid().v7obj(), name: 'Original');
       await peer.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Town.db.insert(peer.offlineSync, [
@@ -98,9 +98,9 @@ BEGIN SELECT RAISE(ABORT, 'interrupted fallback update'); END
 OfflineSyncDatabaseSession _openWithFallback(DatabaseSession raw, UuidValue fallback) =>
     OfflineSyncDatabaseSession.wraps(
       raw,
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       context: OfflineSyncDatabaseContext(
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         serializationManager: _CompanySchema(fallback),
       ),
     );

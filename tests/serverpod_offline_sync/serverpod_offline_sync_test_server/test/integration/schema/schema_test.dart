@@ -9,6 +9,382 @@ import '../test_tools/client_session.dart';
 void main() {
   initTestClientSession();
 
+  group('Given a synced table, an ordinary table and package metadata,', () {
+    final synced = _UuidPkTable(tableName: 'domain_record', textColumnName: 'label');
+    final ordinary = _UuidPkTable(tableName: 'local_record', textColumnName: 'label');
+    final domain = synced.toTableDefinition();
+    final local = ordinary.toTableDefinition().copyWith(foreignKeys: []);
+    final owner = domain.foreignKeys.single;
+
+    TableDefinition withForeignKey(
+      TableDefinition child, {
+      required String parent,
+      List<String> columns = const ['label'],
+      List<String> targetColumns = const ['id'],
+    }) {
+      return child.copyWith(
+        foreignKeys: [
+          ...child.foreignKeys,
+          owner.copyWith(
+            constraintName: 'example_fk',
+            onDelete: ForeignKeyAction.restrict,
+            columns: columns,
+            referenceTable: parent,
+            referenceColumns: targetColumns,
+          ),
+        ],
+      );
+    }
+
+    TableDefinition localSpaceReference(
+      ForeignKeyAction? onDelete, {
+      String columnName = 'spaceId',
+      bool nullable = true,
+      ForeignKeyAction? onUpdate,
+      DeferrableConstraint? deferrable,
+    }) => local.copyWith(
+      columns: [
+        for (final column in local.columns)
+          if (column.name == 'spaceId')
+            column.copyWith(name: columnName, isNullable: nullable)
+          else
+            column,
+      ],
+      foreignKeys: [
+        owner.copyWith(
+          constraintName: 'example_fk',
+          columns: [columnName],
+          onDelete: onDelete,
+          onUpdate: onUpdate,
+          deferrable: deferrable,
+        ),
+      ],
+    );
+
+    void initialize(List<TableDefinition> definitions) {
+      CrdtSchemaRegistry(
+        testSession,
+        syncTables: [synced],
+        tableDefinitions: definitions,
+      );
+    }
+
+    Matcher reportsForeignKey(String endpoints) => throwsA(
+      isA<StateError>().having(
+        (error) => error.message,
+        'constraint',
+        contains('example_fk: $endpoints'),
+      ),
+    );
+
+    test(
+      'when the synced table references the ordinary table, '
+      'then initialization identifies the unsupported foreign key.',
+      () {
+        expect(
+          () => initialize([withForeignKey(domain, parent: local.name), local]),
+          reportsForeignKey('public.domain_record(label) -> public.local_record(id)'),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table references the synced table, '
+      'then initialization identifies the unsupported foreign key.',
+      () {
+        expect(
+          () => initialize([domain, withForeignKey(local, parent: domain.name)]),
+          reportsForeignKey('public.local_record(label) -> public.domain_record(id)'),
+        );
+      },
+    );
+
+    test(
+      'when the synced table references the node metadata table, '
+      'then initialization identifies the unsupported foreign key.',
+      () {
+        expect(
+          () => initialize([withForeignKey(domain, parent: 'crdt_nodes'), local]),
+          reportsForeignKey('public.domain_record(label) -> public.crdt_nodes(id)'),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table requires a space and cascades on its deletion, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.cascade, nullable: false)]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table references a space through workspaceId, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([
+            domain,
+            localSpaceReference(.cascade, columnName: 'workspaceId'),
+          ]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table references spaces through both fromSpaceId and toSpaceId, '
+      'then initialization accepts both relations.',
+      () {
+        final source = localSpaceReference(
+          .restrict,
+          columnName: 'fromSpaceId',
+          nullable: false,
+        );
+        final target = localSpaceReference(.setNull, columnName: 'toSpaceId');
+        final transfer = source.copyWith(
+          columns: [
+            ...source.columns,
+            target.columns.singleWhere((c) => c.name == 'toSpaceId'),
+          ],
+          foreignKeys: [
+            ...source.foreignKeys,
+            target.foreignKeys.single.copyWith(constraintName: 'to_space_fk'),
+          ],
+        );
+
+        expect(() => initialize([domain, transfer]), returnsNormally);
+      },
+    );
+
+    test(
+      'when the ordinary table requests SetNull on a required workspaceId alongside a nullable spaceId, '
+      'then initialization reports the required workspaceId reference.',
+      () {
+        final required = localSpaceReference(
+          .setNull,
+          columnName: 'workspaceId',
+          nullable: false,
+        );
+        final both = required.copyWith(
+          columns: [
+            ...required.columns,
+            local.columns.singleWhere((c) => c.name == 'spaceId'),
+          ],
+        );
+
+        expect(
+          () => initialize([domain, both]),
+          reportsForeignKey(
+            'public.local_record(workspaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the synced table adds a cascading workspaceId alongside its spaceId ownership relation, '
+      'then initialization reports the extra workspaceId reference.',
+      () {
+        final extra = localSpaceReference(.cascade, columnName: 'workspaceId');
+        final both = domain.copyWith(
+          columns: [
+            ...domain.columns,
+            extra.columns.singleWhere((c) => c.name == 'workspaceId'),
+          ],
+          foreignKeys: [...domain.foreignKeys, extra.foreignKeys.single],
+        );
+
+        expect(
+          () => initialize([both, local]),
+          reportsForeignKey(
+            'public.domain_record(workspaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table clears its optional space reference on deletion, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.setNull)]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table requires a space but requests SetNull on deletion, '
+      'then initialization reports the invalid space reference.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.setNull, nullable: false)]),
+          reportsForeignKey(
+            'public.local_record(spaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table restricts deletion of a referenced space, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.restrict, nullable: false)]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table uses immediate NoAction on space deletion, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.noAction)]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table defers NoAction until commit, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([
+            domain,
+            localSpaceReference(.noAction, deferrable: .initiallyDeferred),
+          ]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table uses the SQL default delete action, '
+      'then initialization accepts the relation.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(null)]),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table requests SetDefault on space deletion, '
+      'then initialization reports the invalid space reference.',
+      () {
+        expect(
+          () => initialize([domain, localSpaceReference(.setDefault)]),
+          reportsForeignKey(
+            'public.local_record(spaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table requests Cascade when the space key is updated, '
+      'then initialization reports the invalid space reference.',
+      () {
+        expect(
+          () =>
+              initialize([domain, localSpaceReference(.restrict, onUpdate: .cascade)]),
+          reportsForeignKey(
+            'public.local_record(spaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the ordinary table declares its cascading spaceId as text, '
+      'then initialization reports the invalid ownership relation.',
+      () {
+        final invalidOwner = local.copyWith(
+          columns: [
+            for (final column in local.columns)
+              if (column.name == 'spaceId')
+                column.copyWith(columnType: ColumnType.text, dartType: 'String?')
+              else
+                column,
+          ],
+          foreignKeys: [owner.copyWith(constraintName: 'example_fk')],
+        );
+        expect(
+          () => initialize([domain, invalidOwner]),
+          reportsForeignKey(
+            'public.local_record(spaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the synced table requests SetNull on space deletion, '
+      'then initialization reports its invalid ownership relation.',
+      () {
+        final syncedWithSetNull = domain.copyWith(
+          foreignKeys: [
+            owner.copyWith(constraintName: 'example_fk', onDelete: .setNull),
+          ],
+        );
+        expect(
+          () => initialize([syncedWithSetNull, local]),
+          reportsForeignKey(
+            'public.domain_record(spaceId) -> public.offline_sync_spaces(id)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the synced table references itself through two columns, '
+      'then initialization identifies the unsupported foreign key.',
+      () {
+        expect(
+          () => initialize([
+            withForeignKey(
+              domain,
+              parent: domain.name,
+              columns: ['id', 'label'],
+              targetColumns: ['id', 'label'],
+            ),
+            local,
+          ]),
+          reportsForeignKey(
+            'public.domain_record(id, label) -> public.domain_record(id, label)',
+          ),
+        );
+      },
+    );
+
+    test('when a local table references a same-named table in another schema, '
+        'then ordinary foreign keys are accepted.', () {
+      final other = domain.copyWith(schema: 'audit', foreignKeys: []);
+      final fk = owner.copyWith(
+        referenceTable: domain.name,
+        referenceTableSchema: 'audit',
+      );
+      expect(
+        () => initialize([
+          domain,
+          other,
+          local.copyWith(foreignKeys: [fk]),
+        ]),
+        returnsNormally,
+      );
+    });
+  });
+
   test(
     'Given a CRDT schema registry with an empty sync table list, '
     'when syncAndGetSchema is called, '
@@ -17,6 +393,7 @@ void main() {
       final (tableRows, columnRows) = await CrdtSchemaRegistry(
         session,
         syncTables: [],
+        tableDefinitions: [],
       ).syncAndGetSchema();
 
       expect(tableRows, isEmpty);
@@ -135,19 +512,47 @@ void main() {
   );
 
   test(
+    'Given a synced table with a nullable parentId referencing its own id, '
+    'when a unique index makes the relation one-to-one, '
+    'then initialization accepts the self-reference.',
+    () {
+      final types = testSession.db.serializationManager
+          .getTargetTableDefinitions()
+          .singleWhere((table) => table.name == Types.t.tableName);
+      final uniqueParent = IndexDefinition(
+        indexName: 'types_parent_unique',
+        elements: [IndexElementDefinition(type: .column, definition: 'parentId')],
+        type: 'btree',
+        isUnique: true,
+        isPrimary: false,
+      );
+      expect(
+        () => CrdtSchemaRegistry(
+          testSession,
+          syncTables: [Types.t],
+          tableDefinitions: [
+            types.copyWith(indexes: [...types.indexes, uniqueParent]),
+          ],
+        ),
+        returnsNormally,
+      );
+    },
+  );
+
+  test(
     'Given a CRDT schema registry with a synced nullable foreign-key-only unique index, '
     'when syncAndGetSchema is called, '
     'then the index is accepted.',
     () async {
       final (tableRows, _) = await CrdtSchemaRegistry(
         session,
-        syncTables: [Address.t, Person.t],
+        syncTables: syncTables,
       ).syncAndGetSchema();
 
-      expect(tableRows.map((table) => table.name).toSet(), {
-        Address.t.tableName,
-        Person.t.tableName,
-      });
+      expect(
+        tableRows.map((t) => t.name),
+        unorderedEquals(syncTables.map((t) => t.tableName)),
+      );
     },
   );
 
@@ -187,15 +592,18 @@ void main() {
 
       final (tableRows, _) = await CrdtSchemaRegistry(
         session,
-        syncTables: [Town.t, City.t, Person.t],
-        tableDefinitions: [fkOnlyDefinition, cityDefinition, personDefinition],
+        syncTables: syncTables,
+        tableDefinitions: _withOverrides([
+          fkOnlyDefinition,
+          cityDefinition,
+          personDefinition,
+        ]),
       ).syncAndGetSchema();
 
-      expect(tableRows.map((table) => table.name).toSet(), {
-        Town.t.tableName,
-        City.t.tableName,
-        Person.t.tableName,
-      });
+      expect(
+        tableRows.map((t) => t.name),
+        unorderedEquals(syncTables.map((t) => t.tableName)),
+      );
     },
   );
 
@@ -206,7 +614,7 @@ void main() {
     () async {
       final offlineSyncSession = OfflineSyncDatabaseSession.wraps(
         testSession,
-        syncTables: [UniqueDiscriminator.t],
+        syncTables: syncTables,
       );
 
       await expectLater(offlineSyncSession.db.initialize(), completes);
@@ -220,10 +628,13 @@ void main() {
     () async {
       final (tableRows, _) = await CrdtSchemaRegistry(
         session,
-        syncTables: [Person.t],
+        syncTables: syncTables,
       ).syncAndGetSchema();
 
-      expect(tableRows.map((t) => t.name).toSet(), {Person.t.tableName});
+      expect(
+        tableRows.map((t) => t.name),
+        unorderedEquals(syncTables.map((t) => t.tableName)),
+      );
     },
   );
 
@@ -314,8 +725,11 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Address.t, Person.t],
-          tableDefinitions: [requiredForeignKeyDefinition, personDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([
+            requiredForeignKeyDefinition,
+            personDefinition,
+          ]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -373,12 +787,12 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Town.t, City.t, Person.t],
-          tableDefinitions: [
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([
             requiredForeignKeyDefinition,
             cityDefinition,
             personDefinition,
-          ],
+          ]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -427,8 +841,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Address.t, Person.t],
-          tableDefinitions: [mixedUniqueDefinition, personDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([mixedUniqueDefinition, personDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -449,7 +863,7 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [UniqueNoRelease.t],
+          syncTables: [...syncTables, UniqueNoRelease.t],
         ),
         throwsA(
           isA<StateError>().having(
@@ -472,7 +886,7 @@ void main() {
     () async {
       final offlineSyncSession = OfflineSyncDatabaseSession.wraps(
         testSession,
-        syncTables: [UniqueNoRelease.t],
+        syncTables: [...syncTables, UniqueNoRelease.t],
       );
 
       await expectLater(
@@ -513,8 +927,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [noSpaceRelationDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([noSpaceRelationDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -549,15 +963,15 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [wrongActionDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([wrongActionDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
             (e) => e.message,
             'message',
             contains(
-              'CRDT synced tables must declare spaceId as a cascade relation to offline_sync_spaces',
+              'Synced tables require the spaceId ownership column with onDelete=Cascade.',
             ),
           ),
         ),
@@ -585,8 +999,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [nonDeferredSpaceDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([nonDeferredSpaceDefinition]),
         ),
         returnsNormally,
       );
@@ -613,8 +1027,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [RequiredNoActionChild.t],
-          tableDefinitions: [nonDeferredDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([nonDeferredDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -652,8 +1066,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [RequiredNoActionChild.t],
-          tableDefinitions: [immediateDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([immediateDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -687,8 +1101,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [nonDeferredNullableDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([nonDeferredNullableDefinition]),
         ),
         returnsNormally,
       );
@@ -715,8 +1129,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [restrictDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([restrictDefinition]),
         ),
         throwsA(
           isA<StateError>().having(
@@ -753,8 +1167,8 @@ void main() {
       expect(
         () => CrdtSchemaRegistry(
           session,
-          syncTables: [Person.t],
-          tableDefinitions: [restrictSpaceDefinition],
+          syncTables: syncTables,
+          tableDefinitions: _withOverrides([restrictSpaceDefinition]),
         ),
         throwsA(isA<StateError>()),
       );
@@ -769,6 +1183,7 @@ void main() {
       final (_, columnRows) = await CrdtSchemaRegistry(
         session,
         syncTables: [Unique.t],
+        tableDefinitions: [_uniqueDefinition],
       ).syncAndGetSchema();
 
       final nameColumn = columnRows.singleWhere((column) => column.name == 'name');
@@ -785,7 +1200,11 @@ void main() {
       late CrdtSchemaColumn registeredName;
 
       setUp(() async {
-        registry = CrdtSchemaRegistry(session, syncTables: [Unique.t]);
+        registry = CrdtSchemaRegistry(
+          session,
+          syncTables: [Unique.t],
+          tableDefinitions: [_uniqueDefinition],
+        );
         final (_, columns) = await registry.syncAndGetSchema();
         registeredName = columns.singleWhere((column) => column.name == 'name');
       });
@@ -880,6 +1299,7 @@ void main() {
         final (_, columns) = await CrdtSchemaRegistry(
           session,
           syncTables: [Unique.t],
+          tableDefinitions: [_uniqueDefinition],
         ).syncAndGetSchema();
         registeredName = columns.singleWhere((column) => column.name == 'name');
         nullableNameDefinition = _uniqueNameDefinition(
@@ -920,6 +1340,7 @@ void main() {
         final (tables, columns) = await CrdtSchemaRegistry(
           session,
           syncTables: [Unique.t],
+          tableDefinitions: [_uniqueDefinition],
         ).syncAndGetSchema();
         registeredName = columns.singleWhere((column) => column.name == 'name');
         await _insertFieldMetadata(column: registeredName, table: tables.single);
@@ -960,6 +1381,7 @@ void main() {
         final (tables, columns) = await CrdtSchemaRegistry(
           session,
           syncTables: [Unique.t],
+          tableDefinitions: [_uniqueDefinition],
         ).syncAndGetSchema();
         registeredName = columns.singleWhere((column) => column.name == 'name');
         await _insertAttemptedValue(
@@ -1316,4 +1738,16 @@ Future<void> _insertAttemptedValue({
       projectionReason: reason,
     ),
   );
+}
+
+TableDefinition get _uniqueDefinition => testSession.db.serializationManager
+    .getTargetTableDefinitions()
+    .singleWhere((t) => t.name == Unique.t.tableName);
+
+List<TableDefinition> _withOverrides(List<TableDefinition> overrides) {
+  final byName = {for (final t in overrides) t.name: t};
+  return [
+    for (final table in testSession.db.serializationManager.getTargetTableDefinitions())
+      byName[table.name] ?? table,
+  ];
 }

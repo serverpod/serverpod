@@ -22,7 +22,7 @@ void main() {
           raw: testSession,
           offlineSync: session,
           sync: OfflineSyncEngine(
-            syncTables: testSyncTables,
+            syncTables: syncTables,
             serializationManager: testSession.db.serializationManager,
           ),
         );
@@ -115,7 +115,7 @@ void main() {
         test('then an empty replica reproduces its domain and visibility.', () async {
           final mirror = await syncNode(
             await createAdditionalTestSession(),
-            testSyncTables,
+            syncTables,
           );
           await pushChanges(source, mirror);
           final original = await UniqueMixedFk.db.findById(source.raw, loser.id!);
@@ -172,7 +172,7 @@ void main() {
           raw: testSession,
           offlineSync: session,
           sync: OfflineSyncEngine(
-            syncTables: testSyncTables,
+            syncTables: syncTables,
             serializationManager: testSession.db.serializationManager,
           ),
         );
@@ -275,7 +275,7 @@ void main() {
         test('then an empty replica reproduces its domain and visibility.', () async {
           final mirror = await syncNode(
             await createAdditionalTestSession(),
-            testSyncTables,
+            syncTables,
           );
           await pushChanges(source, mirror);
           final original = await UniqueMixedFk.db.findById(source.raw, loser.id!);

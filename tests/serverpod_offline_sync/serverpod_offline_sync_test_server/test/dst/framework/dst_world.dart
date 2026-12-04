@@ -20,12 +20,6 @@ import 'dst_snapshot.dart';
 
 export 'dst_schema.dart';
 
-/// The tables every replica registers for synchronization.
-///
-/// Shared with the integration suites: the registry validates the whole set
-/// at `initialize()`, so the two must agree.
-final dstSyncTables = testSyncTables;
-
 /// The well-known `company.townId` default from `company.spy.yaml`.
 ///
 /// Set-default repair rewrites a company onto this town. Row ids are globally
@@ -66,7 +60,7 @@ class DstReplica {
     final rawSession = await createAdditionalTestSession();
     final session = OfflineSyncDatabaseSession.wraps(
       rawSession,
-      syncTables: dstSyncTables,
+      syncTables: syncTables,
     );
     await session.db.initialize();
 
@@ -88,7 +82,7 @@ class DstReplica {
       rawSession: rawSession,
       session: session,
       sync: OfflineSyncEngine(
-        syncTables: dstSyncTables,
+        syncTables: syncTables,
         serializationManager: rawSession.db.serializationManager,
       ),
       spaceUuids: spaceUuids,
@@ -140,12 +134,12 @@ class DstReplica {
 
   late final _captureDatabase = OutboundCaptureDatabase(
     rawSession.db,
-    syncTables: dstSyncTables,
+    syncTables: syncTables,
   );
 
   late final _captureSession = OfflineSyncDatabaseSession(
     _captureDatabase,
-    syncTables: dstSyncTables,
+    syncTables: syncTables,
   );
 
   /// The spaces the adversary exchanges for this replica.

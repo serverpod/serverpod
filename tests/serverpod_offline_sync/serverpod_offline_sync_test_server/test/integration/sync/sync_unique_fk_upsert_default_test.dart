@@ -16,7 +16,7 @@ void main() {
     late UniqueSetDefaultChild loser;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       parent = Town(id: const Uuid().v7obj(), name: 'parent');
       winner = UniqueSetDefaultChild(
         id: const Uuid().v7obj(),

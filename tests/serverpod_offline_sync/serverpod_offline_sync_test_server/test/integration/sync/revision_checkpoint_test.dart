@@ -19,8 +19,8 @@ void main() {
     late int insertionRevision;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       person = Person(id: const Uuid().v7obj(), name: 'original', surname: 'original');
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(author.offlineSync, person, transaction: tx);
@@ -108,8 +108,8 @@ void main() {
     late int cursor;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       person = Person(id: const Uuid().v7obj(), name: 'original');
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(author.offlineSync, person, transaction: tx);
@@ -166,8 +166,11 @@ void main() {
     late List<String> expected;
 
     setUpAll(() async {
-      final author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      final author = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           author.offlineSync,
@@ -210,9 +213,12 @@ void main() {
     late int before;
 
     setUpAll(() async {
-      final original = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      first = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      second = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      final original = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      first = await syncNode(await createAdditionalTestSession(), syncTables);
+      second = await syncNode(await createAdditionalTestSession(), syncTables);
       await original.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           original.offlineSync,
@@ -260,7 +266,7 @@ void main() {
     late int peerId;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       peerId = (await node.sync.resolvePeer(
         node.raw,
         testCrdtUserId,
@@ -308,7 +314,7 @@ void main() {
     late SyncNode node;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (_) async {});
     });
 
@@ -334,12 +340,12 @@ void main() {
     setUpAll(() async {
       final raw = await createAdditionalTestSession();
       final context = OfflineSyncDatabaseContext(
-        syncTables: [Person.t],
+        syncTables: syncTables,
         serializationManager: raw.db.serializationManager,
       );
       final wrapped = OfflineSyncDatabaseSession.wraps(
         raw,
-        syncTables: [Person.t],
+        syncTables: syncTables,
         context: context,
       );
       await wrapped.db.initialize();
@@ -347,7 +353,7 @@ void main() {
         raw: raw,
         offlineSync: wrapped,
         sync: OfflineSyncEngine(
-          syncTables: [Person.t],
+          syncTables: syncTables,
           serializationManager: raw.db.serializationManager,
         ),
       );
@@ -432,8 +438,8 @@ void main() {
     var merges = 0;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       for (var index = 0; index < 20; index++) {
         final uuid = const Uuid().v7obj();
         for (final node in [author, receiver]) {
@@ -499,8 +505,11 @@ void main() {
     late UuidValue previousEpoch;
 
     setUpAll(() async {
-      final original = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      final original = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       await original.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           original.offlineSync,
@@ -512,7 +521,7 @@ void main() {
       previousEpoch = await original.offlineSync.db.currentNodeId(
         userId: testCrdtUserId,
       );
-      replacement = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      replacement = await syncNode(await createAdditionalTestSession(), syncTables);
       await replacement.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           replacement.offlineSync,
@@ -553,8 +562,11 @@ void main() {
     late UuidValue otherUser;
 
     setUpAll(() async {
-      final author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      receiver = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      final author = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           author.offlineSync,

@@ -16,9 +16,7 @@ typedef SyncNode = ({
 
 /// Wraps [raw] as a node synchronizing [syncTables].
 ///
-/// A convergence test names its own subset rather than reusing
-/// [testSyncTables]: a table the engine is not tracking is the case an
-/// all-tables configuration can never reach.
+/// [syncTables] selects the models tracked by this replica.
 Future<SyncNode> syncNode(DatabaseSession raw, List<Table> syncTables) async {
   final offlineSync = OfflineSyncDatabaseSession.wraps(raw, syncTables: syncTables);
   await offlineSync.db.initialize();

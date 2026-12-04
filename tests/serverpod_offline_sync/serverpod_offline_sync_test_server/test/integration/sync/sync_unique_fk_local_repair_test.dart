@@ -19,7 +19,7 @@ void main() {
       late Hlc childHlc;
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         parent = Person(id: const Uuid().v7obj(), name: 'parent');
         blocker = RestrictChild(
           id: const Uuid().v7obj(),

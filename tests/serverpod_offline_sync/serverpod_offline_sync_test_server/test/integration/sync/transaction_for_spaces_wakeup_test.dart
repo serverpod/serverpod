@@ -306,12 +306,12 @@ class _SpaceWakeups {
   }) async {
     final raw = await createAdditionalTestSession();
     final context = OfflineSyncDatabaseContext(
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       serializationManager: raw.db.serializationManager,
     );
     final offlineSync = OfflineSyncDatabaseSession.wraps(
       raw,
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       context: context,
       persistentUserId: persistent ? testCrdtUserId : null,
     );
@@ -337,7 +337,7 @@ class _SpaceWakeups {
         raw: raw,
         offlineSync: offlineSync,
         sync: OfflineSyncEngine(
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           serializationManager: raw.db.serializationManager,
           databaseContext: context,
         ),

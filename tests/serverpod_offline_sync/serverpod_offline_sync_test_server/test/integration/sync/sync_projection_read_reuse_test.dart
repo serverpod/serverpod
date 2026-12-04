@@ -18,7 +18,7 @@ void main() {
     late Hlc incomingClock;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       stored = UniqueNullable(id: const Uuid().v7obj(), value: 7);
       incoming = UniqueNullable(id: const Uuid().v7obj(), value: 7);
       storedClock = Hlc(DateTime.utc(2026, 9, 2), 0, const Uuid().v7obj());
@@ -82,7 +82,7 @@ void main() {
     late Hlc clock;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       city = City(id: const Uuid().v7obj(), name: 'city');
       existing = Town(id: const Uuid().v7obj(), name: 'existing', cityId: city.id);
       incoming = Town(id: const Uuid().v7obj(), name: 'incoming', cityId: city.id);

@@ -17,7 +17,7 @@ void main() {
     late UniqueSetDefaultChild second;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       parent = Town(
         id: UuidValue.fromString('550e8400-e29b-41d4-a716-446655440000'),
         name: 'default',
@@ -99,7 +99,7 @@ void main() {
       late UniqueSetDefaultChild second;
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         parent = Town(
           id: UuidValue.fromString('550e8400-e29b-41d4-a716-446655440000'),
           name: 'default',
@@ -175,8 +175,8 @@ void main() {
       late UniqueSetDefaultChild second;
 
       setUpAll(() async {
-        server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-        client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        server = await syncNode(await createAdditionalTestSession(), syncTables);
+        client = await syncNode(await createAdditionalTestSession(), syncTables);
         parent = Town(
           id: UuidValue.fromString('550e8400-e29b-41d4-a716-446655440000'),
           name: 'default',
@@ -246,7 +246,7 @@ void main() {
     late UniqueSetDefaultChild child;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       parent = Town(
         id: UuidValue.fromString('550e8400-e29b-41d4-a716-446655440000'),
         name: 'default',
@@ -312,8 +312,8 @@ void main() {
       late Company company;
 
       setUpAll(() async {
-        server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-        client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        server = await syncNode(await createAdditionalTestSession(), syncTables);
+        client = await syncNode(await createAdditionalTestSession(), syncTables);
         defaultTown = Town(id: _defaultTownId, name: 'default');
         town = Town(id: const Uuid().v7obj(), name: 'original');
         company = Company(
@@ -388,8 +388,8 @@ void main() {
     late Company company;
 
     setUpAll(() async {
-      server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      server = await syncNode(await createAdditionalTestSession(), syncTables);
+      client = await syncNode(await createAdditionalTestSession(), syncTables);
       town = Town(id: const Uuid().v7obj(), name: 'original');
       company = Company(
         id: const Uuid().v7obj(),
@@ -474,8 +474,8 @@ void main() {
     late Company company;
 
     setUpAll(() async {
-      server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      server = await syncNode(await createAdditionalTestSession(), syncTables);
+      client = await syncNode(await createAdditionalTestSession(), syncTables);
       town = Town(id: const Uuid().v7obj(), name: 'original');
       company = Company(
         id: const Uuid().v7obj(),
@@ -571,8 +571,8 @@ void main() {
     late Company company;
 
     setUpAll(() async {
-      server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      server = await syncNode(await createAdditionalTestSession(), syncTables);
+      client = await syncNode(await createAdditionalTestSession(), syncTables);
       defaultTown = Town(id: _defaultTownId, name: 'default');
       town = Town(id: const Uuid().v7obj(), name: 'original');
       company = Company(
@@ -690,8 +690,8 @@ void main() {
     late Company hidden;
 
     setUpAll(() async {
-      server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      server = await syncNode(await createAdditionalTestSession(), syncTables);
+      client = await syncNode(await createAdditionalTestSession(), syncTables);
       town = Town(id: const Uuid().v7obj(), name: 'original');
       company = Company(
         id: const Uuid().v7obj(),
@@ -762,8 +762,8 @@ void main() {
       late Company hidden;
 
       setUpAll(() async {
-        server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-        client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        server = await syncNode(await createAdditionalTestSession(), syncTables);
+        client = await syncNode(await createAdditionalTestSession(), syncTables);
         town = Town(id: const Uuid().v7obj(), name: 'original');
         company = Company(
           id: const Uuid().v7obj(),
@@ -850,8 +850,8 @@ void main() {
       late Company company;
 
       setUpAll(() async {
-        server = await syncNode(await createAdditionalTestSession(), testSyncTables);
-        client = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        server = await syncNode(await createAdditionalTestSession(), syncTables);
+        client = await syncNode(await createAdditionalTestSession(), syncTables);
         town = Town(id: const Uuid().v7obj(), name: 'town');
         company = Company(
           id: const Uuid().v7obj(),

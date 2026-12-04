@@ -294,7 +294,7 @@ void main() {
         'then the sync fails with an integrity violation.',
         () async {
           final sync = OfflineSyncEngine(
-            syncTables: [Person.t],
+            syncTables: syncTables,
             serializationManager: session.db.serializationManager,
           );
 
@@ -385,7 +385,7 @@ void main() {
       'then the sync fails and records orphan metadata.',
       () async {
         final sync = OfflineSyncEngine(
-          syncTables: [Person.t],
+          syncTables: syncTables,
           serializationManager: session.db.serializationManager,
         );
 
@@ -497,7 +497,7 @@ void main() {
       'then the sync fails and records orphan metadata.',
       () async {
         final sync = OfflineSyncEngine(
-          syncTables: [Person.t],
+          syncTables: syncTables,
           serializationManager: session.db.serializationManager,
         );
 
@@ -603,7 +603,7 @@ void main() {
       'then the tombstone is emitted without an integrity violation.',
       () async {
         final sync = OfflineSyncEngine(
-          syncTables: [Person.t],
+          syncTables: syncTables,
           serializationManager: session.db.serializationManager,
         );
 

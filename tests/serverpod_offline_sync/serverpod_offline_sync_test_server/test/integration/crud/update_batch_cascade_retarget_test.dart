@@ -34,7 +34,7 @@ void main() {
       setUpAll(() async {
         scenario = OfflineSyncDatabaseSession.wraps(
           await createAdditionalTestSession(),
-          syncTables: testSyncTables,
+          syncTables: syncTables,
         );
         await scenario.db.initialize();
 

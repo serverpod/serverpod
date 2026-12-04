@@ -1,6 +1,6 @@
 # Sync and non-sync foreign key boundaries
 
-Status: proposal for a separate implementation issue.
+Initialization validates the full generated schema against the configured sync tables. Reference-data provisioning remains a proposal.
 
 ## Summary
 
@@ -10,15 +10,13 @@ non-synced row has none of that state. Letting arbitrary database relations
 cross that boundary lets the database mutate or constrain synced rows without
 the CRDT layer recording the corresponding facts.
 
-There are only two allowed sync/non-sync relation shapes:
+Each synced table has an ownership link to `offline_sync_spaces`. A non-synced
+application table can also reference a space and choose how its local rows
+handle space deletion.
+References from synced rows to server-authoritative reference data would
+require a future protocol phase to provision the data before merge.
 
-1. the package-owned ownership link from each synced domain row to
-   `offline_sync_spaces`;
-2. a synced row referencing a non-synced, server-authoritative reference table,
-   but only after the sync protocol can provision that reference data before
-   CRDT merge.
-
-The ownership link is:
+Serverpod generates this ownership link on synced tables:
 
 ```yaml
 fields:
@@ -27,7 +25,7 @@ fields:
   spaceId: int?, relation(parent=offline_sync_spaces, onDelete=Cascade)
 ```
 
-`spaceId == null` remains valid persisted state, but it means the row is
+On a synced table, `spaceId == null` means the row is
 orphaned from CRDT ownership: it is never synced, never collected for outbound
 sync, and not removed by deleting a space. `spaceId != null` means the row is
 owned by that space, participates in CRDT, and is physically purged when the
@@ -52,9 +50,8 @@ also reject server-authoritative reference-table relations even when they use
   especially `offline_sync_spaces`, `crdt_nodes`, `crdt_data_rows`,
   `crdt_data_fields`, `crdt_data_tombstone`, and `crdt_data_attempted_value`.
 
-`offline_sync_spaces` is not a synced domain table. The `spaceId -> offline_sync_spaces.id`
-relation is a special package-owned purge boundary, not an application-level
-foreign key.
+`offline_sync_spaces` is package metadata. Its integer primary key identifies a
+space within one database. Its UUID identifies that space across replicas.
 
 ## Allowed relations
 
@@ -72,22 +69,32 @@ Allowed under the normal FK invariant rules:
 
 Ignored by CRDT. These relations are normal application/database relations.
 
-### Synced -> `offline_sync_spaces` through `spaceId`
+### Space ownership on synced tables
 
-Allowed, and required once this proposal is implemented. The relation must be
-exactly:
+Every synced table requires this ownership relation.
 
-- child table is a synced domain table;
-- child column is the reserved `spaceId` column;
-- child column type is nullable `int`;
-- parent table is `offline_sync_spaces`;
-- parent column is `id`;
-- `onDelete` is `Cascade`;
-- `onUpdate` is `NoAction` or unspecified database default.
+- The child column is `spaceId`.
+- Its type is nullable `int`.
+- The parent table is `public.offline_sync_spaces`.
+- The parent column is `id`.
+- `onDelete` is `Cascade`.
+- `onUpdate` is `NoAction` or unspecified.
 
-This relation exists only to make terminal space purge database-enforced. It
-does not change normal CRDT deletes, which remain soft deletes recorded in
-CRDT metadata.
+Deleting the space purges its synced rows and their CRDT metadata.
+
+### Space references on non-synced tables
+
+Each foreign key to `public.offline_sync_spaces.id` uses one integer column.
+The app chooses its name and delete action. `onUpdate` is `NoAction` or
+unspecified. For example, a transfer can reference two spaces through
+`fromSpaceId` and `toSpaceId`. Its rows stay local.
+
+| Delete action | Effect when the local space is deleted |
+| --- | --- |
+| `Cascade` | Deletes referencing rows, such as downloaded files in a per-space cache. |
+| `SetNull` | Clears the nullable referencing column and keeps the row, such as a device preference. |
+| `Restrict` | Blocks deletion while a reference exists. The app must first remove or reassign it. |
+| `NoAction` (also the SQL default) | Requires references to be valid at the end of the statement, or at commit if the constraint is deferred. |
 
 ### Future: synced -> protocol-provisioned reference table
 
@@ -194,9 +201,8 @@ schema rows, field rows, tombstones, or ownership violations.
 
 ### Non-synced -> package metadata table
 
-Forbidden unless the relation is part of a future explicit package API. An
-application table must not depend on metadata rows whose lifecycle is controlled
-by sync, merge, or space purge.
+The only supported target is `public.offline_sync_spaces.id`. Each foreign
+key uses one integer column, with the delete actions described above.
 
 ## Space purge semantics
 
@@ -208,9 +214,12 @@ A safe purge workflow is:
 1. Revoke the account or space so no new sync session can start.
 2. Mark the space UUID as deleted, or otherwise make auth reject future
    `getOrCreate(uuidSpaceId)` attempts for that UUID.
-3. Delete `offline_sync_spaces.id`.
-4. Let database cascades remove:
-   - synced domain rows with `spaceId = deletedSpace.id`;
+3. Clear local references that block deletion. For a deferred `NoAction`
+   reference, the app can do this later in the same purge transaction.
+4. Delete the space row. The database clears local `SetNull` references and
+   cascades deletion to:
+   - synced domain rows owned by the deleted space and local rows with a
+     `Cascade` reference to that space;
    - `crdt_nodes` for that space;
    - `crdt_data_rows` for that space;
    - row fields, tombstones, and FK projection rows through their existing
@@ -225,7 +234,7 @@ must fail with a terminal "space deleted/reset required" response. The server
 must not recreate the space and must not accept the old CRDT chain, or erased
 data can be resurrected.
 
-Rows with `spaceId == null` are not affected by space purge. They are
+Synced rows with `spaceId == null` are not affected by space purge. They are
 application-owned orphan/admin rows and remain outside CRDT.
 
 ## Initialize validation
@@ -238,8 +247,8 @@ Validation rules:
 - `synced -> synced`: allowed only when the existing FK invariant support can
   handle the FK shape.
 - `non-synced -> non-synced`: ignored.
-- `synced -> offline_sync_spaces` through reserved `spaceId`: allowed only when it
-  matches the exact allowed shape above.
+- Synced tables require the cascading `spaceId` ownership relation. Non-synced
+  tables may use the local space reference and delete actions described above.
 - `synced -> protocol-provisioned reference table`: allowed only when the
   reference-data sync phase is implemented, the parent table is declared as
   protocol-provisioned reference data, and the relation matches the exact
@@ -279,6 +288,10 @@ The implementation issue should add schema/initialize tests for:
   columns unless the index includes `spaceId`;
 - rejecting synced domain relations to package metadata tables other than
   `offline_sync_spaces`;
+- accepting multiple named local space references and requiring a nullable
+  referencing column for `SetNull`;
+- purging local `Cascade` rows only with their owning space and keeping them off
+  other replicas;
 - preserving orphan rows with `spaceId == null` across space purge;
 - deleting a space removes owned domain rows and CRDT metadata for that space;
 - stale clients for a purged space cannot recreate the space or sync old data.

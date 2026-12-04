@@ -23,14 +23,14 @@ void main() {
       late SyncNode fixtureServer;
 
       setUpAll(() async {
-        follower = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        follower = await syncNode(await createAdditionalTestSession(), syncTables);
         followerServer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         fixtureServer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
       });
 

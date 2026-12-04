@@ -16,13 +16,13 @@ void main() {
   }) async {
     final raw = await createAdditionalTestSession();
     final context = OfflineSyncDatabaseContext(
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       serializationManager: raw.db.serializationManager,
       onCommittedSpaces: publish,
     );
     final session = OfflineSyncDatabaseSession(
       raw.db,
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       context: context,
       persistentUserId: persistentUserId,
     );

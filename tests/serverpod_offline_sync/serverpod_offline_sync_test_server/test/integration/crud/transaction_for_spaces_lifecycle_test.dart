@@ -19,7 +19,7 @@ void main() {
 
       setUp(() async {
         database = _ClockStorageBarrier(testSession.db);
-        app = OfflineSyncDatabaseSession(database, syncTables: testSyncTables);
+        app = OfflineSyncDatabaseSession(database, syncTables: syncTables);
         await app.db.initialize();
       });
 
@@ -152,7 +152,7 @@ void main() {
     late OfflineSyncDatabaseSession fresh;
 
     setUp(() {
-      fresh = OfflineSyncDatabaseSession.wraps(testSession, syncTables: testSyncTables);
+      fresh = OfflineSyncDatabaseSession.wraps(testSession, syncTables: syncTables);
     });
 
     test(

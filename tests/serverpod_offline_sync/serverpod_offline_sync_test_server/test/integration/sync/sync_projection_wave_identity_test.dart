@@ -22,11 +22,11 @@ void main() {
       setUpAll(() async {
         author = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         observer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         sharedId = const Uuid().v7obj();
         town = Town(

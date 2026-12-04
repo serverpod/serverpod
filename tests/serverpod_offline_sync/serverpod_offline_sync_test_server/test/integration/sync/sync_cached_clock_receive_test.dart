@@ -27,12 +27,12 @@ void main() {
           isUtc: true,
         );
 
-        app = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        app = await syncNode(await createAdditionalTestSession(), syncTables);
         existingPeer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
-        emptyPeer = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        emptyPeer = await syncNode(await createAdditionalTestSession(), syncTables);
 
         remote = Unique(id: const Uuid().v7obj(), name: 'remote');
 
@@ -174,7 +174,7 @@ void main() {
     late Hlc receivedFieldClock;
 
     setUpAll(() async {
-      app = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      app = await syncNode(await createAdditionalTestSession(), syncTables);
 
       start = DateTime.fromMillisecondsSinceEpoch(
         DateTime.now().millisecondsSinceEpoch,
@@ -283,8 +283,8 @@ void main() {
     late Unique row;
 
     setUpAll(() async {
-      app = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      second = OfflineSyncDatabaseSession.wraps(app.raw, syncTables: testSyncTables);
+      app = await syncNode(await createAdditionalTestSession(), syncTables);
+      second = OfflineSyncDatabaseSession.wraps(app.raw, syncTables: syncTables);
       await second.db.initialize();
 
       start = DateTime.fromMillisecondsSinceEpoch(
@@ -375,7 +375,7 @@ void main() {
     late Hlc persistedDeletionClock;
 
     setUpAll(() async {
-      app = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      app = await syncNode(await createAdditionalTestSession(), syncTables);
 
       start = DateTime.fromMillisecondsSinceEpoch(
         DateTime.now().millisecondsSinceEpoch,
@@ -404,7 +404,7 @@ void main() {
       setUpAll(() async {
         final second = OfflineSyncDatabaseSession.wraps(
           app.raw,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
         );
         final row = Unique(id: const Uuid().v7obj(), name: 'after deletion');
 
@@ -438,7 +438,7 @@ void main() {
       rawDatabase = raw.db;
       app = OfflineSyncDatabaseSession.wraps(
         raw,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await app.db.initialize();
@@ -524,7 +524,7 @@ void main() {
         final raw = await createAdditionalTestSession();
         publications = [];
         final context = OfflineSyncDatabaseContext(
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           serializationManager: raw.db.serializationManager,
           onCommittedSpaces: publications.add,
         );
@@ -540,7 +540,7 @@ void main() {
 
         app = OfflineSyncDatabaseSession.wraps(
           raw,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           context: context,
           persistentUserId: testCrdtUserId,
         );
@@ -653,7 +653,7 @@ void main() {
     late Hlc committedClock;
 
     setUpAll(() async {
-      app = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      app = await syncNode(await createAdditionalTestSession(), syncTables);
 
       start = DateTime.fromMillisecondsSinceEpoch(
         DateTime.now().millisecondsSinceEpoch,

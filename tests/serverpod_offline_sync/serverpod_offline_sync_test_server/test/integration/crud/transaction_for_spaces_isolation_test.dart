@@ -216,11 +216,11 @@ void main() {
 
         otherWrapper = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
         );
         persistent = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           persistentUserId: testCrdtUserId,
         );
         await otherWrapper.db.initialize();
@@ -411,7 +411,7 @@ void main() {
         final persistentUser = const Uuid().v7obj();
         final persistent = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           persistentUserId: persistentUser,
         );
         await persistent.db.initialize();

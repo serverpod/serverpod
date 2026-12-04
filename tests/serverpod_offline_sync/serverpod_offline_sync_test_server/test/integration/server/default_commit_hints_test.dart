@@ -9,8 +9,6 @@ import '../test_tools/serverpod_test_tools.dart';
 const _channel = 'serverpod_offline_sync.commitHints';
 
 void main() {
-  final syncTables = [server.Person.t];
-
   /// Commits one synchronized row in [user]'s personal space through the
   /// database the server's interceptor gives its sessions.
   Future<void> writeAs(Session session, UuidValue user) {
@@ -32,7 +30,7 @@ void main() {
 
       setUp(() {
         session = sessionBuilder.build();
-        session.serverpod.initializeOfflineSync(syncTables: syncTables);
+        session.serverpod.initializeOfflineSync(syncTables: server.syncTables);
         posted = [];
         session.messages.addListener(_channel, posted.add);
       });
@@ -75,7 +73,7 @@ void main() {
       setUp(() {
         session = sessionBuilder.build();
         session.serverpod.initializeOfflineSync(
-          syncTables: syncTables,
+          syncTables: server.syncTables,
           commitHints: OfflineSyncCommitHints.none,
         );
         posted = [];

@@ -25,10 +25,10 @@ void main() {
         late DateTime start;
 
         setUpAll(() async {
-          first = OfflineSyncDatabaseSession.wraps(raw, syncTables: [server.Unique.t]);
+          first = OfflineSyncDatabaseSession.wraps(raw, syncTables: server.syncTables);
           second = OfflineSyncDatabaseSession.wraps(
             sessionBuilder.build(),
-            syncTables: [server.Unique.t],
+            syncTables: server.syncTables,
           );
           await first.db.initialize();
           await second.db.initialize();

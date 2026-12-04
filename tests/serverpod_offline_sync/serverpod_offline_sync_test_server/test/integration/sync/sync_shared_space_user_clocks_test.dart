@@ -17,15 +17,12 @@ import '../test_tools/sync_streams.dart';
 void main() {
   initTestClientSession(createSessionPerTest: false);
 
-  final clientSyncTables = [client.Address.t, client.Person.t];
-  final serverSyncTables = [server.Address.t, server.Person.t];
-
   withServerpod(
     '[Shared space user clocks]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
       final rawServerSession = sessionBuilder.build();
-      rawServerSession.serverpod.initializeOfflineSync(syncTables: serverSyncTables);
+      rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
 
       group(
         'Given a shared space with a read-only member and facts written by a writer device, a server user, and the writer on the server,',
@@ -45,7 +42,7 @@ void main() {
           Future<OfflineSyncDatabaseSession> clientFor(UuidValue user) async {
             final session = OfflineSyncDatabaseSession.wraps(
               await createAdditionalTestSession(),
-              syncTables: clientSyncTables,
+              syncTables: client.syncTables,
               persistentUserId: user,
             );
             await session.db.initialize();
@@ -97,7 +94,7 @@ void main() {
 
             serverSession = OfflineSyncDatabaseSession.wraps(
               sessionBuilder.build(),
-              syncTables: serverSyncTables,
+              syncTables: server.syncTables,
             );
             await serverSession.db.initialize();
             writerClient = await clientFor(writer);

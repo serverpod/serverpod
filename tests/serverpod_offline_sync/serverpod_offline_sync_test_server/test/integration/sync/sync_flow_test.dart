@@ -19,24 +19,6 @@ import '../test_tools/stderr_capture.dart';
 void main() {
   initTestClientSession(withPersistentUser: true);
 
-  final clientSyncTables = [
-    client.Address.t,
-    client.Person.t,
-    client.Types.t,
-    client.Unique.t,
-    shared.SharedParent.t,
-    shared.SharedChild.t,
-  ];
-
-  final serverSyncTables = [
-    server.Address.t,
-    server.Person.t,
-    server.Types.t,
-    server.Unique.t,
-    shared.SharedParent.t,
-    shared.SharedChild.t,
-  ];
-
   late client.Client testClient;
   late OfflineSyncDatabaseSession serverSession;
   late OfflineSyncDatabaseSession clientSession;
@@ -48,7 +30,7 @@ void main() {
       final rawServerSession = sessionBuilder.build();
 
       rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: serverSyncTables)
+        ..initializeOfflineSync(syncTables: server.syncTables)
         ..authenticationHandler = (session, token) async => AuthenticationInfo(
           testCrdtUserId.toString(),
           <Scope>{},
@@ -62,14 +44,14 @@ void main() {
 
         clientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await clientSession.db.initialize();
 
         serverSession = OfflineSyncDatabaseSession.wraps(
           rawServerSession,
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         );
         await serverSession.db.initialize();
       });
@@ -145,7 +127,7 @@ void main() {
             }
 
             final clientSync = OfflineSyncEngine(
-              syncTables: clientSyncTables,
+              syncTables: client.syncTables,
               serializationManager: clientSession.db.serializationManager,
             );
 
@@ -1713,7 +1695,7 @@ void main() {
 
       rawServerSession.serverpod
         ..initializeOfflineSync(
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
           continuousSyncInterval: syncInterval,
         )
         ..authenticationHandler = (session, token) async => AuthenticationInfo(
@@ -1729,7 +1711,7 @@ void main() {
 
         clientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
           continuousSyncInterval: syncInterval,
         );
@@ -1805,7 +1787,7 @@ void main() {
       late OfflineSyncDatabaseSession secondClientSession;
 
       rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: serverSyncTables)
+        ..initializeOfflineSync(syncTables: server.syncTables)
         ..authenticationHandler = (session, token) async => AuthenticationInfo(
           testCrdtUserId.toString(),
           <Scope>{},
@@ -1819,21 +1801,21 @@ void main() {
 
         clientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await clientSession.db.initialize();
 
         secondClientSession = OfflineSyncDatabaseSession.wraps(
           await createAdditionalTestSession(),
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await secondClientSession.db.initialize();
 
         serverSession = OfflineSyncDatabaseSession.wraps(
           rawServerSession,
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         );
         await serverSession.db.initialize();
       });
@@ -1892,7 +1874,7 @@ void main() {
       late UuidValue sharedSpaceId;
 
       rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: serverSyncTables)
+        ..initializeOfflineSync(syncTables: server.syncTables)
         ..authenticationHandler = (session, token) async => AuthenticationInfo(
           token.split(' ').last,
           <Scope>{},
@@ -1908,21 +1890,21 @@ void main() {
 
         firstClientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await firstClientSession.db.initialize();
 
         secondClientSession = OfflineSyncDatabaseSession.wraps(
           await createAdditionalTestSession(),
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: secondUserId,
         );
         await secondClientSession.db.initialize();
 
         serverSession = OfflineSyncDatabaseSession.wraps(
           rawServerSession,
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         );
         await serverSession.db.initialize();
 

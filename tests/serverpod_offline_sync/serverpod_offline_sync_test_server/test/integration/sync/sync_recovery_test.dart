@@ -137,7 +137,7 @@ void main() {
       );
       independentWriter = OfflineSyncDatabaseSession.wraps(
         fixture.raw,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       inserted = Unique(id: const Uuid().v7obj(), name: 'other context');
@@ -254,7 +254,7 @@ void main() {
       await peer.waitForPass(2);
       independentWriter = OfflineSyncDatabaseSession.wraps(
         fixture.raw,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await independentWriter.db.initialize();
@@ -303,7 +303,7 @@ void main() {
       fixture = await _fixture();
       writer = OfflineSyncDatabaseSession.wraps(
         fixture.raw,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await writer.db.initialize();
@@ -473,7 +473,7 @@ void main() {
           // local listener, and the hint arrives only through the transport.
           final otherProcess = OfflineSyncDatabaseSession.wraps(
             fixture.raw,
-            syncTables: testSyncTables,
+            syncTables: syncTables,
             persistentUserId: testCrdtUserId,
           );
           written = Unique(id: const Uuid().v7obj(), name: 'written before revocation');
@@ -588,14 +588,14 @@ typedef _Fixture = ({
 Future<_Fixture> _fixture() async {
   final raw = await createAdditionalTestSession();
   final context = OfflineSyncDatabaseContext(
-    syncTables: testSyncTables,
+    syncTables: syncTables,
     serializationManager: raw.db.serializationManager,
   );
-  final db = _CountingDatabase(raw.db, syncTables: testSyncTables, context: context);
+  final db = _CountingDatabase(raw.db, syncTables: syncTables, context: context);
   addTearDown(() {
     if (!db.release.isCompleted) db.release.complete();
   });
-  final session = OfflineSyncDatabaseSession(db, syncTables: testSyncTables);
+  final session = OfflineSyncDatabaseSession(db, syncTables: syncTables);
   await db.initialize();
   return (
     raw: raw,
@@ -605,7 +605,7 @@ Future<_Fixture> _fixture() async {
       raw: session,
       offlineSync: session,
       sync: OfflineSyncEngine(
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         serializationManager: raw.db.serializationManager,
         databaseContext: context,
       ),

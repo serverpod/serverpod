@@ -19,15 +19,21 @@ void main() {
     late OfflineSyncDatabaseSession collector;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      peer = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      peer = await syncNode(await createAdditionalTestSession(), syncTables);
       b = Person(id: const Uuid().v7obj(), name: 'B0');
       await author.offlineSync.db.transactionForUser(
         testCrdtUserId,
         (tx) => Person.db.insertRow(author.offlineSync, b, transaction: tx),
       );
-      captureDatabase = OutboundCaptureDatabase(author.raw.db, syncTables: [Person.t]);
-      collector = OfflineSyncDatabaseSession(captureDatabase, syncTables: [Person.t]);
+      captureDatabase = OutboundCaptureDatabase(
+        author.raw.db,
+        syncTables: syncTables,
+      );
+      collector = OfflineSyncDatabaseSession(
+        captureDatabase,
+        syncTables: syncTables,
+      );
       await captureDatabase.initialize();
     });
 
@@ -108,7 +114,7 @@ void main() {
       late OfflineSyncDatabaseSession collector;
 
       setUpAll(() async {
-        author = await syncNode(await createAdditionalTestSession(), [Person.t]);
+        author = await syncNode(await createAdditionalTestSession(), syncTables);
         await author.offlineSync.db.transactionForUser(
           testCrdtUserId,
           (tx) => Person.db.insertRow(
@@ -119,9 +125,12 @@ void main() {
         );
         captureDatabase = OutboundCaptureDatabase(
           author.raw.db,
-          syncTables: [Person.t],
+          syncTables: syncTables,
         );
-        collector = OfflineSyncDatabaseSession(captureDatabase, syncTables: [Person.t]);
+        collector = OfflineSyncDatabaseSession(
+          captureDatabase,
+          syncTables: syncTables,
+        );
         await captureDatabase.initialize();
       });
 

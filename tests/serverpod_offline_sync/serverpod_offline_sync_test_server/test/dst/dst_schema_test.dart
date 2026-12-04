@@ -1,3 +1,5 @@
+import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart'
+    show syncTables;
 import 'package:test/test.dart';
 
 import 'framework/dst_world.dart';
@@ -10,7 +12,7 @@ void main() {
     () {
       expect(
         DstTable.values.map((table) => table.tableName).toSet(),
-        dstSyncTables.map((table) => table.tableName).toSet(),
+        syncTables.map((table) => table.tableName).toSet(),
       );
       expect(dstModels.keys.toSet(), DstTable.values.toSet());
     },

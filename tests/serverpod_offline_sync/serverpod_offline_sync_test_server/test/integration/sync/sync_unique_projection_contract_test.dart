@@ -15,7 +15,7 @@ void main() {
 
   setUp(() {
     offlineSync = OfflineSyncEngine(
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       serializationManager: testSession.db.serializationManager,
     );
   });
@@ -184,7 +184,7 @@ void main() {
           session,
           loser,
           space: testCrdtUserId,
-          tables: [Unique.t],
+          tables: syncTables,
         );
       });
 
@@ -280,7 +280,7 @@ void main() {
           session,
           loser,
           space: testCrdtUserId,
-          tables: [UniqueNullable.t],
+          tables: syncTables,
         );
       });
 

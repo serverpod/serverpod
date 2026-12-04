@@ -20,9 +20,9 @@ void main() {
     setUpAll(() async {
       final writer = await syncNode(
         await createAdditionalTestSession(),
-        testSyncTables,
+        syncTables,
       );
-      receiver = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      receiver = await syncNode(await createAdditionalTestSession(), syncTables);
       peer = await FramedSyncPeer.open(receiver);
       final rows = [
         for (var i = 0; i < 1000; i++)
@@ -81,7 +81,7 @@ void main() {
     late CrdtMergeInsert newer;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       older = _insert('late older fact');
       newer = _insert('already acknowledged fact').copyWith(
         uuidNodeId: older.uuidNodeId,
@@ -125,7 +125,7 @@ void main() {
     late CrdtMergeInsert newer;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       peer = await FramedSyncPeer.open(node);
       older = _insert('older');
       newer = _insert('newer').copyWith(
@@ -170,7 +170,7 @@ void main() {
     late CrdtMergeInsert original;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       peer = await FramedSyncPeer.open(node);
       original = _insert('original');
       await node.offlineSync.db.mergeChanges([original], userId: testCrdtUserId);
@@ -210,7 +210,7 @@ void main() {
     late CrdtMergeInsert insertion;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       peer = await FramedSyncPeer.open(node);
       insertion = _insert('incomplete');
       peer.inbound.add(

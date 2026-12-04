@@ -21,7 +21,7 @@ void main() {
       late Hlc childHlc;
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         final mayor = Person(id: const Uuid().v7obj(), name: 'mayor');
         parent = Town(id: const Uuid().v7obj(), name: 'parent', mayorId: mayor.id);
         defaultTown = Town(

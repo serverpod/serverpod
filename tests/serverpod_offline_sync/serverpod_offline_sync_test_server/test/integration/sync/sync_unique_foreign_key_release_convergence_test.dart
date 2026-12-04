@@ -8,8 +8,6 @@ import '../test_tools/sync_topology.dart';
 void main() {
   initTestClientSession();
 
-  final syncTables = [Address.t, Person.t];
-
   Future<Address> claim(SyncNode owner, String street, Person inhabitant) async {
     final row = Address(
       id: const Uuid().v7obj(),

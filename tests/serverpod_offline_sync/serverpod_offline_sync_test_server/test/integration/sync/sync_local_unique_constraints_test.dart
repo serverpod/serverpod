@@ -16,7 +16,7 @@ void main() {
     late List<Object?> before;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [Unique.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       occupied = Unique(id: const Uuid().v7obj(), name: 'occupied');
       free = Unique(id: const Uuid().v7obj(), name: 'free');
       await node.offlineSync.db.transactionForUser(
@@ -436,7 +436,7 @@ void main() {
     late List<Object?> before;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [Unique.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       deleted = Unique(id: const Uuid().v7obj(), name: 'occupied');
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Unique.db.insertRow(node.offlineSync, deleted, transaction: tx);
@@ -593,7 +593,7 @@ void main() {
     late UniqueNullable second;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueNullable.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       first = UniqueNullable(id: const Uuid().v7obj());
       second = UniqueNullable(id: const Uuid().v7obj());
     });

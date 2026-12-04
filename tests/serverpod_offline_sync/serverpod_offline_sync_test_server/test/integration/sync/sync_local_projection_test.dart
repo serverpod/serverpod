@@ -21,10 +21,10 @@ void main() {
       late Map<UuidValue, Hlc> siblingHlcs;
 
       setUpAll(() async {
-        author = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        author = await syncNode(await createAdditionalTestSession(), syncTables);
         observer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         organization = Organization(id: const Uuid().v7obj(), name: 'organization');
         siblings = [
@@ -180,10 +180,10 @@ void main() {
       late Map<UuidValue, Hlc> originalClocks;
 
       setUpAll(() async {
-        author = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        author = await syncNode(await createAdditionalTestSession(), syncTables);
         observer = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         organization = Organization(id: const Uuid().v7obj(), name: 'organization');
         people = [
@@ -394,7 +394,7 @@ void main() {
     late Hlc mayorFieldHlc;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       mayor = Person(id: const Uuid().v7obj(), name: 'mayor');
       town = Town(id: const Uuid().v7obj(), name: 'town', mayorId: mayor.id);
       final hlc = Hlc(DateTime.now().toUtc(), 0, const Uuid().v7obj());
@@ -469,7 +469,7 @@ void main() {
     late Town town;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       mayor = Person(id: const Uuid().v7obj(), name: 'mayor');
       town = Town(id: const Uuid().v7obj(), name: 'town', mayorId: mayor.id);
       final hlc = Hlc(DateTime.now().toUtc(), 0, const Uuid().v7obj());
@@ -549,7 +549,7 @@ void main() {
       late List<UniqueSetDefaultChild> children;
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         children = [
           for (var i = 0; i < 2; i++)
             UniqueSetDefaultChild(
@@ -600,7 +600,7 @@ void main() {
 
           final peer = await syncNode(
             await createAdditionalTestSession(),
-            testSyncTables,
+            syncTables,
           );
           await peer.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
             await Town.db.insertRow(

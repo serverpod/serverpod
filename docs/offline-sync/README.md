@@ -308,8 +308,12 @@ fundamental to the design and can never be lifted.
   `String`/`UuidValue`/nullable column.
 - All 1:1 relations must have the foreign-key column nullable (`optional`
   relation).
-- The only allowed non-synced-to-synced relation is `spaceId -> offline_sync_spaces.id`.
-- Non-nullable foreign-key relations must be declared as `deferred`.
+- Foreign keys between application tables must connect two synced tables or two
+  non-synced tables.
+- Non-synced tables can reference `offline_sync_spaces.id` through any integer
+  column. See [supported delete actions](docs/sync-non-sync-relations.md#space-references-on-non-synced-tables).
+- Non-nullable foreign keys between synced application tables must be declared
+  as `deferred`.
 
 Respecting these limitations, all other database invariants — including every
 foreign-key action — are preserved, with the exception of check constraints,

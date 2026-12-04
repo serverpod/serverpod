@@ -18,7 +18,7 @@ void main() {
       database = QueryCountingDatabase((await createAdditionalTestSession()).db);
       app = OfflineSyncDatabaseSession(
         database,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: testCrdtUserId,
       );
       await app.db.initialize();
@@ -58,7 +58,7 @@ void main() {
 
     setUpAll(() async {
       database = QueryCountingDatabase((await createAdditionalTestSession()).db);
-      app = OfflineSyncDatabaseSession(database, syncTables: testSyncTables);
+      app = OfflineSyncDatabaseSession(database, syncTables: syncTables);
       await app.db.initialize();
 
       row = await app.db.transactionForUser(

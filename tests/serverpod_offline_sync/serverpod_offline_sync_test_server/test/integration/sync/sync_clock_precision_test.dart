@@ -18,8 +18,8 @@ void main() {
     late Hlc insertionClock;
 
     setUpAll(() async {
-      app = await syncNode(await createAdditionalTestSession(), testSyncTables);
-      peer = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      app = await syncNode(await createAdditionalTestSession(), syncTables);
+      peer = await syncNode(await createAdditionalTestSession(), syncTables);
 
       start = DateTime.fromMillisecondsSinceEpoch(
         DateTime.now().millisecondsSinceEpoch,

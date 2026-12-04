@@ -41,7 +41,7 @@ void main() {
       }
 
       setUpAll(() async {
-        node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
         parent = Town(id: const Uuid().v7obj(), name: 'parent');
         child = UniqueSetDefaultChild(
           id: const Uuid().v7obj(),

@@ -9,14 +9,6 @@ import '../test_tools/client_session.dart';
 void main() {
   initTestClientSession();
 
-  final syncTables = [
-    Address.t,
-    Person.t,
-    Town.t,
-    Types.t,
-    Unique.t,
-  ];
-
   late OfflineSyncDatabaseSession offlineSyncSession;
   late OfflineSyncEngine offlineSync;
 

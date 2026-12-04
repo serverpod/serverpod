@@ -1,11 +1,73 @@
+import 'package:serverpod/serverpod.dart' show DatabaseForeignKeyViolationException;
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 import 'package:test/test.dart';
 
 import '../test_tools/client_session.dart';
+import '../test_tools/sync_topology.dart';
 
 void main() {
   initTestClientSession();
+
+  group(
+    'Given local rows owned by two spaces and a synced person in the first space,',
+    () {
+      late SyncNode device;
+      late OfflineSyncSpace firstSpace;
+      late UniqueNoRelease firstLocalRow;
+      late UniqueNoRelease secondLocalRow;
+      late Person person;
+
+      setUp(() async {
+        device = await syncNode(testSession, syncTables);
+        final spaces = OfflineSyncSpaceManager(device.offlineSync);
+        firstSpace = await spaces.getOrCreate(testCrdtUserId);
+        final secondSpace = await spaces.getOrCreate(const Uuid().v7obj());
+        [firstLocalRow, secondLocalRow] = await UniqueNoRelease.db.insert(
+          device.offlineSync,
+          [
+            UniqueNoRelease(spaceId: firstSpace.id, categoryId: 1),
+            UniqueNoRelease(spaceId: secondSpace.id, categoryId: 1),
+          ],
+        );
+        person = await device.offlineSync.db.transactionForUser(
+          testCrdtUserId,
+          (tx) => Person.db.insertRow(
+            device.offlineSync,
+            Person(name: 'Ada'),
+            transaction: tx,
+          ),
+        );
+      });
+
+      test(
+        'when the first space is purged, '
+        'then only the local row owned by the second space survives.',
+        () async {
+          await OfflineSyncSpace.db.deleteRow(device.offlineSync, firstSpace);
+
+          final surviving = await UniqueNoRelease.db.find(device.raw);
+          expect(surviving.map((row) => row.id), [secondLocalRow.id]);
+        },
+      );
+
+      test(
+        'when the device syncs the first space with a peer, '
+        'then the peer receives the person and the space-owned local row stays on the device.',
+        () async {
+          final peer = await syncNode(await createAdditionalTestSession(), syncTables);
+          await pushChanges(device, peer);
+
+          expect(await Person.db.findById(peer.offlineSync, person.id!), isNotNull);
+          expect(await UniqueNoRelease.db.find(peer.raw), isEmpty);
+          expect(
+            await UniqueNoRelease.db.findById(device.raw, firstLocalRow.id!),
+            isNotNull,
+          );
+        },
+      );
+    },
+  );
 
   group(
     'Given a purged space and a surviving space, each owning domain rows and '
@@ -354,4 +416,183 @@ void main() {
       );
     },
   );
+
+  group(
+    'Given a local row with a SetNull preference and a link to a second space,',
+    () {
+      late OfflineSyncSpace preferred;
+      late OfflineSyncSpace other;
+      late LocalSpaceLinks links;
+
+      setUp(() async {
+        final spaces = OfflineSyncSpaceManager(session);
+        preferred = await spaces.getOrCreate(testCrdtUserId);
+        other = await spaces.getOrCreate(const Uuid().v7obj());
+        links = await LocalSpaceLinks.db.insertRow(
+          session,
+          LocalSpaceLinks(preferredSpaceId: preferred.id, sourceSpaceId: other.id),
+        );
+      });
+
+      test(
+        'when the preferred space is purged, '
+        'then the row survives with only its preference cleared.',
+        () async {
+          await OfflineSyncSpace.db.deleteRow(session, preferred);
+
+          final surviving = await LocalSpaceLinks.db.findById(session, links.id!);
+          expect(surviving, isNotNull);
+          expect(surviving!.preferredSpaceId, isNull);
+          expect(surviving.sourceSpaceId, other.id);
+          expect(await OfflineSyncSpace.db.findById(session, preferred.id!), isNull);
+        },
+      );
+    },
+  );
+
+  group('Given a local row whose active space uses Restrict,', () {
+    late OfflineSyncSpace active;
+    late LocalSpaceLinks links;
+
+    setUp(() async {
+      active = await OfflineSyncSpaceManager(session).getOrCreate(testCrdtUserId);
+      links = await LocalSpaceLinks.db.insertRow(
+        session,
+        LocalSpaceLinks(activeSpaceId: active.id),
+      );
+    });
+
+    test(
+      'when the app tries to purge the active space, '
+      'then the foreign key blocks deletion and preserves the reference.',
+      () async {
+        await expectLater(
+          OfflineSyncSpace.db.deleteRow(session, active),
+          throwsA(isA<DatabaseForeignKeyViolationException>()),
+        );
+
+        expect(await OfflineSyncSpace.db.findById(session, active.id!), isNotNull);
+        expect(
+          (await LocalSpaceLinks.db.findById(session, links.id!))!.activeSpaceId,
+          active.id,
+        );
+      },
+    );
+
+    test(
+      'when the app reassigns the row before purging the old space, '
+      'then the purge succeeds and the row references the replacement.',
+      () async {
+        final replacement = await OfflineSyncSpaceManager(
+          session,
+        ).getOrCreate(const Uuid().v7obj());
+        await LocalSpaceLinks.db.updateRow(
+          session,
+          links.copyWith(activeSpaceId: replacement.id),
+        );
+        await OfflineSyncSpace.db.deleteRow(session, active);
+
+        expect(await OfflineSyncSpace.db.findById(session, active.id!), isNull);
+        expect(
+          (await LocalSpaceLinks.db.findById(session, links.id!))!.activeSpaceId,
+          replacement.id,
+        );
+      },
+    );
+  });
+
+  group('Given a local row with an immediate NoAction source space,', () {
+    late OfflineSyncSpace source;
+    late LocalSpaceLinks links;
+
+    setUp(() async {
+      source = await OfflineSyncSpaceManager(session).getOrCreate(testCrdtUserId);
+      links = await LocalSpaceLinks.db.insertRow(
+        session,
+        LocalSpaceLinks(sourceSpaceId: source.id),
+      );
+    });
+
+    test(
+      'when the app tries to purge the source before clearing the reference in one transaction, '
+      'then the delete fails before the app can clear the reference.',
+      () async {
+        var deleted = false;
+        await expectLater(
+          session.db.transaction((tx) async {
+            await OfflineSyncSpace.db.deleteRow(session, source, transaction: tx);
+            deleted = true;
+            await LocalSpaceLinks.db.updateRow(
+              session,
+              links.copyWith(sourceSpaceId: null),
+              transaction: tx,
+            );
+          }),
+          throwsA(isA<DatabaseForeignKeyViolationException>()),
+        );
+
+        expect(deleted, isFalse);
+        expect(await OfflineSyncSpace.db.findById(session, source.id!), isNotNull);
+        expect(
+          (await LocalSpaceLinks.db.findById(session, links.id!))!.sourceSpaceId,
+          source.id,
+        );
+      },
+    );
+  });
+
+  group('Given a local row with a deferred NoAction target space,', () {
+    late OfflineSyncSpace target;
+    late LocalSpaceLinks links;
+
+    setUp(() async {
+      target = await OfflineSyncSpaceManager(session).getOrCreate(testCrdtUserId);
+      links = await LocalSpaceLinks.db.insertRow(
+        session,
+        LocalSpaceLinks(targetSpaceId: target.id),
+      );
+    });
+
+    test(
+      'when the app purges the target and then clears the reference in the same transaction, '
+      'then the transaction commits and keeps the local row.',
+      () async {
+        await session.db.transaction((tx) async {
+          await OfflineSyncSpace.db.deleteRow(session, target, transaction: tx);
+          await LocalSpaceLinks.db.updateRow(
+            session,
+            links.copyWith(targetSpaceId: null),
+            transaction: tx,
+          );
+        });
+
+        expect(await OfflineSyncSpace.db.findById(session, target.id!), isNull);
+        final surviving = await LocalSpaceLinks.db.findById(session, links.id!);
+        expect(surviving, isNotNull);
+        expect(surviving!.targetSpaceId, isNull);
+      },
+    );
+
+    test(
+      'when the app leaves the reference in place after purging the target, '
+      'then commit fails and both the space and its reference survive.',
+      () async {
+        var deleted = false;
+        await expectLater(
+          session.db.transaction((tx) async {
+            await OfflineSyncSpace.db.deleteRow(session, target, transaction: tx);
+            deleted = true;
+          }),
+          throwsA(isA<DatabaseForeignKeyViolationException>()),
+        );
+
+        expect(deleted, isTrue);
+        expect(await OfflineSyncSpace.db.findById(session, target.id!), isNotNull);
+        expect(
+          (await LocalSpaceLinks.db.findById(session, links.id!))!.targetSpaceId,
+          target.id,
+        );
+      },
+    );
+  });
 }

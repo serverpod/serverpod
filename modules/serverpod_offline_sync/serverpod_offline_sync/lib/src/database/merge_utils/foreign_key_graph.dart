@@ -45,12 +45,6 @@ class CrdtForeignKeyGraph {
         final result = <String, List<ReferencingForeignKey>>{};
         for (final table in _context.tableDefinitionsByName.values) {
           final childTableName = table.name;
-          // Untracked children have no CRDT schema rows and cannot be
-          // soft-deleted; their physical rows keep referencing the (physically
-          // preserved) soft-deleted parent, so no delete action applies.
-          // Interim behavior: docs/sync-non-sync-relations.md forbids
-          // non-synced -> synced relations outright, but its initialize()
-          // validation is not implemented yet.
           if (!_context.isCrdtTrackedTableName(childTableName)) continue;
           for (final foreignKey in table.foreignKeys) {
             if (foreignKey.columns.length != 1 ||

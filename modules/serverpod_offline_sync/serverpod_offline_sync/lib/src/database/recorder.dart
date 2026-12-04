@@ -401,7 +401,8 @@ class OfflineSyncDatabaseContext {
   /// Serverpod table definitions by table name.
   @internal
   late final Map<String, TableDefinition> tableDefinitionsByName = {
-    for (final table in _tableDefinitions) table.name: table,
+    for (final table in _tableDefinitions)
+      if (table.schema == 'public') table.name: table,
   };
 
   /// Column definitions by table name and column name.

@@ -21,20 +21,6 @@ import '../test_tools/sync_streams.dart';
 void main() {
   initTestClientSession(withPersistentUser: true);
 
-  final clientSyncTables = [
-    client.Address.t,
-    client.Person.t,
-    client.Types.t,
-    client.Unique.t,
-  ];
-
-  final serverSyncTables = [
-    server.Address.t,
-    server.Person.t,
-    server.Types.t,
-    server.Unique.t,
-  ];
-
   late OfflineSyncDatabaseSession serverSession;
   late OfflineSyncDatabaseSession clientSession;
   late OfflineSyncEngine clientSync;
@@ -45,23 +31,23 @@ void main() {
     (sessionBuilder, _) {
       final rawServerSession = sessionBuilder.build();
 
-      rawServerSession.serverpod.initializeOfflineSync(syncTables: serverSyncTables);
+      rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
 
       setUp(() async {
         clientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await clientSession.db.initialize();
         clientSync = OfflineSyncEngine(
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           serializationManager: clientSession.db.serializationManager,
         );
 
         serverSession = OfflineSyncDatabaseSession.wraps(
           rawServerSession,
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         );
         await serverSession.db.initialize();
       });

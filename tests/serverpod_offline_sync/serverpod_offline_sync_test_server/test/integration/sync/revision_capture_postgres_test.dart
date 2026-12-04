@@ -51,7 +51,7 @@ void main() {
         setUpAll(() async {
           raw = sessionBuilder.build();
           user = const Uuid().v7obj();
-          writer = OfflineSyncDatabaseSession.wraps(raw, syncTables: [Person.t]);
+          writer = OfflineSyncDatabaseSession.wraps(raw, syncTables: syncTables);
           await writer.db.initialize();
           person = await writer.db.transactionForUser(
             user,
@@ -61,14 +61,14 @@ void main() {
               transaction: tx,
             ),
           );
-          captureDatabase = OutboundCaptureDatabase(raw.db, syncTables: [Person.t]);
+          captureDatabase = OutboundCaptureDatabase(raw.db, syncTables: syncTables);
           collector = OfflineSyncDatabaseSession(
             captureDatabase,
-            syncTables: [Person.t],
+            syncTables: syncTables,
           );
           await captureDatabase.initialize();
           engine = OfflineSyncEngine(
-            syncTables: [Person.t],
+            syncTables: syncTables,
             serializationManager: raw.db.serializationManager,
           );
         });
@@ -158,10 +158,10 @@ void main() {
               'TRUNCATE offline_sync_spaces, crdt_nodes RESTART IDENTITY CASCADE',
             );
             requested = UuidValue.fromString('00000000-0000-4000-8000-000000000031');
-            captureDatabase = OutboundCaptureDatabase(raw.db, syncTables: [Person.t]);
+            captureDatabase = OutboundCaptureDatabase(raw.db, syncTables: syncTables);
             collector = OfflineSyncDatabaseSession(
               captureDatabase,
-              syncTables: [Person.t],
+              syncTables: syncTables,
             );
             await captureDatabase.initialize();
             await raw.db.unsafeSimpleExecute('''
@@ -222,7 +222,7 @@ ANALYZE "crdt_data_tombstone";
                 };
                 capture =
                     await OfflineSyncEngine(
-                      syncTables: [Person.t],
+                      syncTables: syncTables,
                       serializationManager: raw.db.serializationManager,
                     ).captureChanges(
                       collector,
@@ -279,7 +279,7 @@ UPDATE "crdt_data_tombstone" SET "syncRevision" = 2 WHERE "rowId" = 1000;
                 };
                 capture =
                     await OfflineSyncEngine(
-                      syncTables: [Person.t],
+                      syncTables: syncTables,
                       serializationManager: raw.db.serializationManager,
                     ).captureChanges(
                       collector,
@@ -324,7 +324,7 @@ UPDATE "crdt_data_tombstone" SET "syncRevision" = 2 WHERE "rowId" = 1000;
           raw = sessionBuilder.build();
           user = const Uuid().v7obj();
           engine = OfflineSyncEngine(
-            syncTables: [Person.t],
+            syncTables: syncTables,
             serializationManager: raw.db.serializationManager,
           );
           peerId = (await engine.resolvePeer(raw, user, const Uuid().v7obj())).id!;

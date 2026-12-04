@@ -19,7 +19,7 @@ void main() {
     raw = await createAdditionalTestSession();
     app = OfflineSyncDatabaseSession.wraps(
       raw,
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       persistentUserId: testCrdtUserId,
     );
     await app.db.initialize();

@@ -21,7 +21,12 @@ void main() {
         space,
         (tx) => Unique.db.insertRow(session, first, transaction: tx),
       );
-      await mergeIndependentInsert(session, second, space: space, tables: [Unique.t]);
+      await mergeIndependentInsert(
+        session,
+        second,
+        space: space,
+        tables: syncTables,
+      );
       before = await _names();
       authoredBefore = await _authoredNames();
     });
@@ -83,9 +88,19 @@ void main() {
         space,
         (tx) => Unique.db.insertRow(session, first, transaction: tx),
       );
-      await mergeIndependentInsert(session, second, space: space, tables: [Unique.t]);
+      await mergeIndependentInsert(
+        session,
+        second,
+        space: space,
+        tables: syncTables,
+      );
       final third = Unique(id: const Uuid().v7obj(), name: 'contested');
-      await mergeIndependentInsert(session, third, space: space, tables: [Unique.t]);
+      await mergeIndependentInsert(
+        session,
+        third,
+        space: space,
+        tables: syncTables,
+      );
       before = await _names();
       authoredBefore = await _authoredNames();
     });

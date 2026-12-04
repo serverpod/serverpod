@@ -13,9 +13,6 @@ import '../test_tools/serverpod_test_tools.dart';
 void main() {
   initTestClientSession(withPersistentUser: true);
 
-  final clientSyncTables = [client.Unique.t];
-  final serverSyncTables = [server.Unique.t];
-
   late client.Client syncHttpClient;
   late OfflineSyncDatabaseSession serverSession;
   late OfflineSyncDatabaseSession firstClientSession;
@@ -29,7 +26,7 @@ void main() {
 
       rawServerSession.serverpod
         ..initializeOfflineSync(
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         )
         ..authenticationHandler = (session, token) async => AuthenticationInfo(
           testCrdtUserId.toString(),
@@ -44,21 +41,21 @@ void main() {
 
         firstClientSession = OfflineSyncDatabaseSession.wraps(
           testSession,
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await firstClientSession.db.initialize();
 
         secondClientSession = OfflineSyncDatabaseSession.wraps(
           await createAdditionalTestSession(),
-          syncTables: clientSyncTables,
+          syncTables: client.syncTables,
           persistentUserId: testCrdtUserId,
         );
         await secondClientSession.db.initialize();
 
         serverSession = OfflineSyncDatabaseSession.wraps(
           rawServerSession,
-          syncTables: serverSyncTables,
+          syncTables: server.syncTables,
         );
         await serverSession.db.initialize();
       });

@@ -25,17 +25,17 @@ void main() {
     setUpAll(() async {
       final raw = await createAdditionalTestSession();
       context = OfflineSyncDatabaseContext(
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         serializationManager: raw.db.serializationManager,
       );
-      gate = _HoldCursorDatabase(raw.db, syncTables: testSyncTables, context: context);
-      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: testSyncTables);
+      gate = _HoldCursorDatabase(raw.db, syncTables: syncTables, context: context);
+      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: syncTables);
       await gate.initialize();
       final node = (
         raw: wrapped,
         offlineSync: wrapped,
         sync: OfflineSyncEngine(
-          syncTables: testSyncTables,
+          syncTables: syncTables,
           serializationManager: raw.db.serializationManager,
           databaseContext: context,
         ),
@@ -172,7 +172,7 @@ void main() {
     late List<String> callbackRows;
 
     setUpAll(() async {
-      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      final node = await syncNode(await createAdditionalTestSession(), syncTables);
       await node.offlineSync.db.mergeChanges([
         _insert('acknowledged row'),
       ], userId: testCrdtUserId);
@@ -244,7 +244,7 @@ void main() {
       setUpAll(() async {
         final node = await syncNode(
           await createAdditionalTestSession(),
-          testSyncTables,
+          syncTables,
         );
         downloaded = _insert('first server row');
         reports = [];
@@ -516,9 +516,9 @@ void main() {
 
     setUpAll(() async {
       final raw = await createAdditionalTestSession();
-      gate = _HoldMembershipDatabase(raw.db, syncTables: testSyncTables);
-      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: testSyncTables);
-      final node = await syncNode(wrapped, testSyncTables);
+      gate = _HoldMembershipDatabase(raw.db, syncTables: syncTables);
+      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: syncTables);
+      final node = await syncNode(wrapped, syncTables);
       await node.offlineSync.db.mergeChanges([
         _insert('server row'),
       ], userId: testCrdtUserId);
@@ -573,9 +573,9 @@ void main() {
       releaseMerge = Completer<void>();
       captureDeferred = Completer<void>();
       final raw = await createAdditionalTestSession();
-      gate = _HoldMembershipDatabase(raw.db, syncTables: testSyncTables);
-      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: testSyncTables);
-      final node = await syncNode(wrapped, testSyncTables);
+      gate = _HoldMembershipDatabase(raw.db, syncTables: syncTables);
+      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: syncTables);
+      final node = await syncNode(wrapped, syncTables);
       await node.offlineSync.db.mergeChanges([
         _insert('existing server row'),
       ], userId: testCrdtUserId);
@@ -668,9 +668,9 @@ void main() {
 
     setUpAll(() async {
       final raw = await createAdditionalTestSession();
-      gate = _HoldMembershipDatabase(raw.db, syncTables: testSyncTables);
-      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: testSyncTables);
-      node = await syncNode(wrapped, testSyncTables);
+      gate = _HoldMembershipDatabase(raw.db, syncTables: syncTables);
+      final wrapped = OfflineSyncDatabaseSession(gate, syncTables: syncTables);
+      node = await syncNode(wrapped, syncTables);
       await node.offlineSync.db.mergeChanges([
         _insert('download during upload'),
       ], userId: testCrdtUserId);
@@ -1213,7 +1213,7 @@ void main() {
     late Set<UuidValue> initialIds;
 
     setUpAll(() async {
-      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      final node = await syncNode(await createAdditionalTestSession(), syncTables);
       fast = const Uuid().v7obj();
       slow = const Uuid().v7obj();
       initial = [
@@ -1400,7 +1400,7 @@ void main() {
     late Completer<void> reported;
 
     setUp(() async {
-      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      final node = await syncNode(await createAdditionalTestSession(), syncTables);
       local = _insert('awaiting acknowledgement');
       await node.offlineSync.db.mergeChanges([local], userId: testCrdtUserId);
       events = [];
@@ -1459,7 +1459,7 @@ void main() {
     late Completer<void> sent;
 
     setUpAll(() async {
-      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      final node = await syncNode(await createAdditionalTestSession(), syncTables);
       received = _insert('older received fact');
       local = _insert('newer local fact').copyWith(
         hlcDatetime: received.hlcDatetime.add(const Duration(days: 1)),
@@ -1558,7 +1558,7 @@ class _Peer {
     SyncNode? node,
     OfflineSyncOnMergeSuccess? onMergeSuccess,
   }) async {
-    node ??= await syncNode(await createAdditionalTestSession(), testSyncTables);
+    node ??= await syncNode(await createAdditionalTestSession(), syncTables);
     final peer = _Peer(node);
     peer.subscription = node.sync
         .sync(

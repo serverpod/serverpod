@@ -18,8 +18,8 @@ void main() {
       late Types inserted;
 
       setUpAll(() async {
-        source = await syncNode(await createAdditionalTestSession(), [Types.t]);
-        target = await syncNode(await createAdditionalTestSession(), [Types.t]);
+        source = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
 
         await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
           final parent = await Types.db.insertRow(
@@ -141,8 +141,8 @@ void main() {
       late Types inserted;
 
       setUpAll(() async {
-        source = await syncNode(await createAdditionalTestSession(), [Types.t]);
-        target = await syncNode(await createAdditionalTestSession(), [Types.t]);
+        source = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
 
         await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
           final parent = await Types.db.insertRow(
@@ -294,8 +294,8 @@ void main() {
       late Types inserted;
 
       setUpAll(() async {
-        source = await syncNode(await createAdditionalTestSession(), [Types.t]);
-        target = await syncNode(await createAdditionalTestSession(), [Types.t]);
+        source = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
 
         await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
           final parent = await Types.db.insertRow(
@@ -415,7 +415,7 @@ void main() {
     late SyncNode source;
 
     setUpAll(() async {
-      source = await syncNode(await createAdditionalTestSession(), [Types.t]);
+      source = await syncNode(await createAdditionalTestSession(), syncTables);
 
       await source.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Types.db.insertRow(

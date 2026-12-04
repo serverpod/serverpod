@@ -28,8 +28,6 @@ import '../test_tools/sync_topology.dart';
 void main() {
   initTestClientSession();
 
-  final syncTables = testSyncTables;
-
   /// Every child with its visibility and name, ordered by name so nodes compare
   /// directly. Hidden rows are included because a hidden row holding the
   /// contested value is exactly what this asserts about.

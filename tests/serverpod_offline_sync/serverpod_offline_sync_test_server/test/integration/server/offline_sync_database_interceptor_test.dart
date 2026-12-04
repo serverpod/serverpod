@@ -6,13 +6,11 @@ import 'package:test/test.dart';
 import '../test_tools/serverpod_test_tools.dart';
 
 void main() {
-  final syncTables = [server.Person.t, server.Address.t];
-
   withServerpod(
     'Given a Serverpod with CRDT sync initialized,',
     (sessionBuilder, _) {
       final session = sessionBuilder.build();
-      session.serverpod.initializeOfflineSync(syncTables: syncTables);
+      session.serverpod.initializeOfflineSync(syncTables: server.syncTables);
 
       test(
         'when the database interceptor wraps a session database, '
@@ -47,7 +45,7 @@ void main() {
         () async {
           final wrapped = OfflineSyncDatabaseSession.wraps(
             session,
-            syncTables: syncTables,
+            syncTables: server.syncTables,
           );
 
           await expectLater(wrapped.close(), throwsUnsupportedError);

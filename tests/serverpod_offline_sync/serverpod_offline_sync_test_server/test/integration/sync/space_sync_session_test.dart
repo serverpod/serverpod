@@ -1,6 +1,8 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_offline_sync/src/sync/space_state.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
+import 'package:serverpod_offline_sync_test_server/src/generated/protocol.dart'
+    show syncTables;
 import 'package:test/test.dart';
 
 import '../test_tools/serverpod_test_tools.dart';
@@ -9,7 +11,7 @@ void main() {
   withServerpod(
     'Given a database-backed CRDT space sync session,',
     (sessionBuilder, _) {
-      sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: []);
+      sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: syncTables);
 
       late Session session;
       setUp(() async {

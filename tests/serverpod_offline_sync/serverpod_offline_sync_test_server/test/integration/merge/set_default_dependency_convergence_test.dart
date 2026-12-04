@@ -2918,7 +2918,7 @@ void main() {
 
 Future<SyncNode> _node() async => syncNode(
   await createAdditionalTestSession(),
-  testSyncTables,
+  syncTables,
 );
 
 Future<CrdtMergeSet> _collect(SyncNode node) => node.sync
@@ -2966,7 +2966,7 @@ void _expectAuthoredFacts(CrdtMergeSet exported, CrdtMergeSet authored) {
           candidate.hlc == update.hlc,
     );
     expect(
-      testSyncTables
+      syncTables
           .singleWhere((table) => table.tableName == update.tableName)
           .columns
           .map((column) => column.columnName),

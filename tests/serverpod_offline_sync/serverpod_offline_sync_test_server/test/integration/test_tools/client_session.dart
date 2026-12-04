@@ -8,13 +8,6 @@ import 'package:test/test.dart';
 
 const _clientUrl = 'http://localhost:8081/';
 
-/// The tables every test registers for synchronization.
-///
-/// This is the generated `database: sync` list so it stays complete: the
-/// registry validates the whole set at `initialize()`, and a synced table may
-/// not reference a table outside the set.
-final testSyncTables = syncTables;
-
 late Client _testClient;
 late ClientDatabaseSession _testSession;
 late OfflineSyncDatabaseSession _offlineSyncSession;
@@ -83,7 +76,7 @@ void initTestClientSession({
       _testSession = await _openDatabase(path);
       _offlineSyncSession = OfflineSyncDatabaseSession.wraps(
         _testSession,
-        syncTables: testSyncTables,
+        syncTables: syncTables,
         persistentUserId: withPersistentUser ? _testCrdtUserId : null,
       );
       await _offlineSyncSession.db.initialize();

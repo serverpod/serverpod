@@ -13,7 +13,7 @@ void main() {
     late UniqueDiscriminator second;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       first = UniqueDiscriminator(
         id: const Uuid().v7obj(),
         categoryId: 1,
@@ -66,8 +66,8 @@ void main() {
       late UniqueDiscriminator second;
 
       setUpAll(() async {
-        source = await syncNode(await createAdditionalTestSession(), testSyncTables);
-        target = await syncNode(await createAdditionalTestSession(), testSyncTables);
+        source = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
         first = UniqueDiscriminator(
           id: const Uuid().v7obj(),
           categoryId: 1,

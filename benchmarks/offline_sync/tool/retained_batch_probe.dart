@@ -37,16 +37,16 @@ Future<void> main(List<String> args) async {
     isDebugMode: true,
   );
   final context = OfflineSyncDatabaseContext(
-    syncTables: [Person.t],
+    syncTables: syncTables,
     serializationManager: raw.db.serializationManager,
   );
   final session = OfflineSyncDatabaseSession(
     raw.db,
-    syncTables: [Person.t],
+    syncTables: syncTables,
     context: context,
   );
   final engine = OfflineSyncEngine(
-    syncTables: [Person.t],
+    syncTables: syncTables,
     serializationManager: raw.db.serializationManager,
     databaseContext: context,
   );

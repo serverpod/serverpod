@@ -22,8 +22,6 @@ import '../test_tools/sync_topology.dart';
 void main() {
   initTestClientSession();
 
-  final syncTables = [City.t, Person.t, Town.t];
-
   /// Every town with its visibility and reference, ordered so nodes compare
   /// directly. Hidden rows are included because a repair that is skipped on a
   /// tombstoned row is exactly what this asserts.

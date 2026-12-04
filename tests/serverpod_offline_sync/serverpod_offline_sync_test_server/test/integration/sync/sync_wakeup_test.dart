@@ -206,12 +206,12 @@ void main() {
 Future<SyncNode> _node({UuidValue? persistentUserId}) async {
   final raw = await createAdditionalTestSession();
   final context = OfflineSyncDatabaseContext(
-    syncTables: testSyncTables,
+    syncTables: syncTables,
     serializationManager: raw.db.serializationManager,
   );
   final offlineSync = OfflineSyncDatabaseSession.wraps(
     raw,
-    syncTables: testSyncTables,
+    syncTables: syncTables,
     context: context,
     persistentUserId: persistentUserId,
   );
@@ -220,7 +220,7 @@ Future<SyncNode> _node({UuidValue? persistentUserId}) async {
     raw: raw,
     offlineSync: offlineSync,
     sync: OfflineSyncEngine(
-      syncTables: testSyncTables,
+      syncTables: syncTables,
       serializationManager: raw.db.serializationManager,
       databaseContext: context,
     ),

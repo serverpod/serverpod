@@ -29,7 +29,7 @@ void main() {
     late Object before;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       row = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await UniqueUuid.db.insertRow(node.offlineSync, row, transaction: tx);
@@ -360,7 +360,7 @@ void main() {
     late Object before;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       row = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await UniqueUuid.db.insertRow(node.offlineSync, row, transaction: tx);
@@ -414,8 +414,8 @@ void main() {
     late UniqueUuid displayed;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       final winner = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       final loser = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await node.offlineSync.db.transactionForUser(
@@ -426,7 +426,7 @@ void main() {
         node.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [UniqueUuid.t],
+        tables: syncTables,
       );
 
       displayed = (await UniqueUuid.db.find(
@@ -509,8 +509,8 @@ void main() {
     late UniqueUuid displayed;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       final winner = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       final loser = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await node.offlineSync.db.transactionForUser(
@@ -521,7 +521,7 @@ void main() {
         node.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [UniqueUuid.t],
+        tables: syncTables,
       );
 
       await node.offlineSync.db.transactionForUser(
@@ -610,7 +610,7 @@ void main() {
     late Object before;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       final winner = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       final loser = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await node.offlineSync.db.transactionForUser(
@@ -621,7 +621,7 @@ void main() {
         node.offlineSync,
         loser,
         space: testCrdtUserId,
-        tables: [UniqueUuid.t],
+        tables: syncTables,
       );
       displayed = (await UniqueUuid.db.findById(node.offlineSync, loser.id!))!;
       await node.offlineSync.db.transactionForUser(
@@ -755,10 +755,11 @@ void main() {
     late Object before;
 
     setUp(() async {
-      final source = await syncNode(await createAdditionalTestSession(), [
-        UniqueUuid.t,
-      ]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      final source = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       final row = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await source.offlineSync.db.transactionForUser(
         testCrdtUserId,
@@ -841,10 +842,11 @@ void main() {
     late Object before;
 
     setUp(() async {
-      final source = await syncNode(await createAdditionalTestSession(), [
-        UniqueUuid.t,
-      ]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      final source = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       final row = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await source.offlineSync.db.transactionForUser(
         testCrdtUserId,
@@ -936,10 +938,11 @@ void main() {
     late Object before;
 
     setUp(() async {
-      final source = await syncNode(await createAdditionalTestSession(), [
-        UniqueUuid.t,
-      ]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      final source = await syncNode(
+        await createAdditionalTestSession(),
+        syncTables,
+      );
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       final row = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
       await source.offlineSync.db.transactionForUser(
         testCrdtUserId,
@@ -1033,8 +1036,8 @@ void main() {
     late List<UuidValue> values;
 
     setUp(() async {
-      source = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
-      target = await syncNode(await createAdditionalTestSession(), [UniqueUuid.t]);
+      source = await syncNode(await createAdditionalTestSession(), syncTables);
+      target = await syncNode(await createAdditionalTestSession(), syncTables);
       values = [
         ordinary,
         const UuidValue.raw('1384ce72-7ccf-5b5f-afc4-4fb11ac066d9'),
@@ -1068,13 +1071,18 @@ void main() {
 
   group('Given an untracked unique UUID table and a version-8 input, ', () {
     late SyncNode node;
-    late UniqueUuid row;
+    late UniqueNoRelease row;
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), [City.t]);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (_) async {});
       final space = (await OfflineSyncSpace.db.find(node.raw)).single;
-      row = UniqueUuid(id: const Uuid().v7obj(), spaceId: space.id, value: reserved);
+      row = UniqueNoRelease(
+        id: const Uuid().v7obj(),
+        spaceId: space.id,
+        categoryId: 1,
+        value: reserved,
+      );
     });
 
     group('when the value is inserted twice through the sync session, ', () {
@@ -1083,15 +1091,15 @@ void main() {
       setUp(() async {
         await node.offlineSync.db.transactionForUser(
           testCrdtUserId,
-          (tx) => UniqueUuid.db.insertRow(node.offlineSync, row, transaction: tx),
+          (tx) => UniqueNoRelease.db.insertRow(node.offlineSync, row, transaction: tx),
         );
         failure = null;
         try {
           await node.offlineSync.db.transactionForUser(
             testCrdtUserId,
-            (tx) => UniqueUuid.db.insertRow(
+            (tx) => UniqueNoRelease.db.insertRow(
               node.offlineSync,
-              row.copyWith(id: const Uuid().v7obj()),
+              row.copyWith(id: const Uuid().v7obj(), categoryId: 2),
               transaction: tx,
             ),
           );
@@ -1104,7 +1112,10 @@ void main() {
         'then the database accepts the first claim and enforces ordinary uniqueness.',
         () async {
           expect(failure, isA<DatabaseUniqueViolationException>());
-          expect((await UniqueUuid.db.find(node.offlineSync)).single.value, reserved);
+          expect(
+            (await UniqueNoRelease.db.find(node.offlineSync)).single.value,
+            reserved,
+          );
         },
       );
     });
@@ -1121,9 +1132,8 @@ void main() {
       late UniqueCascadeReference reference;
 
       setUp(() async {
-        final tables = [Person.t, Town.t, Types.t, UniqueCascadeReference.t];
-        source = await syncNode(await createAdditionalTestSession(), tables);
-        target = await syncNode(await createAdditionalTestSession(), tables);
+        source = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
         person = Person(id: reserved, name: 'mayor');
         town = Town(id: const Uuid().v7obj(), name: 'town', mayorId: reserved);
         types = Types(

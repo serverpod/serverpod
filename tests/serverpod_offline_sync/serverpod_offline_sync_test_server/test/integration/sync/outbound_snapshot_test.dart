@@ -14,8 +14,8 @@ void main() {
     late Person b;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      peer = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      peer = await syncNode(await createAdditionalTestSession(), syncTables);
       b = Person(id: const Uuid().v7obj(), name: 'B0');
       await author.offlineSync.db.transactionForUser(
         testCrdtUserId,
@@ -101,8 +101,8 @@ void main() {
     late int checkpoints;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
-      peer = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
+      peer = await syncNode(await createAdditionalTestSession(), syncTables);
       b = Person(id: const Uuid().v7obj(), name: 'B0');
       deleted = Person(id: const Uuid().v7obj(), name: 'deleted');
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
@@ -179,7 +179,7 @@ void main() {
     late OfflineSyncDatabaseSession collector;
 
     setUpAll(() async {
-      author = await syncNode(await createAdditionalTestSession(), [Person.t]);
+      author = await syncNode(await createAdditionalTestSession(), syncTables);
       await author.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await Person.db.insertRow(
           author.offlineSync,
@@ -192,7 +192,10 @@ void main() {
           transaction: tx,
         );
       });
-      collector = OfflineSyncDatabaseSession.wraps(author.raw, syncTables: [Person.t]);
+      collector = OfflineSyncDatabaseSession.wraps(
+        author.raw,
+        syncTables: syncTables,
+      );
     });
 
     group('when the consumer cancels after one change and writes another person,', () {

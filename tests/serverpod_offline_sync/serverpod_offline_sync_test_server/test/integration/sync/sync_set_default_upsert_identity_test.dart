@@ -20,7 +20,7 @@ void main() {
     const defaultTownId = UuidValue.raw('550e8400-e29b-41d4-a716-446655440000');
 
     setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       parent = Town(id: const Uuid().v7obj(), name: 'parent');
       child = UniqueSetDefaultChild(
         id: const Uuid().v7obj(),
@@ -96,7 +96,7 @@ void main() {
 
           final peer = await syncNode(
             await createAdditionalTestSession(),
-            testSyncTables,
+            syncTables,
           );
 
           await pushChanges(node, peer);

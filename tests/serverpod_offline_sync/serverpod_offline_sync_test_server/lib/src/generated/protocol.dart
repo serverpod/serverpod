@@ -31,6 +31,7 @@ import 'fk_chain/set_null_cascade_child.dart' as _ideurard;
 import 'fk_chain/set_null_middle.dart' as _icv70ksq;
 import 'fk_chain/set_null_restrict_child.dart' as _ix62gjf0;
 import 'fk_chain/set_null_set_null_child.dart' as _ihkyqxiw;
+import 'local_space_links.dart' as _ipm9mn6m;
 import 'organization.dart' as _irjtvpke;
 import 'person.dart' as _iensfz4m;
 import 'required_cascade_child.dart' as _ivx9jyda;
@@ -65,6 +66,7 @@ export 'fk_chain/set_null_cascade_child.dart';
 export 'fk_chain/set_null_middle.dart';
 export 'fk_chain/set_null_restrict_child.dart';
 export 'fk_chain/set_null_set_null_child.dart';
+export 'local_space_links.dart';
 export 'organization.dart';
 export 'person.dart';
 export 'required_cascade_child.dart';
@@ -114,6 +116,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_icv70ksq.FkChainSetNullMiddle>,
           _is.getType<_ix62gjf0.FkChainSetNullRestrictChild>,
           _is.getType<_ihkyqxiw.FkChainSetNullSetNullChild>,
+          _is.getType<_ipm9mn6m.LocalSpaceLinks>,
           _is.getType<_irjtvpke.Organization>,
           _is.getType<_iensfz4m.Person>,
           _is.getType<_ivx9jyda.RequiredCascadeChild>,
@@ -148,6 +151,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_icv70ksq.FkChainSetNullMiddle?>,
           _is.getType<_ix62gjf0.FkChainSetNullRestrictChild?>,
           _is.getType<_ihkyqxiw.FkChainSetNullSetNullChild?>,
+          _is.getType<_ipm9mn6m.LocalSpaceLinks?>,
           _is.getType<_irjtvpke.Organization?>,
           _is.getType<_iensfz4m.Person?>,
           _is.getType<_ivx9jyda.RequiredCascadeChild?>,
@@ -198,6 +202,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'FkChainSetNullMiddle',
           'FkChainSetNullRestrictChild',
           'FkChainSetNullSetNullChild',
+          'LocalSpaceLinks',
           'Organization',
           'Person',
           'RequiredCascadeChild',
@@ -900,6 +905,90 @@ class Protocol extends _is.DatabaseSerializationManager
           referenceColumns: ['id'],
           onUpdate: _isp.ForeignKeyAction.noAction,
           onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+          deferrable: _isp.DeferrableConstraint.initiallyDeferred,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'local_space_links',
+      dartName: 'LocalSpaceLinks',
+      schema: 'public',
+      module: 'serverpod_offline_sync_test',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'preferredSpaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'activeSpaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sourceSpaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'targetSpaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'local_space_links_fk_0',
+          columns: ['preferredSpaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'local_space_links_fk_1',
+          columns: ['activeSpaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.restrict,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'local_space_links_fk_2',
+          columns: ['sourceSpaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'local_space_links_fk_3',
+          columns: ['targetSpaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
           matchType: null,
           deferrable: _isp.DeferrableConstraint.initiallyDeferred,
         ),
@@ -1998,6 +2087,12 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int',
         ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
       ],
       foreignKeys: [
         _isp.ForeignKeyDefinition(
@@ -2023,6 +2118,23 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'categoryId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'unique_no_release__spaceId__value__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'spaceId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'value',
             ),
           ],
           type: 'btree',
@@ -2474,6 +2586,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ihkyqxiw.FkChainSetNullSetNullChild) {
       return _ihkyqxiw.FkChainSetNullSetNullChild.fromJson(data) as T;
     }
+    if (t == _ipm9mn6m.LocalSpaceLinks) {
+      return _ipm9mn6m.LocalSpaceLinks.fromJson(data) as T;
+    }
     if (t == _irjtvpke.Organization) {
       return _irjtvpke.Organization.fromJson(data) as T;
     }
@@ -2598,6 +2713,10 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null
               ? _ihkyqxiw.FkChainSetNullSetNullChild.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _is.getType<_ipm9mn6m.LocalSpaceLinks?>()) {
+      return (data != null ? _ipm9mn6m.LocalSpaceLinks.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_irjtvpke.Organization?>()) {
@@ -2759,6 +2878,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _icv70ksq.FkChainSetNullMiddle => 'FkChainSetNullMiddle',
       _ix62gjf0.FkChainSetNullRestrictChild => 'FkChainSetNullRestrictChild',
       _ihkyqxiw.FkChainSetNullSetNullChild => 'FkChainSetNullSetNullChild',
+      _ipm9mn6m.LocalSpaceLinks => 'LocalSpaceLinks',
       _irjtvpke.Organization => 'Organization',
       _iensfz4m.Person => 'Person',
       _ivx9jyda.RequiredCascadeChild => 'RequiredCascadeChild',
@@ -2822,6 +2942,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'FkChainSetNullRestrictChild';
       case _ihkyqxiw.FkChainSetNullSetNullChild():
         return 'FkChainSetNullSetNullChild';
+      case _ipm9mn6m.LocalSpaceLinks():
+        return 'LocalSpaceLinks';
       case _irjtvpke.Organization():
         return 'Organization';
       case _iensfz4m.Person():
@@ -2933,6 +3055,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'FkChainSetNullSetNullChild') {
       return deserialize<_ihkyqxiw.FkChainSetNullSetNullChild>(data['data']);
+    }
+    if (dataClassName == 'LocalSpaceLinks') {
+      return deserialize<_ipm9mn6m.LocalSpaceLinks>(data['data']);
     }
     if (dataClassName == 'Organization') {
       return deserialize<_irjtvpke.Organization>(data['data']);
@@ -3093,6 +3218,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ix62gjf0.FkChainSetNullRestrictChild.t;
       case _ihkyqxiw.FkChainSetNullSetNullChild:
         return _ihkyqxiw.FkChainSetNullSetNullChild.t;
+      case _ipm9mn6m.LocalSpaceLinks:
+        return _ipm9mn6m.LocalSpaceLinks.t;
       case _irjtvpke.Organization:
         return _irjtvpke.Organization.t;
       case _iensfz4m.Person:

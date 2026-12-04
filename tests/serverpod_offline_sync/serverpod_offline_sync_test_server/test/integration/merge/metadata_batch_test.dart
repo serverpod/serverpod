@@ -22,7 +22,7 @@ void main() {
     late CrdtMergeSet changes;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       originalParent = City(id: const Uuid().v7obj(), name: 'original parent');
       replacementParent = City(id: const Uuid().v7obj(), name: 'replacement parent');
       town = Town(id: const Uuid().v7obj(), name: 'town', cityId: originalParent.id);
@@ -145,7 +145,7 @@ void main() {
     late Hlc localNameClock;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       city = City(id: const Uuid().v7obj(), name: 'original');
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
         await City.db.insertRow(node.offlineSync, city, transaction: tx);
@@ -225,7 +225,7 @@ void main() {
     late Hlc incoming;
 
     setUpAll(() async {
-      node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      node = await syncNode(await createAdditionalTestSession(), syncTables);
       first = City(id: const Uuid().v7obj(), name: 'first');
       second = City(id: const Uuid().v7obj(), name: 'second');
       await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {

@@ -19,12 +19,14 @@ abstract class UniqueNoRelease
     this.id,
     this.spaceId,
     required this.categoryId,
+    this.value,
   });
 
   factory UniqueNoRelease({
     _is.UuidValue? id,
     int? spaceId,
     required int categoryId,
+    _is.UuidValue? value,
   }) = _UniqueNoReleaseImpl;
 
   factory UniqueNoRelease.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -34,6 +36,9 @@ abstract class UniqueNoRelease
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
       spaceId: jsonSerialization['spaceId'] as int?,
       categoryId: jsonSerialization['categoryId'] as int,
+      value: jsonSerialization['value'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(jsonSerialization['value']),
     );
   }
 
@@ -44,10 +49,11 @@ abstract class UniqueNoRelease
   @override
   _is.UuidValue? id;
 
-  /// Owner space of this row. Maintained by the CRDT sync layer.
   int? spaceId;
 
   int categoryId;
+
+  _is.UuidValue? value;
 
   @override
   _is.Table<_is.UuidValue?> get table => t;
@@ -59,6 +65,7 @@ abstract class UniqueNoRelease
     _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     int? spaceId,
     int? categoryId,
+    _is.UuidValue? value = const _is.$UndefinedUuidValue(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -67,6 +74,7 @@ abstract class UniqueNoRelease
       if (id != null) 'id': id?.toJson(),
       if (spaceId != null) 'spaceId': spaceId,
       'categoryId': categoryId,
+      if (value != null) 'value': value?.toJson(),
     };
   }
 
@@ -77,6 +85,7 @@ abstract class UniqueNoRelease
       if (id != null) 'id': id?.toJson(),
       if (spaceId != null) 'spaceId': spaceId,
       'categoryId': categoryId,
+      if (value != null) 'value': value?.toJson(),
     };
   }
 
@@ -115,10 +124,12 @@ class _UniqueNoReleaseImpl extends UniqueNoRelease {
     _is.UuidValue? id,
     int? spaceId,
     required int categoryId,
+    _is.UuidValue? value,
   }) : super._(
          id: id,
          spaceId: spaceId,
          categoryId: categoryId,
+         value: value,
        );
 
   /// Returns a shallow copy of this [UniqueNoRelease]
@@ -129,11 +140,13 @@ class _UniqueNoReleaseImpl extends UniqueNoRelease {
     _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     Object? spaceId = _Undefined,
     int? categoryId,
+    _is.UuidValue? value = const _is.$UndefinedUuidValue(),
   }) {
     return UniqueNoRelease(
       id: id is _is.UndefinedSentinel ? this.id : id,
       spaceId: spaceId is int? ? spaceId : this.spaceId,
       categoryId: categoryId ?? this.categoryId,
+      value: value is _is.UndefinedSentinel ? this.value : value,
     );
   }
 }
@@ -150,6 +163,12 @@ class UniqueNoReleaseUpdateTable extends _is.UpdateTable<UniqueNoReleaseTable> {
     table.categoryId,
     value,
   );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> value(_is.UuidValue? value) =>
+      _is.ColumnValue(
+        table.value,
+        value,
+      );
 }
 
 class UniqueNoReleaseTable extends _is.Table<_is.UuidValue?> {
@@ -164,20 +183,26 @@ class UniqueNoReleaseTable extends _is.Table<_is.UuidValue?> {
       'categoryId',
       this,
     );
+    value = _is.ColumnUuid(
+      'value',
+      this,
+    );
   }
 
   late final UniqueNoReleaseUpdateTable updateTable;
 
-  /// Owner space of this row. Maintained by the CRDT sync layer.
   late final _is.ColumnInt spaceId;
 
   late final _is.ColumnInt categoryId;
+
+  late final _is.ColumnUuid value;
 
   @override
   List<_is.Column> get columns => [
     id,
     spaceId,
     categoryId,
+    value,
   ];
 }
 

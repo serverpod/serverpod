@@ -20,6 +20,10 @@
   clients.
 - fix: A client `onMergeSuccess` callback that fails after the server closes the
   stream now ends the sync with its error instead of being ignored.
+- fix: Initialization rejects foreign keys between synced and non-synced
+  application tables. Non-synced tables can reference local spaces through
+  any single integer column. Each reference supports `Cascade`, `Restrict`,
+  `NoAction`, or `SetNull` when its column is nullable.
 - fix: Rejects sync when peers use different fallback UUIDs for an
   `onDelete=SetDefault` relation. Projects with these relations must upgrade
   the server and clients together because older releases omit the fallback
