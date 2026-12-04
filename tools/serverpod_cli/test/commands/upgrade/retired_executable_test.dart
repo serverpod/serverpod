@@ -12,12 +12,9 @@ Directory _createTempDirectory() {
   return directory;
 }
 
-/// Creates `<root>/bundle/bin/serverpod[.exe]` holding [content], laid out
-/// like an app bundle `dart install` writes.
-String _createBundledExecutable(
-  Directory root, {
-  String content = 'old',
-}) {
+/// Creates `<root>/bundle/bin/serverpod[.exe]` holding `old`, laid out like
+/// an app bundle `dart install` writes.
+String _createBundledExecutable(Directory root) {
   final path = p.join(
     root.path,
     'bundle',
@@ -26,7 +23,7 @@ String _createBundledExecutable(
   );
   File(path)
     ..createSync(recursive: true)
-    ..writeAsStringSync(content);
+    ..writeAsStringSync('old');
   return path;
 }
 
@@ -34,95 +31,39 @@ void main() {
   test(
     'Given an executable in an app bundle, '
     'when retiring it, '
-    'then it is moved into the retired directory',
+    'then it is moved into the retired directory and a copy takes its place',
     () {
       final root = _createTempDirectory();
       final executable = _createBundledExecutable(root);
       final retiredDirectory = p.join(root.path, 'retired');
 
-      final retired = RetiredExecutable.retire(
+      final retiredPath = retireExecutable(
         executable,
         directory: retiredDirectory,
       );
 
-      expect(retired, isNotNull);
-      expect(File(executable).existsSync(), isFalse);
-      expect(p.isWithin(retiredDirectory, retired!.retiredPath), isTrue);
-      expect(File(retired.retiredPath).readAsStringSync(), 'old');
+      expect(p.isWithin(retiredDirectory, retiredPath), isTrue);
+      expect(File(retiredPath).readAsStringSync(), 'old');
+      expect(File(executable).readAsStringSync(), 'old');
     },
   );
 
   test(
     'Given no executable at the path, '
     'when retiring it, '
-    'then nothing is retired',
+    'then it throws and nothing is retired',
     () {
       final root = _createTempDirectory();
+      final retiredDirectory = p.join(root.path, 'retired');
 
-      final retired = RetiredExecutable.retire(
-        p.join(root.path, 'bundle', 'bin', 'serverpod'),
-        directory: p.join(root.path, 'retired'),
+      expect(
+        () => retireExecutable(
+          p.join(root.path, 'bundle', 'bin', 'serverpod'),
+          directory: retiredDirectory,
+        ),
+        throwsA(isA<FileSystemException>()),
       );
-
-      expect(retired, isNull);
-    },
-  );
-
-  test(
-    'Given a retired executable whose app bundle is untouched, '
-    'when restoring it, '
-    'then it is moved back where it was',
-    () {
-      final root = _createTempDirectory();
-      final executable = _createBundledExecutable(root);
-      final retired = RetiredExecutable.retire(
-        executable,
-        directory: p.join(root.path, 'retired'),
-      )!;
-
-      retired.restore();
-
-      expect(File(executable).readAsStringSync(), 'old');
-      expect(File(retired.retiredPath).existsSync(), isFalse);
-    },
-  );
-
-  test(
-    'Given a retired executable whose app bundle was deleted, '
-    'when restoring it, '
-    'then it stays retired',
-    () {
-      final root = _createTempDirectory();
-      final executable = _createBundledExecutable(root);
-      final retired = RetiredExecutable.retire(
-        executable,
-        directory: p.join(root.path, 'retired'),
-      )!;
-      Directory(p.join(root.path, 'bundle')).deleteSync(recursive: true);
-
-      retired.restore();
-
-      expect(File(executable).existsSync(), isFalse);
-      expect(File(retired.retiredPath).existsSync(), isTrue);
-    },
-  );
-
-  test(
-    'Given a retired executable replaced by a newly installed one, '
-    'when restoring it, '
-    'then the new executable is kept',
-    () {
-      final root = _createTempDirectory();
-      final executable = _createBundledExecutable(root);
-      final retired = RetiredExecutable.retire(
-        executable,
-        directory: p.join(root.path, 'retired'),
-      )!;
-      _createBundledExecutable(root, content: 'new');
-
-      retired.restore();
-
-      expect(File(executable).readAsStringSync(), 'new');
+      expect(Directory(retiredDirectory).listSync(), isEmpty);
     },
   );
 

@@ -237,19 +237,18 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
     String descriptor,
     CliInstallation installation,
   ) async {
-    final retired = Platform.isWindows && installation.upgradesRunningExecutable
-        ? RetiredExecutable.retire(installation.runningExecutable)
-        : null;
-
-    DartInstallResult? result;
-    try {
-      result = await runDartInstall(
-        descriptor,
-        message: 'Installing $descriptor',
-      );
-    } finally {
-      if (result?.success != true) retired?.restore();
+    if (Platform.isWindows && installation.upgradesRunningExecutable) {
+      try {
+        retireExecutable(installation.runningExecutable);
+      } on FileSystemException {
+        // dart install fails to replace it and reports why.
+      }
     }
+
+    final result = await runDartInstall(
+      descriptor,
+      message: 'Installing $descriptor',
+    );
     if (result.success) return;
 
     final details = result.errorOutput;
