@@ -3,39 +3,81 @@ import 'package:serverpod_database/src/adapters/postgres/value_encoder.dart';
 import 'package:serverpod_serialization/serverpod_serialization.dart';
 import 'package:test/test.dart';
 
-class _LegacyIntColumn extends ColumnInt {
-  _LegacyIntColumn(super.columnName, super.table);
+class _NullableIntColumn extends ColumnInt {
+  _NullableIntColumn(super.columnName, super.table);
 
+  // Exercise the override contract even though the implementation delegates.
   @override
-  Expression inSet(Set<int> values) => super.inSet(values);
+  // ignore: unnecessary_overrides
+  Expression inSet(Set<int?> values) => super.inSet(values);
 
+  // Exercise the override contract even though the implementation delegates.
   @override
-  Expression notInSet(Set<int> values) => super.notInSet(values);
+  // ignore: unnecessary_overrides
+  Expression notInSet(Set<int?> values) => super.notInSet(values);
 }
 
 void main() {
   setUp(() => ValueEncoder.set(const PostgresValueEncoder()));
 
-  test('Given an existing column subclass with a narrower set parameter, '
-      'when filtering with integer values, '
-      'then its override remains compatible.', () {
-    final column = _LegacyIntColumn('age', Table<int?>(tableName: 'people'));
+  test('Given a custom integer column with nullable set overrides, '
+      'when filtering integer values through a ColumnInt reference, '
+      'then the override accepts the inferred set.', () {
+    final ColumnInt column = _NullableIntColumn(
+      'age',
+      Table<int?>(tableName: 'people'),
+    );
 
     final result = column.inSet({1, 2});
 
     expect(result.toString(), '"people"."age" IN (1, 2)');
   });
 
-  test('Given an existing column subclass with a narrower exclusion parameter, '
-      'when excluding integer values, '
-      'then its override remains compatible.', () {
-    final column = _LegacyIntColumn('age', Table<int?>(tableName: 'people'));
+  test('Given a custom integer column with nullable set overrides, '
+      'when excluding integer values through a ColumnInt reference, '
+      'then the override accepts the inferred set.', () {
+    final ColumnInt column = _NullableIntColumn(
+      'age',
+      Table<int?>(tableName: 'people'),
+    );
 
     final result = column.notInSet({1, 2});
 
     expect(
       result.toString(),
       '("people"."age" NOT IN (1, 2) OR "people"."age" IS NULL)',
+    );
+  });
+
+  test('Given a custom integer column with nullable set overrides, '
+      'when filtering for an integer or null through a ColumnInt reference, '
+      'then both integer and null membership are handled.', () {
+    final ColumnInt column = _NullableIntColumn(
+      'age',
+      Table<int?>(tableName: 'people'),
+    );
+
+    final result = column.inSet({1, null});
+
+    expect(
+      result.toString(),
+      '("people"."age" IN (1) OR "people"."age" IS NULL)',
+    );
+  });
+
+  test('Given a custom integer column with nullable set overrides, '
+      'when excluding an integer and null through a ColumnInt reference, '
+      'then both integer and null membership are excluded.', () {
+    final ColumnInt column = _NullableIntColumn(
+      'age',
+      Table<int?>(tableName: 'people'),
+    );
+
+    final result = column.notInSet({1, null});
+
+    expect(
+      result.toString(),
+      '("people"."age" NOT IN (1) AND "people"."age" IS NOT NULL)',
     );
   });
 

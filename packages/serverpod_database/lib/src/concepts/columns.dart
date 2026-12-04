@@ -677,10 +677,7 @@ mixin _NullableColumnDefaultOperations<T> on _ValueOperatorColumn<T> {
   /// Creates an [Expression] checking membership in [values].
   /// An empty set matches no rows. A set containing null also matches rows
   /// where the column is null, including columns of an absent joined row.
-  ///
-  /// The covariant parameter preserves existing subclass overrides that accept
-  /// only non-nullable sets. Such overrides retain their own null restrictions.
-  Expression inSet(covariant Set<T?> values) {
+  Expression inSet(Set<T?> values) {
     if (values.isEmpty) return Constant.bool(false);
 
     final valuesAsExpressions = [
@@ -698,9 +695,7 @@ mixin _NullableColumnDefaultOperations<T> on _ValueOperatorColumn<T> {
   /// Creates an [Expression] checking non-membership in [values].
   /// An empty set matches all rows. Rows where the column is null are included
   /// unless [values] contains null, in which case they are excluded.
-  ///
-  /// As with [inSet], existing narrower subclass overrides remain valid.
-  Expression notInSet(covariant Set<T?> values) {
+  Expression notInSet(Set<T?> values) {
     if (values.isEmpty) return Constant.bool(true);
 
     final valuesAsExpressions = [

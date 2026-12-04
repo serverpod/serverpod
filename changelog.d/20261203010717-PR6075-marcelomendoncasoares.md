@@ -1,1 +1,2 @@
-- fix: Supports null-containing sets consistently in column `inSet` and `notInSet` filters.
+- fix: Prevents runtime type errors in `t.id.inSet({...})` and `t.id.notInSet({...})` when the table has a nullable ID type.
+- feat: BREAKING. Allows null-containing sets in regular column `inSet` and `notInSet` filters; custom overrides must accept `Set<T?>` instead of `Set<T>`.
