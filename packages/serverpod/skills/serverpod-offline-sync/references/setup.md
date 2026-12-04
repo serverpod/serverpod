@@ -4,7 +4,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 
 ## Add the module
 
-Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. The `offline_sync` nickname names `client.offlineSync`:
+Add the `serverpod_offline_sync` module as in [serverpod-modules](../../serverpod-modules/SKILL.md): `serverpod_offline_sync_server` in the server package and `serverpod_offline_sync_client` in the client package. The client package adds `client.offlineSync` whatever the nickname, for example:
 
 ```yaml
 modules:
@@ -65,7 +65,7 @@ await session.close();
 Retrying does not fix these failures:
 
 - `OfflineSyncTablesHashMismatchException`: the app and the server have different sync tables. The app must be updated (see [schema-changes.md](schema-changes.md)).
-- `OfflineSyncIntegrityViolationException`: the server rejected a change and recorded it in `offline_sync_integrity_violations`. An ownership collision (an id already used in another space) stops this device's sync until the row is fixed.
+- An integrity violation, such as an ownership collision (an id already used in another space), stops this device's sync until the row is fixed. The side that finds it records it in its `offline_sync_integrity_violations` table. When the device finds it, sync throws `OfflineSyncIntegrityViolationException`. When the server finds it in an upload, it closes the stream, and the app gets the same `ConnectionClosedException` as for a dropped connection.
 
 ## Refresh the UI
 

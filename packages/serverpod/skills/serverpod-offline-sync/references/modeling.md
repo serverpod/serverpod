@@ -11,6 +11,8 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 - Unique indexes include `spaceId`, since uniqueness is per space (write `unique(per=spaceId)`), and at least one column the engine can rename on conflict: a `String`, a nullable column, or a `UuidValue` without a relation.
 - The only unique index without `spaceId` is one made solely of nullable relations, since a required foreign key has no value to fall back to on conflict. One-to-one relations must therefore be optional.
 
+Generation misses one rule: a unique index can't include a `List`, `Map`, `Set` or nested model field, even a nullable one. The engine throws a `StateError` for it when the database is first used.
+
 ## Decide what syncs
 
 - **Sync data that users author and own:** notes, tasks, lists, documents, preferences, team workspaces.
