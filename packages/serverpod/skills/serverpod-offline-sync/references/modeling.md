@@ -10,8 +10,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 - Non-nullable foreign keys must be marked `deferred`, because merges apply rows out of order and the check must wait for commit. For the same reason, `onDelete=Restrict` is emitted as `NO ACTION`: `RESTRICT` fires immediately, even on a deferred constraint, while `NO ACTION` gives the same guarantee at commit.
 - Unique indexes include `spaceId`, since uniqueness is per space (write `unique(per=spaceId)`), and at least one column the engine can rename on conflict: a `String`, a nullable column, or a `UuidValue` without a relation.
 - The only unique index without `spaceId` is one made solely of nullable relations, since a required foreign key has no value to fall back to on conflict. One-to-one relations must therefore be optional.
-
-Generation misses one rule: a unique index can't include a `List`, `Map`, `Set` or nested model field, even a nullable one. The engine throws a `StateError` for it when the database is first used.
+- Unique indexes can't include a `List`, `Map`, `Set` or nested model field, even a nullable one, since JSON values can't be compared across databases.
 
 ## Decide what syncs
 
