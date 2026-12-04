@@ -8,9 +8,9 @@ environment:
   sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
-  serverpod_client: 2.9.5
-  serverpod_auth_client: 2.9.5
-  serverpod_chat_client: 2.9.5
+  serverpod_client: 2.9.6
+  serverpod_auth_client: 2.9.6
+  serverpod_chat_client: 2.9.6
 
 dependency_overrides:
   serverpod_client:

@@ -1,3 +1,10 @@
+## 2.9.6
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword` for the reset code to belong to the correct user. Backported from 4.2.0.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported from 4.2.0.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported from 4.2.0.
+
 ## 2.9.5
 - fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds`
 on `AuthConfig` to their bundle and services ids.
