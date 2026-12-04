@@ -10,6 +10,7 @@ import 'package:serverpod_cli/src/commands/upgrade/published_versions.dart';
 import 'package:serverpod_cli/src/generated/version.dart';
 import 'package:serverpod_cli/src/util/copy_directory.dart';
 import 'package:serverpod_cli_e2e_test/src/run_serverpod.dart';
+import 'package:serverpod_shared/serverpod_shared.dart' show FileEx;
 import 'package:test/test.dart';
 
 /// The newest stable serverpod_cli on pub.dev.
@@ -76,7 +77,7 @@ void main() {
 
       setUpAll(() async {
         final sandbox = Directory.systemTemp.createTempSync('serverpod_up');
-        addTearDown(() => sandbox.delete(recursive: true));
+        addTearDown(() => sandbox.deleteBestEffort(recursive: true));
         final dartDataHome = p.join(sandbox.resolveSymbolicLinksSync(), 'data');
 
         final serverpod = await _installBuiltCli(dartDataHome);
