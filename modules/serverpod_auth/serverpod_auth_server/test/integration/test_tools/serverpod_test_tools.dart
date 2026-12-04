@@ -407,8 +407,9 @@ class _EmailEndpoint {
   _i3.Future<bool> resetPassword(
     _i1.TestSessionBuilder sessionBuilder,
     String verificationCode,
-    String password,
-  ) async {
+    String password, {
+    String? email,
+  }) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
@@ -423,6 +424,7 @@ class _EmailEndpoint {
           parameters: _i1.testObjectToJson({
             'verificationCode': verificationCode,
             'password': password,
+            'email': email,
           }),
           serializationManager: _serializationManager,
         );

@@ -235,6 +235,11 @@ class Endpoints extends _i1.EndpointDispatch {
               type: _i1.getType<String>(),
               nullable: false,
             ),
+            'email': _i1.ParameterDescription(
+              name: 'email',
+              type: _i1.getType<String?>(),
+              nullable: true,
+            ),
           },
           call: (
             _i1.Session session,
@@ -244,6 +249,7 @@ class Endpoints extends _i1.EndpointDispatch {
             session,
             params['verificationCode'],
             params['password'],
+            email: params['email'],
           ),
         ),
         'createAccountRequest': _i1.MethodConnector(

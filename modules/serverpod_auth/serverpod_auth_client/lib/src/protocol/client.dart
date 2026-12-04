@@ -117,16 +117,23 @@ class EndpointEmail extends _i1.EndpointRef {
       );
 
   /// Resets a users password using the reset code.
+  ///
+  /// With [email], the code must be the one issued to that user. A blank
+  /// [email] counts as none, and a server that sets
+  /// `AuthConfig.requireEmailForPasswordReset` rejects a reset without one.
+  /// Wrong codes for an [email] count against the limit on failed sign-ins.
   _i2.Future<bool> resetPassword(
     String verificationCode,
-    String password,
-  ) =>
+    String password, {
+    String? email,
+  }) =>
       caller.callServerEndpoint<bool>(
         'serverpod_auth.email',
         'resetPassword',
         {
           'verificationCode': verificationCode,
           'password': password,
+          'email': email,
         },
       );
 
