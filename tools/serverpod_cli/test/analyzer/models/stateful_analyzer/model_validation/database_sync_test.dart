@@ -1275,6 +1275,193 @@ indexes:
   );
 
   test(
+    'Given a model with "database: sync" with a unique index that includes spaceId and a nullable List field, '
+    'when validating, '
+    'then an error is generated on the unique key.',
+    () {
+      var models = [
+        ModelSourceBuilder().withOfflineSyncSpaceModel().build(),
+        ModelSourceBuilder().withFileName('person').withYaml(
+          '''
+class: Person
+table: person
+database: sync
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  spaceId: int?, relation(parent=offline_sync_spaces, onDelete=Cascade)
+  name: String
+  tags: List<String>?
+indexes:
+  person_tags_idx:
+    fields: spaceId, tags
+    unique: true
+''',
+        ).build(),
+      ];
+
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer(
+        config,
+        models,
+        onErrorsCollector(collector),
+      ).validateAll();
+
+      expect(collector.errors, hasLength(1));
+
+      var error = collector.errors.first;
+      expect(
+        error.message,
+        'The unique index "person_tags_idx" cannot include the fields "tags" '
+        'on tables with "database: sync", because they are stored as JSON '
+        'and the sync engine cannot compare JSON values across databases.',
+      );
+      expect(error.span?.text, 'unique');
+    },
+  );
+
+  test(
+    'Given a model with "database: sync" with a unique index that includes spaceId, a String field and a model field, '
+    'when validating, '
+    'then an error is generated on the unique key.',
+    () {
+      var models = [
+        ModelSourceBuilder().withOfflineSyncSpaceModel().build(),
+        ModelSourceBuilder().withFileName('address').withYaml(
+          '''
+class: Address
+fields:
+  street: String
+''',
+        ).build(),
+        ModelSourceBuilder().withFileName('person').withYaml(
+          '''
+class: Person
+table: person
+database: sync
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  spaceId: int?, relation(parent=offline_sync_spaces, onDelete=Cascade)
+  name: String
+  address: Address
+indexes:
+  person_name_address_idx:
+    fields: spaceId, name, address
+    unique: true
+''',
+        ).build(),
+      ];
+
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer(
+        config,
+        models,
+        onErrorsCollector(collector),
+      ).validateAll();
+
+      expect(collector.errors, hasLength(1));
+
+      var error = collector.errors.first;
+      expect(
+        error.message,
+        'The unique index "person_name_address_idx" cannot include the fields '
+        '"address" on tables with "database: sync", because they are stored '
+        'as JSON and the sync engine cannot compare JSON values across '
+        'databases.',
+      );
+      expect(error.span?.text, 'unique');
+    },
+  );
+
+  test(
+    'Given a model with "database: sync" with jsonb serialization and a unique index that includes spaceId and a nullable Map field, '
+    'when validating, '
+    'then an error is generated on the unique key.',
+    () {
+      var models = [
+        ModelSourceBuilder().withOfflineSyncSpaceModel().build(),
+        ModelSourceBuilder().withFileName('person').withYaml(
+          '''
+class: Person
+table: person
+database: sync
+serializationDataType: jsonb
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  spaceId: int?, relation(parent=offline_sync_spaces, onDelete=Cascade)
+  name: String
+  labels: Map<String, String>?
+indexes:
+  person_labels_idx:
+    fields: spaceId, labels
+    unique: true
+''',
+        ).build(),
+      ];
+
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer(
+        config,
+        models,
+        onErrorsCollector(collector),
+      ).validateAll();
+
+      expect(collector.errors, hasLength(1));
+
+      var error = collector.errors.first;
+      expect(
+        error.message,
+        'The unique index "person_labels_idx" cannot include the fields '
+        '"labels" on tables with "database: sync", because they are stored '
+        'as JSON and the sync engine cannot compare JSON values across '
+        'databases.',
+      );
+      expect(error.span?.text, 'unique');
+    },
+  );
+
+  test(
+    'Given a model with "database: sync" with a unique index declared inline per spaceId on a nullable Set field, '
+    'when validating, '
+    'then an error is generated on the per value.',
+    () {
+      var models = [
+        ModelSourceBuilder().withOfflineSyncSpaceModel().build(),
+        ModelSourceBuilder().withFileName('person').withYaml(
+          '''
+class: Person
+table: person
+database: sync
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  spaceId: int?, relation(parent=offline_sync_spaces, onDelete=Cascade)
+  name: String
+  nicknames: Set<String>?, unique(per=spaceId)
+''',
+        ).build(),
+      ];
+
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer(
+        config,
+        models,
+        onErrorsCollector(collector),
+      ).validateAll();
+
+      expect(collector.errors, hasLength(1));
+
+      var error = collector.errors.first;
+      expect(
+        error.message,
+        'The unique index "person__spaceId__nicknames__unique_idx" cannot '
+        'include the fields "nicknames" on tables with "database: sync", '
+        'because they are stored as JSON and the sync engine cannot compare '
+        'JSON values across databases.',
+      );
+      expect(error.span?.text, 'per=spaceId');
+    },
+  );
+
+  test(
     'Given a model with "database: sync" with a unique index composed only of a required relation to a sync table, '
     'when validating, '
     'then an error is generated on the unique key.',
