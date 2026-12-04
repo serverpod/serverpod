@@ -832,8 +832,8 @@ void main() {
   });
 
   group('Given the run middlewares,', () {
-    const featureArgs = ['--experimental-features', 'databaseSync'];
-    const featureMessage = 'Enabling experimental feature: databaseSync.';
+    const featureArgs = ['--experimental-features', 'all'];
+    const featureMessage = 'Enabling experimental feature: all.';
 
     test(
       'when a project command runs, then the feature announcement is printed',
