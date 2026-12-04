@@ -88,7 +88,6 @@ class ClusterStore {
         '--no-locale',
         '--auth-local=trust',
         '--auth-host=scram-sha-256',
-        '--no-sync',
         if (pwFile != null) '--pwfile=${pwFile.path}',
       ];
 
