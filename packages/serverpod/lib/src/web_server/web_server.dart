@@ -167,7 +167,9 @@ class WebServer {
       _actualPort = server.port;
       _running = true;
 
-      var scheme = _securityContext != null ? 'https' : 'http';
+      var scheme = _securityContext != null || _certificate != null
+          ? 'https'
+          : 'http';
       var host = _config.publicHost;
       logInfo('Webserver listening on $scheme://$host:$_actualPort');
     } catch (e, stackTrace) {

@@ -14,7 +14,8 @@ import 'package:serverpod/src/config/security_context_config.dart';
 /// [ServerpodHttpAdapter.native] binds a [NativeAdapter], serving HTTPS when
 /// [certificate] is set. It binds an [IOAdapter] instead, with a warning
 /// naming [serverName], for a [securityContext] without a [certificate],
-/// and on a platform without a relic_native library.
+/// and on a platform without a relic_native library. An [IOAdapter] given a
+/// [certificate] alone serves HTTPS from it.
 Future<Adapter> bindHttpAdapter({
   required ServerpodHttpAdapter kind,
   required String serverName,
@@ -56,6 +57,7 @@ Future<Adapter> bindHttpAdapter({
     address,
     port: port,
     v6Only: false,
-    context: securityContext,
+    // Never serve plaintext for a certificate without a SecurityContext.
+    context: securityContext ?? securityContextOf(certificate),
   );
 }

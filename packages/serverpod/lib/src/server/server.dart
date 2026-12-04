@@ -208,7 +208,9 @@ class Server implements RouterInjectable {
     _running = true;
 
     // Determine the scheme based on security context
-    var scheme = _securityContext != null ? 'https' : 'http';
+    var scheme = _securityContext != null || _certificate != null
+        ? 'https'
+        : 'http';
 
     serverpod.logVerbose(
       'Server started on $scheme://localhost:$port',

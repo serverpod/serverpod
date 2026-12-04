@@ -87,15 +87,16 @@ class SecurityContextConfig {
     PemCertificate? apiServer,
     PemCertificate? webServer,
     PemCertificate? insightsServer,
-  }) : apiServer = _securityContextOf(apiServer),
-       webServer = _securityContextOf(webServer),
-       insightsServer = _securityContextOf(insightsServer),
+  }) : apiServer = securityContextOf(apiServer),
+       webServer = securityContextOf(webServer),
+       insightsServer = securityContextOf(insightsServer),
        apiServerCertificate = apiServer,
        webServerCertificate = webServer,
        insightsServerCertificate = insightsServer;
 }
 
-SecurityContext? _securityContextOf(PemCertificate? certificate) {
+/// The [SecurityContext] that serves [certificate], or null for none.
+SecurityContext? securityContextOf(PemCertificate? certificate) {
   if (certificate == null) return null;
   return SecurityContext()
     ..useCertificateChainBytes(certificate.certificateChain)

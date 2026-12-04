@@ -140,6 +140,28 @@ void main() {
         );
       },
     );
+
+    test(
+      'when binding with a PemCertificate alone, '
+      'then an IOAdapter serves HTTPS.',
+      () async {
+        final adapter = await bind(
+          ServerpodHttpAdapter.io,
+          certificate: _certificate,
+        );
+        await serve(adapter);
+        final port = adapter.listeners.single.port;
+
+        expect(adapter, isA<IOAdapter>());
+        expect(
+          await _get(
+            Uri.https('localhost:$port'),
+            client: _trustingClient(),
+          ),
+          200,
+        );
+      },
+    );
   });
 
   for (final kind in ServerpodHttpAdapter.values) {
