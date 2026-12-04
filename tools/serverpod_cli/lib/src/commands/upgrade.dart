@@ -239,9 +239,10 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
   ) async {
     if (Platform.isWindows && installation.upgradesRunningExecutable) {
       try {
-        retireExecutable(installation.runningExecutable);
-      } on FileSystemException {
-        // dart install fails to replace it and reports why.
+        final retiredPath = retireExecutable(installation.runningExecutable);
+        log.debug('Moved the running CLI to $retiredPath.');
+      } catch (e) {
+        log.debug('Could not move the running CLI out of its app bundle: $e');
       }
     }
 
@@ -255,6 +256,12 @@ class UpgradeCommand extends ServerpodCommand<UpgradeOption> {
     log.error(
       'Failed to install $descriptor.${details.isEmpty ? '' : '\n$details'}',
     );
+    if (!File(installation.runningExecutable).existsSync()) {
+      log.error(
+        'The failed install removed the Serverpod CLI. Run '
+        '"dart install $_packageName" to install it again.',
+      );
+    }
     throw ExitException.error();
   }
 
