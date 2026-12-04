@@ -591,7 +591,7 @@ abstract class EndpointPasskeyIdpBase extends EndpointIdpBase {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {}
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {};

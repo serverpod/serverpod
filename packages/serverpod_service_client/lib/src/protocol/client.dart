@@ -255,11 +255,9 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    insights = EndpointInsights(this);
-  }
+       );
 
-  late final EndpointInsights insights;
+  late final EndpointInsights insights = EndpointInsights(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {'insights': insights};

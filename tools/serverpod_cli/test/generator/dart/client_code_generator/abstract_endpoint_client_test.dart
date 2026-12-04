@@ -335,15 +335,18 @@ void main() {
           expect(endpointField, isNotNull);
         });
 
-        test('initializes concrete endpoint in constructor body.', () {
-          var constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                clientClass,
-                name: null,
-              )!;
-
-          var constructorBody = constructor.body.toString();
-          expect(constructorBody, contains(concreteEndpointName));
+        test('initializes concrete endpoint lazily.', () {
+          expect(
+            CompilationUnitHelpers.hasFieldDeclaration(
+              clientClass,
+              name: concreteEndpointName,
+              type: 'Endpoint${concreteEndpointName.pascalCase}',
+              isFinal: true,
+              isLate: true,
+              initializerMethod: 'Endpoint${concreteEndpointName.pascalCase}',
+            ),
+            isTrue,
+          );
         });
 
         test('contains concrete endpoint in endpointRefLookup.', () {

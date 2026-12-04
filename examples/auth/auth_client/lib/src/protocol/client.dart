@@ -666,14 +666,13 @@ class EndpointGreeting extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    serverpod_auth_idp = _iaic.Caller(client);
-    serverpod_auth_core = _iacc.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iaic.Caller serverpod_auth_idp;
+  final Client _client;
 
-  late final _iacc.Caller serverpod_auth_core;
+  late final _iaic.Caller serverpod_auth_idp = _iaic.Caller(_client);
+
+  late final _iacc.Caller serverpod_auth_core = _iacc.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -702,44 +701,32 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    anonymousIdp = EndpointAnonymousIdp(this);
-    appleIdp = EndpointAppleIdp(this);
-    emailIdp = EndpointEmailIdp(this);
-    facebookIdp = EndpointFacebookIdp(this);
-    firebaseIdp = EndpointFirebaseIdp(this);
-    gitHubIdp = EndpointGitHubIdp(this);
-    googleIdp = EndpointGoogleIdp(this);
-    refreshJwtTokens = EndpointRefreshJwtTokens(this);
-    microsoftIdp = EndpointMicrosoftIdp(this);
-    passkeyIdp = EndpointPasskeyIdp(this);
-    greeting = EndpointGreeting(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointAnonymousIdp anonymousIdp;
+  late final EndpointAnonymousIdp anonymousIdp = EndpointAnonymousIdp(this);
 
-  late final EndpointAppleIdp appleIdp;
+  late final EndpointAppleIdp appleIdp = EndpointAppleIdp(this);
 
-  late final EndpointEmailIdp emailIdp;
+  late final EndpointEmailIdp emailIdp = EndpointEmailIdp(this);
 
-  late final EndpointFacebookIdp facebookIdp;
+  late final EndpointFacebookIdp facebookIdp = EndpointFacebookIdp(this);
 
-  late final EndpointFirebaseIdp firebaseIdp;
+  late final EndpointFirebaseIdp firebaseIdp = EndpointFirebaseIdp(this);
 
-  late final EndpointGitHubIdp gitHubIdp;
+  late final EndpointGitHubIdp gitHubIdp = EndpointGitHubIdp(this);
 
-  late final EndpointGoogleIdp googleIdp;
+  late final EndpointGoogleIdp googleIdp = EndpointGoogleIdp(this);
 
-  late final EndpointRefreshJwtTokens refreshJwtTokens;
+  late final EndpointRefreshJwtTokens refreshJwtTokens =
+      EndpointRefreshJwtTokens(this);
 
-  late final EndpointMicrosoftIdp microsoftIdp;
+  late final EndpointMicrosoftIdp microsoftIdp = EndpointMicrosoftIdp(this);
 
-  late final EndpointPasskeyIdp passkeyIdp;
+  late final EndpointPasskeyIdp passkeyIdp = EndpointPasskeyIdp(this);
 
-  late final EndpointGreeting greeting;
+  late final EndpointGreeting greeting = EndpointGreeting(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

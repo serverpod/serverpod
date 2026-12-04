@@ -124,14 +124,13 @@ abstract class EndpointUserProfileEditBase extends EndpointUserProfileInfo {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    status = EndpointStatus(this);
-    userProfileInfo = EndpointUserProfileInfo(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointStatus status;
+  late final EndpointStatus status = EndpointStatus(this);
 
-  late final EndpointUserProfileInfo userProfileInfo;
+  late final EndpointUserProfileInfo userProfileInfo = EndpointUserProfileInfo(
+    this,
+  );
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

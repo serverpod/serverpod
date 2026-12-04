@@ -31,11 +31,11 @@ class EndpointExample extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    auth = _i312scxx.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _i312scxx.Caller auth;
+  final Client _client;
+
+  late final _i312scxx.Caller auth = _i312scxx.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -64,14 +64,11 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    example = EndpointExample(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointExample example;
+  late final EndpointExample example = EndpointExample(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {'example': example};
