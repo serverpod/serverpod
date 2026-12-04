@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 import '../test_tools/serverpod_test_tools.dart';
 
 void main() {
-  withServerpod('Nullable column set filters', (sessionBuilder, endpoints) {
+  withServerpod('[Nullable column set filters]', (sessionBuilder, endpoints) {
     late Session session;
 
     setUp(() {
