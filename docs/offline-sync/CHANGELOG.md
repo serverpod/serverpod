@@ -1,14 +1,25 @@
 ## Unreleased
 
-- fix: Keeps `includeHiddenRows` queries and watches inside the user's spaces.
-  They returned the rows of every space in the database: other users' rows in a
-  server `transactionForUser`, and the rows of spaces the user lost access to on
-  clients.
+- feat: BREAKING. Passes one `OfflineSyncMergeEvent` per space and batch to the
+  `onMergeSuccess` callback instead of positional arguments. Its type tells
+  whether this side received the changes or the peer committed the ones it sent.
+- feat: BREAKING. Replaces the `onMergeSuccess` argument of the server's
+  `session.offlineSync.sync` with
+  `pod.configureOfflineSync(onMergeSuccess: (session, event) { ... })`, called
+  before `pod.start()`. It reacts to every sync session on the server, including
+  those opened through the module endpoint, and a failing callback is logged
+  without failing the sync.
 - feat: Lets server code call `transactionForUser` and `transactionForSpaces`
   on `session.db`, which Serverpod types as a plain `Database`. These calls and
   `offlineSyncDb` also work in `withServerpod` tests, where `serverpod_test`
   puts a proxy in front of the database. Writes through them there need
   `rollbackDatabase: RollbackDatabase.disabled`.
+- fix: Keeps `includeHiddenRows` queries and watches inside the user's spaces.
+  They returned the rows of every space in the database: other users' rows in a
+  server `transactionForUser`, and the rows of spaces the user lost access to on
+  clients.
+- fix: A client `onMergeSuccess` callback that fails after the server closes the
+  stream now ends the sync with its error instead of being ignored.
 
 ## 0.0.13
 

@@ -14,29 +14,51 @@ part of 'stream_event.dart';
 /// Confirms that every accepted space in the batch committed durably.
 abstract class OfflineSyncCommitted extends _icw2tu00.OfflineSyncStreamEvent
     implements _iss.SerializableModel, _iss.ProtocolSerialization {
-  OfflineSyncCommitted._({required this.batchId});
+  OfflineSyncCommitted._({
+    required this.batchId,
+    this.skippedSpaces,
+  });
 
-  factory OfflineSyncCommitted({required int batchId}) =
-      _OfflineSyncCommittedImpl;
+  factory OfflineSyncCommitted({
+    required int batchId,
+    List<_iss.UuidValue>? skippedSpaces,
+  }) = _OfflineSyncCommittedImpl;
 
   factory OfflineSyncCommitted.fromJson(
     Map<String, dynamic> jsonSerialization,
   ) {
-    return OfflineSyncCommitted(batchId: jsonSerialization['batchId'] as int);
+    return OfflineSyncCommitted(
+      batchId: jsonSerialization['batchId'] as int,
+      skippedSpaces: jsonSerialization['skippedSpaces'] == null
+          ? null
+          : _icw2tu00.Protocol().deserialize<List<_iss.UuidValue>>(
+              jsonSerialization['skippedSpaces'],
+            ),
+    );
   }
 
   int batchId;
+
+  /// Spaces of the batch the receiver no longer accepts and did not commit.
+  /// Null when it committed every space.
+  List<_iss.UuidValue>? skippedSpaces;
 
   /// Returns a shallow copy of this [OfflineSyncCommitted]
   /// with some or all fields replaced by the given arguments.
   @override
   @_iss.useResult
-  OfflineSyncCommitted copyWith({int? batchId});
+  OfflineSyncCommitted copyWith({
+    int? batchId,
+    List<_iss.UuidValue>? skippedSpaces =
+        const _iss.$UndefinedList<_iss.UuidValue>(),
+  });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'serverpod_offline_sync.OfflineSyncCommitted',
       'batchId': batchId,
+      if (skippedSpaces != null)
+        'skippedSpaces': skippedSpaces?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -45,6 +67,8 @@ abstract class OfflineSyncCommitted extends _icw2tu00.OfflineSyncStreamEvent
     return {
       '__className__': 'serverpod_offline_sync.OfflineSyncCommitted',
       'batchId': batchId,
+      if (skippedSpaces != null)
+        'skippedSpaces': skippedSpaces?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -55,13 +79,28 @@ abstract class OfflineSyncCommitted extends _icw2tu00.OfflineSyncStreamEvent
 }
 
 class _OfflineSyncCommittedImpl extends OfflineSyncCommitted {
-  _OfflineSyncCommittedImpl({required int batchId}) : super._(batchId: batchId);
+  _OfflineSyncCommittedImpl({
+    required int batchId,
+    List<_iss.UuidValue>? skippedSpaces,
+  }) : super._(
+         batchId: batchId,
+         skippedSpaces: skippedSpaces,
+       );
 
   /// Returns a shallow copy of this [OfflineSyncCommitted]
   /// with some or all fields replaced by the given arguments.
   @_iss.useResult
   @override
-  OfflineSyncCommitted copyWith({int? batchId}) {
-    return OfflineSyncCommitted(batchId: batchId ?? this.batchId);
+  OfflineSyncCommitted copyWith({
+    int? batchId,
+    List<_iss.UuidValue>? skippedSpaces =
+        const _iss.$UndefinedList<_iss.UuidValue>(),
+  }) {
+    return OfflineSyncCommitted(
+      batchId: batchId ?? this.batchId,
+      skippedSpaces: skippedSpaces is _iss.UndefinedSentinel
+          ? this.skippedSpaces?.map((e0) => e0).toList()
+          : skippedSpaces,
+    );
   }
 }

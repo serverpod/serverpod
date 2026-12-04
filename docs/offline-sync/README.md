@@ -21,6 +21,7 @@ out-of-the-box with Serverpod's existing APIs.
     - [4. Wire the sync call on the client](#4-wire-the-sync-call-on-the-client)
   - [Usage](#usage)
     - [Spaces and sharing](#spaces-and-sharing)
+    - [Reacting to synced changes](#reacting-to-synced-changes)
     - [Data modeling limitations](#data-modeling-limitations)
       - [Reserved values](#reserved-values)
   - [How it works](#how-it-works)
@@ -243,6 +244,51 @@ sync session for changes to take effect.
 > responsibility. If desired, create your own endpoints where you can enforce
 > an authorization policy (invitations, team ownership, etc.) and call the
 > `session.offlineSync.spaces` API accordingly.
+
+### Reacting to synced changes
+
+Both sync calls take an `onMergeSuccess` callback. It receives an
+`OfflineSyncMergeEvent` for each space after each committed batch: an
+`OfflineSyncReceivedMerge` when this side committed changes from the peer, or an
+`OfflineSyncSentMerge` when the peer acknowledged committing changes from this
+side. Events arrive one at a time, in the order the sync commits them. A
+received event's `affectedTables` lists the domain tables the merge may have
+changed.
+
+```dart
+await client.offlineSync.syncOnce(
+  session,
+  onMergeSuccess: (event) {
+    if (event case OfflineSyncReceivedMerge(:final affectedTables)) {
+      if (affectedTables.contains(Person.t.tableName)) refreshPeople();
+    }
+  },
+);
+```
+
+On the server, register one callback for every sync session in the startup
+code, before `pod.start()`; configuring it later throws a `StateError`. It
+receives the session running the sync, so it can read the committed rows or post
+a message to other users:
+
+```dart
+final pod = Serverpod(args);
+
+pod.configureOfflineSync(
+  onMergeSuccess: (session, event) async {
+    if (event is! OfflineSyncReceivedMerge) return;
+    await notifyViewers(session, event.spaceUuid, uploadedBy: event.syncingUserId);
+  },
+);
+
+await pod.start();
+```
+
+The sync waits for the callback, so queue long work instead of running it
+inline. A failing server callback is logged and does not affect the sync. On the
+client, a failing callback ends the sync with its error, and the batch stays
+committed. The callback is a notification, not durable delivery: an interrupted
+session can skip an event, and a retried batch can report one again.
 
 ### Data modeling limitations
 

@@ -190,7 +190,7 @@ void main() {
         },
         () => _Peer.open(
           node: node,
-          onMergeSuccess: (_, _, _) async {
+          onMergeSuccess: (_) async {
             entered.complete();
             await release.future;
             callbackRows = (await Unique.db.find(
@@ -253,8 +253,9 @@ void main() {
         peer = await _Peer.open(
           node: node,
           mode: OfflineSyncPeerMode.follower,
-          onMergeSuccess: (spaceId, hlc, _) async {
-            reports.add((spaceId, hlc));
+          onMergeSuccess: (event) async {
+            final spaceId = event.spaceUuid;
+            reports.add((spaceId, event.syncedHlc));
             callbackRows.add(await Unique.db.findById(node.raw, downloaded.uuidRowId));
             final cursor = await node.sync.createSyncSinceRevision(
               node.raw,
@@ -588,7 +589,7 @@ void main() {
         () => _Peer.open(
           once: true,
           node: node,
-          onMergeSuccess: (_, _, _) async {
+          onMergeSuccess: (_) async {
             if (mergeEntered.isCompleted) return;
             mergeEntered.complete();
             await releaseMerge.future;
@@ -1089,11 +1090,11 @@ void main() {
     late _Peer peer;
     late CrdtMergeInsert newer;
     late CrdtMergeInsert older;
-    late List<Hlc> reports;
+    late List<OfflineSyncMergeEvent> reports;
 
     setUpAll(() async {
       reports = [];
-      peer = await _Peer.open(onMergeSuccess: (_, hlc, _) => reports.add(hlc));
+      peer = await _Peer.open(onMergeSuccess: reports.add);
       older = _insert('late older');
       newer = _insert('already committed').copyWith(
         uuidNodeId: older.uuidNodeId,
@@ -1117,13 +1118,17 @@ void main() {
         names = (await Unique.db.find(peer.node.raw)).map((row) => row.name).toList();
       });
 
-      test(
-        'then both facts commit while the reported committed clock stays monotonic.',
-        () {
-          expect(names, unorderedEquals(['already committed', 'late older']));
-          expect(reports, [newer.hlc, newer.hlc]);
-        },
-      );
+      test('then both facts commit.', () {
+        expect(names, unorderedEquals(['already committed', 'late older']));
+      });
+
+      test('then the reported committed clock stays monotonic.', () {
+        expect(reports.map((event) => event.syncedHlc), [newer.hlc, newer.hlc]);
+      });
+
+      test('then each event reports the clock of its own batch.', () {
+        expect(reports.map((event) => event.batchHlc), [newer.hlc, older.hlc]);
+      });
     });
   });
 
@@ -1139,7 +1144,7 @@ void main() {
         final entered = Completer<void>();
         release = Completer<void>();
         peer = await _Peer.open(
-          onMergeSuccess: (_, _, _) async {
+          onMergeSuccess: (_) async {
             entered.complete();
             await release.future;
           },
@@ -1258,6 +1263,261 @@ void main() {
       test('then only the newer rows are sent without skipping the slower origin.', () {
         expect(initialIds, initial.map((change) => change.uuidRowId).toSet());
         expect(received, unorderedEquals(later.map((change) => change.uuidRowId)));
+      });
+    });
+  });
+
+  group('Given a continuous follower held in its callback for a committed batch,', () {
+    late _Peer peer;
+    late Completer<void> release;
+    late StateError failure;
+
+    setUpAll(() async {
+      final entered = Completer<void>();
+      release = Completer<void>();
+      failure = StateError('callback failed after the peer closed');
+      peer = await _Peer.open(
+        mode: OfflineSyncPeerMode.follower,
+        onMergeSuccess: (_) async {
+          entered.complete();
+          await release.future;
+          throw failure;
+        },
+      );
+      addTearDown(() {
+        if (!release.isCompleted) release.complete();
+      });
+      peer
+        ..send(
+          OfflineSyncMergeChunk(
+            batchId: 1,
+            changes: [_insert('received before close')],
+          ),
+        )
+        ..send(_boundary(batchId: 1, finalForOnce: false));
+      await entered.future.timeout(const Duration(seconds: 5));
+    });
+
+    group('when the peer closes its stream before the callback throws,', () {
+      late Object? error;
+
+      setUpAll(() async {
+        unawaited(peer.input.close());
+        // Lets the session read the end of the stream while the callback waits.
+        await pumpEventQueue();
+        release.complete();
+        error = await peer.done.future.timeout(const Duration(seconds: 5));
+      });
+
+      test('then the session ends with the callback error.', () {
+        expect(error, same(failure));
+      });
+    });
+  });
+
+  group('Given a follower that committed a newer fact in a shared space,', () {
+    late _Peer peer;
+    late List<OfflineSyncMergeEvent> reports;
+    late UuidValue shared;
+    late OfflineSyncSpaceGrant personal;
+    late CrdtMergeInsert newer;
+    late CrdtMergeInsert older;
+
+    void grantShared() {
+      peer
+        ..send(
+          OfflineSyncSpaceSet(
+            spaces: [
+              personal,
+              OfflineSyncSpaceGrant(
+                uuidSpaceId: shared,
+                role: OfflineSyncSpaceRole.readWrite,
+              ),
+            ],
+          ),
+        )
+        ..send(OfflineSyncSinceRevision(uuidSpaceId: shared, nodeCheckpoints: []));
+    }
+
+    Future<void> download(int batchId, CrdtMergeInsert change) async {
+      peer
+        ..send(OfflineSyncMergeChunk(batchId: batchId, changes: [change]))
+        ..send(
+          OfflineSyncEndOfBatch(
+            batchId: batchId,
+            finalForOnce: false,
+            checkpoints: [
+              OfflineSyncSpaceCheckpoint(uuidSpaceId: shared, revision: batchId),
+            ],
+          ),
+        );
+      await peer.waitFor<OfflineSyncCommitted>(where: (e) => e.batchId == batchId);
+    }
+
+    setUpAll(() async {
+      reports = [];
+      peer = await _Peer.open(
+        mode: OfflineSyncPeerMode.follower,
+        onMergeSuccess: reports.add,
+      );
+      shared = const Uuid().v7obj();
+      personal = OfflineSyncSpaceGrant(
+        uuidSpaceId: testCrdtUserId,
+        role: OfflineSyncSpaceRole.readWrite,
+      );
+      older = _insert('older shared fact').copyWith(uuidSpaceId: shared);
+      newer = _insert('newer shared fact').copyWith(
+        uuidSpaceId: shared,
+        hlcDatetime: older.hlcDatetime.add(const Duration(seconds: 1)),
+      );
+      grantShared();
+      await download(1, newer);
+    });
+
+    group('when the space is revoked and granted again before an older fact '
+        'arrives,', () {
+      setUpAll(() async {
+        peer.send(OfflineSyncSpaceSet(spaces: [personal]));
+        grantShared();
+        await download(2, older);
+      });
+
+      test('then the reported committed clock stays at the newer fact.', () {
+        expect(reports.map((event) => event.syncedHlc), [newer.hlc, newer.hlc]);
+      });
+
+      test('then each event reports the clock of its own batch.', () {
+        expect(reports.map((event) => event.batchHlc), [newer.hlc, older.hlc]);
+      });
+    });
+  });
+
+  group('Given a sender whose batch awaits acknowledgement,', () {
+    late _Peer peer;
+    late CrdtMergeInsert local;
+    late OfflineSyncEndOfBatch batch;
+    late List<OfflineSyncMergeEvent> events;
+    late Completer<void> reported;
+
+    setUp(() async {
+      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      local = _insert('awaiting acknowledgement');
+      await node.offlineSync.db.mergeChanges([local], userId: testCrdtUserId);
+      events = [];
+      reported = Completer<void>();
+      peer = await _Peer.open(
+        node: node,
+        onMergeSuccess: (event) {
+          events.add(event);
+          if (!reported.isCompleted) reported.complete();
+        },
+      );
+      batch = await peer.waitFor<OfflineSyncEndOfBatch>();
+    });
+
+    test(
+      'when an inbound batch commits first, '
+      'then no sent event is reported.',
+      () async {
+        peer.send(
+          OfflineSyncEndOfBatch(batchId: 1, finalForOnce: false, checkpoints: const []),
+        );
+        await peer.waitFor<OfflineSyncCommitted>();
+
+        expect(events, isEmpty);
+      },
+    );
+
+    test(
+      'when the peer acknowledges the batch, '
+      'then one sent event reports its clock.',
+      () async {
+        peer.send(OfflineSyncCommitted(batchId: batch.batchId));
+        await reported.future.timeout(const Duration(seconds: 5));
+
+        expect(
+          events.single,
+          isA<OfflineSyncSentMerge>().having(
+            (event) => event.batchHlc,
+            'batchHlc',
+            local.hlc,
+          ),
+        );
+      },
+    );
+  });
+
+  group('Given a session held in its callback for an older received fact, '
+      'with its batch of a newer local fact awaiting acknowledgement,', () {
+    late _Peer peer;
+    late CrdtMergeInsert received;
+    late CrdtMergeInsert local;
+    late OfflineSyncEndOfBatch outbound;
+    late List<OfflineSyncMergeEvent> events;
+    late Completer<void> release;
+    late Completer<void> acknowledged;
+    late Completer<void> sent;
+
+    setUpAll(() async {
+      final node = await syncNode(await createAdditionalTestSession(), testSyncTables);
+      received = _insert('older received fact');
+      local = _insert('newer local fact').copyWith(
+        hlcDatetime: received.hlcDatetime.add(const Duration(days: 1)),
+      );
+      await node.offlineSync.db.mergeChanges([local], userId: testCrdtUserId);
+      events = [];
+      release = Completer<void>();
+      acknowledged = Completer<void>();
+      sent = Completer<void>();
+      final entered = Completer<void>();
+      peer = await OfflineSyncDiagnostics.run(
+        (event) {
+          if (event['name'] == 'sync.batchCommitted' && !acknowledged.isCompleted) {
+            acknowledged.complete();
+          }
+        },
+        () => _Peer.open(
+          node: node,
+          onMergeSuccess: (event) async {
+            events.add(event);
+            switch (event) {
+              case OfflineSyncReceivedMerge():
+                entered.complete();
+                await release.future;
+              case OfflineSyncSentMerge():
+                sent.complete();
+            }
+          },
+        ),
+      );
+      addTearDown(() {
+        if (!release.isCompleted) release.complete();
+      });
+      outbound = await peer.waitFor<OfflineSyncEndOfBatch>();
+      peer
+        ..send(OfflineSyncMergeChunk(batchId: 1, changes: [received]))
+        ..send(_boundary(batchId: 1, finalForOnce: false));
+      await entered.future.timeout(const Duration(seconds: 5));
+    });
+
+    group('when the peer acknowledges that batch before the callback returns,', () {
+      late List<OfflineSyncMergeEvent> beforeRelease;
+
+      setUpAll(() async {
+        peer.send(OfflineSyncCommitted(batchId: outbound.batchId));
+        await acknowledged.future.timeout(const Duration(seconds: 5));
+        await pumpEventQueue();
+        beforeRelease = List.of(events);
+        release.complete();
+        await sent.future.timeout(const Duration(seconds: 5));
+      });
+
+      test('then the sent event waits for the received callback to return.', () {
+        expect(beforeRelease, [isA<OfflineSyncReceivedMerge>()]);
+      });
+
+      test('then the observer sees the committed clock grow.', () {
+        expect(events.map((event) => event.syncedHlc), [received.hlc, local.hlc]);
       });
     });
   });

@@ -20,24 +20,14 @@ import 'cancellation.dart';
 import 'diagnostics.dart';
 import 'exceptions.dart';
 import 'integrity_violation.dart';
+import 'merge_event.dart';
 import 'space_state.dart';
 
+export 'merge_event.dart';
 export 'space_state.dart' show OfflineSyncPeerMode;
 
 part 'session.dart';
 part 'revision_capture.dart';
-
-/// Called after a successful per-space merge/checkpoint exchange.
-///
-/// [affectedTables] contains domain tables whose stored rows or visibility may
-/// have changed during this local merge. It is empty for metadata-only merges
-/// and outbound acknowledgements. Membership adoption is a separate operation.
-typedef OfflineSyncOnMergeSuccess =
-    FutureOr<void> Function(
-      UuidValue spaceUuid,
-      Hlc syncedHlc,
-      Set<String> affectedTables,
-    );
 
 /// A tuple representing the ownership of a domain row.
 typedef DomainRowOwner = ({bool exists, int? spaceId});
@@ -201,6 +191,13 @@ class OfflineSyncEngine {
   /// after the follower's selected upload and a server snapshot taken after that
   /// upload commits have both been acknowledged. Continuous sessions remain
   /// silent until changes or membership updates need to be sent.
+  ///
+  /// [onMergeSuccess] receives an [OfflineSyncMergeEvent] for each space a
+  /// batch changed: an [OfflineSyncReceivedMerge] after this node commits a
+  /// received batch, and an [OfflineSyncSentMerge] after the peer acknowledges
+  /// a sent one. Events arrive one at a time, in the order the session commits
+  /// them, and the session waits for each before going on. If it throws, the
+  /// session ends with that error, and the batch stays committed.
   Stream<OfflineSyncStreamEvent> sync(
     DatabaseSession session, {
     required UuidValue userId,
@@ -217,29 +214,6 @@ class OfflineSyncEngine {
     once: once,
     onMergeSuccess: onMergeSuccess,
   ).stream;
-
-  /// Reports a monotonic committed fact clock across both transfer directions.
-  /// Reporting clocks are independent of replica-local delivery checkpoints.
-  Future<void> _reportMerge(
-    OfflineSyncOnMergeSuccess? onMergeSuccess,
-    OfflineSyncSpaceState spaces,
-    UuidValue spaceId,
-    Hlc? receivedHlc,
-    Set<String> affectedTables,
-  ) async {
-    if (receivedHlc != null) spaces.recordReportedHlc(spaceId, receivedHlc);
-    final syncedHlc = spaces.reportedHlcOf(spaceId);
-    if (syncedHlc == null) {
-      OfflineSyncDiagnostics.event('sync.mergeReportSkipped', {
-        'reason': 'noCommittedFact',
-        'spaceId': spaceId.toString(),
-      });
-      return;
-    }
-    OfflineSyncDiagnostics.event('sync.mergeReportStart');
-    await onMergeSuccess?.call(spaceId, syncedHlc, affectedTables);
-    OfflineSyncDiagnostics.event('sync.mergeReportEnd');
-  }
 
   void _validateSyncTablesHash(String syncTablesHash) {
     if (syncTablesHash != currentSyncTablesHash) {

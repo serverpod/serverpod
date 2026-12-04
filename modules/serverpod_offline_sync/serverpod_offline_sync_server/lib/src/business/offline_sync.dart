@@ -10,14 +10,32 @@ import 'message_central_commit_hints.dart';
 import 'offline_sync_spaces.dart';
 import 'postgres_commit_hints.dart' show PostgresSyncCommitHints;
 
+/// Called on the server with each [OfflineSyncMergeEvent] of a sync session,
+/// whichever client runs it.
+///
+/// [session] is the session that runs the sync, and it stays open only while
+/// the callback runs. Work queued for later opens its own session and keeps the
+/// identifiers it needs from the event.
+typedef OfflineSyncServerOnMergeSuccess =
+    FutureOr<void> Function(Session session, OfflineSyncMergeEvent event);
+
 /// The CRDT sync configured per [Serverpod] instance.
 ///
 /// Keyed by the [Serverpod] instance so each pod owns its own [OfflineSyncEngine] (and
 /// the [OfflineSyncDatabaseContext] it carries) instead of sharing a single
 /// process-wide singleton.
-final _offlineSyncByServerpod = Expando<OfflineSyncEngine>('offlineSync');
+final _offlineSyncByServerpod = Expando<_OfflineSync>('offlineSync');
 final _commitHintsByServerpod = Expando<_CommitHintBinding>('offlineSyncHints');
 final _hintShutdownRegistered = Expando<bool>('offlineSyncHintShutdown');
+
+/// The offline sync of one [Serverpod]: the [engine] that
+/// [OfflineSyncInitialize.initializeOfflineSync] creates, and what the
+/// application set with [OfflineSyncInitialize.configureOfflineSync], in either
+/// order.
+class _OfflineSync {
+  OfflineSyncEngine? engine;
+  OfflineSyncServerOnMergeSuccess? onMergeSuccess;
+}
 
 class _CommitHintBinding {
   _CommitHintBinding(this.transport, OfflineSyncDatabaseContext context)
@@ -46,8 +64,8 @@ class _CommitHintBinding {
 /// When sync has not been configured for the session's [Serverpod], the
 /// original [inner] database is returned unchanged.
 Database offlineSyncDatabaseInterceptor(Session session, Database inner) {
-  final offlineSync = _offlineSyncByServerpod[session.server.serverpod];
-  return offlineSync?.wrapDatabase(inner) ?? inner;
+  final engine = _offlineSyncByServerpod[session.server.serverpod]?.engine;
+  return engine?.wrapDatabase(inner) ?? inner;
 }
 
 /// Extension methods for [Serverpod] to configure the CRDT sync on the server.
@@ -123,13 +141,50 @@ extension OfflineSyncInitialize on Serverpod {
         });
       }
     }
-    _offlineSyncByServerpod[this] = OfflineSyncEngine(
+    (_offlineSyncByServerpod[this] ??= _OfflineSync()).engine = OfflineSyncEngine(
       syncTables: syncTables,
       serializationManager: serializationManager,
       syncBatchSize: syncBatchSize,
       continuousSyncInterval: continuousSyncInterval,
       databaseContext: context,
     );
+  }
+
+  /// Configures how the offline sync of this [Serverpod] reacts to sync
+  /// sessions.
+  ///
+  /// The generated `Serverpod` class already calls [initializeOfflineSync], so
+  /// call this from the application's startup code, before [Serverpod.start]:
+  ///
+  /// ```dart
+  /// final pod = Serverpod(args);
+  ///
+  /// pod.configureOfflineSync(
+  ///   onMergeSuccess: (session, event) async {
+  ///     if (event is! OfflineSyncReceivedMerge) return;
+  ///     await notifyViewers(session, event.spaceUuid);
+  ///   },
+  /// );
+  ///
+  /// await pod.start();
+  /// ```
+  ///
+  /// [onMergeSuccess] receives each [OfflineSyncMergeEvent] of every sync
+  /// session on this pod, including those opened through the module endpoint.
+  /// If it throws, the error is logged and the sync session goes on. The
+  /// session waits for it before going on, so keep it short and queue longer
+  /// work. Delivery is best effort: a lost connection or a restart can skip
+  /// events, and a replayed batch can report one again.
+  ///
+  /// Arguments left `null` keep their current configuration. Calling this
+  /// before or after [initializeOfflineSync] has the same effect. Calling it
+  /// once [Serverpod.start] has begun throws a [StateError].
+  void configureOfflineSync({OfflineSyncServerOnMergeSuccess? onMergeSuccess}) {
+    if (isStartupComplete) {
+      throw StateError('Call configureOfflineSync before pod.start().');
+    }
+    final offlineSync = _offlineSyncByServerpod[this] ??= _OfflineSync();
+    if (onMergeSuccess != null) offlineSync.onMergeSuccess = onMergeSuccess;
   }
 }
 
@@ -148,20 +203,39 @@ class OfflineSyncSession {
   OfflineSyncSpaces get spaces => OfflineSyncSpaces(_session);
 
   /// Runs a CRDT sync session with this [OfflineSyncSession]'s [Session] bound.
+  ///
+  /// Each [OfflineSyncMergeEvent] goes to the callback configured with
+  /// [OfflineSyncInitialize.configureOfflineSync]. If it throws, the error is
+  /// logged on the session and the sync session goes on.
   Stream<OfflineSyncStreamEvent> sync({
     required UuidValue userId,
     required Stream<OfflineSyncStreamEvent> inbound,
     required OfflineSyncPeerMode mode,
     bool once = false,
-    OfflineSyncOnMergeSuccess? onMergeSuccess,
   }) {
+    final onMergeSuccess =
+        _offlineSyncByServerpod[_session.server.serverpod]?.onMergeSuccess;
     return _sync.sync(
       _session,
       userId: userId,
       inbound: inbound,
       once: once,
       mode: mode,
-      onMergeSuccess: onMergeSuccess,
+      onMergeSuccess: onMergeSuccess == null
+          ? null
+          : (event) async {
+              try {
+                await onMergeSuccess(_session, event);
+              } on Object catch (error, stackTrace) {
+                _session.log(
+                  'The onMergeSuccess callback failed for $event. The changes '
+                  'stay committed and the sync session continues.',
+                  level: LogLevel.error,
+                  exception: error,
+                  stackTrace: stackTrace,
+                );
+              }
+            },
     );
   }
 }
@@ -170,7 +244,7 @@ class OfflineSyncSession {
 extension OfflineSyncSessionExtension on Session {
   /// Returns the CRDT services configured for this session.
   OfflineSyncSession get offlineSync {
-    final sync = _offlineSyncByServerpod[server.serverpod];
+    final sync = _offlineSyncByServerpod[server.serverpod]?.engine;
     if (sync == null) {
       throw StateError(
         'The OfflineSyncEngine has not been initialized for this Serverpod instance. '

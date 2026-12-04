@@ -101,7 +101,8 @@ class OfflineSyncSpaceState {
   /// This database's user-scoped epoch, announced in Connect.
   late UuidValue localNodeId;
 
-  // HLCs describe notifications only; they never decide delivery progress.
+  // HLCs describe notifications only; they never decide delivery progress. They
+  // outlive a revoked space, so `syncedHlc` holds when it is granted again.
   final Map<UuidValue, Hlc> _reportedHlcs = {};
 
   /// The grants this peer should announce this cycle.
@@ -168,7 +169,6 @@ class OfflineSyncSpaceState {
     _activeUuids = {for (final s in _activeSpaceIds) s.uuid};
     _cursorSent.removeWhere((uuid) => !_activeUuids.contains(uuid));
     _checkpointsBySpace.removeWhere((s, _) => !_activeUuids.contains(s.uuid));
-    _reportedHlcs.removeWhere((s, _) => !_activeUuids.contains(s.uuid));
   }
 
   void _refreshWritableSpaces() {

@@ -244,7 +244,7 @@ void main() {
         final stream = continuous.run(
           () => devices.first.client!.offlineSync.syncContinuously(
             devices.first.session!,
-            onMergeSuccess: (_, _, _) {
+            onMergeSuccess: (_) {
               if (!merged.isCompleted) merged.complete();
             },
           ),

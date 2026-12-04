@@ -40,6 +40,8 @@ class OfflineSyncClient {
   /// Pushes local pending changes for [session] to the remote peer once.
   ///
   /// The [session] must be wrapped in a [OfflineSyncDatabaseSession].
+  /// [onMergeSuccess] receives each committed batch, as described in
+  /// [OfflineSyncEngine.sync].
   Future<void> syncOnce(
     DatabaseSession session, {
     OfflineSyncOnMergeSuccess? onMergeSuccess,
@@ -51,6 +53,8 @@ class OfflineSyncClient {
   /// [OfflineSyncSubscription.cancel] or the remote stream closes.
   ///
   /// The [session] must be wrapped in a [OfflineSyncDatabaseSession].
+  /// [onMergeSuccess] receives each committed batch, as described in
+  /// [OfflineSyncEngine.sync].
   OfflineSyncSubscription syncContinuously(
     DatabaseSession session, {
     OfflineSyncOnMergeSuccess? onMergeSuccess,

@@ -155,6 +155,8 @@ class Protocol extends _isd.DatabaseSerializationManager
           _iss.getType<_icw2tu00.Hlc?>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceNode>>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceNode>?>,
+          _iss.getType<List<_iss.UuidValue>>,
+          _iss.getType<List<_iss.UuidValue>?>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceGrant>>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceCheckpoint>>,
           _iss.getType<List<_icw2tu00.CrdtMergeChange>>,
@@ -1666,6 +1668,18 @@ class Protocol extends _isd.DatabaseSerializationManager
       return (data != null
               ? (data as List)
                     .map((e) => deserialize<_icw2tu00.OfflineSyncSpaceNode>(e))
+                    .toList()
+              : null)
+          as T;
+    }
+    if (t == List<_iss.UuidValue>) {
+      return (data as List).map((e) => deserialize<_iss.UuidValue>(e)).toList()
+          as T;
+    }
+    if (t == _iss.getType<List<_iss.UuidValue>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iss.UuidValue>(e))
                     .toList()
               : null)
           as T;

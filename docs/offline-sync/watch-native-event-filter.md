@@ -106,9 +106,10 @@ the committed merge, including indirect projection changes. It does not infer
 this set from incoming operation names. Metadata-only and replayed merges return
 an empty set. Conservative extra tables are allowed.
 
-`onMergeSuccess(spaceUuid, syncedHlc, affectedTables)` reports that same set for
-inbound merges. Outbound-only acknowledgements report an empty set. Membership
-adoption is a separate operation and is not represented as an inbound row merge.
+`OfflineSyncReceivedMerge.affectedTables`, passed to `onMergeSuccess`, reports
+that same set for inbound merges. Events for sent changes carry no tables.
+Membership adoption is a separate operation and is not represented as an inbound
+row merge.
 
 ## Costs and deliberate limitations
 

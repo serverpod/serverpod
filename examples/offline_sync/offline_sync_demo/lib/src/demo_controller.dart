@@ -291,8 +291,8 @@ class DemoController extends ChangeNotifier {
       try {
         await session.syncOnce(
           client,
-          onMergeSuccess: (spaceUuid, hlc, affectedTables) =>
-              _handleReplicaMerge(slot, spaceUuid, hlc),
+          onMergeSuccess: (event) =>
+              _handleReplicaMerge(slot, event.spaceUuid, event.syncedHlc),
         );
         state.phase = SyncPhase.idle;
         state.lastSyncedLabel = 'synced ${_timeLabel()}';
@@ -318,8 +318,9 @@ class DemoController extends ChangeNotifier {
         () async {
           final stream = session.syncContinuously(
             client,
-            onMergeSuccess: (spaceUuid, hlc, affectedTables) =>
-                unawaited(_handleReplicaMerge(slot, spaceUuid, hlc)),
+            onMergeSuccess: (event) => unawaited(
+              _handleReplicaMerge(slot, event.spaceUuid, event.syncedHlc),
+            ),
           );
           state.stream = stream;
           state.phase = SyncPhase.streaming;
