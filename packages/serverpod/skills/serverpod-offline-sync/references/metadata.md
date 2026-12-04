@@ -18,7 +18,7 @@ Reference for the [Serverpod Offline Sync](../SKILL.md) skill.
 | `offline_sync_peers`, `offline_sync_peer_checkpoints` | peer, space and peer | delivery receipts |
 | `offline_sync_integrity_violations` | rejected change | ownership collisions, unauthorized writes, missing rows |
 
-The domain row's `spaceId` holds this database's integer for the owning space (`offline_sync_spaces.id`). It differs between databases and is never synced.
+The domain row's `spaceId` column holds this database's integer for the owning space (`offline_sync_spaces.id`). It differs between databases and is never synced. ORM reads for a user, on the client or inside `transactionForUser`, return `null` instead.
 
 Metadata copies no row data except authored values while they are projected.
 
