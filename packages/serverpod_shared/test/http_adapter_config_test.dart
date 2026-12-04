@@ -16,11 +16,13 @@ void main() {
     environment: environment,
   );
 
-  group('Given a config without httpAdapter,', () {
-    test('when loading from Map, then the adapter is native.', () {
+  test(
+    'Given a config without httpAdapter, '
+    'when loading from Map, then the adapter is native.',
+    () {
       expect(load({}).httpAdapter, ServerpodHttpAdapter.native);
-    });
-  });
+    },
+  );
 
   group('Given a config with httpAdapter set to io,', () {
     test('when loading from Map, then the adapter is io.', () {
@@ -43,6 +45,11 @@ void main() {
         );
       },
     );
+
+    test('when copying it without httpAdapter, then io is kept.', () {
+      final config = load({'httpAdapter': 'io'});
+      expect(config.copyWith().httpAdapter, ServerpodHttpAdapter.io);
+    });
   });
 
   group('Given an httpAdapter that names no adapter,', () {
@@ -75,12 +82,5 @@ void main() {
         );
       },
     );
-  });
-
-  group('Given a config with httpAdapter io,', () {
-    test('when copying it without httpAdapter, then io is kept.', () {
-      final config = load({'httpAdapter': 'io'});
-      expect(config.copyWith().httpAdapter, ServerpodHttpAdapter.io);
-    });
   });
 }

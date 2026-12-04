@@ -165,16 +165,15 @@ void main() {
   });
 
   for (final kind in ServerpodHttpAdapter.values) {
-    group(
-      'Given the ${kind.name} HTTP adapter bound on the IPv6 any address,',
-      () {
-        test('when an IPv4 client connects, then it is served.', () async {
-          final adapter = await bind(kind, address: InternetAddress.anyIPv6);
-          await serve(adapter);
-          final port = adapter.listeners.single.port;
+    test(
+      'Given the ${kind.name} HTTP adapter bound on the IPv6 any address, '
+      'when an IPv4 client connects, then it is served.',
+      () async {
+        final adapter = await bind(kind, address: InternetAddress.anyIPv6);
+        await serve(adapter);
+        final port = adapter.listeners.single.port;
 
-          expect(await _get(Uri.http('127.0.0.1:$port')), 200);
-        });
+        expect(await _get(Uri.http('127.0.0.1:$port')), 200);
       },
     );
   }
@@ -244,7 +243,7 @@ void main() {
               Uri.https('localhost:${pod.server.port}', '/'),
               client: _trustingClient(),
             ),
-            isNot(0),
+            200,
           );
         },
       );
@@ -260,7 +259,7 @@ void main() {
               Uri.https('localhost:${pod.server.port}', '/'),
               client: _trustingClient(),
             ),
-            isNot(0),
+            200,
           );
         },
       );
