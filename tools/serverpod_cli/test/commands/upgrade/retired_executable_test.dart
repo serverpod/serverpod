@@ -15,8 +15,8 @@ Directory _createTempDirectory() {
 /// Creates `<root>/bundle/bin/serverpod[.exe]` holding [content], laid out
 /// like an app bundle `dart install` writes.
 String _createBundledExecutable(
-  final Directory root, {
-  final String content = 'old',
+  Directory root, {
+  String content = 'old',
 }) {
   final path = p.join(
     root.path,
