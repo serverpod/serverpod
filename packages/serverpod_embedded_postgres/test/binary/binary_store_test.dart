@@ -571,6 +571,28 @@ void main() {
       store.close();
     },
   );
+
+  test(
+    'Given 100 files and one in a missing directory, '
+    'when they are flushed, '
+    'then the open error propagates and no file is left open.',
+    () async {
+      var files = [
+        File(p.join(cache.path, 'missing', 'file')),
+        for (var i = 0; i < 100; i++)
+          File(p.join(cache.path, 'file$i'))..writeAsStringSync('$i'),
+      ];
+
+      await expectLater(
+        flushFiles(files),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      // Only Windows refuses to delete a file that a handle holds open, so
+      // only there does this check the second half of the claim.
+      expect(() => cache.deleteSync(recursive: true), returnsNormally);
+    },
+  );
 }
 
 /// Fails the test if the download path ever falls back to building.
