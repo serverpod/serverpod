@@ -1,7 +1,13 @@
 import 'package:cli_tools/cli_tools.dart';
+import 'package:config/command.dart';
+import 'package:config/config.dart';
+import 'package:pub_semver/pub_semver.dart';
 import 'package:serverpod_cli/src/commands/cloud.dart';
+import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 import 'package:test/test.dart';
+
+import '../test_util/resolve_command_config.dart';
 
 typedef _Launch = ({List<String> args, Map<String, String> environment});
 
@@ -29,6 +35,41 @@ class _FakeScloud {
   }
 }
 
+class _SilentAnalytics extends Analytics {
+  @override
+  Future<void> sendEvent({
+    required String event,
+    Map<String, dynamic> properties = const {},
+  }) async {}
+}
+
+typedef _CompletionCall = ({
+  String executable,
+  List<String> words,
+  Map<String, String>? environment,
+});
+
+/// Records each completion request and answers with a deploy candidate.
+class _RecordingCompletion {
+  final List<_CompletionCall> calls = [];
+
+  Future<CompletionResponse> call(
+    String executable,
+    List<String> words, {
+    Map<String, String>? environment,
+  }) async {
+    calls.add((
+      executable: executable,
+      words: words,
+      environment: environment,
+    ));
+    return const CompletionResponse(
+      [CompletionCandidate('deploy', description: 'Deploy a project')],
+      directive: CompletionDirective.noFileCompletion,
+    );
+  }
+}
+
 void main() {
   group('Given a CloudCommand', () {
     late CloudCommand command;
@@ -43,30 +84,207 @@ void main() {
       'when parsing configuration with no args, '
       'then there are no errors',
       () {
-        final argResults = command.argParser.parse([]);
-        final config = command.resolveConfiguration(argResults);
+        final config = resolveCommandConfig(command.options, []);
 
         expect(config.errors, isEmpty);
       },
     );
+  });
 
-    group('when parsing configuration with scloud args, ', () {
-      late final argResults = command.argParser.parse([
-        'deploy',
-        '--project',
-        'my-project',
-      ]);
+  group('Given serverpod cloud run through the command runner', () {
+    late _FakeScloud scloud;
+    late ServerpodCommandRunner runner;
 
-      test('then there are no errors', () {
-        final config = command.resolveConfiguration(argResults);
-
-        expect(config.errors, isEmpty);
-      });
-
-      test('then args are forwarded via argResults.rest', () {
-        expect(argResults.rest, ['deploy', '--project', 'my-project']);
-      });
+    setUp(() {
+      scloud = _FakeScloud([0]);
+      runner =
+          ServerpodCommandRunner.createCommandRunner(
+            _SilentAnalytics(),
+            false,
+            Version(1, 1, 0),
+            preCommandHooks: false,
+          )..addCommand(
+            CloudCommand(start: scloud.start, install: scloud.install),
+          );
     });
+
+    Future<void> run(List<String> args) => runner.run(args, env: const {});
+
+    test(
+      'when no words follow cloud, then scloud is launched without args',
+      () async {
+        await run(['cloud']);
+
+        expect(scloud.launches.single.args, isEmpty);
+      },
+    );
+
+    test(
+      'when words and options follow cloud, '
+      'then they are forwarded to scloud as written',
+      () async {
+        await run(['cloud', 'deploy', '--project', 'my-project', '-v']);
+
+        expect(scloud.launches.single.args, [
+          'deploy',
+          '--project',
+          'my-project',
+          '-v',
+        ]);
+      },
+    );
+
+    test(
+      'when global options precede cloud, '
+      'then they are not forwarded to scloud',
+      () async {
+        await run([
+          '--verbose',
+          '--experimental-features',
+          'all',
+          'cloud',
+          'deploy',
+        ]);
+
+        expect(scloud.launches.single.args, ['deploy']);
+      },
+    );
+
+    test(
+      'when --help follows cloud, then it is forwarded to scloud',
+      () async {
+        await run(['--verbose', 'cloud', 'deploy', '--verbose', '--help']);
+
+        expect(scloud.launches.single.args, ['deploy', '--verbose', '--help']);
+      },
+    );
+
+    test(
+      'when --version follows cloud, then it is forwarded to scloud',
+      () async {
+        await run(['cloud', '--version']);
+
+        expect(scloud.launches.single.args, ['--version']);
+      },
+    );
+
+    test(
+      'when -- follows cloud, then it is forwarded to scloud with the rest',
+      () async {
+        await run(['cloud', 'deploy', '--', 'x', '--y']);
+
+        expect(scloud.launches.single.args, ['deploy', '--', 'x', '--y']);
+      },
+    );
+
+    test(
+      'when scloud exits with an error, then that exit code is thrown',
+      () async {
+        scloud = _FakeScloud([3]);
+        runner =
+            ServerpodCommandRunner.createCommandRunner(
+              _SilentAnalytics(),
+              false,
+              Version(1, 1, 0),
+              preCommandHooks: false,
+            )..addCommand(
+              CloudCommand(start: scloud.start, install: scloud.install),
+            );
+
+        await expectLater(
+          run(['cloud', 'deploy']),
+          throwsA(
+            isA<ExitException>().having((e) => e.exitCode, 'exitCode', 3),
+          ),
+        );
+      },
+    );
+  });
+
+  group('Given shell completion of serverpod cloud', () {
+    late _RecordingCompletion completion;
+    late ServerpodCommandRunner runner;
+
+    setUp(() {
+      completion = _RecordingCompletion();
+      runner =
+          ServerpodCommandRunner.createCommandRunner(
+            _SilentAnalytics(),
+            false,
+            Version(1, 1, 0),
+            preCommandHooks: false,
+          )..addCommand(
+            CloudCommand(requestCompletion: completion.call),
+          );
+    });
+
+    Future<CompletionResponse> complete(List<String> words) {
+      return CompletionEngine<GlobalOption, void>(
+        runner,
+        resolver: runner.resolver,
+        parserSettings: runner.parserSettings,
+      ).complete(words);
+    }
+
+    test(
+      'when a word after cloud is completed, '
+      'then scloud is asked for that word and its answer is returned',
+      () async {
+        final response = await complete(['cloud', 'de']);
+
+        expect(completion.calls, hasLength(1));
+        expect(completion.calls.single.executable, getScloudExecutablePath());
+        expect(completion.calls.single.words, ['de']);
+        expect(completion.calls.single.environment, {
+          ScloudEnvironment.baseCommand: scloudBaseCommand,
+        });
+        expect(response.candidates, [
+          const CompletionCandidate(
+            'deploy',
+            description: 'Deploy a project',
+          ),
+        ]);
+        expect(response.directive, CompletionDirective.noFileCompletion);
+      },
+    );
+
+    test(
+      'when words after cloud include options, '
+      'then those words are forwarded to scloud',
+      () async {
+        await complete(['cloud', 'deploy', '--project', 'my']);
+
+        expect(completion.calls.single.words, [
+          'deploy',
+          '--project',
+          'my',
+        ]);
+      },
+    );
+
+    test(
+      'when a global option precedes cloud, '
+      'then it is not forwarded to scloud',
+      () async {
+        await complete(['--verbose', 'cloud', '']);
+
+        expect(completion.calls.single.words, ['']);
+      },
+    );
+
+    test(
+      'when the cloud command name itself is completed, '
+      'then scloud is not asked',
+      () async {
+        final response = await complete(['clo']);
+
+        expect(completion.calls, isEmpty);
+        expect(
+          response.candidates.map((candidate) => candidate.value),
+          contains('cloud'),
+        );
+      },
+    );
   });
 
   group('Given scloud that exits successfully when run', () {

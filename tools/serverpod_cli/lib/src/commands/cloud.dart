@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:args/args.dart';
 import 'package:async/async.dart';
 import 'package:cli_tools/cli_tools.dart';
+import 'package:config/command.dart';
 import 'package:config/config.dart';
 import 'package:path/path.dart' as p;
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
@@ -43,14 +43,37 @@ typedef ScloudStarter =
 /// Installs the latest `scloud`, throwing [ExitException] on failure.
 typedef ScloudInstaller = Future<void> Function();
 
+/// Asks [executable] for the completion of [words].
+///
+/// [requestCompletionFrom] is the requester `scloud` is asked with.
+typedef ScloudCompletionRequester =
+    Future<CompletionResponse> Function(
+      String executable,
+      List<String> words, {
+      Map<String, String>? environment,
+    });
+
 /// Forwards to the Serverpod Cloud CLI (`scloud`).
-class CloudCommand extends ServerpodCommand {
-  CloudCommand() : super(options: []);
+///
+/// Every word after `cloud` is passed through unparsed, including options,
+/// `--help`, and `--`. Global options before `cloud` stay on the runner.
+/// Shell completion of the forwarded words is answered by `scloud`.
+class CloudCommand extends ServerpodCommand<OptionDefinition> {
+  /// [requestCompletion] asks an executable for a completion response,
+  /// [start] launches `scloud`, and [install] installs it. The real `scloud`
+  /// is used, unless a test supplies replacements.
+  CloudCommand({
+    ScloudCompletionRequester? requestCompletion,
+    ScloudStarter? start,
+    ScloudInstaller? install,
+  }) : _requestCompletion = requestCompletion ?? requestCompletionFrom,
+       _start = start ?? _startScloud,
+       _install = install ?? _installScloud,
+       super(options: const []);
 
-  final ArgParser _cloudArgParser = ArgParser.allowAnything();
-
-  @override
-  ArgParser get argParser => _cloudArgParser;
+  final ScloudCompletionRequester _requestCompletion;
+  final ScloudStarter _start;
+  final ScloudInstaller _install;
 
   @override
   final name = 'cloud';
@@ -60,26 +83,29 @@ class CloudCommand extends ServerpodCommand {
       'Manage Serverpod Cloud projects through the Serverpod Cloud.';
 
   @override
-  String get invocation => 'serverpod cloud <scloud-args>';
+  bool get ignoreUnexpectedPositionalArgs => true;
 
   @override
-  Configuration resolveConfiguration(ArgResults? argResults) {
-    return Configuration.resolveNoExcept(
-      options: options,
-      argResults: argResults,
-      env: envVariables,
-      ignoreUnexpectedPositionalArgs: true,
+  bool get passThroughArgs => true;
+
+  @override
+  Future<CompletionResponse> completePassThroughArgs(
+    CommandContext<OptionDefinition, void> context,
+    List<String> words,
+  ) {
+    return _requestCompletion(
+      getScloudExecutablePath(),
+      words,
+      environment: {ScloudEnvironment.baseCommand: scloudBaseCommand},
     );
   }
 
   @override
-  Future<void> runWithConfig(Configuration commandConfig) async {
-    final scloudArgs = argResults?.rest ?? [];
-
+  Future<void> run(CommandContext<OptionDefinition, void> context) async {
     final exitCode = await runScloud(
-      scloudArgs,
-      start: _startScloud,
-      install: _installScloud,
+      context.config.remainingPosArgs,
+      start: _start,
+      install: _install,
     );
 
     if (exitCode != 0) {

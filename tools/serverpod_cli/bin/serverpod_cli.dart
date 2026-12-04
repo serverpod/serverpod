@@ -94,9 +94,8 @@ Future<void> _main(List<String> args) async {
   initializeLogger();
   var runner = buildCommandRunner();
   try {
-    await runner.run(args);
-  } on UsageException catch (e) {
-    log.error(e.toString());
+    await runner.run(args, env: Platform.environment);
+  } on UsageException {
     throw ExitException.error();
   }
 }
