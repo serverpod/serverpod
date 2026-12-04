@@ -169,7 +169,7 @@ INSERT INTO "offline_sync_spaces" ("id", "uuidSpaceId", "syncRevision") VALUES
 (31, '$requested', 1), (32, '00000000-0000-4000-8000-000000000032', 1);
 INSERT INTO "crdt_nodes" ("id", "uuidNodeId") VALUES (41, '00000000-0000-4000-8000-000000000041');
 INSERT INTO "crdt_data_rows" ("id", "spaceId", "tblId", "uuidRowId", "nodeId", "hlcDatetime", "hlcCounter", "visibility", "syncRevision")
-SELECT g, 31 + g % 2, (SELECT "id" FROM "crdt_schema_tables" WHERE "name" = 'person'), md5(g::text)::uuid, 41, '2026-01-01', 0, 0, 1 FROM generate_series(1000, 10999) g;
+SELECT g, 31 + g % 2, (SELECT "id" FROM "crdt_schema_tables" WHERE "name" = 'person'), gen_random_uuid(), 41, '2026-01-01', 0, 0, 1 FROM generate_series(1000, 10999) g;
 INSERT INTO "crdt_data_fields" ("spaceId", "rowId", "columnId", "nodeId", "hlcDatetime", "hlcCounter", "syncRevision")
 SELECT r."spaceId", r."id", (SELECT c."id" FROM "crdt_schema_columns" c JOIN "crdt_schema_tables" t ON t."id" = c."tblId" WHERE t."name" = 'person' AND c."name" = 'name'), 41, '2026-01-01', 1, 1 FROM "crdt_data_rows" r;
 INSERT INTO "crdt_data_tombstone" ("spaceId", "rowId", "nodeId", "hlcDatetime", "hlcCounter", "clFlag", "reason", "syncRevision")
@@ -178,6 +178,23 @@ ANALYZE "crdt_data_rows";
 ANALYZE "crdt_data_fields";
 ANALYZE "crdt_data_tombstone";
 ''');
+          });
+
+          tearDownAll(() async {
+            await raw.db.transaction((tx) async {
+              await OfflineSyncSpace.db.deleteWhere(
+                raw,
+                where: (t) => t.id.inSet(<int>{31, 32}),
+                transaction: tx,
+                noReturn: true,
+              );
+              await CrdtNode.db.deleteWhere(
+                raw,
+                where: (t) => t.id.equals(41),
+                transaction: tx,
+                noReturn: true,
+              );
+            });
           });
 
           group(

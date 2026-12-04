@@ -7,9 +7,10 @@ import 'package:serverpod_offline_sync/serverpod_offline_sync.dart';
 /// call it from their own endpoints after applying their own access checks.
 class OfflineSyncSpaces {
   /// Creates a session-bound CRDT space management service.
-  OfflineSyncSpaces(this._session);
+  OfflineSyncSpaces(this._session, {this._projectionSchemaHash});
 
   final Session _session;
+  final String? _projectionSchemaHash;
 
   /// Creates a shared space and returns its UUID.
   ///
@@ -27,7 +28,10 @@ class OfflineSyncSpaces {
       (tx) async {
         final insertedSpace = await OfflineSyncSpace.db.insertRow(
           _session,
-          OfflineSyncSpace(uuidSpaceId: space),
+          OfflineSyncSpace(
+            uuidSpaceId: space,
+            projectionSchemaHash: _projectionSchemaHash,
+          ),
           transaction: tx,
         );
         await _applyGrants(insertedSpace.id!, grants ?? const {}, tx);

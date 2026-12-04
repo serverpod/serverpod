@@ -7,9 +7,10 @@ import '../hlc/hlc.dart';
 /// A manager for [OfflineSyncSpace] rows and the local user clocks acting in them.
 class OfflineSyncSpaceManager {
   /// Creates a [OfflineSyncSpaceManager] bound to a database session.
-  OfflineSyncSpaceManager(this._session);
+  OfflineSyncSpaceManager(this._session, {this._projectionSchemaHash});
 
   final DatabaseSession _session;
+  final String? _projectionSchemaHash;
 
   final Map<UuidValue, OfflineSyncSpace> _instances = {};
 
@@ -53,7 +54,10 @@ class OfflineSyncSpaceManager {
         _session,
         where: (t) => t.uuidSpaceId.equals(uuidSpaceId),
       ),
-      row: OfflineSyncSpace(uuidSpaceId: uuidSpaceId),
+      row: OfflineSyncSpace(
+        uuidSpaceId: uuidSpaceId,
+        projectionSchemaHash: _projectionSchemaHash,
+      ),
       label: 'space $uuidSpaceId',
     );
   }

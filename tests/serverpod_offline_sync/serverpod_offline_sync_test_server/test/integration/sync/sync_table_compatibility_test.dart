@@ -177,6 +177,49 @@ void main() {
       );
     },
   );
+
+  group('Given a device and server with different SetDefault fallback towns,', () {
+    late OfflineSyncConnect connect;
+
+    setUp(() {
+      final deviceTables = client.Protocol().getTargetTableDefinitions();
+      final company = deviceTables.singleWhere(
+        (t) => t.name == client.Company.t.tableName,
+      );
+      company.columns.singleWhere((c) => c.name == 'townId').columnDefault =
+          "'550e8400-e29b-41d4-a716-446655440001'";
+      connect = OfflineSyncConnect(
+        localNodeId: const Uuid().v7obj(),
+        syncTablesHash: OfflineSyncEngine.computeSyncTablesHash(
+          client.syncTables,
+          tableDefinitions: deviceTables,
+        ),
+        spaces: [],
+      );
+    });
+
+    group('when the device sends its sync handshake,', () {
+      Object? failure;
+
+      setUp(() async {
+        failure = null;
+        final handshake = session.db.sync(
+          inbound: Stream.value(connect),
+          mode: OfflineSyncPeerMode.authoritative,
+          once: true,
+        );
+        try {
+          await handshake.drain<void>();
+        } on Object catch (error) {
+          failure = error;
+        }
+      });
+
+      test('then it rejects the incompatible schema.', () {
+        expect(failure, isA<OfflineSyncTablesHashMismatchException>());
+      });
+    });
+  });
 }
 
 class TestClientAuthKeyProvider implements ClientAuthKeyProvider {

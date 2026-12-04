@@ -28,6 +28,7 @@ abstract class OfflineSyncSpace
     _iss.UuidValue? uuidSpaceId,
     this.lastHlc,
     int? syncRevision,
+    this.projectionSchemaHash,
     this.nodes,
   }) : uuidSpaceId = uuidSpaceId ?? const _iss.Uuid().v7obj(),
        syncRevision = syncRevision ?? 0;
@@ -37,6 +38,7 @@ abstract class OfflineSyncSpace
     _iss.UuidValue? uuidSpaceId,
     _icw2tu00.Hlc? lastHlc,
     int? syncRevision,
+    String? projectionSchemaHash,
     List<_icw2tu00.OfflineSyncSpaceNode>? nodes,
   }) = _OfflineSyncSpaceImpl;
 
@@ -52,6 +54,8 @@ abstract class OfflineSyncSpace
           ? null
           : _icw2tu00.Hlc.fromJson(jsonSerialization['lastHlc']),
       syncRevision: jsonSerialization['syncRevision'] as int?,
+      projectionSchemaHash:
+          jsonSerialization['projectionSchemaHash'] as String?,
       nodes: jsonSerialization['nodes'] == null
           ? null
           : _icw2tu00.Protocol()
@@ -80,6 +84,10 @@ abstract class OfflineSyncSpace
   /// Local committed delivery revision, allocated while holding this space's lock.
   int syncRevision;
 
+  /// Synchronized schema used to materialize this space's local domain rows.
+  /// A missing hash requires projection before this database can sync.
+  String? projectionSchemaHash;
+
   /// The authors associated with the space and their observed causal clocks.
   List<_icw2tu00.OfflineSyncSpaceNode>? nodes;
 
@@ -94,6 +102,7 @@ abstract class OfflineSyncSpace
     _iss.UuidValue? uuidSpaceId,
     _icw2tu00.Hlc? lastHlc,
     int? syncRevision,
+    String? projectionSchemaHash,
     List<_icw2tu00.OfflineSyncSpaceNode>? nodes =
         const _iss.$UndefinedList<_icw2tu00.OfflineSyncSpaceNode>(),
   });
@@ -105,6 +114,8 @@ abstract class OfflineSyncSpace
       'uuidSpaceId': uuidSpaceId.toJson(),
       if (lastHlc != null) 'lastHlc': lastHlc?.toJson(),
       'syncRevision': syncRevision,
+      if (projectionSchemaHash != null)
+        'projectionSchemaHash': projectionSchemaHash,
       if (nodes != null) 'nodes': nodes?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
@@ -124,6 +135,8 @@ abstract class OfflineSyncSpace
               // ignore: dead_code
               lastHlc?.toJson(),
       'syncRevision': syncRevision,
+      if (projectionSchemaHash != null)
+        'projectionSchemaHash': projectionSchemaHash,
       if (nodes != null)
         'nodes': nodes?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
@@ -167,12 +180,14 @@ class _OfflineSyncSpaceImpl extends OfflineSyncSpace {
     _iss.UuidValue? uuidSpaceId,
     _icw2tu00.Hlc? lastHlc,
     int? syncRevision,
+    String? projectionSchemaHash,
     List<_icw2tu00.OfflineSyncSpaceNode>? nodes,
   }) : super._(
          id: id,
          uuidSpaceId: uuidSpaceId,
          lastHlc: lastHlc,
          syncRevision: syncRevision,
+         projectionSchemaHash: projectionSchemaHash,
          nodes: nodes,
        );
 
@@ -185,6 +200,7 @@ class _OfflineSyncSpaceImpl extends OfflineSyncSpace {
     _iss.UuidValue? uuidSpaceId,
     Object? lastHlc = _Undefined,
     int? syncRevision,
+    Object? projectionSchemaHash = _Undefined,
     List<_icw2tu00.OfflineSyncSpaceNode>? nodes =
         const _iss.$UndefinedList<_icw2tu00.OfflineSyncSpaceNode>(),
   }) {
@@ -193,6 +209,9 @@ class _OfflineSyncSpaceImpl extends OfflineSyncSpace {
       uuidSpaceId: uuidSpaceId ?? this.uuidSpaceId,
       lastHlc: lastHlc is _icw2tu00.Hlc? ? lastHlc : this.lastHlc?.copyWith(),
       syncRevision: syncRevision ?? this.syncRevision,
+      projectionSchemaHash: projectionSchemaHash is String?
+          ? projectionSchemaHash
+          : this.projectionSchemaHash,
       nodes: nodes is _iss.UndefinedSentinel
           ? this.nodes?.map((e0) => e0.copyWith()).toList()
           : nodes,
@@ -222,6 +241,12 @@ class OfflineSyncSpaceUpdateTable
     table.syncRevision,
     value,
   );
+
+  _isd.ColumnValue<String, String> projectionSchemaHash(String? value) =>
+      _isd.ColumnValue(
+        table.projectionSchemaHash,
+        value,
+      );
 }
 
 class OfflineSyncSpaceTable extends _isd.Table<int?> {
@@ -242,6 +267,10 @@ class OfflineSyncSpaceTable extends _isd.Table<int?> {
       this,
       hasDefault: true,
     );
+    projectionSchemaHash = _isd.ColumnString(
+      'projectionSchemaHash',
+      this,
+    );
   }
 
   late final OfflineSyncSpaceUpdateTable updateTable;
@@ -257,6 +286,10 @@ class OfflineSyncSpaceTable extends _isd.Table<int?> {
 
   /// Local committed delivery revision, allocated while holding this space's lock.
   late final _isd.ColumnInt syncRevision;
+
+  /// Synchronized schema used to materialize this space's local domain rows.
+  /// A missing hash requires projection before this database can sync.
+  late final _isd.ColumnString projectionSchemaHash;
 
   /// The authors associated with the space and their observed causal clocks.
   _icw2tu00.OfflineSyncSpaceNodeTable? ___nodes;
@@ -306,6 +339,7 @@ class OfflineSyncSpaceTable extends _isd.Table<int?> {
     uuidSpaceId,
     lastHlc,
     syncRevision,
+    projectionSchemaHash,
   ];
 
   @override

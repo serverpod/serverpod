@@ -37,7 +37,10 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
     required UuidValue userId,
     required UuidValue spaceId,
   }) async {
-    final space = await OfflineSyncSpaceManager(session).getOrCreate(spaceId);
+    final space = await OfflineSyncSpaceManager(
+      session,
+      projectionSchemaHash: currentSyncTablesHash,
+    ).getOrCreate(spaceId);
     final progress = await OfflineSyncPeerCheckpoint.db.find(
       session,
       where: (t) => t.spaceId.equals(space.id) & t.peer.userUuid.equals(userId),

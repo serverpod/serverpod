@@ -200,7 +200,8 @@ class OfflineSyncSession {
   final OfflineSyncEngine _sync;
 
   /// Returns the server-side space management service.
-  OfflineSyncSpaces get spaces => OfflineSyncSpaces(_session);
+  OfflineSyncSpaces get spaces =>
+      OfflineSyncSpaces(_session, projectionSchemaHash: _sync.currentSyncTablesHash);
 
   /// Runs a CRDT sync session with this [OfflineSyncSession]'s [Session] bound.
   ///

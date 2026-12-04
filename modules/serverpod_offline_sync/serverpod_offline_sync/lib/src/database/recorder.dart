@@ -274,6 +274,13 @@ class OfflineSyncDatabaseContext {
 
   final List<TableDefinition> _tableDefinitions;
 
+  /// Schema identity shared by the stored projection and the wire handshake.
+  @internal
+  late final String syncTablesHash = OfflineSyncEngine.computeSyncTablesHash(
+    syncTables,
+    tableDefinitions: _tableDefinitions,
+  );
+
   NativeWatchEffects? _watchEffects;
 
   /// Shared by wrappers over the same delegate or engine context.
@@ -336,10 +343,7 @@ class OfflineSyncDatabaseContext {
   }
 
   Future<void> _rebuildProjectionsOnce(Future<void> Function() rebuild) async {
-    if (!_registryChanged) return;
-
-    // A registry change belongs to this shared context. Every session waits
-    // for its one rebuild before using the schema, including concurrent opens.
+    // All sessions wait for the same check, including concurrent opens.
     final pending = _projectionRebuildFuture ??= rebuild();
     try {
       await pending;
@@ -461,18 +465,8 @@ class OfflineSyncDatabaseContext {
 
   /// The default value declared for the given column, if usable.
   @internal
-  Object? defaultValueForColumn(String tableName, String columnName) {
-    final column = columnsByTableAndName[tableName]?[columnName];
-    if (column == null) return null;
-    final defaultValue = column.columnDefault;
-    if (defaultValue == null) return null;
-    if (column.columnType == ColumnType.uuid) {
-      final unquoted = defaultValue.replaceAll("'", '');
-      if (unquoted == 'random' || unquoted == 'random_v7') return null;
-      return UuidValue.withValidation(unquoted);
-    }
-    return defaultValue.replaceAll("'", '');
-  }
+  Object? defaultValueForColumn(String tableName, String columnName) =>
+      columnsByTableAndName[tableName]?[columnName]?.projectionDefault;
 }
 
 /// Persists additional CRDT rows after a mutating ORM operation completes.
@@ -557,10 +551,22 @@ class CrdtMutationRecorder {
 
   /// Projection allocates no timestamps, so it binds a space without a clock.
   Future<void> _rebuildProjectionsForAllSpaces() async {
-    final spaces = await OfflineSyncSpace.db.find(_session);
+    final hash = _databaseContext.syncTablesHash;
+    Expression stale(OfflineSyncSpaceTable t) =>
+        t.projectionSchemaHash.equals(null) | t.projectionSchemaHash.notEquals(hash);
+    final spaces = await OfflineSyncSpace.db.find(_session, where: stale);
     for (final space in spaces) {
       await _databaseContext.watchEffects.transaction(_db, (tx) async {
-        spaceForTransaction[tx] = space;
+        // Claim this space under its write lock. Its marker commits with the
+        // projected rows, so another opener can skip it and a failure can retry.
+        final claimed = await OfflineSyncSpace.db.updateWhere(
+          _session,
+          where: (t) => t.id.equals(space.id) & stale(t),
+          columnValues: (t) => [t.projectionSchemaHash(hash)],
+          transaction: tx,
+        );
+        if (claimed.isEmpty) return;
+        spaceForTransaction[tx] = claimed.single;
         try {
           await _foreignKeyProjector.project(tx);
         } finally {

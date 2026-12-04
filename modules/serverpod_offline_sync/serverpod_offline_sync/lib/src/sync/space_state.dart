@@ -60,7 +60,11 @@ class OfflineSyncSpaceState {
     this._session, {
     required this._userId,
     required this._mode,
-  });
+    String? projectionSchemaHash,
+  }) : _spaceManager = OfflineSyncSpaceManager(
+         _session,
+         projectionSchemaHash: projectionSchemaHash,
+       );
 
   final DatabaseSession _session;
   final UuidValue _userId;
@@ -69,7 +73,7 @@ class OfflineSyncSpaceState {
   /// Session-lived space manager. Reused across cycles so its in-memory cache
   /// of already-materialized spaces survives, sparing a follower a per-cycle
   /// `getOrCreate` round-trip for spaces it has already created this session.
-  late final OfflineSyncSpaceManager _spaceManager = OfflineSyncSpaceManager(_session);
+  final OfflineSyncSpaceManager _spaceManager;
 
   /// The grant set this peer last announced (null until the first announcement).
   List<OfflineSyncSpaceGrant>? _announcedGrants;

@@ -52,6 +52,18 @@ extension UuidValueExtension on Object? {
   }
 }
 
+/// Column defaults used by projection and sync compatibility checks.
+@internal
+extension ProjectionColumnDefault on ColumnDefinition {
+  /// Resolves a fixed UUID or returns null for a generated UUID default.
+  Object? get projectionDefault {
+    final value = columnDefault?.replaceAll("'", '');
+    if (value == null || columnType != ColumnType.uuid) return value;
+    if (value == 'random' || value == 'random_v7') return null;
+    return UuidValue.withValidation(value);
+  }
+}
+
 /// Orders row keys by table name, then row id, for deterministic planning.
 @internal
 int compareMergeRowKeys(MergeRowKey left, MergeRowKey right) {

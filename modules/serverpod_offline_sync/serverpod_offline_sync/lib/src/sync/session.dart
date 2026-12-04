@@ -11,7 +11,12 @@ class _SyncSession {
     required OfflineSyncPeerMode mode,
     required this.once,
     required this.onMergeSuccess,
-  }) : spaces = OfflineSyncSpaceState(session, userId: userId, mode: mode),
+  }) : spaces = OfflineSyncSpaceState(
+         session,
+         userId: userId,
+         mode: mode,
+         projectionSchemaHash: engine.currentSyncTablesHash,
+       ),
        input = StreamIterator(inbound) {
     output = StreamController<OfflineSyncStreamEvent>(
       onListen: () => unawaited(_run()),
@@ -92,6 +97,8 @@ class _SyncSession {
 
   Future<void> _run() async {
     try {
+      await engine.wrapDatabase(session.db).ensureInitialized();
+      if (stopped) return;
       _stage('handshake.localNode');
       final localNode = await OfflineSyncSpaceManager(
         session,

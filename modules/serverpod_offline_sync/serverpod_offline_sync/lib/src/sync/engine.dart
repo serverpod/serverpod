@@ -104,10 +104,7 @@ class OfflineSyncEngine {
   };
 
   /// The deterministic hash representing the current synchronized schema.
-  late final String currentSyncTablesHash = computeSyncTablesHash(
-    _syncTables,
-    tableDefinitions: _serializationManager.getTargetTableDefinitions(),
-  );
+  String get currentSyncTablesHash => _databaseContext.syncTablesHash;
 
   /// Computes a deterministic fixed-size hash of the synchronized schema.
   ///
@@ -750,8 +747,17 @@ class OfflineSyncEngine {
     ColumnDefinition column,
   ) {
     final releaseKind = crdtUniqueConflictReleaseKindForColumn(table, column);
-    return '${column.name}:${column.columnType.name}:${column.dartType}:'
+    final identity =
+        '${column.name}:${column.columnType.name}:${column.dartType}:'
         '${column.isNullable}:${releaseKind?.name ?? '-'}';
+    final usesDeleteDefault = table.foreignKeys.any(
+      (fk) =>
+          fk.onDelete == ForeignKeyAction.setDefault &&
+          fk.columns.contains(column.name),
+    );
+    if (!usesDeleteDefault) return identity;
+    // Include even a null fallback so older peers cannot silently agree.
+    return '$identity|setDefault:${column.projectionDefault ?? 'null'}';
   }
 
   static List<String> _canonicalForeignKeys(TableDefinition? definition) {

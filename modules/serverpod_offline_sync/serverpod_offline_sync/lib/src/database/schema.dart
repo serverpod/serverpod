@@ -432,6 +432,17 @@ class CrdtSchemaRegistry {
     required Transaction transaction,
   }) async {
     _registryChanged = plan.hasMutations;
+    if (plan.hasMutations) {
+      // Registry repairs also require projection when the declared schema
+      // hash is unchanged. Keep that work pending across process restarts.
+      await OfflineSyncSpace.db.updateWhere(
+        _session,
+        where: (t) => t.projectionSchemaHash.notEquals(null),
+        columnValues: (t) => [t.projectionSchemaHash(null)],
+        transaction: transaction,
+        noReturn: true,
+      );
+    }
 
     // The registry is small but this runs on the path into the app, so the
     // result is folded from the rows already read plus what the writes return

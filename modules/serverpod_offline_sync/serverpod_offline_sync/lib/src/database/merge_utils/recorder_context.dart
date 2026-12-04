@@ -89,6 +89,7 @@ class CrdtRecorderContext {
   /// Manages [OfflineSyncSpace] rows and their cache.
   late final OfflineSyncSpaceManager spaceManager = OfflineSyncSpaceManager(
     databaseSession,
+    projectionSchemaHash: databaseContext.syncTablesHash,
   );
 
   // A user clock belongs to the active transaction, not a wrapper or a space.
