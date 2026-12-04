@@ -9,7 +9,7 @@ import 'package:serverpod_cli/src/commands/upgrade/retired_executable.dart';
 ///
 /// Must run from `<bundle>/bin/`. Exits with 1 if the executable could not be
 /// retired.
-void main(final List<String> args) {
+void main(List<String> args) {
   final retired = RetiredExecutable.retire(
     Platform.resolvedExecutable,
     directory: args.single,

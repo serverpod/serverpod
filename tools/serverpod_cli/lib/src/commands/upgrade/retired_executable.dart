@@ -29,8 +29,8 @@ class RetiredExecutable {
   /// Moves [executable] into [directory], or returns `null` if it could not
   /// be moved.
   static RetiredExecutable? retire(
-    final String executable, {
-    final String? directory,
+    String executable, {
+    String? directory,
   }) {
     final retiredDirectory = directory ?? retiredExecutablesDirectory;
     final retiredPath = p.join(
@@ -66,7 +66,7 @@ class RetiredExecutable {
 
 /// Deletes the executables retired by earlier upgrades, leaving any that are
 /// still running for a later call.
-void deleteRetiredExecutables({final String? directory}) {
+void deleteRetiredExecutables({String? directory}) {
   final retiredDirectory = Directory(directory ?? retiredExecutablesDirectory);
 
   try {
