@@ -7,14 +7,9 @@ import 'package:serverpod_cli/src/commands/upgrade/retired_executable.dart';
 /// argument, then deletes the app bundle it ran from, as `dart install` does
 /// when it replaces an installed package.
 ///
-/// Must run from `<bundle>/bin/`. Exits with 1 if the executable could not be
-/// retired.
+/// Must run from `<bundle>/bin/`.
 void main(List<String> args) {
-  final retired = RetiredExecutable.retire(
-    Platform.resolvedExecutable,
-    directory: args.single,
-  );
-  if (retired == null) exit(1);
+  retireExecutable(Platform.resolvedExecutable, directory: args.single);
 
   Directory(
     p.dirname(p.dirname(Platform.resolvedExecutable)),
