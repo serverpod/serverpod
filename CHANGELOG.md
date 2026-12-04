@@ -17,10 +17,6 @@ And much more! Check the detailed changelog below for the complete list of new f
 
 ### Core
 
-- feat: Serves the API, Insights and web servers on the `relic_native` HTTP adapter by default, falling back to `dart:io` on platforms without a native library. Set `httpAdapter: io` or `SERVERPOD_HTTP_ADAPTER=io` to keep the `dart:io` adapter.
-  The native adapter needs a CPU with AES-NI, PCLMULQDQ and AVX on x64, or the ARMv8 crypto extensions on arm64. If the server exits with `Illegal instruction` after upgrading, set `SERVERPOD_HTTP_ADAPTER=io` and restart.
-  The native adapter closes a WebSocket connection with code `1009` on an inbound message over 16 MiB, and rejects a request head over 16 KiB or 128 header fields. Use the `io` adapter if you need larger ones.
-- feat: Adds `SecurityContextConfig.pem` and `PemCertificate` to serve HTTPS on either HTTP adapter. The native adapter speaks TLS 1.3 only.
 - feat: Adds the comma-separated `healthCheckSecrets` password (`SERVERPOD_HEALTH_CHECK_SECRETS`) to unlock the body of the health check endpoints without granting access to Insights.
 - feat: Adds retries to failed future calls through `withRetryPolicy`, with built-in fixed, linear, exponential, random and custom delay policies that can be chained.
 - feat: Adds the `trgmOps` operator class (`gin_trgm_ops`) for `gin` indexes on `String` columns, speeding up `LIKE`, `ILIKE` and similarity searches.
@@ -35,7 +31,6 @@ And much more! Check the detailed changelog below for the complete list of new f
 - fix: Measures session and query durations with a monotonic clock, so they are no longer affected by system clock changes. ([@mackings](https://github.com/mackings))
 - fix: Ignores failed database session log writes when draining them on shutdown, instead of throwing an `ArgumentError`. ([@valeriikot](https://github.com/valeriikot))
 - perf: Opens method streams without a preliminary ping round trip.
-- chore: Upgrades `relic` to 2.0, with the new `relic_native` native adapter as default.
 
 ### Offline sync
 
@@ -55,6 +50,12 @@ And much more! Check the detailed changelog below for the complete list of new f
 - fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported to 3.4.14 and 2.9.6.
 - fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported to 3.4.14 and 2.9.6.
 - fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported to 3.4.14 and 2.9.6.
+
+### Web server
+
+- feat: Serves the API, Insights and web servers on the `relic_native` HTTP adapter by default, falling back to `dart:io` on platforms without a native library. Set `httpAdapter: io` or `SERVERPOD_HTTP_ADAPTER=io` to keep the `dart:io` adapter.
+- feat: Adds `SecurityContextConfig.pem` and `PemCertificate` to serve HTTPS on either HTTP adapter. The native adapter speaks TLS 1.3 only.
+- chore: Upgrades `relic` to 2.0, with the new `relic_native` native adapter as default.
 
 ### Developer tooling
 
