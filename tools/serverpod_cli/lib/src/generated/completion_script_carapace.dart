@@ -174,6 +174,10 @@ commands:
         flags:
           -d, --directory=: "The server directory (defaults to auto-detect from current directory)."
 
+  - name: setup
+    flags:
+      -y, --yes: "Make the changes without asking."
+
   - name: start
     flags:
       -w, --watch: "Watch files and use the Frontend Server."

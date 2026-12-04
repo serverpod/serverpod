@@ -21,6 +21,7 @@ import '../generated/completion_script_carapace.dart';
 import 'create.dart' show CreateCommand;
 import 'doctor.dart' show DoctorCommand;
 import 'quickstart.dart' show QuickstartCommand;
+import 'setup.dart' show SetupCommand;
 import 'upgrade.dart' show UpgradeCommand;
 import 'version.dart' show VersionCommand;
 
@@ -166,9 +167,13 @@ Future<void> _preCommandPrints(ServerpodCommandRunner runner) async {
 Future<void> _serverpodOnBeforeRunCommand(BetterCommandRunner runner) async {
   runner as ServerpodCommandRunner;
 
-  // Doctor reports on missing SDKs instead of refusing to run without them,
-  // and scripts need its stdout and the user's profile left untouched.
-  if (runner._invokedCommandName == DoctorCommand.commandName) return;
+  // Doctor reports on missing SDKs and setup installs them, so neither can
+  // refuse to run without them. Scripts also need doctor's stdout and the
+  // user's profile left untouched.
+  if (runner._invokedCommandName == DoctorCommand.commandName ||
+      runner._invokedCommandName == SetupCommand.commandName) {
+    return;
+  }
 
   await _preCommandEnvironmentChecks();
   // `BetterCommandRunner.run` resolves `--no-analytics` before it invokes this
