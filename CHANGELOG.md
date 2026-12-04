@@ -6,7 +6,7 @@ The server also runs on a new HTTP engine. The API, Insights and web servers now
 
 Getting started is also simpler: on macOS and Linux, `curl -fsSL https://serverpod.dev/install.sh | sh` installs the Serverpod CLI and puts it on PATH, along with Flutter when it's missing. While developing, new projects show desktop notifications for local development alerts, such as email authentication codes, so you no longer have to search the logs for them.
 
-Future calls can now be retried when they fail, with built-in fixed, linear, exponential, random and custom delay policies. On security, this release adds a rate limit to email registrations, hardens the codes and password resets of the legacy email authentication, and restricts the details of the health check endpoints to the service and dedicated health check secrets.
+Future calls can now be retried when they fail, with built-in fixed, linear, exponential, random and custom delay policies. On security, this release adds a rate limit to email registrations and restricts the details of the health check endpoints to the service and dedicated health check secrets. It also hardens the codes and password resets of the legacy email authentication, a fix backported to 3.4.14 and 2.9.6.
 
 And more! Check the detailed changelog below for the complete list of new features, performance improvements, and bug fixes.
 
@@ -43,15 +43,15 @@ And more! Check the detailed changelog below for the complete list of new featur
 ### Authentication
 
 - feat: Adds a per-email rate limit to starting an email registration, configurable through `EmailIdpConfig.maxRegistrationAttempts` and defaulting to 3 attempts per hour. ([@vchrisb](https://github.com/vchrisb))
-- feat: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user.
-- feat: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email.
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user. Backported to 3.4.14 and 2.9.6.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported to 3.4.14 and 2.9.6.
 - fix: Fixes sign-up tokens missing scopes granted in account creation callbacks. ([@valeriikot](https://github.com/valeriikot))
 - fix: Exports `UserFacingException` from `serverpod_auth_idp_flutter`.
 - fix: Gives the verification code input of the default auth theme a visible fill and border, so it shows when not hovered. ([@craiglabenz](https://github.com/craiglabenz))
 - fix: Allows `firebase_auth` 7 in `serverpod_auth_idp_flutter_firebase`.
-- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`.
-- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email.
-- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported to 3.4.14 and 2.9.6.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported to 3.4.14 and 2.9.6.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported to 3.4.14 and 2.9.6.
 
 ### Developer tooling
 
@@ -355,10 +355,15 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - perf: Activates the staleness check on the `generate` command to avoid redundant work. Use `--force` to bypass.
 - chore: Generates stable import prefixes on generated code to reduce conflicts and diff noise.
 
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user. Backported from 4.2.0.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported from 4.2.0.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported from 4.2.0.
+
 ## 3.4.13
 
-- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds`
-on `AuthConfig` to their bundle and services ids. Backported to 2.9.5.
+- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds` on `AuthConfig` to their bundle and services ids. Backported to 2.9.5.
 - fix: BREAKING. Fixes Firebase on legacy auth accepting unverified identities. Firebase sign-in with no email verification are still accepted, but won't register the e-mail on `UserInfo` and, therefore, won't merge with other sign-in options. Backported to 2.9.5.
 - fix: Restores inbound foreign keys on migrations when a table is recreated.
 - chore: Allows overriding the default cache headers for `StaticRoute` and `SpaRoute` from env vars.
@@ -736,9 +741,15 @@ Serverpod now supports polymorphism on models and endpoints. This allows you to 
 - chore: Marks `AuthenticationKeyManager` as deprecated in favour of the new `ClientAuthKeyProvider` interface.
 - chore: Bumps minimum Dart version to 3.8.0 and Flutter version to 3.32.0.
 
+## 2.9.6
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword` for the reset code to belong to the correct user. Backported from 4.2.0.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported from 4.2.0.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported from 4.2.0.
+
 ## 2.9.5
-- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds`
-on `AuthConfig` to their bundle and services ids. Backported from 3.4.13.
+- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds` on `AuthConfig` to their bundle and services ids. Backported from 3.4.13.
 - fix: BREAKING. Fixes Firebase on legacy auth accepting unverified identities. Firebase sign-in with no email verification are still accepted, but won't register the e-mail on `UserInfo` and, therefore, won't merge with other sign-in options. Backported from 3.4.13.
 
 ## 2.9.4
