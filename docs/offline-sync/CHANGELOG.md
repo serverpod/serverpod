@@ -20,6 +20,10 @@
   clients.
 - fix: A client `onMergeSuccess` callback that fails after the server closes the
   stream now ends the sync with its error instead of being ignored.
+- fix: Waits for projection repair before the first typed watch or sync capture
+  on a raw database session.
+- fix: Serializes concurrent PostgreSQL schema repairs when multiple processes
+  open the same database.
 - fix: Initialization rejects foreign keys between synced and non-synced
   application tables. Non-synced tables can reference local spaces through
   any single integer column. Each reference supports `Cascade`, `Restrict`,

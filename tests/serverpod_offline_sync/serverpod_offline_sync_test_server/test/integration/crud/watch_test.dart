@@ -5,10 +5,50 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 import 'package:test/test.dart';
 
+import '../../../../../benchmark/utils/query_counter.dart';
 import '../test_tools/client_session.dart';
 
 void main() {
   initTestClientSession(withPersistentUser: true);
+
+  test('Given a reusable include, '
+      'when its limit changes between creating two watches, '
+      'then each subscription uses the limit at creation.', () async {
+    final city = await City.db.insertRow(session, City(name: 'Home'));
+    await Person.db.insert(session, [
+      Person(name: 'First', cityId: city.id),
+      Person(name: 'Second', cityId: city.id),
+    ]);
+    final citizens = Person.includeList(limit: 1);
+    final include = City.include(citizens: citizens);
+
+    final one = City.db.watch(session, include: include);
+    citizens.limit = 2;
+    final two = City.db.watch(session, include: include);
+
+    expect((await one.first).single.citizens, hasLength(1));
+    expect((await two.first).single.citizens, hasLength(2));
+  });
+
+  test('Given a fresh wrapper, '
+      'when a cold watch subscribes inside a raw transaction, '
+      'then it emits the committed row after the transaction exits.', () async {
+    final fresh = OfflineSyncDatabaseSession.wraps(
+      testSession,
+      syncTables: syncTables,
+    );
+    final person = await Person.db.insertRow(
+      session,
+      Person(name: 'Before subscription'),
+    );
+
+    late Future<List<Person>> first;
+    await testSession.db.transaction((tx) async {
+      first = Person.db.watch(fresh, where: (t) => t.id.equals(person.id)).first;
+    });
+
+    expect((await first).single.id, person.id);
+  });
 
   test(
     'Given a fresh wrapper without initialized recorder state, '
@@ -2127,30 +2167,8 @@ Future<List<CrdtMergeChange>> _syncOnce(
 }
 
 /// Delays real SQLite reads without replacing their results or commit behavior.
-class _WatchReadGateDatabase implements Database {
-  _WatchReadGateDatabase(this.raw);
-
-  @override
-  DatabaseSerializationManager get serializationManager => raw.serializationManager;
-
-  @override
-  DatabaseDialect get dialect => raw.dialect;
-
-  @override
-  Future<DatabaseResult> unsafeQuery(
-    String query, {
-    int? timeoutInSeconds,
-    Transaction? transaction,
-    QueryParameters? parameters,
-  }) => raw.unsafeQuery(
-    query,
-    timeoutInSeconds: timeoutInSeconds,
-    transaction: transaction,
-    parameters: parameters,
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+class _WatchReadGateDatabase extends QueryCountingDatabase {
+  _WatchReadGateDatabase(this.raw) : super(raw);
 
   final Database raw;
   Completer<void>? _membershipGate;

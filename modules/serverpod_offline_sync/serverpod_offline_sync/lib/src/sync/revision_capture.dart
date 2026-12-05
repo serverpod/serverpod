@@ -73,9 +73,7 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
 
     // Wrapped databases may initialize the registry in a write transaction.
     // Do that before opening the consistent capture snapshot.
-    if (session.db case final OfflineSyncDatabase database) {
-      await database.ensureInitialized();
-    }
+    await wrapDatabase(session.db).ensureInitialized();
 
     try {
       return await session.db.transaction(

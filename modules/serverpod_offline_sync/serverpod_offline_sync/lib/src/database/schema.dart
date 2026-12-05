@@ -235,6 +235,14 @@ class CrdtSchemaRegistry {
   /// [OfflineSyncSchemaReconciliationException] without writing registry rows.
   Future<(List<CrdtSchemaTable>, List<CrdtSchemaColumn>)> syncAndGetSchema() async {
     return _session.db.transaction((transaction) async {
+      // PostgreSQL readers can otherwise plan the same missing column before
+      // either writer commits. SQLite already serializes write transactions.
+      if (_session.db.dialect == DatabaseDialect.postgres) {
+        await _session.db.unsafeExecute(
+          'LOCK TABLE "crdt_schema_tables" IN SHARE ROW EXCLUSIVE MODE',
+          transaction: transaction,
+        );
+      }
       final existingTables = await CrdtSchemaTable.db.find(
         _session,
         transaction: transaction,

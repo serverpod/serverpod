@@ -348,8 +348,7 @@ class OfflineSyncDatabase implements Database {
 
   /// Watches committed SQLite rows with the same visibility as [find].
   ///
-  /// Call [initialize] first to reconcile schema and rebuild projections if
-  /// needed. Unlike [find], a watch does not perform initialization itself.
+  /// The first subscription waits for schema reconciliation and projection repair.
   ///
   /// Membership is evaluated by SQL on every execution, including nested list
   /// queries. The caller's include graph is never modified. Watches use the

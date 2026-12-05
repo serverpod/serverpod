@@ -92,6 +92,17 @@ BEGIN SELECT RAISE(ABORT, 'interrupted fallback update'); END
         },
       );
     });
+
+    test('when the first read after changing back is a watch, '
+        'then its first event uses the current fallback.', () async {
+      final oldDevice = _openWithFallback(device.raw, oldFallback);
+      await oldDevice.db.initialize();
+      final reopened = _openWithFallback(device.raw, newFallback);
+      final first = await Company.db
+          .watch(reopened, where: (t) => t.id.equals(company.id))
+          .first;
+      expect(first.single.townId, newFallback);
+    });
   });
 }
 
