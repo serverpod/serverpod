@@ -413,7 +413,8 @@ class Database {
   /// when sorting by multiple columns.
   ///
   /// This is an atomic operation, meaning that if one of the rows fails to
-  /// be deleted, none of the rows will be deleted.
+  /// be deleted, none of the rows will be deleted. If any row does not exist,
+  /// a [DatabaseUnexpectedResultException] is thrown.
   ///
   /// If [noReturn] is set to `true`, the deleted rows are not read back from
   /// the database and an empty list is returned. This avoids the overhead of

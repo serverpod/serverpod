@@ -535,14 +535,47 @@ class PostgresDatabaseConnection
     }
 
     var table = rows.first.table;
+    var ids = rows.map((row) => row.id!).castToIdType().toSet();
 
-    return deleteWhere<T>(
-      session,
-      table.id.inSet(rows.map((row) => row.id!).castToIdType().toSet()),
-      orderBy: orderBy,
-      orderByList: orderByList,
-      transaction: transaction,
-      noReturn: noReturn,
+    return DatabaseUtil.runInTransactionOrSavepoint(
+      session.db,
+      transaction,
+      (tx) async {
+        int deletedRowCount;
+        List<T> deletedRows;
+
+        if (noReturn) {
+          var query = DeleteQueryBuilder(
+            table: table,
+          ).withReturn(Returning.none).withWhere(table.id.inSet(ids)).build();
+
+          deletedRowCount = await execute(
+            session,
+            query,
+            transaction: tx,
+          );
+          deletedRows = [];
+        } else {
+          deletedRows = await deleteWhere<T>(
+            session,
+            table.id.inSet(ids),
+            orderBy: orderBy,
+            orderByList: orderByList,
+            transaction: tx,
+          );
+          deletedRowCount = deletedRows.length;
+        }
+
+        if (deletedRowCount != ids.length) {
+          var message = deletedRowCount == 0
+              ? 'Failed to delete rows, no rows deleted.'
+              : 'Failed to delete rows, only $deletedRowCount of '
+                    '${ids.length} rows deleted.';
+          throw DatabaseUnexpectedResultException(message);
+        }
+
+        return deletedRows;
+      },
     );
   }
 
@@ -552,11 +585,18 @@ class PostgresDatabaseConnection
     T row, {
     Transaction? transaction,
   }) async {
-    var result = await delete<T>(
-      session,
-      [row],
-      transaction: transaction,
-    );
+    List<T> result;
+    try {
+      result = await delete<T>(
+        session,
+        [row],
+        transaction: transaction,
+      );
+    } on DatabaseUnexpectedResultException {
+      throw DatabaseUnexpectedResultException(
+        'Failed to delete row, no rows deleted.',
+      );
+    }
 
     if (result.isEmpty) {
       throw DatabaseUnexpectedResultException(
