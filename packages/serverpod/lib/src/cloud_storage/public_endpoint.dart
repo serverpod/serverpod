@@ -196,9 +196,11 @@ class CloudStoragePublicEndpoint extends Endpoint {
       );
 
       final extension = p.extension(path).toLowerCase();
-      final mimeType = switch (contentTypeOverride ?? stat.contentType) {
-        final value? => MimeType.parse(value),
-        null => _mimeTypeMapping[extension] ?? MimeType.octetStream,
+      final contentType = switch (contentTypeOverride ?? stat.contentType) {
+        final value? => ContentTypeHeader.parse(value),
+        null => ContentTypeHeader(
+          mimeType: _mimeTypeMapping[extension] ?? MimeType.octetStream,
+        ),
       };
       final headers = Headers.build((mutableHeaders) {
         if (stat.cacheControl != null) {
@@ -215,7 +217,10 @@ class CloudStoragePublicEndpoint extends Endpoint {
         }
       });
       return Response.ok(
-        body: Body.fromData(Uint8List.sublistView(file), mimeType: mimeType),
+        body: Body(
+          bytes: Uint8List.sublistView(file),
+          bodyType: BodyType.fromContentType(contentType),
+        ),
         headers: headers,
       );
     } on CloudStorageFileNotFoundException {
