@@ -1,39 +1,20 @@
-## Unreleased
+## 1.0.0
 
-- feat: BREAKING. Passes one `OfflineSyncMergeEvent` per space and batch to the
-  `onMergeSuccess` callback instead of positional arguments. Its type tells
-  whether this side received the changes or the peer committed the ones it sent.
-- feat: BREAKING. Replaces the `onMergeSuccess` argument of the server's
-  `session.offlineSync.sync` with
-  `pod.configureOfflineSync(onMergeSuccess: (session, event) { ... })`, called
-  before `pod.start()`. It reacts to every sync session on the server, including
-  those opened through the module endpoint, and a failing callback is logged
-  without failing the sync.
-- feat: Lets server code call `transactionForUser` and `transactionForSpaces`
-  on `session.db`, which Serverpod types as a plain `Database`. These calls and
-  `offlineSyncDb` also work in `withServerpod` tests, where `serverpod_test`
-  puts a proxy in front of the database. Writes through them there need
-  `rollbackDatabase: RollbackDatabase.disabled`.
-- fix: Keeps `includeHiddenRows` queries and watches inside the user's spaces.
-  They returned the rows of every space in the database: other users' rows in a
-  server `transactionForUser`, and the rows of spaces the user lost access to on
-  clients.
-- fix: A client `onMergeSuccess` callback that fails after the server closes the
-  stream now ends the sync with its error instead of being ignored.
-- fix: Waits for projection repair before the first typed watch or sync capture
+- feat: BREAKING. Changes `onMergeSuccess` to receive one `OfflineSyncMergeEvent`
+  per space and batch.
+- feat: BREAKING. Moves the server's `onMergeSuccess` from `session.offlineSync.sync`
+  to `pod.configureOfflineSync`, called before `pod.start()`.
+- feat: Supports `transactionForUser` and `transactionForSpaces` on the server's
+  `session.db`, including in `withServerpod` tests.
+- fix: Limits `includeHiddenRows` queries and watches to the user's spaces.
+- fix: Reports client `onMergeSuccess` errors even after the server closes the
+  sync stream.
+- fix: Repairs stale projections before the first typed watch or sync capture
   on a raw database session.
-- fix: Serializes concurrent PostgreSQL schema repairs when multiple processes
-  open the same database.
-- fix: Initialization rejects foreign keys between synced and non-synced
-  application tables. Non-synced tables can reference local spaces through
-  any single integer column. Each reference supports `Cascade`, `Restrict`,
-  `NoAction`, or `SetNull` when its column is nullable.
-- fix: Rejects sync when peers use different fallback UUIDs for an
-  `onDelete=SetDefault` relation. Projects with these relations must upgrade
-  the server and clients together because older releases omit the fallback
-  from the sync schema hash. Apply the module migration on the server and
-  clients. On first open, each existing space rebuilds its stored projection
-  before syncing. Later opens rebuild spaces whose schema has changed.
+- fix: Serializes concurrent PostgreSQL schema repairs.
+- fix: Rejects foreign keys between synced and non-synced application tables.
+  Non-synced tables can reference `offline_sync_spaces.id`.
+- fix: Rejects sync when peers use different `onDelete=SetDefault` fallback UUIDs.
 
 ## 0.0.13
 

@@ -86,14 +86,7 @@ never leave their tables — they are transparently hidden from the user.
 
 ## Getting started
 
-Using the package on a project takes just five steps. After this setup, you
-develop the app with normal repository calls against the wrapped `session`.
-
-> [!NOTE]
-> This package is still in development and is not yet ready for production use.
-> Although the package is functional and feature-complete, it will still pass
-> through some refactors and breaking changes for a better integration on real
-> Serverpod projects.
+After setup, use normal repository calls against the wrapped `session`.
 
 ### 1. Add the package to the project
 
@@ -102,17 +95,17 @@ Add the packages to the server and client `pubspec.yaml` files.
 ```yaml
 # your_project_client/pubspec.yaml
 dependencies:
-  serverpod_offline_sync_client: 0.0.13
+  serverpod_offline_sync_client: 1.0.0
 ```
 
 ```yaml
 # your_project_server/pubspec.yaml
 dependencies:
-  serverpod_offline_sync_server: 0.0.13
+  serverpod_offline_sync_server: 1.0.0
 ```
 
 > [!NOTE]
-> Version `0.0.13` requires Serverpod `^4.1.2`.
+> Version `1.0.0` requires Serverpod `^4.1.2`.
 
 After adding the dependencies, list the `serverpod_offline_sync` module on the
 `generator.yaml` file and enable the experimental `database: sync` option:
