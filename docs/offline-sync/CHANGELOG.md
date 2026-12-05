@@ -1,3 +1,8 @@
+## 4.2.0
+
+- chore: Requires Serverpod `^4.2.0`. Synced models no longer need an
+  experimental generator flag.
+
 ## 1.0.0
 
 - feat: BREAKING. Changes `onMergeSuccess` to receive one `OfflineSyncMergeEvent`

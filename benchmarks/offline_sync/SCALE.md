@@ -220,7 +220,7 @@ calibrate, not as a capacity figure.
 ## Preparing the Cloud server
 
 Install Dart, the Cloud CLI, and the Serverpod CLI at the version the project
-resolves (currently `dart pub global activate serverpod_cli 4.1.0-beta.3`).
+resolves (for this release, `dart pub global activate serverpod_cli 4.2.0`).
 Deployment then takes two steps:
 
 ```sh

@@ -95,28 +95,24 @@ Add the packages to the server and client `pubspec.yaml` files.
 ```yaml
 # your_project_client/pubspec.yaml
 dependencies:
-  serverpod_offline_sync_client: 1.0.0
+  serverpod_offline_sync_client: 4.2.0
 ```
 
 ```yaml
 # your_project_server/pubspec.yaml
 dependencies:
-  serverpod_offline_sync_server: 1.0.0
+  serverpod_offline_sync_server: 4.2.0
 ```
 
 > [!NOTE]
-> Version `1.0.0` requires Serverpod `^4.1.2`.
+> Version `4.2.0` requires Serverpod `^4.2.0`.
 
-After adding the dependencies, list the `serverpod_offline_sync` module on the
-`generator.yaml` file and enable the experimental `database: sync` option:
+Register the `serverpod_offline_sync` module in `generator.yaml`.
 
 ```yaml
 modules:
   serverpod_offline_sync:
     nickname: offline_sync
-
-experimental_features:
-  databaseSync: true
 ```
 
 The next call to `serverpod generate` and `serverpod create-migration` will

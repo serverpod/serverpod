@@ -40,11 +40,9 @@ class EndpointOfflineSync extends _isc.EndpointRef {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    offlineSync = EndpointOfflineSync(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointOfflineSync offlineSync;
+  late final EndpointOfflineSync offlineSync = EndpointOfflineSync(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

@@ -1225,7 +1225,7 @@ DROP FUNCTION IF EXISTS skip_merge_receipt();
             mergedTown = await server.Town.db.findById(merging, town.id!);
             final rows = await CrdtDataRow.db.find(
               raw,
-              where: (t) => t.uuidRowId.inSet({first.id!, second.id!}),
+              where: (t) => t.uuidRowId.inSet({first.id, second.id}),
               include: CrdtDataRow.include(node: CrdtNode.include()),
             );
             rowClocks = {for (final row in rows) row.uuidRowId: row.hlc};
@@ -1308,7 +1308,7 @@ DROP FUNCTION IF EXISTS skip_merge_receipt();
               raw,
               where: (t) =>
                   t.tbl.name.equals('town') &
-                  t.uuidRowId.inSet({earlyChild.id!, lateChild.id!}),
+                  t.uuidRowId.inSet({earlyChild.id, lateChild.id}),
               include: CrdtDataRow.include(node: CrdtNode.include()),
             );
             childClocks = {for (final row in trackers) row.uuidRowId: row.hlc};
@@ -1468,7 +1468,7 @@ DROP FUNCTION IF EXISTS skip_merge_receipt();
               final fields = await CrdtDataField.db.find(
                 raw,
                 where: (t) =>
-                    t.row.uuidRowId.inSet({city.id!, first.id!}) &
+                    t.row.uuidRowId.inSet({city.id, first.id}) &
                     t.column.name.equals('name'),
                 include: CrdtDataField.include(
                   row: CrdtDataRow.include(),
@@ -1557,7 +1557,7 @@ DROP FUNCTION IF EXISTS skip_merge_receipt();
             mergedTown = await server.Town.db.findById(merging, town.id!);
             final rows = await CrdtDataRow.db.find(
               raw,
-              where: (t) => t.uuidRowId.inSet({person.id!, town.id!}),
+              where: (t) => t.uuidRowId.inSet({person.id, town.id}),
               include: CrdtDataRow.include(node: CrdtNode.include()),
             );
             insertClocks = {for (final row in rows) row.uuidRowId: row.hlc};

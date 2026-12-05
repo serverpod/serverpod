@@ -241,7 +241,7 @@ void main() {
         final created = upserted.singleWhere((e) => e.name == 'batch created');
         final crdtRows = await CrdtDataRow.db.find(
           session,
-          where: (t) => t.uuidRowId.inSet({person.id!, created.id!}),
+          where: (t) => t.uuidRowId.inSet({person.id, created.id}),
         );
 
         expect(crdtRows.map((e) => e.uuidRowId).toSet(), {
@@ -256,7 +256,7 @@ void main() {
           final created = upserted.singleWhere((e) => e.name == 'batch created');
           final fields = await CrdtDataField.db.find(
             session,
-            where: (t) => t.row.uuidRowId.inSet({person.id!, created.id!}),
+            where: (t) => t.row.uuidRowId.inSet({person.id, created.id}),
             include: CrdtDataField.include(
               column: CrdtSchemaColumn.include(),
               row: CrdtDataRow.include(),
@@ -313,7 +313,7 @@ void main() {
       test('then CRDT row metadata is recorded for both affected rows.', () async {
         final crdtRows = await CrdtDataRow.db.find(
           session,
-          where: (t) => t.uuidRowId.inSet({person.id!, createdPerson!.id!}),
+          where: (t) => t.uuidRowId.inSet({person.id, createdPerson!.id}),
         );
 
         expect(crdtRows.map((e) => e.uuidRowId).toSet(), {
@@ -327,7 +327,7 @@ void main() {
         () async {
           final fields = await CrdtDataField.db.find(
             session,
-            where: (t) => t.row.uuidRowId.inSet({person.id!, createdPerson!.id!}),
+            where: (t) => t.row.uuidRowId.inSet({person.id, createdPerson!.id}),
             include: CrdtDataField.include(
               column: CrdtSchemaColumn.include(),
               row: CrdtDataRow.include(),

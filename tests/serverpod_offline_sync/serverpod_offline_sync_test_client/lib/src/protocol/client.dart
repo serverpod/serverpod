@@ -94,14 +94,15 @@ class EndpointDemoDebug extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    serverpod_auth_core = _iacc.Caller(client);
-    serverpod_offline_sync = _ipulbpi2.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iacc.Caller serverpod_auth_core;
+  final Client _client;
 
-  late final _ipulbpi2.Caller serverpod_offline_sync;
+  late final _iacc.Caller serverpod_auth_core = _iacc.Caller(_client);
+
+  late final _ipulbpi2.Caller serverpod_offline_sync = _ipulbpi2.Caller(
+    _client,
+  );
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -130,17 +131,13 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    demoAuth = EndpointDemoAuth(this);
-    demoDebug = EndpointDemoDebug(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointDemoAuth demoAuth;
+  late final EndpointDemoAuth demoAuth = EndpointDemoAuth(this);
 
-  late final EndpointDemoDebug demoDebug;
+  late final EndpointDemoDebug demoDebug = EndpointDemoDebug(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

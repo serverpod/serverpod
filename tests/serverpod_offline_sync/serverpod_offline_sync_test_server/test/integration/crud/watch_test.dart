@@ -1792,7 +1792,7 @@ void main() {
       final person = await Person.db.insertRow(session, Person(name: 'Person'));
       final rows = await CrdtDataRow.db.find(
         testSession,
-        where: (t) => t.uuidRowId.inSet({city.id!, person.id!}),
+        where: (t) => t.uuidRowId.inSet({city.id, person.id}),
       );
       final node = const Uuid().v7obj();
       changes = [
