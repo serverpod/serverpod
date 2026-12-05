@@ -751,6 +751,26 @@ bool stackServesWeb(ServerpodAddresses? addresses, ServerpodConfig? config) {
   return config == null || config.webServer != null;
 }
 
+/// The Insights address in [addresses], the pod's last report.
+///
+/// Throws [RunnerStartingException] naming [command] until the pod reports,
+/// and [InsightsServerUnavailableException] once it reports none, naming the
+/// [runMode] config and ending with [hint].
+String stackInsightsAddress(
+  ServerpodAddresses? addresses, {
+  required String command,
+  required String runMode,
+  String? hint,
+}) {
+  if (addresses == null) throw RunnerStartingException(command);
+  return addresses.insights ??
+      (throw InsightsServerUnavailableException(
+        command,
+        runMode: runMode,
+        hint: hint,
+      ));
+}
+
 /// The server's resolved configuration, or null when it cannot be read.
 ///
 /// Null is normal mid-setup, and callers fall back to their defaults.
@@ -997,13 +1017,6 @@ Future<WatchLoopSetupResult> setupWatchLoop({
     onServerAddresses?.call(addresses);
   }
 
-  /// The insights address the pod reported, or throws naming [command].
-  String reportedInsights(String command) {
-    final insights = lastServerAddresses?.insights;
-    if (insights == null) throw RunnerStartingException(command);
-    return insights;
-  }
-
   log.info(watch ? 'Starting server in watch mode...' : 'Starting server...');
   log.info('Server entrypoint: $target');
 
@@ -1016,6 +1029,16 @@ Future<WatchLoopSetupResult> setupWatchLoop({
   }
 
   final runMode = runModeFromServerArgs(serverArgs.value);
+
+  /// The insights address the pod reported, or throws naming [command].
+  String reportedInsights(String command, {String? hint}) =>
+      stackInsightsAddress(
+        lastServerAddresses,
+        command: command,
+        runMode: runMode,
+        hint: hint,
+      );
+
   final runnerApi = LocalRunnerApi(
     logHistory: logHistory,
     requestShutdown: shutdown.complete,
@@ -1472,7 +1495,12 @@ Future<WatchLoopSetupResult> setupWatchLoop({
       applyMigrationsAction: () => _applyMigrationsForSession(
         serverDir: serverDir,
         runMode: runMode,
-        insightsAddress: reportedInsights('applying migrations'),
+        insightsAddress: reportedInsights(
+          'applying migrations',
+          hint:
+              'Until then, a hot restart applies pending migrations, since '
+              'the runner starts the server with `--apply-migrations`.',
+        ),
       ),
       servesWeb: () => stackServesWeb(lastServerAddresses, serverConfig),
     );
