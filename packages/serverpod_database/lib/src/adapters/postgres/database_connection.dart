@@ -536,6 +536,7 @@ class PostgresDatabaseConnection
 
     var table = rows.first.table;
     var ids = rows.map((row) => row.id!).castToIdType().toSet();
+    _castToPostgresTransaction(transaction);
 
     return DatabaseUtil.runInTransactionOrSavepoint(
       session.db,

@@ -671,6 +671,7 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
 
     var table = rows.first.table;
     var ids = rows.map((row) => row.id!).castToIdType().toSet();
+    _castToSqliteTransaction(transaction);
 
     return DatabaseUtil.runInTransactionOrSavepoint(
       session.db,
