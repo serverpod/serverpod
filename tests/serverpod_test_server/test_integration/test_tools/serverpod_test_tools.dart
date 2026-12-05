@@ -10296,9 +10296,9 @@ class _NamedParametersEndpoint {
   _ida.Future<bool> namedParametersMethod(
     _ist.TestSessionBuilder sessionBuilder, {
     required int namedInt,
-    required int intWithDefaultValue,
+    int intWithDefaultValue = 42,
     int? nullableInt,
-    int? nullableIntWithDefaultValue,
+    int? nullableIntWithDefaultValue = 42,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -10360,6 +10360,68 @@ class _NamedParametersEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<int> echoIntWithDefaultValue(
+    _ist.TestSessionBuilder sessionBuilder, {
+    int value = 42,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'namedParameters',
+            method: 'echoIntWithDefaultValue',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'namedParameters',
+          methodName: 'echoIntWithDefaultValue',
+          parameters: _ist.testObjectToJson({'value': value}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<int?> echoNullableIntWithDefaultValue(
+    _ist.TestSessionBuilder sessionBuilder, {
+    int? value = 42,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'namedParameters',
+            method: 'echoNullableIntWithDefaultValue',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'namedParameters',
+          methodName: 'echoNullableIntWithDefaultValue',
+          parameters: _ist.testObjectToJson({'value': value}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

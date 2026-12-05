@@ -18,4 +18,18 @@ class NamedParametersEndpoint extends Endpoint {
   }) async {
     return namedInt == nullableInt;
   }
+
+  Future<int> echoIntWithDefaultValue(
+    Session session, {
+    int value = 42,
+  }) async {
+    return value;
+  }
+
+  Future<int?> echoNullableIntWithDefaultValue(
+    Session session, {
+    int? value = 42,
+  }) async {
+    return value;
+  }
 }
