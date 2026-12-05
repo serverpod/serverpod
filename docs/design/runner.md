@@ -393,6 +393,13 @@ Every command that needs the stack throws `RunnerStartingException` until the
 runner has one, which the sockets report as "still starting". `stop` is the
 exception, since it has to work on a start that is going nowhere.
 
+Applying migrations and creating a repair migration also need the pod's
+Insights server. Until the pod reports its addresses they throw
+`RunnerStartingException` too. A pod that reports them without an Insights
+address runs without one until it restarts, so they throw
+`InsightsServerUnavailableException` instead, which says what the Insights
+server needs.
+
 The manifest is owned by `RunnerManifestPublisher`, and a change to it reaches
 clients as a `ManifestChangedEvent` on [events].
 

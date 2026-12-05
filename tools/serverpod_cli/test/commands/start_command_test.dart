@@ -9,7 +9,11 @@ import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
 import 'package:serverpod_cli/src/commands/start.dart';
 import 'package:serverpod_cli/src/config/config.dart';
 import 'package:serverpod_cli/src/config/experimental_feature.dart';
+import 'package:serverpod_cli/src/config_info/config_info.dart'
+    show InsightsServerUnavailableException;
 import 'package:serverpod_cli/src/generated/version.dart';
+import 'package:serverpod_cli/src/runner/runner_api.dart'
+    show RunnerStartingException;
 import 'package:serverpod_cli/src/runner/runner_client.dart'
     show RunnerUnreachableException;
 import 'package:serverpod_cli/src/runner/runner_log_file.dart';
@@ -995,6 +999,57 @@ void main() {
       },
     );
   });
+
+  group('Given a runner whose pod has not reported its addresses yet,', () {
+    test(
+      'when applying migrations asks for the Insights address, '
+      'then it fails saying the runner is still starting',
+      () {
+        expect(
+          () => stackInsightsAddress(
+            null,
+            command: 'applying migrations',
+            runMode: 'development',
+          ),
+          throwsA(isA<RunnerStartingException>()),
+        );
+      },
+    );
+  });
+
+  group(
+    'Given a runner whose pod has reported its addresses without an Insights address,',
+    () {
+      test(
+        'when applying migrations asks for the Insights address, '
+        'then it fails naming what the Insights server needs, '
+        'not that the runner is still starting',
+        () {
+          expect(
+            () => stackInsightsAddress(
+              const ServerpodAddresses(api: 'http://localhost:8080'),
+              command: 'applying migrations',
+              runMode: 'development',
+              hint: 'A hot restart applies pending migrations.',
+            ),
+            throwsA(
+              isA<InsightsServerUnavailableException>().having(
+                (e) => '$e',
+                'message',
+                allOf(
+                  contains('applying migrations is not available'),
+                  contains('`insightsServer`'),
+                  contains('`config/development.yaml`'),
+                  contains('`serviceSecret`'),
+                  endsWith('A hot restart applies pending migrations.'),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
 
   group('Given a StartCommand,', () {
     late StartCommand command;

@@ -89,13 +89,14 @@ class CreateRepairMigrationCommand
 
     File? repairMigration;
     try {
+      const command = 'creating a repair migration';
       // Only a pod started without a runner still binds the configured port.
       final insightsAddress =
-          await reportedInsightsAddress(
-            serverDir,
-            command: 'creating a repair migration',
-          ) ??
-          ConfigInfo(mode, serverDir: serverDir).configuredInsightsAddress;
+          await reportedInsightsAddress(serverDir, command: command) ??
+          ConfigInfo(
+            mode,
+            serverDir: serverDir,
+          ).configuredInsightsAddress(command: command);
       log.info('Connecting to server at $insightsAddress');
 
       await log.progress('Creating repair migration', () async {
