@@ -6496,6 +6496,48 @@ class Endpoints extends _is.EndpointDispatch {
                         nullableInt: params['nullableInt'],
                       ),
         ),
+        'echoIntWithDefaultValue': _is.MethodConnector(
+          name: 'echoIntWithDefaultValue',
+          params: {
+            'value': _is.ParameterDescription(
+              name: 'value',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['namedParameters']
+                          as _ims5wkpy.NamedParametersEndpoint)
+                      .echoIntWithDefaultValue(
+                        session,
+                        value: params['value'],
+                      ),
+        ),
+        'echoNullableIntWithDefaultValue': _is.MethodConnector(
+          name: 'echoNullableIntWithDefaultValue',
+          params: {
+            'value': _is.ParameterDescription(
+              name: 'value',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['namedParameters']
+                          as _ims5wkpy.NamedParametersEndpoint)
+                      .echoNullableIntWithDefaultValue(
+                        session,
+                        value: params['value'],
+                      ),
+        ),
       },
     );
     connectors['optionalParameters'] = _is.EndpointConnector(
