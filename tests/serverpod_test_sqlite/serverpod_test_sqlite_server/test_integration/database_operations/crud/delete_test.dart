@@ -40,11 +40,15 @@ void main() async {
             session,
             [SimpleData(id: 1, num: 1)],
           ),
-          throwsA(isA<DatabaseException>()),
+          throwsA(
+            isA<DatabaseUnexpectedResultException>().having(
+              (e) => e.message,
+              'message',
+              contains('Failed to delete rows'),
+            ),
+          ),
         );
       },
-      skip:
-          'This call is not atomic but should be, reenable this test when bug is fixed.',
     );
 
     test(
@@ -355,6 +359,82 @@ void main() async {
 
         expect(first, isNull);
         expect(last, isNull);
+      },
+    );
+
+    test(
+      'Given two entries in the database when batch deleting with a missing row then no rows are deleted.',
+      () async {
+        var inserted = await UniqueData.db.insert(session, [
+          UniqueData(number: 1, email: 'info@serverpod.dev'),
+          UniqueData(number: 2, email: 'dev@serverpod.dev'),
+        ]);
+        var missing = UniqueData(
+          id: inserted.last.id! + 1000,
+          number: 3,
+          email: 'missing@serverpod.dev',
+        );
+
+        await expectLater(
+          UniqueData.db.delete(session, [...inserted, missing]),
+          throwsA(
+            isA<DatabaseUnexpectedResultException>().having(
+              (e) => e.message,
+              'message',
+              contains('Failed to delete rows'),
+            ),
+          ),
+        );
+
+        expect(await UniqueData.db.find(session), hasLength(2));
+
+        await expectLater(
+          UniqueData.db.delete(
+            session,
+            [...inserted, missing],
+            noReturn: true,
+          ),
+          throwsA(isA<DatabaseUnexpectedResultException>()),
+        );
+
+        expect(await UniqueData.db.find(session), hasLength(2));
+      },
+    );
+
+    test(
+      'Given a transaction when batch deleting with a missing row then the batch is rolled back and the transaction remains usable.',
+      () async {
+        var inserted = await UniqueData.db.insert(session, [
+          UniqueData(number: 1, email: 'info@serverpod.dev'),
+          UniqueData(number: 2, email: 'dev@serverpod.dev'),
+        ]);
+        var missing = UniqueData(
+          id: inserted.last.id! + 1000,
+          number: 3,
+          email: 'missing@serverpod.dev',
+        );
+
+        await session.db.transaction((transaction) async {
+          await expectLater(
+            UniqueData.db.delete(
+              session,
+              [inserted.first, missing],
+              transaction: transaction,
+            ),
+            throwsA(isA<DatabaseUnexpectedResultException>()),
+          );
+
+          expect(
+            await UniqueData.db.findById(
+              session,
+              inserted.first.id!,
+              transaction: transaction,
+            ),
+            isNotNull,
+          );
+        });
+
+        expect(await UniqueData.db.find(session), hasLength(2));
       },
     );
 
