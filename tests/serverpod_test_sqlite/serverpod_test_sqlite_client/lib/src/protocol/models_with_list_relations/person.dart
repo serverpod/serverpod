@@ -227,31 +227,26 @@ class PersonUpdateTable extends _isd.UpdateTable<PersonTable> {
 }
 
 class PersonTable extends _isd.Table<int?> {
-  PersonTable({super.tableRelation}) : super(tableName: 'person') {
-    updateTable = PersonUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    organizationId = _isd.ColumnInt(
-      'organizationId',
-      this,
-    );
-    $_cityCitizensCityId = _isd.ColumnInt(
-      '_cityCitizensCityId',
-      this,
-    );
-  }
+  PersonTable({super.tableRelation}) : super(tableName: 'person');
 
-  late final PersonUpdateTable updateTable;
+  late final PersonUpdateTable updateTable = PersonUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnInt organizationId;
+  late final _isd.ColumnInt organizationId = _isd.ColumnInt(
+    'organizationId',
+    this,
+  );
 
   _i0ptycc3.OrganizationTable? _organization;
 
-  late final _isd.ColumnInt $_cityCitizensCityId;
+  late final _isd.ColumnInt $_cityCitizensCityId = _isd.ColumnInt(
+    '_cityCitizensCityId',
+    this,
+  );
 
   _i0ptycc3.OrganizationTable get organization {
     if (_organization != null) return _organization!;

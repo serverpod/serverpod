@@ -327,47 +327,16 @@ class RefreshTokenUpdateTable extends _is.UpdateTable<RefreshTokenTable> {
 
 class RefreshTokenTable extends _is.Table<_is.UuidValue?> {
   RefreshTokenTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_core_jwt_refresh_token') {
-    updateTable = RefreshTokenUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<Set<String>>(
-      'scopeNames',
-      this,
-    );
-    extraClaims = _is.ColumnString(
-      'extraClaims',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-    fixedSecret = _is.ColumnByteData(
-      'fixedSecret',
-      this,
-    );
-    rotatingSecretHash = _is.ColumnString(
-      'rotatingSecretHash',
-      this,
-    );
-    lastUpdatedAt = _is.ColumnDateTime(
-      'lastUpdatedAt',
-      this,
-      hasDefault: true,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'serverpod_auth_core_jwt_refresh_token');
 
-  late final RefreshTokenUpdateTable updateTable;
+  late final RefreshTokenUpdateTable updateTable = RefreshTokenUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this refresh token belongs to.
   _ivyervu7.AuthUserTable? _authUser;
@@ -375,7 +344,11 @@ class RefreshTokenTable extends _is.Table<_is.UuidValue?> {
   /// The scopes given to this session.
   ///
   /// These will also be added to each access token (JWT) created from this refresh token as a claim named "dev.serverpod.scopeNames".
-  late final _is.ColumnSerializable<Set<String>> scopeNames;
+  late final _is.ColumnSerializable<Set<String>> scopeNames =
+      _is.ColumnSerializable<Set<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// Extra claims to be added to each access token created for this refresh token.
   ///
@@ -386,12 +359,18 @@ class RefreshTokenTable extends _is.Table<_is.UuidValue?> {
   /// or the above-mentioned claim for [scopeNames].
   ///
   /// This is only stored as a serialized String in the database due to schema limitations.
-  late final _is.ColumnString extraClaims;
+  late final _is.ColumnString extraClaims = _is.ColumnString(
+    'extraClaims',
+    this,
+  );
 
   /// The method through which this token was created.
   ///
   /// This can be either an email or social login, a personal access token, service account etc.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   /// The fixed part of the secret.
   ///
@@ -402,7 +381,10 @@ class RefreshTokenTable extends _is.Table<_is.UuidValue?> {
   /// part in here, ensuring that no one with just a (potentially expired) JWT can invalidate the refresh token.
   ///
   /// Per default uses 16 bytes of random data.
-  late final _is.ColumnByteData fixedSecret;
+  late final _is.ColumnByteData fixedSecret = _is.ColumnByteData(
+    'fixedSecret',
+    this,
+  );
 
   /// The most recent rotating secret associated with this refresh token.
   ///
@@ -411,13 +393,24 @@ class RefreshTokenTable extends _is.Table<_is.UuidValue?> {
   ///
   /// Per default uses 64 bytes of random data, and its hash is stored in PHC format:
   /// $argon2id$v=19$m={memory},t={iterations},p={lanes}${base64Salt}$${base64Hash}
-  late final _is.ColumnString rotatingSecretHash;
+  late final _is.ColumnString rotatingSecretHash = _is.ColumnString(
+    'rotatingSecretHash',
+    this,
+  );
 
   /// The time when the [rotatingSecretHash] was last updated.
-  late final _is.ColumnDateTime lastUpdatedAt;
+  late final _is.ColumnDateTime lastUpdatedAt = _is.ColumnDateTime(
+    'lastUpdatedAt',
+    this,
+    hasDefault: true,
+  );
 
   /// The time when the first refresh token was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
   _ivyervu7.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

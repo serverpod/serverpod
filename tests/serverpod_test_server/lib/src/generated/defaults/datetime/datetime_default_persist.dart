@@ -178,25 +178,22 @@ class DateTimeDefaultPersistUpdateTable
 
 class DateTimeDefaultPersistTable extends _is.Table<int?> {
   DateTimeDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'datetime_default_persist') {
-    updateTable = DateTimeDefaultPersistUpdateTable(this);
-    dateTimeDefaultPersistNow = _is.ColumnDateTime(
-      'dateTimeDefaultPersistNow',
-      this,
-      hasDefault: true,
-    );
-    dateTimeDefaultPersistStr = _is.ColumnDateTime(
-      'dateTimeDefaultPersistStr',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'datetime_default_persist');
 
-  late final DateTimeDefaultPersistUpdateTable updateTable;
+  late final DateTimeDefaultPersistUpdateTable updateTable =
+      DateTimeDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnDateTime dateTimeDefaultPersistNow;
+  late final _is.ColumnDateTime dateTimeDefaultPersistNow = _is.ColumnDateTime(
+    'dateTimeDefaultPersistNow',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDateTime dateTimeDefaultPersistStr;
+  late final _is.ColumnDateTime dateTimeDefaultPersistStr = _is.ColumnDateTime(
+    'dateTimeDefaultPersistStr',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

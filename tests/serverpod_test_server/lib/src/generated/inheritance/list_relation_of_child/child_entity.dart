@@ -196,29 +196,24 @@ class ChildEntityUpdateTable extends _is.UpdateTable<ChildEntityTable> {
 }
 
 class ChildEntityTable extends _is.Table<int?> {
-  ChildEntityTable({super.tableRelation}) : super(tableName: 'child_entity') {
-    updateTable = ChildEntityUpdateTable(this);
-    sharedField = _is.ColumnString(
-      'sharedField',
-      this,
-    );
-    localField = _is.ColumnString(
-      'localField',
-      this,
-    );
-    $_parentEntityChildrenParentEntityId = _is.ColumnInt(
-      '_parentEntityChildrenParentEntityId',
-      this,
-    );
-  }
+  ChildEntityTable({super.tableRelation}) : super(tableName: 'child_entity');
 
-  late final ChildEntityUpdateTable updateTable;
+  late final ChildEntityUpdateTable updateTable = ChildEntityUpdateTable(this);
 
-  late final _is.ColumnString sharedField;
+  late final _is.ColumnString sharedField = _is.ColumnString(
+    'sharedField',
+    this,
+  );
 
-  late final _is.ColumnString localField;
+  late final _is.ColumnString localField = _is.ColumnString(
+    'localField',
+    this,
+  );
 
-  late final _is.ColumnInt $_parentEntityChildrenParentEntityId;
+  late final _is.ColumnInt $_parentEntityChildrenParentEntityId = _is.ColumnInt(
+    '_parentEntityChildrenParentEntityId',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -141,17 +141,14 @@ class BleedChildUpdateTable extends _is.UpdateTable<BleedChildTable> {
 }
 
 class BleedChildTable extends _is.Table<int?> {
-  BleedChildTable({super.tableRelation}) : super(tableName: 'bleed_child') {
-    updateTable = BleedChildUpdateTable(this);
-    bleedingText = _is.ColumnString(
-      'bleedingText',
-      this,
-    );
-  }
+  BleedChildTable({super.tableRelation}) : super(tableName: 'bleed_child');
 
-  late final BleedChildUpdateTable updateTable;
+  late final BleedChildUpdateTable updateTable = BleedChildUpdateTable(this);
 
-  late final _is.ColumnString bleedingText;
+  late final _is.ColumnString bleedingText = _is.ColumnString(
+    'bleedingText',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -202,34 +202,29 @@ class UserDataUpdateTable extends _is.UpdateTable<UserDataTable> {
 }
 
 class UserDataTable extends _is.Table<int?> {
-  UserDataTable({super.tableRelation}) : super(tableName: 'user_data') {
-    updateTable = UserDataUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    displayName = _is.ColumnString(
-      'displayName',
-      this,
-    );
-    bio = _is.ColumnString(
-      'bio',
-      this,
-    );
-  }
+  UserDataTable({super.tableRelation}) : super(tableName: 'user_data');
 
-  late final UserDataUpdateTable updateTable;
+  late final UserDataUpdateTable updateTable = UserDataUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// User's display name
-  late final _is.ColumnString displayName;
+  late final _is.ColumnString displayName = _is.ColumnString(
+    'displayName',
+    this,
+  );
 
   /// User's bio
-  late final _is.ColumnString bio;
+  late final _is.ColumnString bio = _is.ColumnString(
+    'bio',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

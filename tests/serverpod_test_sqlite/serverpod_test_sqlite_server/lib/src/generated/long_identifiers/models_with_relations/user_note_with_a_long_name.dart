@@ -184,25 +184,22 @@ class UserNoteWithALongNameUpdateTable
 
 class UserNoteWithALongNameTable extends _is.Table<int?> {
   UserNoteWithALongNameTable({super.tableRelation})
-    : super(tableName: 'user_note_with_a_long_name') {
-    updateTable = UserNoteWithALongNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    $_userNoteCollectionWithALongNameNotesUserNoteCollectionWi06adId =
-        _is.ColumnInt(
-          '_userNoteCollectionWithALongNameNotesUserNoteCollectionWi06adId',
-          this,
-        );
-  }
+    : super(tableName: 'user_note_with_a_long_name');
 
-  late final UserNoteWithALongNameUpdateTable updateTable;
+  late final UserNoteWithALongNameUpdateTable updateTable =
+      UserNoteWithALongNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   late final _is.ColumnInt
-  $_userNoteCollectionWithALongNameNotesUserNoteCollectionWi06adId;
+  $_userNoteCollectionWithALongNameNotesUserNoteCollectionWi06adId =
+      _is.ColumnInt(
+        '_userNoteCollectionWithALongNameNotesUserNoteCollectionWi06adId',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

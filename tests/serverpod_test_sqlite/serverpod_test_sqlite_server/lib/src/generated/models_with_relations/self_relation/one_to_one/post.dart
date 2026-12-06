@@ -199,25 +199,21 @@ class PostUpdateTable extends _is.UpdateTable<PostTable> {
 }
 
 class PostTable extends _is.Table<int?> {
-  PostTable({super.tableRelation}) : super(tableName: 'post') {
-    updateTable = PostUpdateTable(this);
-    content = _is.ColumnString(
-      'content',
-      this,
-    );
-    nextId = _is.ColumnInt(
-      'nextId',
-      this,
-    );
-  }
+  PostTable({super.tableRelation}) : super(tableName: 'post');
 
-  late final PostUpdateTable updateTable;
+  late final PostUpdateTable updateTable = PostUpdateTable(this);
 
-  late final _is.ColumnString content;
+  late final _is.ColumnString content = _is.ColumnString(
+    'content',
+    this,
+  );
 
   _ittc76ec.PostTable? _previous;
 
-  late final _is.ColumnInt nextId;
+  late final _is.ColumnInt nextId = _is.ColumnInt(
+    'nextId',
+    this,
+  );
 
   _ittc76ec.PostTable? _next;
 

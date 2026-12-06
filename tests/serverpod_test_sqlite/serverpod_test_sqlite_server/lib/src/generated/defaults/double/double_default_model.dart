@@ -158,23 +158,20 @@ class DoubleDefaultModelUpdateTable
 
 class DoubleDefaultModelTable extends _is.Table<int?> {
   DoubleDefaultModelTable({super.tableRelation})
-    : super(tableName: 'double_default_model') {
-    updateTable = DoubleDefaultModelUpdateTable(this);
-    doubleDefaultModel = _is.ColumnDouble(
-      'doubleDefaultModel',
-      this,
-    );
-    doubleDefaultModelNull = _is.ColumnDouble(
-      'doubleDefaultModelNull',
-      this,
-    );
-  }
+    : super(tableName: 'double_default_model');
 
-  late final DoubleDefaultModelUpdateTable updateTable;
+  late final DoubleDefaultModelUpdateTable updateTable =
+      DoubleDefaultModelUpdateTable(this);
 
-  late final _is.ColumnDouble doubleDefaultModel;
+  late final _is.ColumnDouble doubleDefaultModel = _is.ColumnDouble(
+    'doubleDefaultModel',
+    this,
+  );
 
-  late final _is.ColumnDouble doubleDefaultModelNull;
+  late final _is.ColumnDouble doubleDefaultModelNull = _is.ColumnDouble(
+    'doubleDefaultModelNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

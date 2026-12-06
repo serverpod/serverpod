@@ -176,32 +176,27 @@ class EmailResetUpdateTable extends _is.UpdateTable<EmailResetTable> {
 
 class EmailResetTable extends _is.Table<int?> {
   EmailResetTable({super.tableRelation})
-    : super(tableName: 'serverpod_email_reset') {
-    updateTable = EmailResetUpdateTable(this);
-    userId = _is.ColumnInt(
-      'userId',
-      this,
-    );
-    verificationCode = _is.ColumnString(
-      'verificationCode',
-      this,
-    );
-    expiration = _is.ColumnDateTime(
-      'expiration',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_email_reset');
 
-  late final EmailResetUpdateTable updateTable;
+  late final EmailResetUpdateTable updateTable = EmailResetUpdateTable(this);
 
   /// The id of the user that is resetting his/her password.
-  late final _is.ColumnInt userId;
+  late final _is.ColumnInt userId = _is.ColumnInt(
+    'userId',
+    this,
+  );
 
   /// The verification code for the password reset.
-  late final _is.ColumnString verificationCode;
+  late final _is.ColumnString verificationCode = _is.ColumnString(
+    'verificationCode',
+    this,
+  );
 
   /// The expiration time for the password reset.
-  late final _is.ColumnDateTime expiration;
+  late final _is.ColumnDateTime expiration = _is.ColumnDateTime(
+    'expiration',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

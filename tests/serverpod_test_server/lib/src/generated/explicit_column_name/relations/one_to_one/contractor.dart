@@ -179,24 +179,20 @@ class ContractorUpdateTable extends _is.UpdateTable<ContractorTable> {
 }
 
 class ContractorTable extends _is.Table<int?> {
-  ContractorTable({super.tableRelation}) : super(tableName: 'contractor') {
-    updateTable = ContractorUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    serviceIdField = _is.ColumnInt(
-      'fk_contractor_service_id',
-      this,
-      fieldName: 'serviceIdField',
-    );
-  }
+  ContractorTable({super.tableRelation}) : super(tableName: 'contractor');
 
-  late final ContractorUpdateTable updateTable;
+  late final ContractorUpdateTable updateTable = ContractorUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt serviceIdField;
+  late final _is.ColumnInt serviceIdField = _is.ColumnInt(
+    'fk_contractor_service_id',
+    this,
+    fieldName: 'serviceIdField',
+  );
 
   _iml73r3x.ServiceTable? _service;
 

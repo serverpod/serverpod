@@ -103,11 +103,10 @@ class EmptyModelWithTableUpdateTable
 
 class EmptyModelWithTableTable extends _isd.Table<int?> {
   EmptyModelWithTableTable({super.tableRelation})
-    : super(tableName: 'empty_model_with_table') {
-    updateTable = EmptyModelWithTableUpdateTable(this);
-  }
+    : super(tableName: 'empty_model_with_table');
 
-  late final EmptyModelWithTableUpdateTable updateTable;
+  late final EmptyModelWithTableUpdateTable updateTable =
+      EmptyModelWithTableUpdateTable(this);
 
   @override
   List<_isd.Column> get columns => [id];

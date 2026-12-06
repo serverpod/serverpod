@@ -160,23 +160,21 @@ class SharedModuleTableUpdateTable
 
 class SharedModuleTableTable extends _isd.Table<int?> {
   SharedModuleTableTable({super.tableRelation})
-    : super(tableName: 'shared_module_table') {
-    updateTable = SharedModuleTableUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    data = _isd.ColumnSerializable<dynamic>(
-      'data',
-      this,
-    );
-  }
+    : super(tableName: 'shared_module_table');
 
-  late final SharedModuleTableUpdateTable updateTable;
+  late final SharedModuleTableUpdateTable updateTable =
+      SharedModuleTableUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnSerializable<dynamic> data;
+  late final _isd.ColumnSerializable<dynamic> data =
+      _isd.ColumnSerializable<dynamic>(
+        'data',
+        this,
+      );
 
   @override
   List<_isd.Column> get columns => [

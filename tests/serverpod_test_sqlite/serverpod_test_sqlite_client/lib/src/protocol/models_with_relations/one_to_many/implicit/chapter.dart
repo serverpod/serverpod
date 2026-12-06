@@ -172,23 +172,19 @@ class ChapterUpdateTable extends _isd.UpdateTable<ChapterTable> {
 }
 
 class ChapterTable extends _isd.Table<int?> {
-  ChapterTable({super.tableRelation}) : super(tableName: 'chapter') {
-    updateTable = ChapterUpdateTable(this);
-    title = _isd.ColumnString(
-      'title',
-      this,
-    );
-    $_bookChaptersBookId = _isd.ColumnInt(
-      '_bookChaptersBookId',
-      this,
-    );
-  }
+  ChapterTable({super.tableRelation}) : super(tableName: 'chapter');
 
-  late final ChapterUpdateTable updateTable;
+  late final ChapterUpdateTable updateTable = ChapterUpdateTable(this);
 
-  late final _isd.ColumnString title;
+  late final _isd.ColumnString title = _isd.ColumnString(
+    'title',
+    this,
+  );
 
-  late final _isd.ColumnInt $_bookChaptersBookId;
+  late final _isd.ColumnInt $_bookChaptersBookId = _isd.ColumnInt(
+    '_bookChaptersBookId',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

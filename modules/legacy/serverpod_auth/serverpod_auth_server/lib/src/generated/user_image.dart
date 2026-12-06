@@ -172,32 +172,27 @@ class UserImageUpdateTable extends _is.UpdateTable<UserImageTable> {
 
 class UserImageTable extends _is.Table<int?> {
   UserImageTable({super.tableRelation})
-    : super(tableName: 'serverpod_user_image') {
-    updateTable = UserImageUpdateTable(this);
-    userId = _is.ColumnInt(
-      'userId',
-      this,
-    );
-    version = _is.ColumnInt(
-      'version',
-      this,
-    );
-    url = _is.ColumnString(
-      'url',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_user_image');
 
-  late final UserImageUpdateTable updateTable;
+  late final UserImageUpdateTable updateTable = UserImageUpdateTable(this);
 
   /// The id of the user.
-  late final _is.ColumnInt userId;
+  late final _is.ColumnInt userId = _is.ColumnInt(
+    'userId',
+    this,
+  );
 
   /// Version of the image. Increased by one for every uploaded image.
-  late final _is.ColumnInt version;
+  late final _is.ColumnInt version = _is.ColumnInt(
+    'version',
+    this,
+  );
 
   /// The URL to the image.
-  late final _is.ColumnString url;
+  late final _is.ColumnString url = _is.ColumnString(
+    'url',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

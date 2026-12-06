@@ -301,47 +301,29 @@ class UserProfileUpdateTable extends _is.UpdateTable<UserProfileTable> {
 
 class UserProfileTable extends _is.Table<_is.UuidValue?> {
   UserProfileTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_core_profile') {
-    updateTable = UserProfileUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    userName = _is.ColumnString(
-      'userName',
-      this,
-    );
-    fullName = _is.ColumnString(
-      'fullName',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    imageId = _is.ColumnUuid(
-      'imageId',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_core_profile');
 
-  late final UserProfileUpdateTable updateTable;
+  late final UserProfileUpdateTable updateTable = UserProfileUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to.
   _ivyervu7.AuthUserTable? _authUser;
 
   /// The first name of the user or the user's nickname.
-  late final _is.ColumnString userName;
+  late final _is.ColumnString userName = _is.ColumnString(
+    'userName',
+    this,
+  );
 
   /// The full name of the user.
-  late final _is.ColumnString fullName;
+  late final _is.ColumnString fullName = _is.ColumnString(
+    'fullName',
+    this,
+  );
 
   /// The verified email address of the user.
   ///
@@ -349,12 +331,22 @@ class UserProfileTable extends _is.Table<_is.UuidValue?> {
   /// checked ownership of this email for the user.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The time when this user was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid imageId;
+  late final _is.ColumnUuid imageId = _is.ColumnUuid(
+    'imageId',
+    this,
+  );
 
   /// The user's profile image.
   _i7y29ltp.UserProfileImageTable? _image;

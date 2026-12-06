@@ -175,23 +175,19 @@ class TownUpdateTable extends _isd.UpdateTable<TownTable> {
 }
 
 class TownTable extends _isd.Table<int?> {
-  TownTable({super.tableRelation}) : super(tableName: 'town') {
-    updateTable = TownUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    mayorId = _isd.ColumnInt(
-      'mayorId',
-      this,
-    );
-  }
+  TownTable({super.tableRelation}) : super(tableName: 'town');
 
-  late final TownUpdateTable updateTable;
+  late final TownUpdateTable updateTable = TownUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnInt mayorId;
+  late final _isd.ColumnInt mayorId = _isd.ColumnInt(
+    'mayorId',
+    this,
+  );
 
   _igho3lba.CitizenTable? _mayor;
 

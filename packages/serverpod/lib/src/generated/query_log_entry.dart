@@ -300,83 +300,73 @@ class QueryLogEntryUpdateTable extends _is.UpdateTable<QueryLogEntryTable> {
 
 class QueryLogEntryTable extends _is.Table<int?> {
   QueryLogEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_query_log') {
-    updateTable = QueryLogEntryUpdateTable(this);
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    sessionLogId = _is.ColumnInt(
-      'sessionLogId',
-      this,
-    );
-    messageId = _is.ColumnInt(
-      'messageId',
-      this,
-    );
-    query = _is.ColumnString(
-      'query',
-      this,
-    );
-    duration = _is.ColumnDouble(
-      'duration',
-      this,
-    );
-    numRows = _is.ColumnInt(
-      'numRows',
-      this,
-    );
-    error = _is.ColumnString(
-      'error',
-      this,
-    );
-    stackTrace = _is.ColumnString(
-      'stackTrace',
-      this,
-    );
-    slow = _is.ColumnBool(
-      'slow',
-      this,
-    );
-    order = _is.ColumnInt(
-      'order',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_query_log');
 
-  late final QueryLogEntryUpdateTable updateTable;
+  late final QueryLogEntryUpdateTable updateTable = QueryLogEntryUpdateTable(
+    this,
+  );
 
   /// The id of the server that handled the query.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// Id of the session this entry is associated with.
-  late final _is.ColumnInt sessionLogId;
+  late final _is.ColumnInt sessionLogId = _is.ColumnInt(
+    'sessionLogId',
+    this,
+  );
 
   /// The id of the message this entry is associated with, if the query was
   /// executed in a streaming session.
-  late final _is.ColumnInt messageId;
+  late final _is.ColumnInt messageId = _is.ColumnInt(
+    'messageId',
+    this,
+  );
 
   /// The query that was executed.
-  late final _is.ColumnString query;
+  late final _is.ColumnString query = _is.ColumnString(
+    'query',
+    this,
+  );
 
   /// The time it took to execute the query, in seconds.
-  late final _is.ColumnDouble duration;
+  late final _is.ColumnDouble duration = _is.ColumnDouble(
+    'duration',
+    this,
+  );
 
   /// Number of rows returned by this query. This can be null if the number is
   /// not relevant.
-  late final _is.ColumnInt numRows;
+  late final _is.ColumnInt numRows = _is.ColumnInt(
+    'numRows',
+    this,
+  );
 
   /// Set if an exception was thrown during the execution of this query.
-  late final _is.ColumnString error;
+  late final _is.ColumnString error = _is.ColumnString(
+    'error',
+    this,
+  );
 
   /// The stack trace of this query.
-  late final _is.ColumnString stackTrace;
+  late final _is.ColumnString stackTrace = _is.ColumnString(
+    'stackTrace',
+    this,
+  );
 
   /// True if the execution of this query was considered slow.
-  late final _is.ColumnBool slow;
+  late final _is.ColumnBool slow = _is.ColumnBool(
+    'slow',
+    this,
+  );
 
   /// used for sorting the query log.
-  late final _is.ColumnInt order;
+  late final _is.ColumnInt order = _is.ColumnInt(
+    'order',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

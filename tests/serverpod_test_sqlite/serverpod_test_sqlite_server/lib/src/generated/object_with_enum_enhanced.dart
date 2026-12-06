@@ -266,53 +266,50 @@ class ObjectWithEnumEnhancedUpdateTable
 
 class ObjectWithEnumEnhancedTable extends _is.Table<int?> {
   ObjectWithEnumEnhancedTable({super.tableRelation})
-    : super(tableName: 'object_with_enum_enhanced') {
-    updateTable = ObjectWithEnumEnhancedUpdateTable(this);
-    byIndex = _is.ColumnEnum(
-      'byIndex',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    nullableByIndex = _is.ColumnEnum(
-      'nullableByIndex',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    byIndexList = _is.ColumnSerializable<List<_it39smib.TestEnumEnhanced>>(
-      'byIndexList',
-      this,
-    );
-    byName = _is.ColumnEnum(
-      'byName',
-      this,
-      _is.EnumSerialization.byName,
-    );
-    nullableByName = _is.ColumnEnum(
-      'nullableByName',
-      this,
-      _is.EnumSerialization.byName,
-    );
-    byNameList = _is.ColumnSerializable<List<_izw460bh.TestEnumEnhancedByName>>(
-      'byNameList',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_enum_enhanced');
 
-  late final ObjectWithEnumEnhancedUpdateTable updateTable;
+  late final ObjectWithEnumEnhancedUpdateTable updateTable =
+      ObjectWithEnumEnhancedUpdateTable(this);
 
-  late final _is.ColumnEnum<_it39smib.TestEnumEnhanced> byIndex;
+  late final _is.ColumnEnum<_it39smib.TestEnumEnhanced> byIndex =
+      _is.ColumnEnum(
+        'byIndex',
+        this,
+        _is.EnumSerialization.byIndex,
+      );
 
-  late final _is.ColumnEnum<_it39smib.TestEnumEnhanced> nullableByIndex;
+  late final _is.ColumnEnum<_it39smib.TestEnumEnhanced> nullableByIndex =
+      _is.ColumnEnum(
+        'nullableByIndex',
+        this,
+        _is.EnumSerialization.byIndex,
+      );
 
   late final _is.ColumnSerializable<List<_it39smib.TestEnumEnhanced>>
-  byIndexList;
+  byIndexList = _is.ColumnSerializable<List<_it39smib.TestEnumEnhanced>>(
+    'byIndexList',
+    this,
+  );
 
-  late final _is.ColumnEnum<_izw460bh.TestEnumEnhancedByName> byName;
+  late final _is.ColumnEnum<_izw460bh.TestEnumEnhancedByName> byName =
+      _is.ColumnEnum(
+        'byName',
+        this,
+        _is.EnumSerialization.byName,
+      );
 
-  late final _is.ColumnEnum<_izw460bh.TestEnumEnhancedByName> nullableByName;
+  late final _is.ColumnEnum<_izw460bh.TestEnumEnhancedByName> nullableByName =
+      _is.ColumnEnum(
+        'nullableByName',
+        this,
+        _is.EnumSerialization.byName,
+      );
 
   late final _is.ColumnSerializable<List<_izw460bh.TestEnumEnhancedByName>>
-  byNameList;
+  byNameList = _is.ColumnSerializable<List<_izw460bh.TestEnumEnhancedByName>>(
+    'byNameList',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

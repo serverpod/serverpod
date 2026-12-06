@@ -203,29 +203,26 @@ class DateTimeDefaultModelUpdateTable
 
 class DateTimeDefaultModelTable extends _is.Table<int?> {
   DateTimeDefaultModelTable({super.tableRelation})
-    : super(tableName: 'datetime_default_model') {
-    updateTable = DateTimeDefaultModelUpdateTable(this);
-    dateTimeDefaultModelNow = _is.ColumnDateTime(
-      'dateTimeDefaultModelNow',
-      this,
-    );
-    dateTimeDefaultModelStr = _is.ColumnDateTime(
-      'dateTimeDefaultModelStr',
-      this,
-    );
-    dateTimeDefaultModelStrNull = _is.ColumnDateTime(
-      'dateTimeDefaultModelStrNull',
-      this,
-    );
-  }
+    : super(tableName: 'datetime_default_model');
 
-  late final DateTimeDefaultModelUpdateTable updateTable;
+  late final DateTimeDefaultModelUpdateTable updateTable =
+      DateTimeDefaultModelUpdateTable(this);
 
-  late final _is.ColumnDateTime dateTimeDefaultModelNow;
+  late final _is.ColumnDateTime dateTimeDefaultModelNow = _is.ColumnDateTime(
+    'dateTimeDefaultModelNow',
+    this,
+  );
 
-  late final _is.ColumnDateTime dateTimeDefaultModelStr;
+  late final _is.ColumnDateTime dateTimeDefaultModelStr = _is.ColumnDateTime(
+    'dateTimeDefaultModelStr',
+    this,
+  );
 
-  late final _is.ColumnDateTime dateTimeDefaultModelStrNull;
+  late final _is.ColumnDateTime dateTimeDefaultModelStrNull =
+      _is.ColumnDateTime(
+        'dateTimeDefaultModelStrNull',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

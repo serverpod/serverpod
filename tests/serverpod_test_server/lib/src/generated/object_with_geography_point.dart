@@ -183,29 +183,27 @@ class ObjectWithGeographyPointUpdateTable
 
 class ObjectWithGeographyPointTable extends _is.Table<int?> {
   ObjectWithGeographyPointTable({super.tableRelation})
-    : super(tableName: 'object_with_geography_point') {
-    updateTable = ObjectWithGeographyPointUpdateTable(this);
-    point = _is.ColumnGeographyPoint(
-      'point',
-      this,
-    );
-    pointIndexedGist = _is.ColumnGeographyPoint(
-      'pointIndexedGist',
-      this,
-    );
-    pointIndexedSpgist = _is.ColumnGeographyPoint(
-      'pointIndexedSpgist',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_geography_point');
 
-  late final ObjectWithGeographyPointUpdateTable updateTable;
+  late final ObjectWithGeographyPointUpdateTable updateTable =
+      ObjectWithGeographyPointUpdateTable(this);
 
-  late final _is.ColumnGeographyPoint point;
+  late final _is.ColumnGeographyPoint point = _is.ColumnGeographyPoint(
+    'point',
+    this,
+  );
 
-  late final _is.ColumnGeographyPoint pointIndexedGist;
+  late final _is.ColumnGeographyPoint pointIndexedGist =
+      _is.ColumnGeographyPoint(
+        'pointIndexedGist',
+        this,
+      );
 
-  late final _is.ColumnGeographyPoint pointIndexedSpgist;
+  late final _is.ColumnGeographyPoint pointIndexedSpgist =
+      _is.ColumnGeographyPoint(
+        'pointIndexedSpgist',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

@@ -172,32 +172,27 @@ class EmailAuthUpdateTable extends _is.UpdateTable<EmailAuthTable> {
 
 class EmailAuthTable extends _is.Table<int?> {
   EmailAuthTable({super.tableRelation})
-    : super(tableName: 'serverpod_email_auth') {
-    updateTable = EmailAuthUpdateTable(this);
-    userId = _is.ColumnInt(
-      'userId',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    hash = _is.ColumnString(
-      'hash',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_email_auth');
 
-  late final EmailAuthUpdateTable updateTable;
+  late final EmailAuthUpdateTable updateTable = EmailAuthUpdateTable(this);
 
   /// The id of the user, corresponds to the id field in [UserInfo].
-  late final _is.ColumnInt userId;
+  late final _is.ColumnInt userId = _is.ColumnInt(
+    'userId',
+    this,
+  );
 
   /// The email of the user.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The hashed password of the user.
-  late final _is.ColumnString hash;
+  late final _is.ColumnString hash = _is.ColumnString(
+    'hash',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

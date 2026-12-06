@@ -173,17 +173,15 @@ class RelationToMultipleMaxFieldNameUpdateTable
 
 class RelationToMultipleMaxFieldNameTable extends _is.Table<int?> {
   RelationToMultipleMaxFieldNameTable({super.tableRelation})
-    : super(tableName: 'relation_to_multiple_max_field_name') {
-    updateTable = RelationToMultipleMaxFieldNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'relation_to_multiple_max_field_name');
 
-  late final RelationToMultipleMaxFieldNameUpdateTable updateTable;
+  late final RelationToMultipleMaxFieldNameUpdateTable updateTable =
+      RelationToMultipleMaxFieldNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ipoh7twa.MultipleMaxFieldNameTable? ___multipleMaxFieldNames;
 

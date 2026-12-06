@@ -167,17 +167,15 @@ class ImmutableObjectWithTableUpdateTable
 
 class ImmutableObjectWithTableTable extends _is.Table<int?> {
   ImmutableObjectWithTableTable({super.tableRelation})
-    : super(tableName: 'immutable_object_with_table') {
-    updateTable = ImmutableObjectWithTableUpdateTable(this);
-    variable = _is.ColumnString(
-      'variable',
-      this,
-    );
-  }
+    : super(tableName: 'immutable_object_with_table');
 
-  late final ImmutableObjectWithTableUpdateTable updateTable;
+  late final ImmutableObjectWithTableUpdateTable updateTable =
+      ImmutableObjectWithTableUpdateTable(this);
 
-  late final _is.ColumnString variable;
+  late final _is.ColumnString variable = _is.ColumnString(
+    'variable',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

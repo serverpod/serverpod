@@ -211,38 +211,35 @@ class EnumDefaultMixUpdateTable extends _is.UpdateTable<EnumDefaultMixTable> {
 
 class EnumDefaultMixTable extends _is.Table<int?> {
   EnumDefaultMixTable({super.tableRelation})
-    : super(tableName: 'enum_default_mix') {
-    updateTable = EnumDefaultMixUpdateTable(this);
-    byNameEnumDefaultAndDefaultModel = _is.ColumnEnum(
-      'byNameEnumDefaultAndDefaultModel',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    byNameEnumDefaultAndDefaultPersist = _is.ColumnEnum(
-      'byNameEnumDefaultAndDefaultPersist',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    byNameEnumDefaultModelAndDefaultPersist = _is.ColumnEnum(
-      'byNameEnumDefaultModelAndDefaultPersist',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'enum_default_mix');
 
-  late final EnumDefaultMixUpdateTable updateTable;
+  late final EnumDefaultMixUpdateTable updateTable = EnumDefaultMixUpdateTable(
+    this,
+  );
 
   late final _is.ColumnEnum<_iwklobdz.ByNameEnum>
-  byNameEnumDefaultAndDefaultModel;
+  byNameEnumDefaultAndDefaultModel = _is.ColumnEnum(
+    'byNameEnumDefaultAndDefaultModel',
+    this,
+    _is.EnumSerialization.byName,
+    hasDefault: true,
+  );
 
   late final _is.ColumnEnum<_iwklobdz.ByNameEnum>
-  byNameEnumDefaultAndDefaultPersist;
+  byNameEnumDefaultAndDefaultPersist = _is.ColumnEnum(
+    'byNameEnumDefaultAndDefaultPersist',
+    this,
+    _is.EnumSerialization.byName,
+    hasDefault: true,
+  );
 
   late final _is.ColumnEnum<_iwklobdz.ByNameEnum>
-  byNameEnumDefaultModelAndDefaultPersist;
+  byNameEnumDefaultModelAndDefaultPersist = _is.ColumnEnum(
+    'byNameEnumDefaultModelAndDefaultPersist',
+    this,
+    _is.EnumSerialization.byName,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

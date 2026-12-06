@@ -156,17 +156,14 @@ class ArenaUpdateTable extends _is.UpdateTable<ArenaTable> {
 }
 
 class ArenaTable extends _is.Table<int?> {
-  ArenaTable({super.tableRelation}) : super(tableName: 'arena') {
-    updateTable = ArenaUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  ArenaTable({super.tableRelation}) : super(tableName: 'arena');
 
-  late final ArenaUpdateTable updateTable;
+  late final ArenaUpdateTable updateTable = ArenaUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iaks25tn.TeamTable? _team;
 

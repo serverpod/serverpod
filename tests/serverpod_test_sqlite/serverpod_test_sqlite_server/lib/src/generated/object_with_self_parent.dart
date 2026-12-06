@@ -137,17 +137,15 @@ class ObjectWithSelfParentUpdateTable
 
 class ObjectWithSelfParentTable extends _is.Table<int?> {
   ObjectWithSelfParentTable({super.tableRelation})
-    : super(tableName: 'object_with_self_parent') {
-    updateTable = ObjectWithSelfParentUpdateTable(this);
-    other = _is.ColumnInt(
-      'other',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_self_parent');
 
-  late final ObjectWithSelfParentUpdateTable updateTable;
+  late final ObjectWithSelfParentUpdateTable updateTable =
+      ObjectWithSelfParentUpdateTable(this);
 
-  late final _is.ColumnInt other;
+  late final _is.ColumnInt other = _is.ColumnInt(
+    'other',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -169,17 +169,15 @@ class UserNoteCollectionUpdateTable
 
 class UserNoteCollectionTable extends _is.Table<int?> {
   UserNoteCollectionTable({super.tableRelation})
-    : super(tableName: 'user_note_collections') {
-    updateTable = UserNoteCollectionUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'user_note_collections');
 
-  late final UserNoteCollectionUpdateTable updateTable;
+  late final UserNoteCollectionUpdateTable updateTable =
+      UserNoteCollectionUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ia9r0qbl.UserNoteTable? ___userNotesPropertyName;
 

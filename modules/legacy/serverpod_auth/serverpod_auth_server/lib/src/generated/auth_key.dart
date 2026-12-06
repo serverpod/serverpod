@@ -207,40 +207,35 @@ class AuthKeyUpdateTable extends _is.UpdateTable<AuthKeyTable> {
 }
 
 class AuthKeyTable extends _is.Table<int?> {
-  AuthKeyTable({super.tableRelation}) : super(tableName: 'serverpod_auth_key') {
-    updateTable = AuthKeyUpdateTable(this);
-    userId = _is.ColumnInt(
-      'userId',
-      this,
-    );
-    hash = _is.ColumnString(
-      'hash',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<List<String>>(
-      'scopeNames',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-  }
+  AuthKeyTable({super.tableRelation}) : super(tableName: 'serverpod_auth_key');
 
-  late final AuthKeyUpdateTable updateTable;
+  late final AuthKeyUpdateTable updateTable = AuthKeyUpdateTable(this);
 
   /// The id of the user to provide access to.
-  late final _is.ColumnInt userId;
+  late final _is.ColumnInt userId = _is.ColumnInt(
+    'userId',
+    this,
+  );
 
   /// The hashed version of the key.
-  late final _is.ColumnString hash;
+  late final _is.ColumnString hash = _is.ColumnString(
+    'hash',
+    this,
+  );
 
   /// The scopes this key provides access to.
-  late final _is.ColumnSerializable<List<String>> scopeNames;
+  late final _is.ColumnSerializable<List<String>> scopeNames =
+      _is.ColumnSerializable<List<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// The method of signing in this key was generated through. This can be email
   /// or different social logins.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [
