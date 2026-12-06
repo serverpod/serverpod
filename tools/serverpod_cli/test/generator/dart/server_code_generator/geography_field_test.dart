@@ -80,24 +80,22 @@ void main() {
         });
 
         test(
-          'has constructor that initializes location as ColumnGeographyPoint.',
+          'initializes location as ColumnGeographyPoint.',
           () {
-            final constructor =
-                CompilationUnitHelpers.tryFindConstructorDeclaration(
-                  maybeTableClass!,
-                  name: null,
-                );
+            final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+              maybeTableClass!,
+              name: 'location',
+            );
 
-            expect(constructor, isNotNull);
+            expect(field, isNotNull);
 
-            final constructorSource = constructor!.toSource();
+            final fieldSource = field!.toSource();
             expect(
-              constructorSource.contains(
+              fieldSource.contains(
                 "ColumnGeographyPoint('location', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize location with ColumnGeographyPoint',
+              reason: 'Should initialize location with ColumnGeographyPoint',
             );
           },
         );
@@ -227,20 +225,19 @@ void main() {
       );
 
       test(
-        'then the table class constructor initializes location as ColumnGeographyPoint.',
+        'then the table class initializes location as ColumnGeographyPoint.',
         () {
-          final constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeTableClass!,
-                name: null,
-              );
+          final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeTableClass!,
+            name: 'location',
+          );
 
-          final constructorSource = constructor!.toSource();
+          final fieldSource = field!.toSource();
           expect(
-            constructorSource.contains('ColumnGeographyPoint'),
+            fieldSource.contains("ColumnGeographyPoint('location', this)"),
             isTrue,
             reason:
-                'Constructor should initialize nullable location with ColumnGeographyPoint',
+                'Should initialize nullable location with ColumnGeographyPoint',
           );
         },
       );
@@ -315,24 +312,22 @@ void main() {
         });
 
         test(
-          'has constructor that initializes route as ColumnGeographyLineString.',
+          'initializes route as ColumnGeographyLineString.',
           () {
-            final constructor =
-                CompilationUnitHelpers.tryFindConstructorDeclaration(
-                  maybeTableClass!,
-                  name: null,
-                );
+            final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+              maybeTableClass!,
+              name: 'route',
+            );
 
-            expect(constructor, isNotNull);
+            expect(field, isNotNull);
 
-            final constructorSource = constructor!.toSource();
+            final fieldSource = field!.toSource();
             expect(
-              constructorSource.contains(
+              fieldSource.contains(
                 "ColumnGeographyLineString('route', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize route with ColumnGeographyLineString',
+              reason: 'Should initialize route with ColumnGeographyLineString',
             );
           },
         );
@@ -462,20 +457,19 @@ void main() {
       );
 
       test(
-        'then the table class constructor initializes route as ColumnGeographyLineString.',
+        'then the table class initializes route as ColumnGeographyLineString.',
         () {
-          final constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeTableClass!,
-                name: null,
-              );
+          final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeTableClass!,
+            name: 'route',
+          );
 
-          final constructorSource = constructor!.toSource();
+          final fieldSource = field!.toSource();
           expect(
-            constructorSource.contains('ColumnGeographyLineString'),
+            fieldSource.contains("ColumnGeographyLineString('route', this)"),
             isTrue,
             reason:
-                'Constructor should initialize nullable route with ColumnGeographyLineString',
+                'Should initialize nullable route with ColumnGeographyLineString',
           );
         },
       );
@@ -550,24 +544,22 @@ void main() {
         });
 
         test(
-          'has constructor that initializes region as ColumnGeographyPolygon.',
+          'initializes region as ColumnGeographyPolygon.',
           () {
-            final constructor =
-                CompilationUnitHelpers.tryFindConstructorDeclaration(
-                  maybeTableClass!,
-                  name: null,
-                );
+            final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+              maybeTableClass!,
+              name: 'region',
+            );
 
-            expect(constructor, isNotNull);
+            expect(field, isNotNull);
 
-            final constructorSource = constructor!.toSource();
+            final fieldSource = field!.toSource();
             expect(
-              constructorSource.contains(
+              fieldSource.contains(
                 "ColumnGeographyPolygon('region', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize region with ColumnGeographyPolygon',
+              reason: 'Should initialize region with ColumnGeographyPolygon',
             );
           },
         );
@@ -697,20 +689,19 @@ void main() {
       );
 
       test(
-        'then the table class constructor initializes region as ColumnGeographyPolygon.',
+        'then the table class initializes region as ColumnGeographyPolygon.',
         () {
-          final constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeTableClass!,
-                name: null,
-              );
+          final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeTableClass!,
+            name: 'region',
+          );
 
-          final constructorSource = constructor!.toSource();
+          final fieldSource = field!.toSource();
           expect(
-            constructorSource.contains('ColumnGeographyPolygon'),
+            fieldSource.contains("ColumnGeographyPolygon('region', this)"),
             isTrue,
             reason:
-                'Constructor should initialize nullable region with ColumnGeographyPolygon',
+                'Should initialize nullable region with ColumnGeographyPolygon',
           );
         },
       );
@@ -785,24 +776,23 @@ void main() {
         });
 
         test(
-          'has constructor that initializes shapes as ColumnGeographyGeometryCollection.',
+          'initializes shapes as ColumnGeographyGeometryCollection.',
           () {
-            final constructor =
-                CompilationUnitHelpers.tryFindConstructorDeclaration(
-                  maybeTableClass!,
-                  name: null,
-                );
+            final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+              maybeTableClass!,
+              name: 'shapes',
+            );
 
-            expect(constructor, isNotNull);
+            expect(field, isNotNull);
 
-            final constructorSource = constructor!.toSource();
+            final fieldSource = field!.toSource();
             expect(
-              constructorSource.contains(
+              fieldSource.contains(
                 "ColumnGeographyGeometryCollection('shapes', this)",
               ),
               isTrue,
               reason:
-                  'Constructor should initialize shapes with ColumnGeographyGeometryCollection',
+                  'Should initialize shapes with ColumnGeographyGeometryCollection',
             );
           },
         );
@@ -939,20 +929,21 @@ void main() {
       );
 
       test(
-        'then the table class constructor initializes shapes as ColumnGeographyGeometryCollection.',
+        'then the table class initializes shapes as ColumnGeographyGeometryCollection.',
         () {
-          final constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeTableClass!,
-                name: null,
-              );
+          final field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeTableClass!,
+            name: 'shapes',
+          );
 
-          final constructorSource = constructor!.toSource();
+          final fieldSource = field!.toSource();
           expect(
-            constructorSource.contains('ColumnGeographyGeometryCollection'),
+            fieldSource.contains(
+              "ColumnGeographyGeometryCollection('shapes', this)",
+            ),
             isTrue,
             reason:
-                'Constructor should initialize nullable shapes with ColumnGeographyGeometryCollection',
+                'Should initialize nullable shapes with ColumnGeographyGeometryCollection',
           );
         },
       );
