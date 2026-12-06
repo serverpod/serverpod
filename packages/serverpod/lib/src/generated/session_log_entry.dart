@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/protocol.dart' as _ic00rqxb;
 import 'log_entry.dart' as _iv7ld46g;
@@ -185,9 +186,12 @@ abstract class SessionLogEntry
     String? userId,
     bool? isOpen,
     DateTime? touched,
-    List<_iv7ld46g.LogEntry>? logs,
-    List<_inqjskye.QueryLogEntry>? queries,
-    List<_iky1nb92.MessageLogEntry>? messages,
+    List<_iv7ld46g.LogEntry>? logs =
+        const _is.$UndefinedList<_iv7ld46g.LogEntry>(),
+    List<_inqjskye.QueryLogEntry>? queries =
+        const _is.$UndefinedList<_inqjskye.QueryLogEntry>(),
+    List<_iky1nb92.MessageLogEntry>? messages =
+        const _is.$UndefinedList<_iky1nb92.MessageLogEntry>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -343,9 +347,12 @@ class _SessionLogEntryImpl extends SessionLogEntry {
     Object? userId = _Undefined,
     Object? isOpen = _Undefined,
     DateTime? touched,
-    Object? logs = _Undefined,
-    Object? queries = _Undefined,
-    Object? messages = _Undefined,
+    List<_iv7ld46g.LogEntry>? logs =
+        const _is.$UndefinedList<_iv7ld46g.LogEntry>(),
+    List<_inqjskye.QueryLogEntry>? queries =
+        const _is.$UndefinedList<_inqjskye.QueryLogEntry>(),
+    List<_iky1nb92.MessageLogEntry>? messages =
+        const _is.$UndefinedList<_iky1nb92.MessageLogEntry>(),
   }) {
     return SessionLogEntry(
       id: id is int? ? id : this.id,
@@ -365,15 +372,15 @@ class _SessionLogEntryImpl extends SessionLogEntry {
       userId: userId is String? ? userId : this.userId,
       isOpen: isOpen is bool? ? isOpen : this.isOpen,
       touched: touched ?? this.touched,
-      logs: logs is List<_iv7ld46g.LogEntry>?
-          ? logs
-          : this.logs?.map((e0) => e0.copyWith()).toList(),
-      queries: queries is List<_inqjskye.QueryLogEntry>?
-          ? queries
-          : this.queries?.map((e0) => e0.copyWith()).toList(),
-      messages: messages is List<_iky1nb92.MessageLogEntry>?
-          ? messages
-          : this.messages?.map((e0) => e0.copyWith()).toList(),
+      logs: logs is _is.UndefinedSentinel
+          ? this.logs?.map((e0) => e0.copyWith()).toList()
+          : logs,
+      queries: queries is _is.UndefinedSentinel
+          ? this.queries?.map((e0) => e0.copyWith()).toList()
+          : queries,
+      messages: messages is _is.UndefinedSentinel
+          ? this.messages?.map((e0) => e0.copyWith()).toList()
+          : messages,
     );
   }
 }
@@ -809,6 +816,71 @@ class SessionLogEntryRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [SessionLogEntry]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `SessionLogEntry.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<SessionLogEntry>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<SessionLogEntryTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<SessionLogEntryTable>? orderBy,
+    _is.OrderByListBuilder<SessionLogEntryTable>? orderByList,
+    SessionLogEntryInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<SessionLogEntry>(
+      where: where?.call(SessionLogEntry.t),
+      orderBy: orderBy?.call(SessionLogEntry.t),
+      orderByList: orderByList?.call(SessionLogEntry.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

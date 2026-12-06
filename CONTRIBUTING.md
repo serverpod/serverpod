@@ -71,7 +71,7 @@ Here, you will find the code for Serverpod's tooling.
 
 #### `modules`
 
-These are 1st party modules for Serverpod. Currently, we maintain an authentication module and a chat module. Modules contain server, client, Flutter code, and definitions for database tables.
+These are 1st party modules for Serverpod. Currently, we maintain an authentication module. Modules contain server, client, Flutter code, and definitions for database tables.
 
 #### `integrations`
 
@@ -121,6 +121,32 @@ $ dart run melos bootstrap
 
 The project is now set up and ready for development.
 
+### Optional AI agent skills
+
+If you use an AI coding agent, you can install skills provided by the repository's
+Dart dependencies. From the repository root, run:
+
+```bash
+$ dart run melos run skills_get
+```
+
+The command lets you select which skills to install. To limit the selection to a
+specific dependency, pass its package name with `-p` (replace `package_name` below):
+
+```bash
+$ dart run melos run skills_get -- -p package_name
+```
+
+To install all available skills without selection prompts, pass `-- --all`.
+This can include Serverpod's own skills, which describe using the framework and
+may conflict with changes you are making to it. Choose only the skills relevant
+to your work.
+
+Skills installation is opt-in and is not part of `melos bootstrap` or CI. Local
+`.config/dart_skills/` directories are ignored by Git. See the
+[package skills documentation](https://dart.dev/tools/package-skills) for more
+options.
+
 ### Activating the CLI
 
 Activate the `serverpod` command from your cloned repository by running the following commands:
@@ -150,6 +176,10 @@ To use templates from your cloned repository, e.g. to create a new project with 
 Serverpod uses the Dart linter to enforce a consistent code style. The linter is run as part of the CI checks, so it is important that the code follows the linter rules. When you write code, make sure to use `dart format` and `dart analyze` to ensure that the code follows the linter rules.
 
 We try to follow the [Effective Dart](https://dart.dev/guides/language/effective-dart) guidelines as much as possible. But above all, we care about code readability and maintainability. Therefore, we encourage you to write code that is easy to read and understand for future contributors.
+
+### Changelog
+
+Do not edit `CHANGELOG.md` directly. Instead, describe the user-facing changes of your pull request, to the public API or to behavior, in a file in the [changelog.d](changelog.d/README.md) directory. Once the pull request is open, run `dart run melos run changelog_add` to create it. Internal changes, such as tests, CI or the repository's own tooling, do not need an entry. The entries are collected into `CHANGELOG.md` when the next version is released.
 
 ### Running the tests
 
@@ -251,3 +281,5 @@ We encourage you to support others in their Serverpod projects by sharing your k
 ## Contributing with issues
 
 Help us make Serverpod better by filing [issue](https://github.com/serverpod/serverpod/issues/new/choose) for bugs, feature requests, or improvements. When filing an issue, please provide as much information as possible to help us understand the problem or suggestion.
+
+To report a security vulnerability, do not open a public issue. Follow the [security policy](SECURITY.md) instead.

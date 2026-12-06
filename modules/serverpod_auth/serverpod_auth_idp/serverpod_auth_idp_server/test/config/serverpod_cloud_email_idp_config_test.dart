@@ -15,7 +15,7 @@ void main() {
     publicPort: 0,
   );
 
-  Future<void> initServerpodWithPasswords(final String passwords) async {
+  Future<void> initServerpodWithPasswords(String passwords) async {
     await d.dir('config', [
       d.file('passwords.yaml', passwords),
     ]).create();
@@ -42,7 +42,7 @@ void main() {
           () => ServerpodCloudEmailIdpConfig(appDisplayName: 'My App'),
           throwsA(
             isA<PasswordNotFoundException>().having(
-              (final e) => e.key,
+              (e) => e.key,
               'key',
               'emailSecretHashPepper',
             ),
@@ -67,6 +67,49 @@ void main() {
         () {
           final config = ServerpodCloudEmailIdpConfig(appDisplayName: 'My App');
           expect(config, isA<EmailIdpConfig>());
+        },
+      );
+
+      test(
+        'when constructing ServerpodCloudEmailIdpConfig with onPasswordResetCompleted, '
+        'then the callback is stored on the config.',
+        () {
+          Future<void> onPasswordResetCompleted(
+            Session session, {
+            required UuidValue emailAccountId,
+            required Transaction? transaction,
+          }) async {}
+
+          final config = ServerpodCloudEmailIdpConfig(
+            appDisplayName: 'My App',
+            onPasswordResetCompleted: onPasswordResetCompleted,
+          );
+
+          expect(
+            config.onPasswordResetCompleted,
+            same(onPasswordResetCompleted),
+          );
+        },
+      );
+
+      test(
+        'when constructing ServerpodCloudEmailIdpConfig with onAfterAccountCreated, '
+        'then the callback is stored on the config.',
+        () {
+          Future<void> onAfterAccountCreated(
+            Session session, {
+            required String email,
+            required UuidValue authUserId,
+            required UuidValue emailAccountId,
+            required Transaction? transaction,
+          }) async {}
+
+          final config = ServerpodCloudEmailIdpConfig(
+            appDisplayName: 'My App',
+            onAfterAccountCreated: onAfterAccountCreated,
+          );
+
+          expect(config.onAfterAccountCreated, same(onAfterAccountCreated));
         },
       );
     },
@@ -111,6 +154,20 @@ void main() {
           runMode: ServerpodRunMode.staging,
         );
         expect(config, isA<EmailIdpConfig>());
+      },
+    );
+
+    test(
+      'when constructing ServerpodCloudEmailIdpConfig '
+      'then senders for all verification codes are configured',
+      () {
+        final config = ServerpodCloudEmailIdpConfig(
+          appDisplayName: 'My App',
+          runMode: ServerpodRunMode.staging,
+        );
+        expect(config.sendRegistrationVerificationCode, isNotNull);
+        expect(config.sendPasswordResetVerificationCode, isNotNull);
+        expect(config.sendOtpLoginVerificationCode, isNotNull);
       },
     );
   });

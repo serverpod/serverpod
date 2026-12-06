@@ -9,6 +9,7 @@ import 'package:serverpod/src/cache/caches.dart';
 import 'package:serverpod/src/server/cookie_auth_cors.dart';
 import 'package:serverpod/src/server/diagnostic_events/diagnostic_events.dart';
 import 'package:serverpod/src/server/health/health_routes.dart';
+import 'package:serverpod/src/server/http_adapter.dart';
 import 'package:serverpod/src/server/response_output.dart';
 import 'package:serverpod/src/server/serverpod.dart';
 import 'package:serverpod/src/server/session.dart';
@@ -35,9 +36,9 @@ class Server implements RouterInjectable {
 
   int? _actualPort;
 
-  /// Port the server is listening on.
-  /// Returns the actual port from the running server if available,
-  /// otherwise returns the configured port.
+  /// The bound port once the server has started, else the configured port.
+  ///
+  /// A restart binds this port again, so an ephemeral port survives it.
   int get port => _actualPort ?? _port;
 
   /// The [ServerpodRunMode] the server is running in.
@@ -79,6 +80,9 @@ class Server implements RouterInjectable {
   /// Security context if the server is running over https.
   final io.SecurityContext? _securityContext;
 
+  /// The PEM behind [_securityContext], when it was built from one.
+  final PemCertificate? _certificate;
+
   /// Responsible for dispatching calls to the correct [Endpoint] methods.
   final EndpointDispatch endpoints;
 
@@ -118,6 +122,7 @@ class Server implements RouterInjectable {
     String? name,
     required this.caches,
     io.SecurityContext? securityContext,
+    PemCertificate? certificate,
     this.whitelistedExternalCalls,
     required this.endpoints,
     required this.httpResponseHeaders,
@@ -125,6 +130,7 @@ class Server implements RouterInjectable {
   }) : name = name ?? 'Server $serverId',
        _databasePoolManager = databasePoolManager,
        _securityContext = securityContext,
+       _certificate = certificate,
        _port = port;
 
   late final _app = RelicApp()..inject(this);
@@ -137,6 +143,7 @@ class Server implements RouterInjectable {
       endpoints.connectors.clear();
       endpoints.modules.clear();
       endpoints.initializeEndpoints(this);
+      serverpod.runStartHooks();
     }
 
     if (serverpod.config.loggingMode == ServerpodLoggingMode.verbose) {
@@ -178,18 +185,22 @@ class Server implements RouterInjectable {
     _authenticationHandler = authenticationHandler;
 
     try {
-      final server = await _app.serve(
+      final adapter = await bindHttpAdapter(
+        kind: serverpod.config.httpAdapter,
+        serverName: name,
         address: io.InternetAddress.anyIPv6,
-        port: _port,
+        port: port,
         securityContext: _securityContext,
+        certificate: _certificate,
       );
+      final server = await _app.run(() => adapter);
       _actualPort = server.port;
       _relicServer = server;
     } catch (e, stackTrace) {
       await _reportFrameworkException(
         e,
         stackTrace,
-        message: 'Failed to bind socket, port $_port may already be in use.',
+        message: 'Failed to bind socket, port $port may already be in use.',
       );
       return false;
     }
@@ -197,7 +208,9 @@ class Server implements RouterInjectable {
     _running = true;
 
     // Determine the scheme based on security context
-    var scheme = _securityContext != null ? 'https' : 'http';
+    var scheme = _securityContext != null || _certificate != null
+        ? 'https'
+        : 'http';
 
     serverpod.logVerbose(
       'Server started on $scheme://localhost:$port',
@@ -290,9 +303,9 @@ class Server implements RouterInjectable {
       final isOptions = req.method == Method.options;
       final headers = isOptions
           ? httpResponseHeaders.transform((mh) {
-              for (final h in httpOptionsResponseHeaders.entries) {
-                mh[h.key] = h.value;
-              }
+              httpOptionsResponseHeaders.forEach((key, value) {
+                mh[key] = [value];
+              });
               if (serverpod.config.authCookie != null) {
                 ensureCookieAuthAllowedHeaders(
                   mh,
@@ -318,9 +331,9 @@ class Server implements RouterInjectable {
       var merged = result.headers.isEmpty
           ? headers
           : result.headers.transform((mh) {
-              for (final h in headers.entries) {
-                mh[h.key] ??= h.value;
-              }
+              headers.forEach((key, value) {
+                mh[key] ??= [value];
+              });
             });
       return result.copyWith(
         headers: _applyCredentialedCorsHeaders(merged, req),
@@ -331,7 +344,7 @@ class Server implements RouterInjectable {
   /// The `Origin` header of [req] normalized to lowercase with any trailing
   /// slash dropped, or null if absent.
   String? _requestOrigin(Request req) => req
-      .headers[Headers.originHeader]
+      .headers[HeaderName.origin]
       ?.firstOrNull
       ?.trim()
       .toLowerCase()
@@ -397,11 +410,11 @@ class Server implements RouterInjectable {
       // names to lowercase; a wildcard Vary already covers Origin.
       var vary = mh.vary;
       if (vary == null) {
-        mh.vary = VaryHeader.headers(fields: const [Headers.originHeader]);
+        mh.vary = VaryHeader.headers(fields: [HeaderName.origin.lower]);
       } else if (!vary.isWildcard &&
-          !vary.fields.contains(Headers.originHeader)) {
+          !vary.fields.contains(HeaderName.origin.lower)) {
         mh.vary = VaryHeader.headers(
-          fields: [...vary.fields, Headers.originHeader],
+          fields: [...vary.fields, HeaderName.origin.lower],
         );
       }
     });
@@ -410,14 +423,24 @@ class Server implements RouterInjectable {
   FutureOr<Result> _cloudStorage(Request req) async {
     final uri = req.url;
     assert(uri.path == '/serverpod_cloud_storage');
-    return await _handleEndpointCall(uri, '', req);
+    return await _handleEndpointCall(uri, Uint8List(0), req);
   }
 
   Future<Response> _endpoints(Request req) async {
     var maxRequestSize = serverpod.config.maxRequestSize;
-    final body = await req.readAsString(maxLength: maxRequestSize);
+    final body = await _collectBytes(req.read(maxLength: maxRequestSize));
     return await _handleEndpointCall(req.url, body, req);
   }
+
+  static Future<Uint8List> _collectBytes(Stream<Uint8List> stream) async {
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in stream) {
+      builder.add(chunk);
+    }
+    return builder.takeBytes();
+  }
+
+  static final _jsonUtf8Decoder = utf8.decoder.fuse(json.decoder);
 
   Handler _dispatchWebSocket(
     Future<void> Function(
@@ -470,7 +493,7 @@ class Server implements RouterInjectable {
 
   Future<Response> _handleEndpointCall(
     Uri uri,
-    String body,
+    Uint8List body,
     Request request,
   ) async {
     var path = uri.pathSegments.join('/');
@@ -481,10 +504,12 @@ class Server implements RouterInjectable {
 
     // Read query parameters
     var queryParameters = <String, dynamic>{};
-    var isValidBody = body != 'null' && body.isNotEmpty;
-    if (isValidBody) {
+    if (body.isNotEmpty) {
       try {
-        queryParameters = jsonDecode(body);
+        final decoded = _jsonUtf8Decoder.convert(body);
+        if (decoded != null) {
+          queryParameters = decoded as Map<String, dynamic>;
+        }
       } catch (_) {
         throw InvalidParametersException('Invalid JSON in body');
       }
@@ -553,7 +578,7 @@ class Server implements RouterInjectable {
           maybeSession = await SessionInternalMethods.createMethodCallSession(
             server: this,
             uri: uri,
-            body: body,
+            bodyBytes: body,
             path: path,
             request: request,
             method: methodName,
@@ -591,8 +616,9 @@ class Server implements RouterInjectable {
         var response = methodCallContext.endpoint.sendAsRaw
             ? _toResponse(result)
             : Response.ok(
-                body: Body.fromString(
-                  SerializationManager.encodeForProtocol(result),
+                body: Body.fromData(
+                  SerializationManager.encodeForProtocolToUtf8(result),
+                  encoding: utf8,
                   mimeType: MimeType.json,
                 ),
               );
@@ -602,8 +628,6 @@ class Server implements RouterInjectable {
           cookies: session.responseCookies,
         );
       } catch (e, stackTrace) {
-        // Note: In case of malformed argument, the method connector may throw,
-        // which may be argued is not an "application space" exception.
         serverpod.internalSubmitEvent(
           ExceptionEvent(e, stackTrace),
           space: OriginSpace.application,

@@ -1924,6 +1924,23 @@ class EndpointMapParameters extends _isc.EndpointRef {
     {'map': map},
   );
 
+  _ida.Future<Map<int, _i68e2f8e.SimpleData>> returnIntSimpleDataMap(
+    Map<int, _i68e2f8e.SimpleData> map,
+  ) => caller.callServerEndpoint<Map<int, _i68e2f8e.SimpleData>>(
+    'mapParameters',
+    'returnIntSimpleDataMap',
+    {'map': _iza9lbb5.Protocol().mapContainerToJson(map)},
+  );
+
+  _ida.Future<Map<int, _i68e2f8e.SimpleData?>?>
+  returnNullableIntSimpleDataMapNullableSimpleData(
+    Map<int, _i68e2f8e.SimpleData?>? map,
+  ) => caller.callServerEndpoint<Map<int, _i68e2f8e.SimpleData?>?>(
+    'mapParameters',
+    'returnNullableIntSimpleDataMapNullableSimpleData',
+    {'map': map == null ? null : _iza9lbb5.Protocol().mapContainerToJson(map)},
+  );
+
   _ida.Future<Map<String, _i68e2f8e.SimpleData?>>
   returnSimpleDataMapNullableSimpleData(
     Map<String, _i68e2f8e.SimpleData?> map,
@@ -2199,6 +2216,16 @@ class EndpointMethodStreaming extends _isc.EndpointRef {
         {'value': value},
         {},
       );
+
+  _ida.Stream<int> streamWithPausedInput(
+    String name,
+    _ida.Stream<int> input,
+  ) => caller.callStreamingServerEndpoint<_ida.Stream<int>, int>(
+    'methodStreaming',
+    'streamWithPausedInput',
+    {'name': name},
+    {'input': input},
+  );
 
   _ida.Stream<int> intEchoStream(_ida.Stream<int> stream) =>
       caller.callStreamingServerEndpoint<_ida.Stream<int>, int>(
@@ -2992,6 +3019,14 @@ class EndpointRecordParameters extends _isc.EndpointRef {
     {'record': _iza9lbb5.Protocol().mapRecordToJson(record)},
   );
 
+  _ida.Future<(List<_i68e2f8e.SimpleData>, int)> returnRecordOfSimpleDataList(
+    List<_i68e2f8e.SimpleData> rows,
+  ) => caller.callServerEndpoint<(List<_i68e2f8e.SimpleData>, int)>(
+    'recordParameters',
+    'returnRecordOfSimpleDataList',
+    {'rows': rows},
+  );
+
   _ida.Future<(Map<String, int>,)> returnStringKeyedMapRecord(
     (Map<String, int>,) record,
   ) => caller.callServerEndpoint<(Map<String, int>,)>(
@@ -3059,6 +3094,16 @@ class EndpointRecordParameters extends _isc.EndpointRef {
     {'record': _iza9lbb5.Protocol().mapRecordToJson(record)},
   );
 
+  _ida.Future<({int count, List<_i68e2f8e.SimpleData>? rows})?>
+  returnNullableNamedRecordOfSimpleDataList(
+    ({int count, List<_i68e2f8e.SimpleData>? rows})? record,
+  ) => caller
+      .callServerEndpoint<({int count, List<_i68e2f8e.SimpleData>? rows})?>(
+        'recordParameters',
+        'returnNullableNamedRecordOfSimpleDataList',
+        {'record': _iza9lbb5.Protocol().mapRecordToJson(record)},
+      );
+
   _ida.Future<({Map<int, int> intIntMap})> returnNamedNonStringKeyedMapRecord(
     ({Map<int, int> intIntMap}) record,
   ) => caller.callServerEndpoint<({Map<int, int> intIntMap})>(
@@ -3116,6 +3161,19 @@ class EndpointRecordParameters extends _isc.EndpointRef {
     'recordParameters',
     'returnListOfNullableIntSimpleDataRecord',
     {'record': _iza9lbb5.Protocol().mapContainerToJson(record)},
+  );
+
+  _ida.Future<List<(List<_i68e2f8e.SimpleData>, int)?>?>
+  returnNullableListOfRecordOfSimpleDataList(
+    List<(List<_i68e2f8e.SimpleData>, int)?>? records,
+  ) => caller.callServerEndpoint<List<(List<_i68e2f8e.SimpleData>, int)?>?>(
+    'recordParameters',
+    'returnNullableListOfRecordOfSimpleDataList',
+    {
+      'records': records == null
+          ? null
+          : _iza9lbb5.Protocol().mapContainerToJson(records),
+    },
   );
 
   _ida.Future<Set<(int, _i68e2f8e.SimpleData)>> returnSetOfIntSimpleDataRecord(
@@ -4301,6 +4359,14 @@ class EndpointAuthenticatedTestTools extends _isc.EndpointRef {
         {},
         {'stream': stream},
       );
+
+  _ida.Stream<int> broadcastStream() =>
+      caller.callStreamingServerEndpoint<_ida.Stream<int>, int>(
+        'authenticatedTestTools',
+        'broadcastStream',
+        {},
+        {},
+      );
 }
 
 /// {@category Endpoint}
@@ -4466,17 +4532,15 @@ class EndpointMyFeature extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    auth = _i312scxx.Caller(client);
-    module = _i89s5423.Caller(client);
-    shared_module = _iyerxm0e.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _i312scxx.Caller auth;
+  final Client _client;
 
-  late final _i89s5423.Caller module;
+  late final _i312scxx.Caller auth = _i312scxx.Caller(_client);
 
-  late final _iyerxm0e.Caller shared_module;
+  late final _i89s5423.Caller module = _i89s5423.Caller(_client);
+
+  late final _iyerxm0e.Caller shared_module = _iyerxm0e.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -4505,206 +4569,183 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    asyncTasks = EndpointAsyncTasks(this);
-    authentication = EndpointAuthentication(this);
-    basicTypes = EndpointBasicTypes(this);
-    basicTypesStreaming = EndpointBasicTypesStreaming(this);
-    cloudStorage = EndpointCloudStorage(this);
-    s3CloudStorage = EndpointS3CloudStorage(this);
-    customClassProtocol = EndpointCustomClassProtocol(this);
-    customTypes = EndpointCustomTypes(this);
-    basicDatabase = EndpointBasicDatabase(this);
-    transactionsDatabase = EndpointTransactionsDatabase(this);
-    deprecation = EndpointDeprecation(this);
-    diagnosticEventTest = EndpointDiagnosticEventTest(this);
-    echoRequest = EndpointEchoRequest(this);
-    echoRequiredField = EndpointEchoRequiredField(this);
-    emailAuthTestMethods = EndpointEmailAuthTestMethods(this);
-    concreteBase = EndpointConcreteBase(this);
-    concreteSubClass = EndpointConcreteSubClass(this);
-    independent = EndpointIndependent(this);
-    concreteFromModuleAbstractBase = EndpointConcreteFromModuleAbstractBase(
-      this,
-    );
-    concreteModuleBase = EndpointConcreteModuleBase(this);
-    loggedIn = EndpointLoggedIn(this);
-    myLoggedIn = EndpointMyLoggedIn(this);
-    admin = EndpointAdmin(this);
-    myAdmin = EndpointMyAdmin(this);
-    myConcreteAdmin = EndpointMyConcreteAdmin(this);
-    exceptionTest = EndpointExceptionTest(this);
-    failedCalls = EndpointFailedCalls(this);
-    fieldScopes = EndpointFieldScopes(this);
-    testFutureCalls = EndpointTestFutureCalls(this);
-    listParameters = EndpointListParameters(this);
-    logging = EndpointLogging(this);
-    loggingDisabled = EndpointLoggingDisabled(this);
-    mapParameters = EndpointMapParameters(this);
-    methodSignaturePermutations = EndpointMethodSignaturePermutations(this);
-    methodStreaming = EndpointMethodStreaming(this);
-    authenticatedMethodStreaming = EndpointAuthenticatedMethodStreaming(this);
-    moduleEndpointSubclass = EndpointModuleEndpointSubclass(this);
-    moduleEndpointAdaptation = EndpointModuleEndpointAdaptation(this);
-    moduleEndpointReduction = EndpointModuleEndpointReduction(this);
-    moduleEndpointExtension = EndpointModuleEndpointExtension(this);
-    moduleSerialization = EndpointModuleSerialization(this);
-    namedParameters = EndpointNamedParameters(this);
-    optionalParameters = EndpointOptionalParameters(this);
-    inheritancePolymorphismTest = EndpointInheritancePolymorphismTest(this);
-    recordParameters = EndpointRecordParameters(this);
-    redis = EndpointRedis(this);
-    serverOnlyScopedFieldModel = EndpointServerOnlyScopedFieldModel(this);
-    serverOnlyScopedFieldChildModel = EndpointServerOnlyScopedFieldChildModel(
-      this,
-    );
-    sessionAuthentication = EndpointSessionAuthentication(this);
-    setParameters = EndpointSetParameters(this);
-    signInRequired = EndpointSignInRequired(this);
-    adminScopeRequired = EndpointAdminScopeRequired(this);
-    simple = EndpointSimple(this);
-    subSubDirTest = EndpointSubSubDirTest(this);
-    subDirTest = EndpointSubDirTest(this);
-    testTools = EndpointTestTools(this);
-    authenticatedTestTools = EndpointAuthenticatedTestTools(this);
-    unauthenticated = EndpointUnauthenticated(this);
-    partiallyUnauthenticated = EndpointPartiallyUnauthenticated(this);
-    unauthenticatedRequireLogin = EndpointUnauthenticatedRequireLogin(this);
-    requireLogin = EndpointRequireLogin(this);
-    upload = EndpointUpload(this);
-    myFeature = EndpointMyFeature(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointAsyncTasks asyncTasks;
+  late final EndpointAsyncTasks asyncTasks = EndpointAsyncTasks(this);
 
-  late final EndpointAuthentication authentication;
+  late final EndpointAuthentication authentication = EndpointAuthentication(
+    this,
+  );
 
-  late final EndpointBasicTypes basicTypes;
+  late final EndpointBasicTypes basicTypes = EndpointBasicTypes(this);
 
-  late final EndpointBasicTypesStreaming basicTypesStreaming;
+  late final EndpointBasicTypesStreaming basicTypesStreaming =
+      EndpointBasicTypesStreaming(this);
 
-  late final EndpointCloudStorage cloudStorage;
+  late final EndpointCloudStorage cloudStorage = EndpointCloudStorage(this);
 
-  late final EndpointS3CloudStorage s3CloudStorage;
+  late final EndpointS3CloudStorage s3CloudStorage = EndpointS3CloudStorage(
+    this,
+  );
 
-  late final EndpointCustomClassProtocol customClassProtocol;
+  late final EndpointCustomClassProtocol customClassProtocol =
+      EndpointCustomClassProtocol(this);
 
-  late final EndpointCustomTypes customTypes;
+  late final EndpointCustomTypes customTypes = EndpointCustomTypes(this);
 
-  late final EndpointBasicDatabase basicDatabase;
+  late final EndpointBasicDatabase basicDatabase = EndpointBasicDatabase(this);
 
-  late final EndpointTransactionsDatabase transactionsDatabase;
+  late final EndpointTransactionsDatabase transactionsDatabase =
+      EndpointTransactionsDatabase(this);
 
-  late final EndpointDeprecation deprecation;
+  late final EndpointDeprecation deprecation = EndpointDeprecation(this);
 
-  late final EndpointDiagnosticEventTest diagnosticEventTest;
+  late final EndpointDiagnosticEventTest diagnosticEventTest =
+      EndpointDiagnosticEventTest(this);
 
-  late final EndpointEchoRequest echoRequest;
+  late final EndpointEchoRequest echoRequest = EndpointEchoRequest(this);
 
-  late final EndpointEchoRequiredField echoRequiredField;
+  late final EndpointEchoRequiredField echoRequiredField =
+      EndpointEchoRequiredField(this);
 
-  late final EndpointEmailAuthTestMethods emailAuthTestMethods;
+  late final EndpointEmailAuthTestMethods emailAuthTestMethods =
+      EndpointEmailAuthTestMethods(this);
 
-  late final EndpointConcreteBase concreteBase;
+  late final EndpointConcreteBase concreteBase = EndpointConcreteBase(this);
 
-  late final EndpointConcreteSubClass concreteSubClass;
+  late final EndpointConcreteSubClass concreteSubClass =
+      EndpointConcreteSubClass(this);
 
-  late final EndpointIndependent independent;
+  late final EndpointIndependent independent = EndpointIndependent(this);
 
   late final EndpointConcreteFromModuleAbstractBase
-  concreteFromModuleAbstractBase;
+  concreteFromModuleAbstractBase = EndpointConcreteFromModuleAbstractBase(this);
 
-  late final EndpointConcreteModuleBase concreteModuleBase;
+  late final EndpointConcreteModuleBase concreteModuleBase =
+      EndpointConcreteModuleBase(this);
 
-  late final EndpointLoggedIn loggedIn;
+  late final EndpointLoggedIn loggedIn = EndpointLoggedIn(this);
 
-  late final EndpointMyLoggedIn myLoggedIn;
+  late final EndpointMyLoggedIn myLoggedIn = EndpointMyLoggedIn(this);
 
-  late final EndpointAdmin admin;
+  late final EndpointAdmin admin = EndpointAdmin(this);
 
-  late final EndpointMyAdmin myAdmin;
+  late final EndpointMyAdmin myAdmin = EndpointMyAdmin(this);
 
-  late final EndpointMyConcreteAdmin myConcreteAdmin;
+  late final EndpointMyConcreteAdmin myConcreteAdmin = EndpointMyConcreteAdmin(
+    this,
+  );
 
-  late final EndpointExceptionTest exceptionTest;
+  late final EndpointExceptionTest exceptionTest = EndpointExceptionTest(this);
 
-  late final EndpointFailedCalls failedCalls;
+  late final EndpointFailedCalls failedCalls = EndpointFailedCalls(this);
 
-  late final EndpointFieldScopes fieldScopes;
+  late final EndpointFieldScopes fieldScopes = EndpointFieldScopes(this);
 
-  late final EndpointTestFutureCalls testFutureCalls;
+  late final EndpointTestFutureCalls testFutureCalls = EndpointTestFutureCalls(
+    this,
+  );
 
-  late final EndpointListParameters listParameters;
+  late final EndpointListParameters listParameters = EndpointListParameters(
+    this,
+  );
 
-  late final EndpointLogging logging;
+  late final EndpointLogging logging = EndpointLogging(this);
 
-  late final EndpointLoggingDisabled loggingDisabled;
+  late final EndpointLoggingDisabled loggingDisabled = EndpointLoggingDisabled(
+    this,
+  );
 
-  late final EndpointMapParameters mapParameters;
+  late final EndpointMapParameters mapParameters = EndpointMapParameters(this);
 
-  late final EndpointMethodSignaturePermutations methodSignaturePermutations;
+  late final EndpointMethodSignaturePermutations methodSignaturePermutations =
+      EndpointMethodSignaturePermutations(this);
 
-  late final EndpointMethodStreaming methodStreaming;
+  late final EndpointMethodStreaming methodStreaming = EndpointMethodStreaming(
+    this,
+  );
 
-  late final EndpointAuthenticatedMethodStreaming authenticatedMethodStreaming;
+  late final EndpointAuthenticatedMethodStreaming authenticatedMethodStreaming =
+      EndpointAuthenticatedMethodStreaming(this);
 
-  late final EndpointModuleEndpointSubclass moduleEndpointSubclass;
+  late final EndpointModuleEndpointSubclass moduleEndpointSubclass =
+      EndpointModuleEndpointSubclass(this);
 
-  late final EndpointModuleEndpointAdaptation moduleEndpointAdaptation;
+  late final EndpointModuleEndpointAdaptation moduleEndpointAdaptation =
+      EndpointModuleEndpointAdaptation(this);
 
-  late final EndpointModuleEndpointReduction moduleEndpointReduction;
+  late final EndpointModuleEndpointReduction moduleEndpointReduction =
+      EndpointModuleEndpointReduction(this);
 
-  late final EndpointModuleEndpointExtension moduleEndpointExtension;
+  late final EndpointModuleEndpointExtension moduleEndpointExtension =
+      EndpointModuleEndpointExtension(this);
 
-  late final EndpointModuleSerialization moduleSerialization;
+  late final EndpointModuleSerialization moduleSerialization =
+      EndpointModuleSerialization(this);
 
-  late final EndpointNamedParameters namedParameters;
+  late final EndpointNamedParameters namedParameters = EndpointNamedParameters(
+    this,
+  );
 
-  late final EndpointOptionalParameters optionalParameters;
+  late final EndpointOptionalParameters optionalParameters =
+      EndpointOptionalParameters(this);
 
-  late final EndpointInheritancePolymorphismTest inheritancePolymorphismTest;
+  late final EndpointInheritancePolymorphismTest inheritancePolymorphismTest =
+      EndpointInheritancePolymorphismTest(this);
 
-  late final EndpointRecordParameters recordParameters;
+  late final EndpointRecordParameters recordParameters =
+      EndpointRecordParameters(this);
 
-  late final EndpointRedis redis;
+  late final EndpointRedis redis = EndpointRedis(this);
 
-  late final EndpointServerOnlyScopedFieldModel serverOnlyScopedFieldModel;
+  late final EndpointServerOnlyScopedFieldModel serverOnlyScopedFieldModel =
+      EndpointServerOnlyScopedFieldModel(this);
 
   late final EndpointServerOnlyScopedFieldChildModel
-  serverOnlyScopedFieldChildModel;
+  serverOnlyScopedFieldChildModel = EndpointServerOnlyScopedFieldChildModel(
+    this,
+  );
 
-  late final EndpointSessionAuthentication sessionAuthentication;
+  late final EndpointSessionAuthentication sessionAuthentication =
+      EndpointSessionAuthentication(this);
 
-  late final EndpointSetParameters setParameters;
+  late final EndpointSetParameters setParameters = EndpointSetParameters(this);
 
-  late final EndpointSignInRequired signInRequired;
+  late final EndpointSignInRequired signInRequired = EndpointSignInRequired(
+    this,
+  );
 
-  late final EndpointAdminScopeRequired adminScopeRequired;
+  late final EndpointAdminScopeRequired adminScopeRequired =
+      EndpointAdminScopeRequired(this);
 
-  late final EndpointSimple simple;
+  late final EndpointSimple simple = EndpointSimple(this);
 
-  late final EndpointSubSubDirTest subSubDirTest;
+  late final EndpointSubSubDirTest subSubDirTest = EndpointSubSubDirTest(this);
 
-  late final EndpointSubDirTest subDirTest;
+  late final EndpointSubDirTest subDirTest = EndpointSubDirTest(this);
 
-  late final EndpointTestTools testTools;
+  late final EndpointTestTools testTools = EndpointTestTools(this);
 
-  late final EndpointAuthenticatedTestTools authenticatedTestTools;
+  late final EndpointAuthenticatedTestTools authenticatedTestTools =
+      EndpointAuthenticatedTestTools(this);
 
-  late final EndpointUnauthenticated unauthenticated;
+  late final EndpointUnauthenticated unauthenticated = EndpointUnauthenticated(
+    this,
+  );
 
-  late final EndpointPartiallyUnauthenticated partiallyUnauthenticated;
+  late final EndpointPartiallyUnauthenticated partiallyUnauthenticated =
+      EndpointPartiallyUnauthenticated(this);
 
-  late final EndpointUnauthenticatedRequireLogin unauthenticatedRequireLogin;
+  late final EndpointUnauthenticatedRequireLogin unauthenticatedRequireLogin =
+      EndpointUnauthenticatedRequireLogin(this);
 
-  late final EndpointRequireLogin requireLogin;
+  late final EndpointRequireLogin requireLogin = EndpointRequireLogin(this);
 
-  late final EndpointUpload upload;
+  late final EndpointUpload upload = EndpointUpload(this);
 
-  late final EndpointMyFeature myFeature;
+  late final EndpointMyFeature myFeature = EndpointMyFeature(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

@@ -28,6 +28,15 @@ Future<void> _sendCtrlR(NoctermTester tester) {
   );
 }
 
+Future<void> _sendShiftQ(NoctermTester tester) {
+  return tester.sendKeyEvent(
+    const KeyboardEvent(
+      logicalKey: LogicalKey.keyQ,
+      modifiers: ModifierKeys(shift: true),
+    ),
+  );
+}
+
 Future<void> _sendShiftR(NoctermTester tester) {
   return tester.sendKeyEvent(
     const KeyboardEvent(
@@ -47,7 +56,7 @@ void main() {
     holder = StartAppStateHolder(state);
     tester = await NoctermTester.create(size: const Size(80, 24));
     await tester.pumpComponent(
-      ServerpodWatchApp(holder: holder, onReady: (_) {}),
+      ServerpodWatchApp(holder: holder),
     );
   });
 
@@ -56,21 +65,174 @@ void main() {
     await holder.dispose();
   });
 
-  group('Given a running TUI start app with onQuit callback wired', () {
+  group('Given a TUI start app attached to a runner it did not spawn', () {
     late int quitCalls;
+    late int stopCalls;
 
-    setUp(() {
+    setUp(() async {
       quitCalls = 0;
+      stopCalls = 0;
       holder.onQuit = () => quitCalls++;
+      holder.onStopStack = () => stopCalls++;
+      // Rebuild so the button bar picks up the callbacks.
+      holder.widgetState?.rebuild();
+      await tester.pump();
     });
 
     test(
-      'when Ctrl-C is pressed twice without a selection then onQuit is invoked',
+      'when Ctrl-C is pressed twice without a selection '
+      'then it leaves without stopping the runner',
       () async {
         await _sendCtrlC(tester);
         await _sendCtrlC(tester);
 
         expect(quitCalls, 1);
+        expect(stopCalls, 0);
+      },
+    );
+
+    test(
+      'when Q is pressed '
+      'then a dialog offers Q to leave and Shift+Q to stop the runner',
+      () async {
+        await _sendKey(tester, LogicalKey.keyQ);
+
+        expect(state.showQuitDialog, isTrue);
+        final screen = tester.terminalState;
+        expect(
+          screen.containsText('Q         Quit and leave the server running'),
+          isTrue,
+        );
+        expect(
+          screen.containsText('Shift+Q   Stop the server and quit'),
+          isTrue,
+        );
+        expect(screen.containsText('Esc       Cancel'), isTrue);
+        expect(quitCalls, 0);
+        expect(stopCalls, 0);
+      },
+    );
+
+    test('when Shift+Q is pressed then the runner is stopped', () async {
+      await _sendShiftQ(tester);
+
+      expect(stopCalls, 1);
+      expect(quitCalls, 0);
+    });
+  });
+
+  group(
+    'Given a TUI start app attached to a runner it did not spawn '
+    'with the quit dialog showing',
+    () {
+      late int quitCalls;
+      late int stopCalls;
+      late int restartCalls;
+
+      setUp(() async {
+        quitCalls = 0;
+        stopCalls = 0;
+        restartCalls = 0;
+        holder.onQuit = () => quitCalls++;
+        holder.onStopStack = () => stopCalls++;
+        holder.onHotRestart = () => restartCalls++;
+        state.canLaunchApps = true;
+        state.watchModeEnabled = true;
+        state.serverReady = true;
+        state.showSplash = false;
+        // Rebuild so the button bar picks up the callbacks.
+        holder.widgetState?.rebuild();
+        await tester.pump();
+        await _sendKey(tester, LogicalKey.keyQ);
+      });
+
+      test('when R is pressed then no hot restart runs', () async {
+        await _sendKey(tester, LogicalKey.keyR);
+
+        expect(restartCalls, 0);
+      });
+
+      test(
+        'when Q is pressed then it leaves without stopping the runner',
+        () async {
+          await _sendKey(tester, LogicalKey.keyQ);
+
+          expect(quitCalls, 1);
+          expect(stopCalls, 0);
+        },
+      );
+
+      test('when Shift+Q is pressed then the runner is stopped', () async {
+        await _sendShiftQ(tester);
+
+        expect(stopCalls, 1);
+        expect(quitCalls, 0);
+      });
+
+      test(
+        'when Esc is pressed then the dialog closes and the UI stays',
+        () async {
+          await _sendKey(tester, LogicalKey.escape);
+
+          expect(state.showQuitDialog, isFalse);
+          expect(quitCalls, 0);
+          expect(stopCalls, 0);
+        },
+      );
+
+      test(
+        'when Ctrl+R is pressed then the launch panel stays closed',
+        () async {
+          await _sendCtrlR(tester);
+
+          expect(state.showLaunchPanel, isFalse);
+        },
+      );
+    },
+  );
+
+  group('Given a TUI start app that spawned its runner', () {
+    late int quitCalls;
+    late int stopCalls;
+
+    setUp(() async {
+      quitCalls = 0;
+      stopCalls = 0;
+      state.ownsRunner = true;
+      holder.onQuit = () => quitCalls++;
+      holder.onStopStack = () => stopCalls++;
+      // Rebuild so the button bar picks up the callbacks.
+      holder.widgetState?.rebuild();
+      await tester.pump();
+    });
+
+    test(
+      'when Q is pressed then the runner is stopped without a dialog',
+      () async {
+        await _sendKey(tester, LogicalKey.keyQ);
+
+        expect(stopCalls, 1);
+        expect(state.showQuitDialog, isFalse);
+        expect(quitCalls, 0);
+      },
+    );
+
+    test('when Shift+Q is pressed then the runner is stopped', () async {
+      await _sendShiftQ(tester);
+
+      expect(stopCalls, 1);
+      expect(quitCalls, 0);
+    });
+
+    test(
+      'when Ctrl-C is pressed twice without a selection '
+      'then the runner is stopped',
+      () async {
+        await _sendCtrlC(tester);
+        await _sendCtrlC(tester);
+
+        expect(stopCalls, 1);
+        expect(quitCalls, 0);
       },
     );
   });
@@ -492,7 +654,7 @@ void main() {
     });
   });
 
-  group('Given a tab with a stopped Flutter app', () {
+  group('Given a tab with a stopped Flutter app,', () {
     late AppLogTab tab;
 
     setUp(() {
@@ -507,7 +669,7 @@ void main() {
       ];
       state.isAppRunning = (_) => false;
       tab = state.getOrCreateAppLogTab(appId: 'a', label: 'Admin');
-      tab.stopped = true;
+      tab.runState = AppRunState.stopped;
       state.tabs.focusTab(tab);
     });
 
@@ -586,7 +748,7 @@ void main() {
     );
   });
 
-  group('Given a wide TUI with multiple app tabs open', () {
+  group('Given a wide TUI with multiple app tabs open,', () {
     late AppLogTab admin;
     late AppLogTab portal;
 
@@ -603,7 +765,7 @@ void main() {
 
       tester = await NoctermTester.create(size: const Size(200, 30));
       await tester.pumpComponent(
-        ServerpodWatchApp(holder: holder, onReady: (_) {}),
+        ServerpodWatchApp(holder: holder),
       );
       await tester.pump();
     });
@@ -670,7 +832,7 @@ void main() {
         expect(state.tabs.allTabs, contains(admin));
 
         state.tabs.focusTab(admin);
-        admin.stopped = true;
+        admin.runState = AppRunState.stopped;
         await _sendKey(tester, LogicalKey.keyX);
 
         expect(state.tabs.allTabs, isNot(contains(admin)));
@@ -678,7 +840,7 @@ void main() {
     );
   });
 
-  group('Given a narrow TUI with multiple tabs open', () {
+  group('Given a narrow TUI with multiple tabs open,', () {
     late AppLogTab admin;
 
     setUp(() async {
@@ -692,7 +854,7 @@ void main() {
 
       tester = await NoctermTester.create(size: const Size(100, 24));
       await tester.pumpComponent(
-        ServerpodWatchApp(holder: holder, onReady: (_) {}),
+        ServerpodWatchApp(holder: holder),
       );
       await tester.pump();
     });
@@ -725,7 +887,7 @@ void main() {
         expect(state.tabs.allTabs, contains(admin));
 
         state.tabs.focusTab(admin);
-        admin.stopped = true;
+        admin.runState = AppRunState.stopped;
         await _sendKey(tester, LogicalKey.keyX);
 
         expect(state.tabs.allTabs, isNot(contains(admin)));

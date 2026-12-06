@@ -4,6 +4,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:relic/relic.dart';
 import 'package:serverpod_client/serverpod_client.dart';
@@ -38,7 +39,8 @@ void main() async {
     'Given no websocket server when attempting to connect then WebSocketConnectException is thrown.',
     () {
       var streamManager = ClientMethodStreamManager(
-        connectionTimeout: const Duration(milliseconds: 100),
+        // Windows takes ~2s to report a refused connection.
+        connectionTimeout: const Duration(seconds: 5),
         webSocketHost: Uri.parse('ws://localhost:12345'),
         serializationManager: TestSerializationManager(),
       );
@@ -52,19 +54,22 @@ void main() async {
     },
   );
 
-  group('Given non responsive websocket server', () {
+  group('Given a server withholding method acceptance,', () {
     Completer<Uri> callbackUrlFuture;
     late Uri webSocketHost;
     late Future<void> Function() closeServer;
-    late int pingCommandsReceived;
+    late int openCommandsReceived;
     setUp(() async {
-      pingCommandsReceived = 0;
+      openCommandsReceived = 0;
       callbackUrlFuture = Completer<Uri>();
       closeServer = await TestWebSocketServer.startServer(
         webSocketHandler: (webSocket) {
           webSocket.textEvents.listen((event) {
-            pingCommandsReceived++;
-            // Do nothing
+            final message = WebSocketMessage.fromJsonString(
+              event,
+              TestSerializationManager(),
+            );
+            if (message is OpenMethodStreamCommand) openCommandsReceived++;
           });
         },
         onConnected: (host) {
@@ -78,7 +83,8 @@ void main() async {
     tearDown(() async => await closeServer());
 
     test(
-      'when trying to open method stream then ConnectionAttemptTimedOutException is thrown.',
+      'when a method is opened, '
+      'then opening fails with ConnectionAttemptTimedOutException.',
       () async {
         var streamManager = ClientMethodStreamManager(
           connectionTimeout: const Duration(milliseconds: 100),
@@ -88,6 +94,77 @@ void main() async {
 
         expect(
           () => streamManager.openMethodStream(
+            MethodStreamConnectionDetailsBuilder().build(),
+          ),
+          throwsA(isA<ConnectionAttemptTimedOutException>()),
+        );
+      },
+    );
+
+    test(
+      'when multiple methods are opened, '
+      'then each method sends its own open command.',
+      () async {
+        var streamManager = ClientMethodStreamManager(
+          connectionTimeout: const Duration(milliseconds: 100),
+          webSocketHost: webSocketHost,
+          serializationManager: TestSerializationManager(),
+        );
+
+        Future<void> openMethodStream() async => streamManager.openMethodStream(
+          MethodStreamConnectionDetailsBuilder().build(),
+        );
+
+        await Future.wait([
+          openMethodStream(),
+          openMethodStream(),
+          openMethodStream(),
+          openMethodStream(),
+          openMethodStream(),
+        ]).onError<ConnectionAttemptTimedOutException>(
+          (error, stackTrace) => Future.value([]),
+        );
+
+        expect(openCommandsReceived, 5);
+      },
+    );
+  });
+
+  group('Given a server that never answers the websocket upgrade', () {
+    late ServerSocket server;
+    late List<Socket> acceptedSockets;
+    late Uri webSocketHost;
+
+    setUp(() async {
+      acceptedSockets = [];
+      server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((socket) {
+        acceptedSockets.add(socket);
+        socket.listen((_) {});
+      });
+      webSocketHost = Uri.parse(
+        'ws://${InternetAddress.loopbackIPv4.host}:${server.port}',
+      );
+    });
+
+    tearDown(() async {
+      for (var socket in acceptedSockets) {
+        socket.destroy();
+      }
+      await server.close();
+    });
+
+    test(
+      'when trying to open method stream then ConnectionAttemptTimedOutException is thrown.',
+      () async {
+        var streamManager = ClientMethodStreamManager(
+          connectionTimeout: const Duration(milliseconds: 100),
+          webSocketHost: webSocketHost,
+          serializationManager: TestSerializationManager(),
+        );
+
+        await expectLater(
+          streamManager.openMethodStream(
             MethodStreamConnectionDetailsBuilder().build(),
           ),
           throwsA(isA<ConnectionAttemptTimedOutException>()),
@@ -112,13 +189,11 @@ void main() async {
           openMethodStream(),
           openMethodStream(),
           openMethodStream(),
-          openMethodStream(),
-          openMethodStream(),
         ]).onError<ConnectionAttemptTimedOutException>(
           (error, stackTrace) => Future.value([]),
         );
 
-        expect(pingCommandsReceived, 5);
+        expect(acceptedSockets, hasLength(3));
       },
     );
   });
@@ -163,7 +238,8 @@ void main() async {
 
     tearDown(() async => await closeServer());
     test(
-      'when trying to open multiple method streams at once then single connection is validated using ping commands.',
+      'when multiple methods are opened, '
+      'then they open without a startup ping.',
       () async {
         var streamManager = ClientMethodStreamManager(
           connectionTimeout: const Duration(milliseconds: 100),
@@ -182,7 +258,7 @@ void main() async {
           openMethodStream(),
           openMethodStream(),
         ]);
-        expect(pingCommandsReceived, 1);
+        expect(pingCommandsReceived, 0);
       },
     );
   });

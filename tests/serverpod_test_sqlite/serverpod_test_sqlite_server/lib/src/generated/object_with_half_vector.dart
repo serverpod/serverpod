@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 
 abstract class ObjectWithHalfVector
@@ -90,7 +91,7 @@ abstract class ObjectWithHalfVector
   ObjectWithHalfVector copyWith({
     int? id,
     _is.HalfVector? halfVector,
-    _is.HalfVector? halfVectorNullable,
+    _is.HalfVector? halfVectorNullable = const _is.$UndefinedHalfVector(),
     _is.HalfVector? halfVectorIndexedHnsw,
     _is.HalfVector? halfVectorIndexedHnswWithParams,
     _is.HalfVector? halfVectorIndexedIvfflat,
@@ -186,7 +187,7 @@ class _ObjectWithHalfVectorImpl extends ObjectWithHalfVector {
   ObjectWithHalfVector copyWith({
     Object? id = _Undefined,
     _is.HalfVector? halfVector,
-    Object? halfVectorNullable = _Undefined,
+    _is.HalfVector? halfVectorNullable = const _is.$UndefinedHalfVector(),
     _is.HalfVector? halfVectorIndexedHnsw,
     _is.HalfVector? halfVectorIndexedHnswWithParams,
     _is.HalfVector? halfVectorIndexedIvfflat,
@@ -195,9 +196,9 @@ class _ObjectWithHalfVectorImpl extends ObjectWithHalfVector {
     return ObjectWithHalfVector(
       id: id is int? ? id : this.id,
       halfVector: halfVector ?? this.halfVector.clone(),
-      halfVectorNullable: halfVectorNullable is _is.HalfVector?
-          ? halfVectorNullable
-          : this.halfVectorNullable?.clone(),
+      halfVectorNullable: halfVectorNullable is _is.UndefinedSentinel
+          ? this.halfVectorNullable?.clone()
+          : halfVectorNullable,
       halfVectorIndexedHnsw:
           halfVectorIndexedHnsw ?? this.halfVectorIndexedHnsw.clone(),
       halfVectorIndexedHnswWithParams:
@@ -393,6 +394,69 @@ class ObjectWithHalfVectorRepository {
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [ObjectWithHalfVector]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `ObjectWithHalfVector.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<ObjectWithHalfVector>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<ObjectWithHalfVectorTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<ObjectWithHalfVectorTable>? orderBy,
+    _is.OrderByListBuilder<ObjectWithHalfVectorTable>? orderByList,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<ObjectWithHalfVector>(
+      where: where?.call(ObjectWithHalfVector.t),
+      orderBy: orderBy?.call(ObjectWithHalfVector.t),
+      orderByList: orderByList?.call(ObjectWithHalfVector.t),
+      limit: limit,
+      offset: offset,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

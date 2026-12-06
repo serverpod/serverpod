@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -90,7 +91,8 @@ abstract class SessionMetadata
   SessionMetadata copyWith({
     int? id,
     _is.UuidValue? serverSideSessionId,
-    _iacs.ServerSideSession? serverSideSession,
+    _iacs.ServerSideSession? serverSideSession =
+        const _UndefinedSessionMetadata$serverSideSession(),
     String? deviceName,
     String? ipAddress,
     String? userAgent,
@@ -148,6 +150,11 @@ abstract class SessionMetadata
 
 class _Undefined {}
 
+class _UndefinedSessionMetadata$serverSideSession extends _is.UndefinedSentinel
+    implements _iacs.ServerSideSession {
+  const _UndefinedSessionMetadata$serverSideSession();
+}
+
 class _SessionMetadataImpl extends SessionMetadata {
   _SessionMetadataImpl({
     int? id,
@@ -174,7 +181,8 @@ class _SessionMetadataImpl extends SessionMetadata {
   SessionMetadata copyWith({
     Object? id = _Undefined,
     _is.UuidValue? serverSideSessionId,
-    Object? serverSideSession = _Undefined,
+    _iacs.ServerSideSession? serverSideSession =
+        const _UndefinedSessionMetadata$serverSideSession(),
     String? deviceName,
     Object? ipAddress = _Undefined,
     Object? userAgent = _Undefined,
@@ -183,9 +191,9 @@ class _SessionMetadataImpl extends SessionMetadata {
     return SessionMetadata(
       id: id is int? ? id : this.id,
       serverSideSessionId: serverSideSessionId ?? this.serverSideSessionId,
-      serverSideSession: serverSideSession is _iacs.ServerSideSession?
-          ? serverSideSession
-          : this.serverSideSession?.copyWith(),
+      serverSideSession: serverSideSession is _is.UndefinedSentinel
+          ? this.serverSideSession?.copyWith()
+          : serverSideSession,
       deviceName: deviceName ?? this.deviceName,
       ipAddress: ipAddress is String? ? ipAddress : this.ipAddress,
       userAgent: userAgent is String? ? userAgent : this.userAgent,
@@ -388,6 +396,71 @@ class SessionMetadataRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [SessionMetadata]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `SessionMetadata.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<SessionMetadata>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<SessionMetadataTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<SessionMetadataTable>? orderBy,
+    _is.OrderByListBuilder<SessionMetadataTable>? orderByList,
+    SessionMetadataInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<SessionMetadata>(
+      where: where?.call(SessionMetadata.t),
+      orderBy: orderBy?.call(SessionMetadata.t),
+      orderByList: orderByList?.call(SessionMetadata.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

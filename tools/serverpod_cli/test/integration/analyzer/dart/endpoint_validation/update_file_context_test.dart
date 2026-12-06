@@ -7,6 +7,7 @@ import 'package:serverpod_serialization/serverpod_serialization.dart';
 import 'package:test/test.dart';
 
 import '../../../../test_util/endpoint_validation_helpers.dart';
+import '../../../../test_util/file_system_entity_helpers.dart';
 
 var testProjectDirectory = Directory.systemTemp.createTempSync('cli_test_');
 
@@ -15,8 +16,8 @@ void main() {
     await createTestEnvironment(testProjectDirectory);
   });
 
-  tearDownAll(() {
-    testProjectDirectory.deleteSync(recursive: true);
+  tearDownAll(() async {
+    await testProjectDirectory.deleteWithRetry(recursive: true);
   });
 
   group('Given an empty tracked and analyzed directory', () {
@@ -372,6 +373,210 @@ class InvalidClass {}
             analyzer.updateFileContexts({invalidDartFile.path}),
             completion(true),
           );
+        },
+      );
+    },
+  );
+
+  group(
+    'Given an analyzed endpoint file cached under its real-cased path',
+    () {
+      var trackedDirectory = Directory(
+        path.join(testProjectDirectory.path, const Uuid().v4()),
+      );
+
+      late File endpointFile;
+      late EndpointsAnalyzer analyzer;
+      setUpAll(() async {
+        endpointFile = File(path.join(trackedDirectory.path, 'endpoint.dart'));
+        endpointFile.createSync(recursive: true);
+        endpointFile.writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+class ExampleEndpoint extends Endpoint {
+  Future<String> hello(Session session, String name) async {
+    return 'Hello \$name';
+  }
+}
+''');
+        analyzer = EndpointsAnalyzer(trackedDirectory);
+        await analyzer.analyze(collector: CodeGenerationCollector());
+      });
+
+      test(
+        'when the file context is updated with the same file under a '
+        'differently cased path '
+        'then it is re-analyzed as the same endpoint file.',
+        () async {
+          // The file watcher canonicalizes paths, which lowercases them on
+          // Windows. The analyzer must not treat that as a second file.
+          endpointFile.writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+class ExampleEndpoint extends Endpoint {
+  Future<String> hello(Session session, String name) async {
+    return 'Hello \$name';
+  }
+
+  Future<String> goodbye(Session session, String name) async {
+    return 'Goodbye \$name';
+  }
+}
+''');
+          var changedPath = path.canonicalize(endpointFile.path);
+          await expectLater(
+            analyzer.updateFileContexts({changedPath}),
+            completion(true),
+          );
+
+          var collector = CodeGenerationCollector();
+          var definitions = await analyzer.analyze(
+            collector: collector,
+            models: [],
+            changedFiles: {changedPath},
+          );
+
+          expect(collector.errors, isEmpty);
+          expect(definitions, hasLength(1));
+          expect(definitions.single.filePath, endpointFile.path);
+          expect(
+            definitions.single.methods.map((m) => m.name),
+            containsAll(['hello', 'goodbye']),
+          );
+        },
+      );
+    },
+  );
+
+  group(
+    'Given a tracked and analyzed directory with a base class extending Endpoint',
+    () {
+      var trackedDirectory = Directory(
+        path.join(testProjectDirectory.path, const Uuid().v4()),
+      );
+
+      late EndpointsAnalyzer analyzer;
+      setUpAll(() async {
+        var baseFile = File(path.join(trackedDirectory.path, 'base.dart'));
+        baseFile.createSync(recursive: true);
+        baseFile.writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+abstract class BaseApi extends Endpoint {}
+''');
+        analyzer = EndpointsAnalyzer(trackedDirectory);
+        await analyzer.analyze(collector: CodeGenerationCollector());
+      });
+
+      test(
+        'when the file context is updated with a new file whose class only extends the base class '
+        'then true is returned.',
+        () async {
+          var endpointFile = File(
+            path.join(trackedDirectory.path, 'indirect_endpoint.dart'),
+          );
+          endpointFile.createSync(recursive: true);
+          endpointFile.writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+import 'base.dart';
+
+class IndirectApi extends BaseApi {
+  Future<String> hello(Session session, String name) async {
+    return 'Hello \$name';
+  }
+}
+''');
+
+          await expectLater(
+            analyzer.updateFileContexts({endpointFile.path}),
+            completion(true),
+          );
+        },
+      );
+
+      test(
+        'when the file context is updated with a new file that only mentions extending the base class in a comment '
+        'then false is returned.',
+        () async {
+          var commentFile = File(
+            path.join(trackedDirectory.path, 'base_comment.dart'),
+          );
+          commentFile.createSync(recursive: true);
+          commentFile.writeAsStringSync('''
+import 'base.dart';
+
+// class CommentedApi extends BaseApi {}
+
+/// Helper for a class that extends BaseApi, see [BaseApi].
+class HelperClass {}
+''');
+
+          await expectLater(
+            analyzer.updateFileContexts({commentFile.path}),
+            completion(false),
+          );
+        },
+      );
+
+      test(
+        'when the file context is updated with a new file that only mentions extending Endpoint in a comment '
+        'then false is returned.',
+        () async {
+          var commentFile = File(
+            path.join(trackedDirectory.path, 'comment.dart'),
+          );
+          commentFile.createSync(recursive: true);
+          commentFile.writeAsStringSync('''
+/// Helper for a class that extends Endpoint.
+class HelperClass {}
+''');
+
+          await expectLater(
+            analyzer.updateFileContexts({commentFile.path}),
+            completion(false),
+          );
+        },
+      );
+    },
+  );
+
+  group(
+    'Given an analyzed directory with an endpoint file and a plain file',
+    () {
+      var trackedDirectory = Directory(
+        path.join(testProjectDirectory.path, const Uuid().v4()),
+      );
+
+      late EndpointsAnalyzer analyzer;
+      setUpAll(() async {
+        File(path.join(trackedDirectory.path, 'declaring.dart'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+class ExampleEndpoint extends Endpoint {
+  Future<String> hello(Session session, String name) async {
+    return 'Hello \$name';
+  }
+}
+''');
+        File(path.join(trackedDirectory.path, 'plain.dart'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('''
+class HelperClass {}
+''');
+        analyzer = EndpointsAnalyzer(trackedDirectory);
+        await analyzer.analyze(collector: CodeGenerationCollector());
+      });
+
+      test(
+        'when asked for its endpoint files '
+        'then only the declaring file is reported.',
+        () {
+          expect(analyzer.endpointFiles, [
+            path.join(trackedDirectory.path, 'declaring.dart'),
+          ]);
         },
       );
     },

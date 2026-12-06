@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/protocol.dart' as _ic00rqxb;
 import 'future_call_scheduling.dart' as _is8pd350;
@@ -25,7 +26,9 @@ abstract class FutureCallEntry
     required this.serverId,
     this.identifier,
     this.scheduling,
-  });
+    this.serializedRetryPolicy,
+    int? failedAttempts,
+  }) : failedAttempts = failedAttempts ?? 0;
 
   factory FutureCallEntry({
     int? id,
@@ -35,6 +38,8 @@ abstract class FutureCallEntry
     required String serverId,
     String? identifier,
     _is8pd350.FutureCallScheduling? scheduling,
+    String? serializedRetryPolicy,
+    int? failedAttempts,
   }) = _FutureCallEntryImpl;
 
   factory FutureCallEntry.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -50,6 +55,9 @@ abstract class FutureCallEntry
           : _ic00rqxb.Protocol().deserialize<_is8pd350.FutureCallScheduling>(
               jsonSerialization['scheduling'],
             ),
+      serializedRetryPolicy:
+          jsonSerialization['serializedRetryPolicy'] as String?,
+      failedAttempts: jsonSerialization['failedAttempts'] as int?,
     );
   }
 
@@ -79,6 +87,13 @@ abstract class FutureCallEntry
   /// This field is null for one-off future calls.
   _is8pd350.FutureCallScheduling? scheduling;
 
+  /// The retry policy and its current state, serialized with its class name.
+  /// Null means the call is not retried.
+  String? serializedRetryPolicy;
+
+  /// Number of attempts of this entry that have already failed.
+  int failedAttempts;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -93,6 +108,8 @@ abstract class FutureCallEntry
     String? serverId,
     String? identifier,
     _is8pd350.FutureCallScheduling? scheduling,
+    String? serializedRetryPolicy,
+    int? failedAttempts,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -105,6 +122,9 @@ abstract class FutureCallEntry
       'serverId': serverId,
       if (identifier != null) 'identifier': identifier,
       if (scheduling != null) 'scheduling': scheduling?.toJson(),
+      if (serializedRetryPolicy != null)
+        'serializedRetryPolicy': serializedRetryPolicy,
+      'failedAttempts': failedAttempts,
     };
   }
 
@@ -119,6 +139,9 @@ abstract class FutureCallEntry
       'serverId': serverId,
       if (identifier != null) 'identifier': identifier,
       if (scheduling != null) 'scheduling': scheduling?.toJsonForProtocol(),
+      if (serializedRetryPolicy != null)
+        'serializedRetryPolicy': serializedRetryPolicy,
+      'failedAttempts': failedAttempts,
     };
   }
 
@@ -161,6 +184,8 @@ class _FutureCallEntryImpl extends FutureCallEntry {
     required String serverId,
     String? identifier,
     _is8pd350.FutureCallScheduling? scheduling,
+    String? serializedRetryPolicy,
+    int? failedAttempts,
   }) : super._(
          id: id,
          name: name,
@@ -169,6 +194,8 @@ class _FutureCallEntryImpl extends FutureCallEntry {
          serverId: serverId,
          identifier: identifier,
          scheduling: scheduling,
+         serializedRetryPolicy: serializedRetryPolicy,
+         failedAttempts: failedAttempts,
        );
 
   /// Returns a shallow copy of this [FutureCallEntry]
@@ -183,6 +210,8 @@ class _FutureCallEntryImpl extends FutureCallEntry {
     String? serverId,
     Object? identifier = _Undefined,
     Object? scheduling = _Undefined,
+    Object? serializedRetryPolicy = _Undefined,
+    int? failedAttempts,
   }) {
     return FutureCallEntry(
       id: id is int? ? id : this.id,
@@ -196,6 +225,10 @@ class _FutureCallEntryImpl extends FutureCallEntry {
       scheduling: scheduling is _is8pd350.FutureCallScheduling?
           ? scheduling
           : this.scheduling?.copyWith(),
+      serializedRetryPolicy: serializedRetryPolicy is String?
+          ? serializedRetryPolicy
+          : this.serializedRetryPolicy,
+      failedAttempts: failedAttempts ?? this.failedAttempts,
     );
   }
 }
@@ -237,6 +270,17 @@ class FutureCallEntryUpdateTable extends _is.UpdateTable<FutureCallEntryTable> {
     table.scheduling,
     value,
   );
+
+  _is.ColumnValue<String, String> serializedRetryPolicy(String? value) =>
+      _is.ColumnValue(
+        table.serializedRetryPolicy,
+        value,
+      );
+
+  _is.ColumnValue<int, int> failedAttempts(int value) => _is.ColumnValue(
+    table.failedAttempts,
+    value,
+  );
 }
 
 class FutureCallEntryTable extends _is.Table<int?> {
@@ -267,6 +311,15 @@ class FutureCallEntryTable extends _is.Table<int?> {
       'scheduling',
       this,
     );
+    serializedRetryPolicy = _is.ColumnString(
+      'serializedRetryPolicy',
+      this,
+    );
+    failedAttempts = _is.ColumnInt(
+      'failedAttempts',
+      this,
+      hasDefault: true,
+    );
   }
 
   late final FutureCallEntryUpdateTable updateTable;
@@ -290,6 +343,13 @@ class FutureCallEntryTable extends _is.Table<int?> {
   /// This field is null for one-off future calls.
   late final _is.ColumnSerializable<_is8pd350.FutureCallScheduling> scheduling;
 
+  /// The retry policy and its current state, serialized with its class name.
+  /// Null means the call is not retried.
+  late final _is.ColumnString serializedRetryPolicy;
+
+  /// Number of attempts of this entry that have already failed.
+  late final _is.ColumnInt failedAttempts;
+
   @override
   List<_is.Column> get columns => [
     id,
@@ -299,6 +359,8 @@ class FutureCallEntryTable extends _is.Table<int?> {
     serverId,
     identifier,
     scheduling,
+    serializedRetryPolicy,
+    failedAttempts,
   ];
 }
 
@@ -376,6 +438,69 @@ class FutureCallEntryRepository {
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [FutureCallEntry]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `FutureCallEntry.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<FutureCallEntry>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<FutureCallEntryTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<FutureCallEntryTable>? orderBy,
+    _is.OrderByListBuilder<FutureCallEntryTable>? orderByList,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<FutureCallEntry>(
+      where: where?.call(FutureCallEntry.t),
+      orderBy: orderBy?.call(FutureCallEntry.t),
+      orderByList: orderByList?.call(FutureCallEntry.t),
+      limit: limit,
+      offset: offset,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

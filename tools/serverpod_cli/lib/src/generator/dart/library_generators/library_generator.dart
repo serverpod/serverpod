@@ -4,8 +4,10 @@ import 'package:recase/recase.dart';
 import 'package:serverpod_cli/analyzer.dart';
 import 'package:serverpod_cli/src/analyzer/dart/definitions.dart';
 import 'package:serverpod_cli/src/analyzer/models/definitions.dart';
+import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/sync.dart';
 import 'package:serverpod_cli/src/config/config.dart';
 import 'package:serverpod_cli/src/database/create_definition.dart';
+import 'package:serverpod_cli/src/generator/dart/library_generators/protocol_deserialization_generator.dart';
 import 'package:serverpod_cli/src/generator/dart/library_generators/util/endpoint_generators_util.dart';
 import 'package:serverpod_cli/src/generator/dart/library_generators/util/model_generators_util.dart';
 import 'package:serverpod_cli/src/generator/dart/protocol_definition_extension.dart';
@@ -27,11 +29,17 @@ class LibraryGenerator {
   final ProtocolDefinition protocolDefinition;
   final GeneratorConfig config;
 
+  /// The future call retry policy classes of the project.
+  ///
+  /// They are serialized by the server protocol only, like extra classes.
+  final List<TypeDefinition> futureCallRetryPolicies;
+
   LibraryGenerator({
     required this.serverCode,
     required this.sharedPackage,
     required this.protocolDefinition,
     required this.config,
+    this.futureCallRetryPolicies = const [],
   });
 
   /// Whether this package supports delegating serialization to a host protocol.
@@ -48,6 +56,64 @@ class LibraryGenerator {
       config.type != PackageType.module &&
       (config.modules.isNotEmpty ||
           config.sharedModelsSourcePathsParts.isNotEmpty);
+
+  /// Generates the `sync_tables.dart` library with the tables synchronized by
+  /// the `serverpod_offline_sync` package, or `null` when the module is not
+  /// part of the project.
+  Library? generateSyncTables() {
+    var syncModule = config.syncModule;
+    if (syncModule == null) return null;
+
+    var syncTableModels =
+        protocolDefinition.models
+            .whereType<ModelClassDefinition>()
+            .where((model) => model.isSyncTable)
+            .toList()
+          ..sort((a, b) => a.tableName!.compareTo(b.tableName!));
+
+    var library = LibraryBuilder();
+    library.body.add(
+      Field(
+        (f) => f
+          ..docs.add('''
+/// The tables synchronized between client and server by the
+/// `serverpod_offline_sync` package, including the ones owned by modules and
+/// shared packages.''')
+          ..name = 'syncTables'
+          ..modifier = FieldModifier.final$
+          ..type = TypeReference(
+            (t) => t
+              ..symbol = 'List'
+              ..types.add(
+                refer('Table', serverpodDatabaseRuntimeUrl(serverCode)),
+              ),
+          )
+          ..assignment = literalList([
+            for (var model in syncTableModels)
+              refer(
+                model.className,
+                // Shared-package models are referenced through their own
+                // package; host-owned models through the generated protocol.
+                model.isSharedModel
+                    ? 'package:${model.sharedPackageName}/'
+                          '${model.sharedPackageName}.dart'
+                    : TypeDefinition.getRef(model),
+              ).property('t'),
+            for (var module in config.modules)
+              if (module.hasSyncTables)
+                refer('syncTables', module.dartImportUrl(serverCode)).spread,
+          ]).code,
+      ),
+    );
+    return library.build();
+  }
+
+  /// The extra classes the protocol serializes: the ones configured for the
+  /// project and, in server code, the project's future call retry policies.
+  List<TypeDefinition> get _protocolExtraClasses => [
+    ...config.extraClasses,
+    if (serverCode) ...futureCallRetryPolicies,
+  ];
 
   /// Generate the protocol library.
   Library generateProtocol() {
@@ -99,6 +165,8 @@ class LibraryGenerator {
             hide: const ['Protocol'],
           ),
       if (!serverCode && !sharedPackage) Directive.export('client.dart'),
+      if (!sharedPackage && config.syncModule != null)
+        Directive.export('sync_tables.dart'),
     ]);
 
     // Ignore warnings introduced by checking the DatabaseSerializationManager
@@ -109,9 +177,62 @@ class LibraryGenerator {
     library.ignoreForFile.add('dead_code');
 
     var protocol = ClassBuilder();
+    final deserializationGenerator = ProtocolDeserializationGenerator(
+      runtimeUrl: serverpodUrl(serverCode),
+    );
+    final deserializationType = refer(
+      'ProtocolDeserialization',
+      serverpodUrl(serverCode),
+    );
+    final classNamePrefix = config.type != PackageType.server
+        ? '${config.name}.'
+        : null;
+
+    Expression normalizeClassName(Expression className) {
+      if (classNamePrefix == null) return className;
+
+      return deserializationType
+          .property('normalizeClassName')
+          .call(
+            [className],
+            {'prefix': literalString(classNamePrefix)},
+          );
+    }
 
     var nonModelStreamTypes = protocolDefinition
         .getNonModelOrPrimitiveStreamTypes(modules: config.modules);
+
+    final localClassDeserializers = [
+      for (var extraClass in config.extraClasses)
+        (
+          extraClass.className,
+          extraClass.reference(serverCode, config: config),
+        ),
+      for (var classInfo in unsealedModels)
+        (
+          classInfo.className,
+          refer(classInfo.className, TypeDefinition.getRef(classInfo)),
+        ),
+    ];
+    // Kept apart from the local classes, because retry policies are named by
+    // their exact type rather than matched by a type pattern.
+    final retryPolicyDeserializers = [
+      if (serverCode)
+        for (var retryPolicy in futureCallRetryPolicies)
+          (
+            retryPolicy.className,
+            retryPolicy.reference(serverCode, config: config),
+          ),
+    ];
+    final streamClassDeserializers = [
+      for (var containerType in nonModelStreamTypes)
+        (
+          containerType.classNameWithGenericsForProtocol(
+            modules: config.modules,
+          ),
+          containerType.reference(serverCode, config: config),
+        ),
+    ];
 
     final shouldExtendDatabaseSerializationManager =
         serverCode ||
@@ -123,6 +244,13 @@ class LibraryGenerator {
 
     protocol
       ..name = 'Protocol'
+      ..implements.add(
+        deserializationGenerator.provider(
+          databaseRuntimeUrl: shouldExtendDatabaseSerializationManager
+              ? serverpodDatabaseRuntimeUrl(serverCode)
+              : null,
+        ),
+      )
       ..extend = shouldExtendDatabaseSerializationManager
           ? refer(
               'DatabaseSerializationManager',
@@ -171,24 +299,144 @@ class LibraryGenerator {
         ),
     ]);
 
-    final allFieldsToGenerateSerialization = unsealedModels
-        .whereType<ModelClassDefinition>()
+    final allFieldsToGenerateSerialization = allModels
+        .whereType<ClassDefinition>()
         .expand((m) => m.fields)
         .where((f) => f.shouldIncludeField(serverCode))
         .distinct();
 
+    final deserializers =
+        <Expression, Code>{
+          for (var classInfo in unsealedModels)
+            refer(
+              classInfo.className,
+              TypeDefinition.getRef(classInfo),
+            ): Code.scope(
+              (a) =>
+                  '${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}'
+                  '.fromJson(data) as T',
+            ),
+          for (var classInfo in unsealedModels)
+            refer('getType', serverpodUrl(serverCode)).call([], {}, [
+              TypeReference(
+                (b) => b
+                  ..symbol = classInfo.className
+                  ..url = TypeDefinition.getRef(classInfo)
+                  ..isNullable = true,
+              ),
+            ]): Code.scope(
+              (a) =>
+                  '(data!=null?'
+                  '${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}'
+                  '.fromJson(data) :null) as T',
+            ),
+        }..addEntries([
+          // Generate deserialization for fields of models.
+          for (var field in allFieldsToGenerateSerialization)
+            ...field.type.generateDeserialization(
+              serverCode,
+              config: config,
+            ),
+          for (var type in allTypesToDeserialize)
+            ...type.generateDeserialization(
+              serverCode,
+              config: config,
+            ),
+          // Generate deserialization for extra classes.
+          for (var extraClass in _protocolExtraClasses)
+            ...extraClass.generateDeserialization(
+              serverCode,
+              config: config,
+            ),
+          // Generate deserialization for extra classes as nullables.
+          for (var extraClass in _protocolExtraClasses)
+            ...extraClass.asNullable.generateDeserialization(
+              serverCode,
+              config: config,
+            ),
+          // Generate deserialization for containers used in streams
+          for (var type in nonModelStreamTypes)
+            ...type.generateDeserialization(serverCode, config: config),
+        ]);
+    final deserializationModules = [
+      for (var module in config.modules)
+        refer('Protocol', module.dartImportUrl(serverCode)),
+      if (!sharedPackage)
+        for (var packageName in config.sharedModelsSourcePathsParts.keys)
+          refer(
+            'Protocol',
+            packageName == 'serverpod_database' && config.name != 'serverpod'
+                ? serverpodDatabaseUrl(serverCode)
+                : 'package:$packageName/$packageName.dart',
+          ),
+      if (config.name != 'serverpod' &&
+          (serverCode || config.dartClientDependsOnServiceClient))
+        refer('Protocol', serverpodServiceClientUrl(serverCode)),
+    ];
+
+    protocol.methods.add(
+      deserializationGenerator.metadata(
+        types: deserializers.keys,
+        modules: deserializationModules,
+        classNames: [
+          for (var (name, _) in localClassDeserializers) name,
+          for (var (name, _) in retryPolicyDeserializers) name,
+          for (var (name, _) in streamClassDeserializers) name,
+        ],
+        classNamePrefix: classNamePrefix,
+      ),
+    );
+
+    // Modules are combined from their own tables. `config.modules` already
+    // holds every transitive module, so spreading each module's complete
+    // target tables would build a module once per dependency path to it.
+    final moduleTableDefinitions = [
+      for (var module in config.modules)
+        serverCode
+            ? refer(
+                'Protocol',
+                module.dartImportUrl(serverCode),
+              ).call([]).property('getOwnTableDefinitions').call([]).spread
+            : _protocolOwnTableDefinitionsSpread(
+                module.dartImportUrl(serverCode),
+                serverCode,
+              ),
+      if (serverCode &&
+          config.name != 'serverpod' &&
+          config.type != PackageType.module)
+        refer(
+          'Protocol.targetTableDefinitions',
+          serverpodProtocolUrl(serverCode),
+        ).spread,
+    ];
+
+    final tableDefinitionsType = TypeReference(
+      (t) => t
+        ..symbol = 'List'
+        ..types.add(_tableDefinitionReference(serverCode)),
+    );
+
     protocol.methods.addAll([
-      if (shouldExtendDatabaseSerializationManager)
+      if (shouldExtendDatabaseSerializationManager) ...[
         Method(
           (m) => m
             ..name = 'targetTableDefinitions'
             ..static = true
             ..type = MethodType.getter
-            ..returns = TypeReference(
-              (t) => t
-                ..symbol = 'List'
-                ..types.add(_tableDefinitionReference(serverCode)),
-            )
+            ..returns = tableDefinitionsType
+            ..body = moduleTableDefinitions.isEmpty
+                ? refer('_ownTableDefinitions').code
+                : literalList([
+                    refer('_ownTableDefinitions').spread,
+                    ...moduleTableDefinitions,
+                  ]).code,
+        ),
+        Method(
+          (m) => m
+            ..name = '_ownTableDefinitions'
+            ..static = true
+            ..type = MethodType.getter
+            ..returns = tableDefinitionsType
             ..body =
                 createDatabaseDefinitionFromModels(
                   allModels,
@@ -198,50 +446,24 @@ class LibraryGenerator {
                 ).toCode(
                   config: config,
                   serverCode: serverCode,
-                  additionalTables: serverCode
-                      ? [
-                          for (var module in config.modules)
-                            refer(
-                              'Protocol.targetTableDefinitions',
-                              module.dartImportUrl(serverCode),
-                            ).spread,
-                          for (var packageName
-                              in config.sharedModelsSourcePathsParts.keys)
-                            if (!sharedPackage)
-                              _protocolTargetTableDefinitionsSpread(
-                                'package:$packageName/$packageName.dart',
-                                serverCode,
-                              ),
-                          if (config.name != 'serverpod' &&
-                              config.type != PackageType.module)
-                            refer(
-                              'Protocol.targetTableDefinitions',
-                              serverpodProtocolUrl(serverCode),
-                            ).spread,
-                        ]
-                      : [
-                          for (var module in config.modules)
-                            _protocolTargetTableDefinitionsSpread(
-                              module.dartImportUrl(serverCode),
-                              serverCode,
-                            ),
-                          for (var packageName
-                              in config.sharedModelsSourcePathsParts.keys)
-                            if (!sharedPackage)
-                              _protocolTargetTableDefinitionsSpread(
-                                'package:$packageName/$packageName.dart',
-                                serverCode,
-                              ),
-                        ],
+                  additionalTables: [
+                    if (!sharedPackage)
+                      for (var packageName
+                          in config.sharedModelsSourcePathsParts.keys)
+                        _protocolOwnTableDefinitionsSpread(
+                          'package:$packageName/$packageName.dart',
+                          serverCode,
+                        ),
+                  ],
                 ),
         ),
+      ],
       if (_supportsHostProtocols) ..._buildModuleHostProtocolMethods(),
       Method(
         (m) => m
           ..static = true
           ..name = 'getClassNameFromObjectJson'
           ..returns = refer('String?')
-          ..lambda = false
           ..requiredParameters.add(
             Parameter(
               (p) => p
@@ -249,19 +471,10 @@ class LibraryGenerator {
                 ..type = refer('dynamic'),
             ),
           )
-          ..body = Block.of([
-            const Code(
-              'if (data is! Map) return null;'
-              "final className = data['__className__'] as String?;",
-            ),
-            (config.type != PackageType.server)
-                ? Code(
-                    'if (className == null) return null;'
-                    "if (!className.startsWith('${config.name}.')) return className;"
-                    'return className.substring(${config.name.length + 1});',
-                  )
-                : const Code('return className;'),
-          ]),
+          ..lambda = true
+          ..body = normalizeClassName(
+            deserializationType.property('readClassName').call([refer('data')]),
+          ).code,
       ),
       Method(
         (m) => m
@@ -284,12 +497,22 @@ class LibraryGenerator {
             ),
           )
           ..body = Block.of([
+            const Code('t ??= T;'),
+            declareFinal('rawDataClassName')
+                .assign(
+                  deserializationType.property('readClassName').call([
+                    refer('data'),
+                  ]),
+                )
+                .statement,
+            declareFinal('dataClassName')
+                .assign(
+                  normalizeClassName(refer('rawDataClassName')),
+                )
+                .statement,
             Code.scope(
               (a) =>
                   '''
-            t ??= T;
-
-            final dataClassName = getClassNameFromObjectJson(data);
             if (dataClassName != null && dataClassName != getClassNameForType(t)) {
               try {
                 return deserializeByClassName({
@@ -304,87 +527,18 @@ class LibraryGenerator {
             }
           ''',
             ),
-            ...(<Expression, Code>{
-                  for (var classInfo in unsealedModels)
-                    refer(
-                      classInfo.className,
-                      TypeDefinition.getRef(classInfo),
-                    ): Code.scope(
-                      (a) =>
-                          '${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}'
-                          '.fromJson(data) as T',
-                    ),
-                  for (var classInfo in unsealedModels)
-                    refer('getType', serverpodUrl(serverCode)).call([], {}, [
-                      TypeReference(
-                        (b) => b
-                          ..symbol = classInfo.className
-                          ..url = TypeDefinition.getRef(classInfo)
-                          ..isNullable = true,
-                      ),
-                    ]): Code.scope(
-                      (a) =>
-                          '(data!=null?'
-                          '${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}'
-                          '.fromJson(data) :null) as T',
-                    ),
-                }..addEntries([
-                  // Generate deserialization for fields of models.
-                  for (var field in allFieldsToGenerateSerialization)
-                    ...field.type.generateDeserialization(
-                      serverCode,
-                      config: config,
-                    ),
-                  for (var type in allTypesToDeserialize)
-                    ...type.generateDeserialization(
-                      serverCode,
-                      config: config,
-                    ),
-                  // Generate deserialization for extra classes.
-                  for (var extraClass in config.extraClasses)
-                    ...extraClass.generateDeserialization(
-                      serverCode,
-                      config: config,
-                    ),
-                  // Generate deserialization for extra classes as nullables.
-                  for (var extraClass in config.extraClasses)
-                    ...extraClass.asNullable.generateDeserialization(
-                      serverCode,
-                      config: config,
-                    ),
-                  // Generate deserialization for containers used in streams
-                  for (var type in nonModelStreamTypes)
-                    ...type.generateDeserialization(serverCode, config: config),
-                ]))
-                .entries
-                .map(
-                  (e) => Block.of([
-                    const Code('if(t=='),
-                    e.key.code,
-                    const Code('){return '),
-                    e.value,
-                    const Code(';}'),
-                  ]),
-                ),
-            for (var module in config.modules)
-              Code.scope(
-                (a) =>
-                    'try{return ${a(refer('Protocol', module.dartImportUrl(serverCode)))}().deserialize<T>(data,t);}'
-                    'on ${a(refer('DeserializationTypeNotFoundException', serverpodUrl(serverCode)))} catch(_){}',
-              ),
-            if (!sharedPackage)
-              for (var packageName in config.sharedModelsSourcePathsParts.keys)
-                Code.scope(
-                  (a) =>
-                      'try{return ${a(refer('Protocol', packageName == 'serverpod_database' && config.name != 'serverpod' ? serverpodDatabaseUrl(serverCode) : 'package:$packageName/$packageName.dart'))}().deserialize<T>(data,t);}'
-                      'on ${a(refer('DeserializationTypeNotFoundException', serverpodUrl(serverCode)))} catch(_){}',
-                ),
-            if (config.name != 'serverpod' &&
-                (serverCode || config.dartClientDependsOnServiceClient))
-              Code.scope(
-                (a) =>
-                    'try{return ${a(refer('Protocol', serverpodServiceClientUrl(serverCode)))}().deserialize<T>(data,t);}'
-                    'on ${a(refer('DeserializationTypeNotFoundException', serverpodUrl(serverCode)))} catch(_){}',
+            ...deserializers.entries.map(
+              (e) => Block.of([
+                const Code('if(t=='),
+                e.key.code,
+                const Code('){return '),
+                e.value,
+                const Code(';}'),
+              ]),
+            ),
+            if (deserializationModules.isNotEmpty)
+              deserializationGenerator.moduleFallback(
+                className: refer('rawDataClassName'),
               ),
             const Code('return super.deserialize<T>(data,t);'),
           ]),
@@ -403,21 +557,10 @@ class LibraryGenerator {
           )
           ..body = Block.of([
             const Code('return switch (type) {'),
-            if (unsealedModels.isNotEmpty ||
-                config.extraClasses.isNotEmpty) ...[
-              for (var extraClass in config.extraClasses)
-                Code.scope(
-                  (a) =>
-                      '${a(extraClass.reference(serverCode, config: config))} => '
-                      '\'${extraClass.className}\',',
-                ),
-              for (var classInfo in unsealedModels)
-                Code.scope(
-                  (a) =>
-                      '${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))} => '
-                      '\'${classInfo.className}\',',
-                ),
-            ],
+            for (var (name, type) in localClassDeserializers)
+              Code.scope((a) => "${a(type)} => '$name',"),
+            for (var (name, type) in retryPolicyDeserializers)
+              Code.scope((a) => "${a(type)} => '$name',"),
             const Code('_ => null };'),
           ]),
       ),
@@ -444,32 +587,26 @@ class LibraryGenerator {
               return (data['__className__'] as String).replaceFirst('${config.name}.', '');
             }
           '''),
-            if (unsealedModels.isNotEmpty ||
-                config.extraClasses.isNotEmpty) ...[
+            // Retry policies are matched by their exact type, so that a policy
+            // that extends another one is never named after its superclass.
+            for (var (name, type) in retryPolicyDeserializers)
+              Code.scope(
+                (a) =>
+                    'if (data.runtimeType == ${a(type)}) {'
+                    '  return \'$name\';'
+                    '}',
+              ),
+            if (localClassDeserializers.isNotEmpty) ...[
               const Code('switch (data) {'),
-              for (var extraClass in config.extraClasses)
-                Code.scope(
-                  (a) =>
-                      'case ${a(extraClass.reference(serverCode, config: config))}():'
-                      '  return \'${extraClass.className}\';',
-                ),
-              for (var classInfo in unsealedModels)
-                Code.scope(
-                  (a) =>
-                      'case ${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}():'
-                      '  return \'${classInfo.className}\';',
-                ),
+              for (var (name, type) in localClassDeserializers)
+                Code.scope((a) => "case ${a(type)}():\nreturn '$name';"),
               const Code('}'),
             ],
-            for (var containerType in nonModelStreamTypes)
+            for (var (name, type) in streamClassDeserializers)
               Block.of([
-                const Code('if(data is '),
-                containerType.reference(serverCode, config: config).code,
-                const Code(') {'),
-                Code(
-                  'return \'${containerType.classNameWithGenericsForProtocol(modules: config.modules)}\';',
-                ),
-                const Code('}'),
+                const Code('if (data is '),
+                type.code,
+                Code(") {\nreturn '$name';\n}"),
               ]),
             if (config.type != PackageType.module)
               for (var module in config.modules)
@@ -517,26 +654,18 @@ class LibraryGenerator {
               'if (dataClassName is! String) {'
               'return super.deserializeByClassName(data);}',
             ),
-            for (var extraClass in config.extraClasses)
-              Code.scope(
-                (a) =>
-                    'if(dataClassName == \'${extraClass.className}\'){'
-                    'return deserialize<${a(extraClass.reference(serverCode, config: config))}>(data[\'data\']);}',
+            for (var (name, type) in localClassDeserializers)
+              _buildDeserializeByLocalClassName(name, type),
+            for (var (name, type) in retryPolicyDeserializers)
+              _buildDeserializeByLocalClassName(name, type),
+            for (var module in config.modules)
+              _buildDeserializeByClassNameDelegation(
+                module.dartImportUrl(serverCode),
+                module.name,
               ),
-            for (var classInfo in unsealedModels)
-              Code.scope(
-                (a) =>
-                    'if(dataClassName == \'${classInfo.className}\'){'
-                    'return deserialize<${a(refer(classInfo.className, TypeDefinition.getRef(classInfo)))}>(data[\'data\']);}',
-              ),
-            if (config.type != PackageType.module)
-              for (var module in config.modules)
-                _buildDeserializeByClassNameDelegation(
-                  module.dartImportUrl(serverCode),
-                  module.name,
-                ),
             if (!sharedPackage)
-              for (var packageName in config.sharedModelsSourcePathsParts.keys)
+              for (var packageName
+                  in config.sharedModelsSourcePathsParts.keys) ...[
                 if (config.type == PackageType.module)
                   _buildDeserializeByClassNameForwarding(
                     'package:$packageName/$packageName.dart',
@@ -549,20 +678,18 @@ class LibraryGenerator {
                         : 'package:$packageName/$packageName.dart',
                     packageName,
                   ),
+                if (config.type == PackageType.internal)
+                  _buildDeserializeByClassNameForwarding(
+                    'package:$packageName/$packageName.dart',
+                  ),
+              ],
             if (config.name != 'serverpod' && serverCode)
               _buildDeserializeByClassNameDelegation(
                 serverpodProtocolUrl(serverCode),
                 'serverpod',
               ),
-            for (final containerType in nonModelStreamTypes) ...[
-              Code(
-                "if (dataClassName == '${containerType.classNameWithGenericsForProtocol(modules: config.modules)}') {",
-              ),
-              const Code('return deserialize<'),
-              containerType.reference(serverCode, config: config).code,
-              const Code('>(data[\'data\']);'),
-              const Code('}'),
-            ],
+            for (var (name, type) in streamClassDeserializers)
+              _buildDeserializeByLocalClassName(name, type),
             const Code('return super.deserializeByClassName(data);'),
           ]),
       ),
@@ -625,18 +752,22 @@ class LibraryGenerator {
               const Code('return null;'),
             ]),
         ),
-      if (shouldExtendDatabaseSerializationManager)
+      if (shouldExtendDatabaseSerializationManager) ...[
         Method(
           (m) => m
             ..name = 'getTargetTableDefinitions'
             ..annotations.add(refer('override'))
-            ..returns = TypeReference(
-              (t) => t
-                ..symbol = 'List'
-                ..types.add(_tableDefinitionReference(serverCode)),
-            )
+            ..returns = tableDefinitionsType
             ..body = refer('targetTableDefinitions').code,
         ),
+        Method(
+          (m) => m
+            ..name = 'getOwnTableDefinitions'
+            ..annotations.add(refer('override'))
+            ..returns = tableDefinitionsType
+            ..body = refer('_ownTableDefinitions').code,
+        ),
+      ],
       Method(
         (m) => m
           ..name = 'getModuleName'
@@ -720,15 +851,23 @@ class LibraryGenerator {
     String projectName,
   ) {
     return Block.of([
-      Code(
-        'if(dataClassName.startsWith(\'$projectName.\')){'
-        'data[\'className\'] = dataClassName.substring(${projectName.length + 1});',
-      ),
       Code.scope(
         (a) =>
-            'return ${a(refer('Protocol', protocolImportPath))}().deserializeByClassName(data);',
+            '''if (dataClassName.startsWith('$projectName.')) {
+  return ${a(refer('Protocol', protocolImportPath))}().deserializeByClassName({
+    ...data,
+    'className': dataClassName.substring(${projectName.length + 1}),
+  });
+}''',
       ),
-      const Code('}'),
+    ]);
+  }
+
+  Block _buildDeserializeByLocalClassName(String name, Reference type) {
+    return Block.of([
+      Code("if (dataClassName == '$name') {\nreturn deserialize<"),
+      type.code,
+      const Code(">(data['data']);\n}"),
     ]);
   }
 
@@ -938,7 +1077,7 @@ return deserializeByClassName(value);
       library.directives.add(
         Directive.export(
           'future_calls.dart',
-          show: const ['ServerpodFutureCallsGetter'],
+          show: [_futureCallsGetterExtensionName],
         ),
       );
     }
@@ -947,6 +1086,12 @@ return deserializeByClassName(value);
       library.ignoreForFile.add('deprecated_member_use_from_same_package');
     }
 
+    final serverParameter = Parameter(
+      (p) => p
+        ..name = 'server'
+        ..type = refer('Server', serverpodUrl(true)),
+    );
+
     // Endpoint class
     library.body.add(
       Class(
@@ -954,18 +1099,39 @@ return deserializeByClassName(value);
           ..name = 'Endpoints'
           ..extend = refer('EndpointDispatch', serverpodUrl(true))
           ..methods.addAll([
-            // Init method
             Method.returnsVoid(
               (m) => m
                 ..name = 'initializeEndpoints'
                 ..annotations.add(refer('override'))
-                ..requiredParameters.add(
-                  Parameter(
-                    ((p) => p
-                      ..name = 'server'
-                      ..type = refer('Server', serverpodUrl(true))),
-                  ),
-                )
+                ..requiredParameters.add(serverParameter)
+                ..body = Block.of([
+                  refer('initializeOwnEndpoints').call([
+                    refer('server'),
+                  ]).statement,
+                  // `config.modules` already holds every transitive module, so
+                  // modules only initialize their own endpoints. Otherwise
+                  // each module would be built once per dependency path.
+                  for (var module in config.modules)
+                    refer('modules')
+                        .index(literalString(module.name))
+                        .assign(
+                          refer(
+                            'Endpoints',
+                            'package:${module.serverPackage}/${module.serverPackage}.dart',
+                          ).call([]).cascade('initializeOwnEndpoints').call([
+                            refer('server'),
+                          ]),
+                        )
+                        .statement,
+                ]),
+            ),
+            // Always overridden, since the default implementation calls
+            // `initializeEndpoints`, which calls this method.
+            Method.returnsVoid(
+              (m) => m
+                ..name = 'initializeOwnEndpoints'
+                ..annotations.add(refer('override'))
+                ..requiredParameters.add(serverParameter)
                 ..body = Block.of([
                   if (protocolDefinition.endpoints.isNotEmpty &&
                       !protocolDefinition.endpoints.every(
@@ -974,21 +1140,6 @@ return deserializeByClassName(value);
                     _buildEndpointLookupMap(protocolDefinition.endpoints),
                     _buildEndpointConnectors(protocolDefinition.endpoints),
                   ],
-
-                  // Connectors
-                  // Hook up modules
-                  for (var module in config.modules)
-                    refer('modules')
-                        .index(literalString(module.name))
-                        .assign(
-                          refer(
-                            'Endpoints',
-                            'package:${module.serverPackage}/${module.serverPackage}.dart',
-                          ).call([]).cascade('initializeEndpoints').call([
-                            refer('server'),
-                          ]),
-                        )
-                        .statement,
                 ]),
             ),
 
@@ -1053,6 +1204,10 @@ return deserializeByClassName(value);
         ),
       ]);
     }
+
+    var syncModule = config.type != PackageType.module
+        ? config.syncModule
+        : null;
 
     var hasModules =
         config.modules.isNotEmpty && config.type != PackageType.module;
@@ -1202,13 +1357,23 @@ return deserializeByClassName(value);
           (c) => c
             ..name = 'Modules'
             ..fields.addAll([
+              Field(
+                (f) => f
+                  ..modifier = FieldModifier.final$
+                  ..name = '_client'
+                  ..type = refer('Client'),
+              ),
               for (var module in config.modules)
                 Field(
                   (f) => f
                     ..late = true
                     ..modifier = FieldModifier.final$
                     ..name = module.nickname
-                    ..type = refer('Caller', module.dartImportUrl(false)),
+                    ..type = refer('Caller', module.dartImportUrl(false))
+                    ..assignment = refer(
+                      'Caller',
+                      module.dartImportUrl(false),
+                    ).call([refer('_client')]).code,
                 ),
             ])
             ..constructors.add(
@@ -1221,17 +1386,9 @@ return deserializeByClassName(value);
                         ..name = 'client',
                     ),
                   )
-                  ..body = Block.of([
-                    for (var module in config.modules)
-                      refer(module.nickname)
-                          .assign(
-                            refer(
-                              'Caller',
-                              module.dartImportUrl(false),
-                            ).call([refer('client')]),
-                          )
-                          .statement,
-                  ]),
+                  ..initializers.add(
+                    refer('_client').assign(refer('client')).code,
+                  ),
               ),
             ),
         ),
@@ -1253,7 +1410,10 @@ return deserializeByClassName(value);
                     ..late = true
                     ..modifier = FieldModifier.final$
                     ..name = endpointDef.name
-                    ..type = refer(getEndpointClassName(endpointDef.name)),
+                    ..type = refer(getEndpointClassName(endpointDef.name))
+                    ..assignment = refer(
+                      getEndpointClassName(endpointDef.name),
+                    ).call([refer('this')]).code,
                 ),
             if (hasModules)
               Field(
@@ -1261,7 +1421,8 @@ return deserializeByClassName(value);
                   ..late = true
                   ..modifier = FieldModifier.final$
                   ..name = 'modules'
-                  ..type = refer('Modules'),
+                  ..type = refer('Modules')
+                  ..assignment = refer('Modules').call([refer('this')]).code,
               ),
           ])
           ..constructors.add(
@@ -1412,21 +1573,6 @@ return deserializeByClassName(value);
                     refer('super').call([refer('client')]).code,
                   );
               }
-              c.body = Block.of([
-                for (var endpointDef in protocolDefinition.endpoints)
-                  if (!endpointDef.isAbstract)
-                    refer(endpointDef.name)
-                        .assign(
-                          refer(
-                            getEndpointClassName(endpointDef.name),
-                          ).call([refer('this')]),
-                        )
-                        .statement,
-                if (hasModules)
-                  refer(
-                    'modules',
-                  ).assign(refer('Modules').call([refer('this')])).statement,
-              ]);
             }),
           )
           ..methods.addAll(
@@ -1549,12 +1695,95 @@ return deserializeByClassName(value);
                             .returned
                             .statement,
                 ),
+              if (hasClientDatabaseTables && syncModule != null)
+                _buildCreateSyncSessionMethod(syncModule),
             ],
           ),
       ),
     );
 
     return library.build();
+  }
+
+  Method _buildCreateSyncSessionMethod(ModuleConfig syncModule) {
+    var syncUrl = syncModule.dartImportUrl(false);
+    return Method(
+      (m) => m
+        ..docs.add('''
+  /// Creates a new client-side database session for the given path, wrapped
+  /// with the `serverpod_offline_sync` engine for the tables declared with
+  /// `database: sync`. See [createSession] for the [path], [runMigrations] and
+  /// [isDebugMode] parameters.
+  ///
+  /// The [persistentUserId] is the user all local operations belong to. When
+  /// omitted, the user must be passed through the transaction.''')
+        ..name = 'createSyncSession'
+        ..modifier = MethodModifier.async
+        ..returns = TypeReference(
+          (t) => t
+            ..symbol = 'Future'
+            ..url = 'dart:async'
+            ..types.add(refer('OfflineSyncDatabaseSession', syncUrl)),
+        )
+        ..requiredParameters.add(
+          Parameter(
+            (p) => p
+              ..name = 'path'
+              ..type = refer('String'),
+          ),
+        )
+        ..optionalParameters.addAll([
+          Parameter(
+            (p) => p
+              ..name = 'runMigrations'
+              ..named = true
+              ..type = refer('bool')
+              ..defaultTo = literalTrue.code,
+          ),
+          Parameter(
+            (p) => p
+              ..name = 'isDebugMode'
+              ..named = true
+              ..type = refer('bool')
+              ..defaultTo = literalFalse.code,
+          ),
+          Parameter(
+            (p) => p
+              ..name = 'persistentUserId'
+              ..named = true
+              ..type = refer('UuidValue?', serverpodUrl(false)),
+          ),
+        ])
+        ..body = Block.of([
+          declareFinal('session')
+              .assign(
+                refer('OfflineSyncDatabaseSession', syncUrl)
+                    .property('wraps')
+                    .call(
+                      [
+                        refer('createSession')
+                            .call(
+                              [refer('path')],
+                              {
+                                'runMigrations': refer('runMigrations'),
+                                'isDebugMode': refer('isDebugMode'),
+                              },
+                            )
+                            .awaited,
+                      ],
+                      {
+                        'syncTables': refer('syncTables', 'sync_tables.dart'),
+                        'persistentUserId': refer('persistentUserId'),
+                      },
+                    ),
+              )
+              .statement,
+          refer(
+            'session',
+          ).property('db').property('initialize').call([]).awaited.statement,
+          refer('session').returned.statement,
+        ]),
+    );
   }
 
   String _getClientPathFromServer(String packageName) {
@@ -2657,7 +2886,7 @@ extension on List<SerializableModelDefinition> {
 Reference _tableDefinitionReference(bool serverCode) =>
     refer('TableDefinition', serverpodDatabaseUrl(serverCode));
 
-Expression _protocolTargetTableDefinitionsSpread(
+Expression _protocolOwnTableDefinitionsSpread(
   String protocolImportUrl,
   bool serverCode,
 ) {
@@ -2674,7 +2903,7 @@ Expression _protocolTargetTableDefinitionsSpread(
         protocol
             .call([])
             .asA(databaseSerializationManager)
-            .property('getTargetTableDefinitions')
+            .property('getOwnTableDefinitions')
             .call([]),
         literalList([]),
       )

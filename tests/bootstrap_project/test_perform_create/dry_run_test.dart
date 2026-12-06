@@ -28,7 +28,7 @@ void main() {
         'when calling performCreate with a valid name and dryRun set to true',
         () {
           CreateResult? result;
-          final projectName = 'test';
+          final projectName = 'my_project';
 
           setUp(() async {
             result = await performCreate(

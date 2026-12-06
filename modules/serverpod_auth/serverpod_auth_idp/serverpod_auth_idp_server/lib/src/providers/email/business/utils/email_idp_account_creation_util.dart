@@ -6,6 +6,7 @@ import '../../../../../core.dart';
 import '../../util/email_string_extension.dart';
 import '../email_idp_config.dart';
 import '../email_idp_server_exceptions.dart';
+import 'secret_challenge_exception_mapping.dart';
 
 /// {@template email_idp_account_creation_util}
 /// This class contains utility functions for the email identity provider
@@ -22,20 +23,32 @@ class EmailIdpAccountCreationUtil {
   final Argon2HashUtil _hashUtils;
   final EmailIdpAccountCreationUtilsConfig _config;
   final AuthUsers _authUsers;
+  final DatabaseRateLimiter _rateLimitUtil;
   late final SecretChallengeUtil<EmailAccountRequest> _challengeUtil;
 
   /// Creates a new [EmailIdpAccountCreationUtil] instance.
   EmailIdpAccountCreationUtil({
-    required final EmailIdpAccountCreationUtilsConfig config,
-    required final Argon2HashUtil passwordHashUtils,
-    required final AuthUsers authUsers,
+    required EmailIdpAccountCreationUtilsConfig config,
+    required Argon2HashUtil passwordHashUtils,
+    required AuthUsers authUsers,
+    Argon2HashUtil? verificationCodeHash,
+    Argon2HashUtil? completionTokenHash,
   }) : _config = config,
        _authUsers = authUsers,
-       _hashUtils = passwordHashUtils {
+       _hashUtils = passwordHashUtils,
+       _rateLimitUtil = DatabaseRateLimiter(
+         RateLimiterConfig(
+           domain: 'email',
+           source: 'account_creation',
+           maxAttempts: config.maxRegistrationAttempts.maxAttempts,
+           timeframe: config.maxRegistrationAttempts.timeframe,
+         ),
+       ) {
     _challengeUtil = SecretChallengeUtil(
       verificationConfig: _getVerificationConfig(),
       completionConfig: _getCompletionConfig(),
-      hashUtil: passwordHashUtils,
+      hashUtil: verificationCodeHash ?? passwordHashUtils,
+      completionTokenHash: completionTokenHash,
     );
   }
 
@@ -51,7 +64,15 @@ class EmailIdpAccountCreationUtil {
   /// The method will throw the following [EmailAccountRequestServerException]
   /// subclasses:
   /// - [EmailAccountRequestInvalidEmailException] if the email address is not valid.
+  /// - [EmailAccountRequestVerificationTooManyAttemptsException] if too many
+  ///   registrations have been started for the email address.
   /// - [EmailAccountAlreadyRegisteredException] if the email address is already registered.
+  ///
+  /// Each registration attempt for a valid email address will be logged to the
+  /// database outside of the [transaction] and can not be rolled back, so the
+  /// throttling will always be enforced. Attempts are counted before checking
+  /// whether the email address is already registered, so that the rate limit
+  /// does not leak which email addresses are registered.
   ///
   /// It is important that the caller does not leak the existence of the
   /// account request to the outside client.
@@ -61,9 +82,9 @@ class EmailIdpAccountCreationUtil {
   /// account once it has been completed.
   /// {@endtemplate}
   Future<UuidValue> startRegistration(
-    final Session session, {
+    Session session, {
     required String email,
-    required final Transaction transaction,
+    required Transaction transaction,
   }) async {
     email = email.normalizedEmail;
 
@@ -71,9 +92,13 @@ class EmailIdpAccountCreationUtil {
       throw EmailAccountRequestInvalidEmailException();
     }
 
+    if (!await _rateLimitUtil.tryRecordAttempt(session, key: email)) {
+      throw EmailAccountRequestVerificationTooManyAttemptsException();
+    }
+
     final existingAccountCount = await EmailAccount.db.count(
       session,
-      where: (final t) => t.email.equals(email),
+      where: (t) => t.email.equals(email),
       transaction: transaction,
     );
     if (existingAccountCount > 0) {
@@ -84,7 +109,7 @@ class EmailIdpAccountCreationUtil {
 
     final pendingAccountRequest = await EmailAccountRequest.db.findFirstRow(
       session,
-      where: (final t) => t.email.equals(email),
+      where: (t) => t.email.equals(email),
       transaction: transaction,
     );
     if (pendingAccountRequest != null) {
@@ -145,10 +170,10 @@ class EmailIdpAccountCreationUtil {
   /// can be used to complete the account creation process via
   /// [completeAccountCreation].
   Future<String> verifyRegistrationCode(
-    final Session session, {
-    required final UuidValue accountRequestId,
-    required final String verificationCode,
-    required final Transaction transaction,
+    Session session, {
+    required UuidValue accountRequestId,
+    required String verificationCode,
+    required Transaction transaction,
   }) async {
     return await withReplacedSecretChallengeException(
       () => _challengeUtil.verifyChallenge(
@@ -187,10 +212,10 @@ class EmailIdpAccountCreationUtil {
   /// logged to the database outside of the [transaction] and can not be rolled
   /// back.
   Future<EmailIdpCompleteAccountCreationResult> completeAccountCreation(
-    final Session session, {
-    required final String completeAccountCreationToken,
-    required final String password,
-    required final Transaction transaction,
+    Session session, {
+    required String completeAccountCreationToken,
+    required String password,
+    required Transaction transaction,
   }) async {
     if (!_config.passwordValidationFunction(password)) {
       throw EmailPasswordPolicyViolationException();
@@ -260,11 +285,11 @@ class EmailIdpAccountCreationUtil {
   /// Returns the email account ID for the newly created authentication method.
   /// {@endtemplate}
   Future<UuidValue> createEmailAuthentication(
-    final Session session, {
-    required final UuidValue authUserId,
-    required final String email,
-    required final String? password,
-    required final Transaction transaction,
+    Session session, {
+    required UuidValue authUserId,
+    required String email,
+    required String? password,
+    required Transaction transaction,
   }) async {
     final passwordHash = switch (password) {
       final String password => await _hashUtils.createHashFromString(
@@ -290,13 +315,13 @@ class EmailIdpAccountCreationUtil {
   /// Deletes an account request by its ID.
   /// {@endtemplate}
   Future<void> deleteEmailAccountRequestById(
-    final Session session,
-    final UuidValue accountRequestId, {
-    required final Transaction transaction,
+    Session session,
+    UuidValue accountRequestId, {
+    required Transaction transaction,
   }) async {
     await EmailAccountRequest.db.deleteWhere(
       session,
-      where: (final t) => t.id.equals(accountRequestId),
+      where: (t) => t.id.equals(accountRequestId),
       transaction: transaction,
     );
   }
@@ -305,8 +330,8 @@ class EmailIdpAccountCreationUtil {
   /// Deletes expired account creation requests.
   /// {@endtemplate}
   Future<void> deleteExpiredAccountRequests(
-    final Session session, {
-    required final Transaction transaction,
+    Session session, {
+    required Transaction transaction,
   }) async {
     final lastValidDateTime = clock.now().subtract(
       _config.registrationVerificationCodeLifetime,
@@ -314,7 +339,39 @@ class EmailIdpAccountCreationUtil {
 
     await EmailAccountRequest.db.deleteWhere(
       session,
-      where: (final t) => t.createdAt < lastValidDateTime,
+      where: (t) => t.createdAt < lastValidDateTime,
+      transaction: transaction,
+    );
+  }
+
+  /// {@template email_idp_account_creation_util.delete_registration_attempts}
+  /// Deletes the log of registration attempts.
+  ///
+  /// If [olderThan] is [Duration.zero], this removes all matching attempts,
+  /// including those timestamped at or after the current time.
+  ///
+  /// If [olderThan] is `null`, this will remove all attempts outside the time
+  /// window that is checked upon registration requests, as configured in
+  /// [EmailIdpConfig.maxRegistrationAttempts].timeframe.
+  ///
+  /// Other durations remove only attempts strictly older than [olderThan].
+  ///
+  /// If [email] is provided, only attempts for the given email will be deleted.
+  /// Passing it with [olderThan] set to [Duration.zero] allows a user to start
+  /// a new registration even though they hit the rate limit.
+  /// {@endtemplate}
+  Future<void> deleteRegistrationAttempts(
+    Session session, {
+    required Duration? olderThan,
+    required String? email,
+    required Transaction transaction,
+  }) async {
+    await _rateLimitUtil.deleteAttempts(
+      session,
+      olderThan: olderThan == Duration.zero
+          ? null
+          : olderThan ?? _rateLimitUtil.config.timeframe,
+      key: email?.normalizedEmail,
       transaction: transaction,
     );
   }
@@ -326,9 +383,9 @@ class EmailIdpAccountCreationUtil {
   /// In case the registration is expired this returns `null`.
   /// {@endtemplate}
   Future<EmailAccountRequest?> findActiveEmailAccountRequest(
-    final Session session, {
-    required final UuidValue accountRequestId,
-    required final Transaction? transaction,
+    Session session, {
+    required UuidValue accountRequestId,
+    required Transaction? transaction,
   }) async {
     final request = await EmailAccountRequest.db.findById(
       session,
@@ -346,17 +403,18 @@ class EmailIdpAccountCreationUtil {
   SecretChallengeVerificationConfig<EmailAccountRequest>
   _getVerificationConfig() {
     return SecretChallengeVerificationConfig(
-      rateLimiter: DatabaseRateLimitedRequestAttemptUtil<UuidValue>(
-        RateLimitedRequestAttemptConfig(
+      rateLimiter: DatabaseRateLimiter(
+        RateLimiterConfig(
           domain: 'email',
           source: 'account_creation_verification',
           maxAttempts: _config.registrationVerificationCodeAllowedAttempts,
-          onRateLimitExceeded: _onRateLimitExceeded,
+          onRateLimitExceeded: (session, key) =>
+              _onRateLimitExceeded(session, UuidValue.withValidation(key)),
         ),
       ),
       getRequest: _getAccountRequest,
-      isAlreadyUsed: (final request) => request.isRequestVerified,
-      getChallenge: (final request) => request.getChallenge,
+      isAlreadyUsed: (request) => request.isRequestVerified,
+      getChallenge: (request) => request.getChallenge,
       isExpired: _isRequestExpired,
       onExpired: EmailAccountRequest.db.deleteRow,
       linkCompletionToken: _linkCreateAccountChallenge,
@@ -366,31 +424,31 @@ class EmailIdpAccountCreationUtil {
   SecretChallengeCompletionConfig<EmailAccountRequest> _getCompletionConfig() {
     return SecretChallengeCompletionConfig(
       getRequest: _getAccountRequest,
-      getCompletionChallenge: (final request) => request.createAccountChallenge,
+      getCompletionChallenge: (request) => request.createAccountChallenge,
       isExpired: _isRequestExpired,
       onExpired: EmailAccountRequest.db.deleteRow,
     );
   }
 
   Future<void> _onRateLimitExceeded(
-    final Session session,
-    final UuidValue requestId,
+    Session session,
+    UuidValue requestId,
   ) async {
     await EmailAccountRequest.db.deleteWhere(
       session,
       // Only delete requests that have not been verified yet.
       // This ensures we don't delete requests if verifyAccountRequestCode is
       // accidentally called again.
-      where: (final t) =>
+      where: (t) =>
           t.id.equals(requestId) & t.createAccountChallengeId.equals(null),
       // passing no transaction, so this will not be rolled back
     );
   }
 
   Future<EmailAccountRequest?> _getAccountRequest(
-    final Session session,
-    final UuidValue accountRequestId, {
-    required final Transaction? transaction,
+    Session session,
+    UuidValue accountRequestId, {
+    required Transaction? transaction,
   }) async {
     return await EmailAccountRequest.db.findById(
       session,
@@ -403,7 +461,7 @@ class EmailIdpAccountCreationUtil {
     );
   }
 
-  bool _isRequestExpired(final EmailAccountRequest request) {
+  bool _isRequestExpired(EmailAccountRequest request) {
     final requestExpiresAt = request.createdAt.add(
       _config.registrationVerificationCodeLifetime,
     );
@@ -415,17 +473,17 @@ class EmailIdpAccountCreationUtil {
   /// Will throw [EmailAccountRequestVerificationCodeAlreadyUsedException]
   /// if the challenge has already been linked.
   Future<void> _linkCreateAccountChallenge(
-    final Session session,
-    final EmailAccountRequest request,
-    final SecretChallenge createAccountChallenge, {
-    required final Transaction? transaction,
+    Session session,
+    EmailAccountRequest request,
+    SecretChallenge createAccountChallenge, {
+    required Transaction? transaction,
   }) async {
     final updated = await EmailAccountRequest.db.updateWhere(
       session,
-      columnValues: (final t) => [
+      columnValues: (t) => [
         t.createAccountChallengeId(createAccountChallenge.id!),
       ],
-      where: (final t) =>
+      where: (t) =>
           t.id.equals(request.id!) & t.createAccountChallengeId.equals(null),
       transaction: transaction,
     );
@@ -437,29 +495,8 @@ class EmailIdpAccountCreationUtil {
 
   /// Replaces challenge-related exceptions by email-specific exceptions.
   Future<T> withReplacedSecretChallengeException<T>(
-    final Future<T> Function() fn,
-  ) async {
-    try {
-      return await fn();
-    } on SecretChallengeException catch (e) {
-      throw switch (e) {
-        ChallengeRequestNotFoundException() =>
-          EmailAccountRequestNotFoundException(),
-        ChallengeAlreadyUsedException() =>
-          EmailAccountRequestVerificationCodeAlreadyUsedException(),
-        ChallengeInvalidVerificationCodeException() =>
-          EmailAccountRequestInvalidVerificationCodeException(),
-        ChallengeExpiredException() =>
-          EmailAccountRequestVerificationExpiredException(),
-        ChallengeNotVerifiedException() =>
-          EmailAccountRequestNotVerifiedException(),
-        ChallengeInvalidCompletionTokenException() =>
-          EmailAccountRequestInvalidVerificationCodeException(),
-        ChallengeRateLimitExceededException() =>
-          EmailAccountRequestVerificationTooManyAttemptsException(),
-      };
-    }
-  }
+    Future<T> Function() fn,
+  ) => withEmailAccountRequestExceptions(fn);
 }
 
 /// Configuration for the [EmailIdpAccountCreationUtil] class.
@@ -479,6 +516,11 @@ class EmailIdpAccountCreationUtilsConfig {
   /// The number of allowed attempts to verify the registration code.
   final int registrationVerificationCodeAllowedAttempts;
 
+  /// The maximum number of registration attempts allowed within the timeframe.
+  ///
+  /// Defaults to allowing at most 3 attempts in the last hour.
+  final RateLimit maxRegistrationAttempts;
+
   /// Function for sending the registration verification code.
   final SendRegistrationVerificationCodeFunction?
   sendRegistrationVerificationCode;
@@ -489,6 +531,10 @@ class EmailIdpAccountCreationUtilsConfig {
     required this.registrationVerificationCodeGenerator,
     required this.registrationVerificationCodeLifetime,
     required this.registrationVerificationCodeAllowedAttempts,
+    this.maxRegistrationAttempts = const RateLimit(
+      timeframe: Duration(hours: 1),
+      maxAttempts: 3,
+    ),
     required this.sendRegistrationVerificationCode,
     required this.onAfterAccountCreated,
   });
@@ -496,7 +542,7 @@ class EmailIdpAccountCreationUtilsConfig {
   /// Creates a new [EmailIdpAccountCreationUtilsConfig] instance from an
   /// [EmailIdpConfig] instance.
   factory EmailIdpAccountCreationUtilsConfig.fromEmailIdpConfig(
-    final EmailIdpConfig config,
+    EmailIdpConfig config,
   ) {
     return EmailIdpAccountCreationUtilsConfig(
       passwordValidationFunction: config.passwordValidationFunction,
@@ -506,6 +552,7 @@ class EmailIdpAccountCreationUtilsConfig {
           config.registrationVerificationCodeLifetime,
       registrationVerificationCodeAllowedAttempts:
           config.registrationVerificationCodeAllowedAttempts,
+      maxRegistrationAttempts: config.maxRegistrationAttempts,
       sendRegistrationVerificationCode: config.sendRegistrationVerificationCode,
       onAfterAccountCreated: config.onAfterAccountCreated,
     );
@@ -520,7 +567,10 @@ class EmailIdpCompleteAccountCreationResult {
   /// The ID of the account request that was completed.
   final UuidValue accountRequestId;
 
-  /// The scopes of the new authentication user.
+  /// The scopes of the new authentication user at creation time.
+  ///
+  /// Account-creation callbacks may update the user's scopes afterwards;
+  /// read the current scopes through the auth users API instead.
   final Set<Scope> scopes;
 
   /// The email address used during registration.

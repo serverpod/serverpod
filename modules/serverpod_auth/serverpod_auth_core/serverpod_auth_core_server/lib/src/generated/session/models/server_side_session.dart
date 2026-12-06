@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/src/generated/protocol.dart'
@@ -146,14 +147,14 @@ abstract class ServerSideSession
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   ServerSideSession copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? authUserId,
-    _ivyervu7.AuthUser? authUser,
+    _ivyervu7.AuthUser? authUser = const _UndefinedServerSideSession$authUser(),
     Set<String>? scopeNames,
     DateTime? createdAt,
     DateTime? lastUsedAt,
-    DateTime? expiresAt,
-    Duration? expireAfterUnusedFor,
+    DateTime? expiresAt = const _is.$UndefinedDateTime(),
+    Duration? expireAfterUnusedFor = const _is.$UndefinedDuration(),
     _idt.ByteData? sessionKeyHash,
     _idt.ByteData? sessionKeySalt,
     String? method,
@@ -212,7 +213,10 @@ abstract class ServerSideSession
   }
 }
 
-class _Undefined {}
+class _UndefinedServerSideSession$authUser extends _is.UndefinedSentinel
+    implements _ivyervu7.AuthUser {
+  const _UndefinedServerSideSession$authUser();
+}
 
 class _ServerSideSessionImpl extends ServerSideSession {
   _ServerSideSessionImpl({
@@ -246,31 +250,33 @@ class _ServerSideSessionImpl extends ServerSideSession {
   @_is.useResult
   @override
   ServerSideSession copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? authUserId,
-    Object? authUser = _Undefined,
+    _ivyervu7.AuthUser? authUser = const _UndefinedServerSideSession$authUser(),
     Set<String>? scopeNames,
     DateTime? createdAt,
     DateTime? lastUsedAt,
-    Object? expiresAt = _Undefined,
-    Object? expireAfterUnusedFor = _Undefined,
+    DateTime? expiresAt = const _is.$UndefinedDateTime(),
+    Duration? expireAfterUnusedFor = const _is.$UndefinedDuration(),
     _idt.ByteData? sessionKeyHash,
     _idt.ByteData? sessionKeySalt,
     String? method,
   }) {
     return ServerSideSession(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       authUserId: authUserId ?? this.authUserId,
-      authUser: authUser is _ivyervu7.AuthUser?
-          ? authUser
-          : this.authUser?.copyWith(),
+      authUser: authUser is _is.UndefinedSentinel
+          ? this.authUser?.copyWith()
+          : authUser,
       scopeNames: scopeNames ?? this.scopeNames.map((e0) => e0).toSet(),
       createdAt: createdAt ?? this.createdAt,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
-      expiresAt: expiresAt is DateTime? ? expiresAt : this.expiresAt,
-      expireAfterUnusedFor: expireAfterUnusedFor is Duration?
-          ? expireAfterUnusedFor
-          : this.expireAfterUnusedFor,
+      expiresAt: expiresAt is _is.UndefinedSentinel
+          ? this.expiresAt
+          : expiresAt,
+      expireAfterUnusedFor: expireAfterUnusedFor is _is.UndefinedSentinel
+          ? this.expireAfterUnusedFor
+          : expireAfterUnusedFor,
       sessionKeyHash: sessionKeyHash ?? this.sessionKeyHash.clone(),
       sessionKeySalt: sessionKeySalt ?? this.sessionKeySalt.clone(),
       method: method ?? this.method,
@@ -546,6 +552,71 @@ class ServerSideSessionRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [ServerSideSession]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `ServerSideSession.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<ServerSideSession>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<ServerSideSessionTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<ServerSideSessionTable>? orderBy,
+    _is.OrderByListBuilder<ServerSideSessionTable>? orderByList,
+    ServerSideSessionInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<ServerSideSession>(
+      where: where?.call(ServerSideSession.t),
+      orderBy: orderBy?.call(ServerSideSession.t),
+      orderByList: orderByList?.call(ServerSideSession.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

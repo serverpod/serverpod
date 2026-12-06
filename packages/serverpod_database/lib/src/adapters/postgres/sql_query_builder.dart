@@ -102,7 +102,7 @@ class SelectQueryBuilder {
     var query = '';
     if (subQueries != null) query += 'WITH ${subQueries.buildQueries()} ';
     query += 'SELECT $select';
-    query += ' FROM "${_table.tableName}"';
+    query += ' FROM ${_table.aliasedTableName}';
     if (join != null) query += ' $join';
     if (where != null) query += ' WHERE $where';
     if (groupBy != null) query += ' GROUP BY $groupBy';
@@ -542,17 +542,19 @@ class InsertQueryBuilder {
         })
         .join(', ');
 
-    var onConflict = _buildOnConflictClause(selectedColumns);
+    var onConflict = buildOnConflictClause(selectedColumns);
     var returning = _noReturn
         ? ''
         : ' RETURNING ${buildReturningClause(_table)}';
 
     return columnNames.isEmpty
-        ? 'INSERT INTO "${_table.tableName}" DEFAULT VALUES$onConflict$returning'
-        : 'INSERT INTO "${_table.tableName}" ($columnNames) VALUES $values$onConflict$returning';
+        ? 'INSERT INTO ${_table.aliasedTableName} DEFAULT VALUES$onConflict$returning'
+        : 'INSERT INTO ${_table.aliasedTableName} ($columnNames) VALUES $values$onConflict$returning';
   }
 
-  String _buildOnConflictClause(Iterable<Column<dynamic>> selectedColumns) {
+  /// Builds the conflict action independently of the inserted column list.
+  /// SQLite can omit defaulted columns while still updating them from EXCLUDED.
+  String buildOnConflictClause(Iterable<Column<dynamic>> selectedColumns) {
     if (_ignoreConflicts) {
       return ' ON CONFLICT DO NOTHING';
     }
@@ -677,7 +679,7 @@ class CountQueryBuilder {
     if (subQueries != null) query += 'WITH ${subQueries.buildQueries()} ';
     query += 'SELECT COUNT($_field)';
     if (_alias != null) query += ' AS $_alias';
-    query += ' FROM "${_table.tableName}"';
+    query += ' FROM ${_table.aliasedTableName}';
     if (join != null) query += ' $join';
     if (where != null) query += ' WHERE $where';
     if (_limit != null) query += ' LIMIT $_limit';
@@ -774,7 +776,7 @@ class DeleteQueryBuilder {
     if (subQueries != null) subQuery += 'WITH ${subQueries.buildQueries()} ';
 
     var deleteQuery = '';
-    deleteQuery += 'DELETE FROM "${_table.tableName}"';
+    deleteQuery += 'DELETE FROM ${_table.aliasedTableName}';
     if (using != null) deleteQuery += ' USING ${using.using}';
     if (where != null) deleteQuery += ' WHERE $where';
     if (using != null) deleteQuery += ' AND ${using.where}';
@@ -1430,7 +1432,7 @@ String _buildSubQueryJoinStatement({
 }
 
 String _buildJoinStatement({required TableRelation tableRelation}) {
-  return 'LEFT JOIN "${tableRelation.foreignTableName}" AS '
+  return 'LEFT JOIN ${tableRelation.foreignTable.quotedTableName} AS '
       '"${tableRelation.relationQueryAlias}" ON '
       '${tableRelation.fieldNameWithJoins} = '
       '${tableRelation.foreignFieldNameWithJoins}';
@@ -1597,7 +1599,7 @@ _UsingQuery _usingQueryFromTableRelations(List<TableRelation> tableRelations) {
   List<String> whereStatements = [];
   for (var tableRelation in tableRelations) {
     usingStatements.add(
-      '"${tableRelation.foreignTableName}" AS "${tableRelation.relationQueryAlias}"',
+      '${tableRelation.foreignTable.quotedTableName} AS "${tableRelation.relationQueryAlias}"',
     );
     whereStatements.add(
       '${tableRelation.fieldNameWithJoins} = ${tableRelation.foreignFieldNameWithJoins}',
@@ -1718,6 +1720,16 @@ extension _ColumnHelpers on Column {
   /// Returns true if the column has the specified table as base table.
   bool hasBaseTable(String table) {
     // Regex matches 'tableName_' and 'tableName.'
-    return queryAlias.startsWith(RegExp(table + r'[_\.]'));
+    return queryAlias.startsWith(RegExp(RegExp.escape(table) + r'[_\.]'));
+  }
+}
+
+extension _TableSqlIdentifiers on Table {
+  /// [quotedTableName] aliased to [tableName] when the two differ, so column
+  /// references keep resolving.
+  String get aliasedTableName {
+    var quoted = quotedTableName;
+    if (quoted == '"$tableName"') return quoted;
+    return '$quoted AS "$tableName"';
   }
 }

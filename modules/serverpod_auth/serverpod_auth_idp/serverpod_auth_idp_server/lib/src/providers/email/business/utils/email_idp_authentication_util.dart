@@ -14,15 +14,15 @@ import '../email_idp_server_exceptions.dart';
 /// {@endtemplate}
 class EmailIdpAuthenticationUtil {
   final Argon2HashUtil _hashUtil;
-  final DatabaseRateLimitedRequestAttemptUtil<String> _rateLimitUtil;
+  final DatabaseRateLimiter _rateLimitUtil;
 
   /// Creates a new instance of [EmailIdpAuthenticationUtil].
   EmailIdpAuthenticationUtil({
-    required final Argon2HashUtil hashUtil,
-    required final RateLimit failedLoginRateLimit,
+    required Argon2HashUtil hashUtil,
+    required RateLimit failedLoginRateLimit,
   }) : _hashUtil = hashUtil,
-       _rateLimitUtil = DatabaseRateLimitedRequestAttemptUtil(
-         RateLimitedRequestAttemptConfig(
+       _rateLimitUtil = DatabaseRateLimiter(
+         RateLimiterConfig(
            domain: 'email',
            source: 'failed_login',
            maxAttempts: failedLoginRateLimit.maxAttempts,
@@ -44,10 +44,10 @@ class EmailIdpAuthenticationUtil {
   /// can not be rolled back. A successful authentication clears the log for
   /// [email], so the count only ever accumulates over failures.
   Future<UuidValue> authenticate(
-    final Session session, {
+    Session session, {
     required String email,
-    required final String password,
-    required final Transaction? transaction,
+    required String password,
+    required Transaction? transaction,
   }) async {
     email = email.normalizedEmail;
 
@@ -56,13 +56,13 @@ class EmailIdpAuthenticationUtil {
     // the Argon2 verification inside the window, so requests sent together all
     // read the same pre-attempt count and the budget bounded a batch rather
     // than a time window.
-    if (await _rateLimitUtil.hasTooManyAttempts(session, nonce: email)) {
+    if (!await _rateLimitUtil.tryRecordAttempt(session, key: email)) {
       throw EmailAuthenticationTooManyAttemptsException();
     }
 
     final account = await EmailAccount.db.findFirstRow(
       session,
-      where: (final t) => t.email.equals(email),
+      where: (t) => t.email.equals(email),
       transaction: transaction,
     );
 
@@ -82,8 +82,7 @@ class EmailIdpAuthenticationUtil {
     // few times and then gets it right is not left locked out.
     await _rateLimitUtil.deleteAttempts(
       session,
-      nonce: email,
-      olderThan: Duration.zero,
+      key: email,
     );
 
     return account.authUserId;
@@ -99,15 +98,15 @@ class EmailIdpAuthenticationUtil {
   /// If [email] is provided, only attempts for the given email will be deleted.
   /// {@endtemplate}
   Future<void> deleteFailedLoginAttempts(
-    final Session session, {
-    final Duration? olderThan,
-    final String? email,
-    required final Transaction transaction,
+    Session session, {
+    Duration? olderThan,
+    String? email,
+    required Transaction transaction,
   }) async {
     await _rateLimitUtil.deleteAttempts(
       session,
-      olderThan: olderThan,
-      nonce: email,
+      olderThan: olderThan ?? _rateLimitUtil.config.timeframe,
+      key: email,
       transaction: transaction,
     );
   }

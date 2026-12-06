@@ -10,6 +10,7 @@ import 'package:test/test.dart';
 import '../../../../test_util/builders/generator_config_builder.dart';
 import '../../../../test_util/builders/model_source_builder.dart';
 import '../../../../test_util/endpoint_validation_helpers.dart';
+import '../../../../test_util/file_system_entity_helpers.dart';
 
 final config = GeneratorConfigBuilder().build();
 late Directory testProjectDirectory;
@@ -20,10 +21,8 @@ void main() {
     await createTestEnvironment(testProjectDirectory);
   });
 
-  tearDownAll(() {
-    if (testProjectDirectory.existsSync()) {
-      testProjectDirectory.deleteSync(recursive: true);
-    }
+  tearDownAll(() async {
+    await testProjectDirectory.deleteWithRetry(recursive: true);
   });
 
   group('Given a valid future call with a method when analyzed', () {
@@ -1380,6 +1379,78 @@ class ExampleFutureCall extends FutureCall {
         expect(methods, hasLength(1));
         expect(methods?.firstOrNull?.name, 'hello');
       });
+    },
+  );
+
+  group(
+    'Given future call classes that override shouldRetry,'
+    'when analyzed,',
+    () {
+      var collector = CodeGenerationCollector();
+      late List<FutureCallDefinition> futureCallDefinitions;
+
+      setUpAll(() async {
+        var testDirectory = Directory(
+          path.join(testProjectDirectory.path, const Uuid().v4()),
+        );
+        File(path.join(testDirectory.path, 'future_calls.dart'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('''
+import 'dart:async';
+
+import 'package:serverpod/serverpod.dart';
+
+class AsyncShouldRetryFutureCall extends FutureCall {
+  Future<void> run(Session session) async {}
+
+  @override
+  Future<bool> shouldRetry(
+    Session session,
+    FutureCallRetryContext context,
+  ) async => false;
+}
+
+class SyncShouldRetryFutureCall extends FutureCall {
+  Future<void> run(Session session) async {}
+
+  @override
+  FutureOr<bool> shouldRetry(
+    Session session,
+    FutureCallRetryContext context,
+  ) => false;
+}
+''');
+
+        var analyzer = FutureCallsAnalyzer(directory: testDirectory);
+        futureCallDefinitions = await analyzer.analyze(
+          collector: collector,
+          analyzedModels: StatefulAnalyzer(config, []).validateAll(),
+        );
+      });
+
+      test(
+        'then no validation errors are reported.',
+        () {
+          expect(collector.errors, isEmpty);
+        },
+      );
+
+      test(
+        'then shouldRetry is not a method of the future calls.',
+        () {
+          expect(
+            futureCallDefinitions.map(
+              (futureCall) => [
+                for (var method in futureCall.methods) method.name,
+              ],
+            ),
+            [
+              ['run'],
+              ['run'],
+            ],
+          );
+        },
+      );
     },
   );
 }

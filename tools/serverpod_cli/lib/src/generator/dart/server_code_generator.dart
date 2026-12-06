@@ -24,28 +24,43 @@ class DartServerCodeGenerator extends CodeGenerator {
       config: config,
     );
 
+    return serverSideGenerator.generateCode(_modelContext(models, config));
+  }
+
+  @override
+  Set<String> serializableModelPaths({
+    required List<SerializableModelDefinition> models,
+    required GeneratorConfig config,
+  }) => {
+    for (var entry in _modelContext(models, config).entries)
+      entry.model.getFullFilePath(config, serverCode: true),
+  };
+
+  static ModelAllocatorContext _modelContext(
+    List<SerializableModelDefinition> models,
+    GeneratorConfig config,
+  ) {
     var serverClasses = models
         .where((element) => !element.isSharedModel)
         .toList();
 
-    var modelAllocatorContext = ModelAllocatorContext.build(
-      serverClasses,
-      config,
-    );
-
-    return serverSideGenerator.generateCode(modelAllocatorContext);
+    return ModelAllocatorContext.build(serverClasses, config);
   }
 
+  /// The server protocol also serializes the [futureCallRetryPolicies] of the
+  /// project.
   @override
   Map<String, String> generateProtocolCode({
     required ProtocolDefinition protocolDefinition,
     required GeneratorConfig config,
+    List<TypeDefinition> futureCallRetryPolicies = const [],
   }) {
     var serverClassGenerator = LibraryGenerator(
       serverCode: true,
       sharedPackage: false,
       protocolDefinition: protocolDefinition,
       config: config,
+      futureCallRetryPolicies: futureCallRetryPolicies,
     );
 
     var protocolPath = p.joinAll(config.generatedServerProtocolFilePathParts);
@@ -63,6 +78,16 @@ class DartServerCodeGenerator extends CodeGenerator {
         config: config,
       ),
     };
+
+    var syncTables = serverClassGenerator.generateSyncTables();
+    if (syncTables != null) {
+      var syncTablesPath = p.joinAll(
+        config.generatedServerSyncTablesFilePathParts,
+      );
+      codeMap[syncTablesPath] = syncTables.generateCode(
+        formatter: GeneratedDartFormatters.of(syncTablesPath),
+      );
+    }
 
     // Modules are never booted on their own, so only server packages get the
     // pre-wired Serverpod entry point.

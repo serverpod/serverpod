@@ -9,8 +9,6 @@ import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/base.d
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/default.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/scope.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/sync.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
-import 'package:serverpod_cli/src/config/serverpod_feature.dart';
 import 'package:serverpod_cli/src/util/model_helper.dart';
 import 'package:serverpod_cli/src/util/string_validators.dart';
 import 'package:serverpod_cli/src/util/type_validators.dart';
@@ -255,7 +253,7 @@ class Restrictions {
       ];
     }
 
-    if (!config.isFeatureEnabled(ServerpodFeature.database)) {
+    if (!config.isDatabaseEnabled) {
       return [
         SourceSpanSeverityException(
           'The "table" property cannot be used when the database feature is disabled.',
@@ -307,22 +305,6 @@ class Restrictions {
       ];
     }
 
-    if (database == ModelDatabaseDefinition.sync &&
-        !config.isExperimentalFeatureEnabled(
-          ExperimentalFeature.databaseSync,
-        )) {
-      return [
-        SourceSpanSeverityException(
-          'The "database: sync" option is experimental. Enable it with the '
-          '"databaseSync" experimental feature, either through the '
-          '"--experimental-features databaseSync" command line flag or by '
-          'setting "databaseSync: true" under "experimental_features" in the '
-          'generator.yaml file.',
-          span,
-        ),
-      ];
-    }
-
     var definition = documentDefinition;
     if (definition is! ModelClassDefinition ||
         database == ModelDatabaseDefinition.server) {
@@ -332,7 +314,7 @@ class Restrictions {
     var errors = <SourceSpanSeverityException>[];
 
     if (database == ModelDatabaseDefinition.sync) {
-      if (!parsedModels.tableNames.containsKey(syncScopesTableName)) {
+      if (!parsedModels.tableNames.containsKey(syncSpacesTableName)) {
         errors.add(SourceSpanSeverityException(syncModuleMissingError, span));
       }
     }
@@ -812,11 +794,11 @@ class Restrictions {
         ];
       }
 
-      if (def.isSyncTable && fieldName == syncScopeIdFieldName) {
+      if (def.isSyncTable && fieldName == syncSpaceIdFieldName) {
         var field = def.findField(fieldName);
         var syncError = field == null
             ? null
-            : validateSyncScopeIdFieldRelation(field);
+            : validateSyncSpaceIdFieldRelation(field);
         if (syncError != null) {
           return [SourceSpanSeverityException(syncError, span)];
         }
@@ -1171,6 +1153,26 @@ class Restrictions {
       ];
     }
 
+    if (index.ginOperatorClass == GinOperatorClass.trgmOps) {
+      var nonStringFields = definition.fieldsIncludingInherited
+          .where(
+            (field) =>
+                index.fields.contains(field.columnName) &&
+                field.type.className != 'String',
+          )
+          .map((field) => field.name)
+          .toList();
+      if (nonStringFields.isNotEmpty) {
+        return [
+          SourceSpanSeverityException(
+            'The "gin" index type with operator class "trgmOps" requires all '
+            'indexed fields to be of type String (fields: ${nonStringFields.join(', ')}).',
+            span,
+          ),
+        ];
+      }
+    }
+
     return [];
   }
 
@@ -1329,8 +1331,8 @@ class Restrictions {
 
     if (definition is! ModelClassDefinition) return [];
 
-    if (parentNodeName == syncScopeIdFieldName) {
-      var syncError = validateSyncScopeIdParentTable(content);
+    if (parentNodeName == syncSpaceIdFieldName) {
+      var syncError = validateSyncSpaceIdParentTable(content);
       if (syncError != null) {
         return [SourceSpanSeverityException(syncError, span)];
       }
@@ -1390,7 +1392,7 @@ class Restrictions {
 
     errors.addAll(_validateFieldDataType(field.type, span));
     errors.addAll(_validateIdFieldDataType(field, span));
-    errors.addAll(_validateSyncScopeIdFieldType(field, span));
+    errors.addAll(_validateSyncSpaceIdFieldType(field, span));
 
     // Abort further validation if the field data type has errors.
     if (errors.isNotEmpty) return errors;
@@ -1447,8 +1449,8 @@ class Restrictions {
       ];
     }
 
-    if (definition.isSyncTable && parentNodeName == syncScopeIdFieldName) {
-      return [SourceSpanSeverityException(syncScopeIdColumnNameError, span)];
+    if (definition.isSyncTable && parentNodeName == syncSpaceIdFieldName) {
+      return [SourceSpanSeverityException(syncSpaceIdColumnNameError, span)];
     }
 
     if (column.length > _maxColumnNameLength) {
@@ -1658,20 +1660,20 @@ class Restrictions {
     return errors;
   }
 
-  /// Validates the type of the `scopeId` field on tables with
+  /// Validates the type of the `spaceId` field on tables with
   /// `database: sync`.
-  List<SourceSpanSeverityException> _validateSyncScopeIdFieldType(
+  List<SourceSpanSeverityException> _validateSyncSpaceIdFieldType(
     SerializableModelFieldDefinition field,
     SourceSpan? span,
   ) {
     var classDefinition = documentDefinition;
     if (classDefinition is! ModelClassDefinition ||
         !classDefinition.isSyncTable ||
-        field.name != syncScopeIdFieldName) {
+        field.name != syncSpaceIdFieldName) {
       return [];
     }
 
-    var syncError = validateSyncScopeIdFieldType(field);
+    var syncError = validateSyncSpaceIdFieldType(field);
     if (syncError == null) return [];
 
     return [SourceSpanSeverityException(syncError, span)];
@@ -2273,7 +2275,8 @@ class Restrictions {
         validIndexTypes = {'gist', 'spgist'};
       }
 
-      if (content == 'gin') {
+      if (content == 'gin' &&
+          index.firstOrNull?.ginOperatorClass != GinOperatorClass.trgmOps) {
         var nonJsonbFields = indexFields
             .where((f) => !f.type.isJsonbSerialized)
             .map((f) => f.name)
@@ -2357,10 +2360,10 @@ class Restrictions {
 
     var declaredKeys = content is YamlMap ? content.keys.toSet() : <dynamic>{};
 
-    if (isSyncScopeRelation(foreignKeyField)) {
+    if (isSyncSpaceRelation(foreignKeyField)) {
       if (!declaredKeys.contains(Keyword.onDelete)) {
         return [
-          SourceSpanSeverityException(syncScopeRelationOnDeleteError, span),
+          SourceSpanSeverityException(syncSpaceRelationOnDeleteError, span),
         ];
       }
       return [];

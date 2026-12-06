@@ -26,7 +26,7 @@ void main() {
     'test_assets',
   );
 
-  group('Given a latest version migration folder that is empty', () {
+  group('Given a latest version migration folder that is empty,', () {
     var projectDirectory = Directory(
       path.join(testAssetsPath, 'empty_migration'),
     );
@@ -64,7 +64,8 @@ void main() {
     );
 
     test(
-      'when creating repair migration then MigrationVersionLoadException exception is thrown.',
+      'when creating repair migration, '
+      'then MigrationVersionLoadException exception is thrown',
       () async {
         expect(
           generator.repairMigration(
@@ -72,6 +73,7 @@ void main() {
                 CreateRepairMigrationOption.runModes.first /* development */,
             force: false,
             dialect: DatabaseDialect.postgres,
+            insightsAddress: 'http://localhost:8081/',
           ),
           throwsA(
             isA<MigrationVersionLoadException>()
@@ -293,6 +295,34 @@ fields:
         );
         expect(result, isNotNull);
         expect(result!.migration.isEmpty, isTrue);
+      },
+    );
+
+    test(
+      'when creating repair migration and nothing is listening on the address, '
+      'then MigrationLiveDatabaseDefinitionException with that address is thrown.',
+      () async {
+        var socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        var insightsAddress = 'http://127.0.0.1:${socket.port}/';
+        await socket.close();
+
+        await expectLater(
+          generator.repairMigration(
+            runMode:
+                CreateRepairMigrationOption.runModes.first /* development */,
+            force: false,
+            dialect: DatabaseDialect.postgres,
+            targetMigrationVersion: _migrationVersion,
+            insightsAddress: insightsAddress,
+          ),
+          throwsA(
+            isA<MigrationLiveDatabaseDefinitionException>().having(
+              (e) => e.address,
+              'Matching address',
+              insightsAddress,
+            ),
+          ),
+        );
       },
     );
   });

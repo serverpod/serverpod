@@ -6,7 +6,7 @@ import 'anonymous_idp_config.dart';
 
 /// Anonymous account management functions.
 class AnonymousIdpUtils {
-  final DatabaseRateLimitedRequestAttemptUtil<String>? _rateLimitUtil;
+  final DatabaseRateLimiter? _rateLimitUtil;
 
   /// {@macro anonymous_idp_config}
   final AnonymousIdpConfig config;
@@ -17,21 +17,15 @@ class AnonymousIdpUtils {
   /// Creates a new instance of [AnonymousIdpUtils].
   AnonymousIdpUtils({
     required this.config,
-    final AuthUsers authUsers = const AuthUsers(),
+    AuthUsers authUsers = const AuthUsers(),
   }) : _authUsers = authUsers,
        _rateLimitUtil = config.perIpAddressRateLimit != null
-           ? DatabaseRateLimitedRequestAttemptUtil(
-               RateLimitedRequestAttemptConfig(
+           ? DatabaseRateLimiter(
+               RateLimiterConfig(
                  domain: 'anonymous',
                  source: 'account_creation',
-                 maxAttempts: config.perIpAddressRateLimit?.maxAttempts,
-                 timeframe: config.perIpAddressRateLimit?.timeframe,
-                 onRateLimitExceeded: (final session, final nonce) {
-                   throw AnonymousAccountBlockedException(
-                     reason:
-                         AnonymousAccountBlockedExceptionReason.tooManyAttempts,
-                   );
-                 },
+                 maxAttempts: config.perIpAddressRateLimit!.maxAttempts,
+                 timeframe: config.perIpAddressRateLimit!.timeframe,
                ),
              )
            : null;
@@ -40,14 +34,18 @@ class AnonymousIdpUtils {
   ///
   /// The optional [RateLimit] is enforced here if non-null.
   Future<AnonymousIdpAccountCreationResult> createAnonymousAccount(
-    final Session session, {
-    final Transaction? transaction,
+    Session session, {
+    Transaction? transaction,
   }) async {
-    // Check rate limit and either throw or proceed.
-    await _rateLimitUtil?.hasTooManyAttempts(
-      session,
-      nonce: session.remoteIpAddress.toString(),
-    );
+    if (_rateLimitUtil != null &&
+        !await _rateLimitUtil.tryRecordAttempt(
+          session,
+          key: session.remoteIpAddress.toString(),
+        )) {
+      throw AnonymousAccountBlockedException(
+        reason: AnonymousAccountBlockedExceptionReason.tooManyAttempts,
+      );
+    }
 
     final newUser = await _authUsers.create(
       session,
@@ -81,7 +79,10 @@ class AnonymousIdpAccountCreationResult {
   /// The ID of the new authentication user.
   final UuidValue authUserId;
 
-  /// The scopes of the new authentication user.
+  /// The scopes of the new authentication user at creation time.
+  ///
+  /// Account-creation callbacks may update the user's scopes afterwards;
+  /// read the current scopes through the auth users API instead.
   final Set<Scope> scopes;
 
   const AnonymousIdpAccountCreationResult._({

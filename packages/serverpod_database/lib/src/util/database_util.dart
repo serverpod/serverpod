@@ -21,9 +21,9 @@ abstract class DatabaseUtil {
   ///   before invoking [f].
   ///
   ///   In case [f] errs, this method rolls back to the previously created savepoint, thus undoing any
-  ///   changes made in [f]. If the rollback to the savepoint should fail for whatever reason,
-  ///   this method will throw a [RollbackToSavepointFailedException], with the error from [f]
-  ///   available as `innerException`. In this case, the entire [transaction] is in an unclear
+  ///   changes made in [f], and then releases it. If the rollback or release should fail for whatever reason,
+  ///   this method will throw a [RollbackToSavepointFailedException], with the error from the
+  ///   failed rollback or release available as `innerException`. In this case, the entire [transaction] is in an unclear
   ///   state and should probably be discarded by the caller.
   ///
   ///   Callers that pass a [transaction] should ensure that it is not used in parallel while this method
@@ -35,12 +35,12 @@ abstract class DatabaseUtil {
   ///   Changes made in this mode will only be visible on the outside database (without access to the same transaction)
   ///   once the given `transaction` is committed.
   static Future<R> runInTransactionOrSavepoint<R>(
-    final Database database,
-    final Transaction? transaction,
-    final TransactionFunction<R> f, {
+    Database database,
+    Transaction? transaction,
+    TransactionFunction<R> f, {
 
     /// Settings to be applied in case a new transaction is created.
-    final TransactionSettings? settings,
+    TransactionSettings? settings,
   }) async {
     if (transaction == null) {
       return database.transaction(f, settings: settings);
@@ -57,7 +57,11 @@ abstract class DatabaseUtil {
       return result;
     } catch (_) {
       try {
+        // Rolling back to a savepoint keeps it established, so release it
+        // as well. Otherwise every caught error would leave one more
+        // nesting level behind in the outer transaction.
         await savepoint?.rollback();
+        await savepoint?.release();
       } catch (e) {
         throw RollbackToSavepointFailedException(e);
       }
@@ -67,10 +71,10 @@ abstract class DatabaseUtil {
   }
 }
 
-/// Exception thrown when an attempt to rollback to a savepoint in response
-/// to clean up after another exception fails.
+/// Exception thrown when rolling back to, or releasing, a savepoint fails while
+/// cleaning up after another exception.
 class RollbackToSavepointFailedException implements Exception {
-  /// The inner exception which caused the rollback to the savepoint to be attempted in the first place.
+  /// The error thrown by the failed rollback to, or release of, the savepoint.
   final Object innerException;
 
   /// Creates a new instance of a rollback failed exception, wrapping the [innerException].

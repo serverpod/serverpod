@@ -1,12 +1,12 @@
 import 'package:cli_tools/cli_tools.dart';
 import 'package:config/config.dart';
 import 'package:serverpod_cli/src/commands/create/tui/runner.dart';
+import 'package:serverpod_cli/src/commands/serverpod_command.dart';
+import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
 import 'package:serverpod_cli/src/create/create.dart';
 import 'package:serverpod_cli/src/create/ide.dart';
 import 'package:serverpod_cli/src/create/template_context.dart';
 import 'package:serverpod_cli/src/downloads/resource_manager.dart';
-import 'package:serverpod_cli/src/runner/serverpod_command.dart';
-import 'package:serverpod_cli/src/runner/serverpod_command_runner.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
 enum CreateOption<V> implements OptionDefinition<V> {
@@ -99,6 +99,16 @@ enum CreateOption<V> implements OptionDefinition<V> {
           'Can also be specified as the first argument.',
       mandatory: true,
     ),
+  ),
+  org(
+    StringOption(
+      argName: 'org',
+      helpText:
+          'The organization identifier in reverse-domain notation for the '
+          'Flutter app, e.g. com.example. Passed to `flutter create --org`. '
+          'Defaults to space.serverpod.',
+      customValidator: _validateOrg,
+    ),
   );
 
   static const _templateGroup = MutuallyExclusive(
@@ -136,6 +146,19 @@ void _validateIdeOptions(List<CreateIdeOption> options) {
   }
 }
 
+final _orgPattern = RegExp(
+  r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)*$',
+);
+
+void _validateOrg(String org) {
+  if (!_orgPattern.hasMatch(org)) {
+    throw const FormatException(
+      'The organization must be dot-separated segments of letters, numbers, '
+      'and underscores, each starting with a letter, e.g. com.example.',
+    );
+  }
+}
+
 extension on CreateIdeOption {
   TemplateIde? get templateIde => switch (this) {
     CreateIdeOption.none => null,
@@ -157,8 +180,10 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
     'repair-migration',
   ];
 
+  static const String commandName = 'create';
+
   @override
-  final name = 'create';
+  final name = commandName;
 
   @override
   final description =
@@ -172,6 +197,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
     var template = commandConfig.value(CreateOption.template);
     var force = commandConfig.value(CreateOption.force);
     var name = commandConfig.value(CreateOption.name);
+    var org = commandConfig.optionalValue(CreateOption.org);
 
     // Get interactive flag from global configuration
     final interactive = serverpodRunner.globalConfiguration.optionalValue(
@@ -242,6 +268,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
         force,
         template: template,
         interactive: true,
+        org: org,
       );
       return;
     }
@@ -252,6 +279,7 @@ class CreateCommand extends ServerpodCommand<CreateOption> {
       interactive: interactive,
       context: context,
       analyticsMethod: 'create',
+      org: org,
     );
 
     if (result is! CreateSuccess) {

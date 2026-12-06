@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:serverpod_cli/src/commands/generate.dart';
 import 'package:serverpod_cli/src/commands/messages.dart';
 import 'package:serverpod_cli/src/commands/start/file_watcher.dart';
 import 'package:serverpod_cli/src/commands/start/flutter_app_manager.dart';
@@ -19,10 +17,7 @@ import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 /// Returns a [GenerateResult] with success status and the set of files
 /// written by code generation.
 typedef GenerateAction =
-    Future<GenerateResult> Function(
-      Set<String> affectedPaths,
-      GenerationRequirements requirements,
-    );
+    Future<GenerateResult> Function(Set<String> affectedPaths);
 
 /// Reloads the companion Flutter app configuration from the server's pubspec.
 typedef FlutterAppsLoader = Future<void> Function();
@@ -31,7 +26,7 @@ typedef FlutterAppsLoader = Future<void> Function();
 /// and returns it ready for use.
 ///
 /// [dillPath] is the compiled kernel file to boot from. Pass `null`
-/// when no Frontend Server is configured; the factory then starts the
+/// when no Frontend Server is configured. The factory then starts the
 /// server via `dart run` and the VM's own kernel service drives reloads.
 typedef ServerProcessFactory = Future<ServerProcess> Function(String? dillPath);
 
@@ -60,36 +55,10 @@ enum SessionState {
   disposed,
 }
 
-/// Decides whether a source `.dart` file change may have altered the protocol
-/// (endpoint or future call class). Used by [WatchSession] to skip generation
-/// when the change is in a pure helper file.
-typedef ProtocolChangeClassifier = Future<bool> Function(String path);
-
-/// Default classifier. Reads the file and looks for endpoint / future-call
-/// class declarations.
-///
-/// Conservative: missing files and I/O errors default to `true` so a deleted
-/// endpoint file still triggers regen to drop stale generated code.
-Future<bool> defaultProtocolChangeClassifier(String path) async {
-  try {
-    final file = File(path);
-    if (!await file.exists()) return true;
-    final contents = await file.readAsString();
-    return _endpointOrFutureCallRegex.hasMatch(contents);
-  } catch (_) {
-    return true;
-  }
-}
-
-/// Matches `extends X` where `X` is any `*Endpoint` class or `FutureCall`/
-/// `FutureCall<...>`-shaped base. Covers user-defined bases like
-/// `BaseEndpoint` so subclassing hierarchies still regen correctly.
-final _endpointOrFutureCallRegex = RegExp(
-  r'\bextends\s+(?:\w*Endpoint|FutureCall)\b',
-);
-
 /// Action invoked by [WatchSession.applyMigration].
 typedef ApplyMigrationsAction = Future<void> Function();
+
+bool _alwaysServesWeb() => true;
 
 /// Orchestrates the watch-mode reload cycle.
 ///
@@ -109,7 +78,7 @@ typedef ApplyMigrationsAction = Future<void> Function();
 ///
 /// When [initialServer] is `null`, the session starts in a *degraded* state:
 /// the project failed to generate or compile at launch, so no server is
-/// running yet. The session keeps watching; the first file change that makes
+/// running yet. The session keeps watching. The first file change that makes
 /// generation and compilation succeed boots the server (in watch mode), and
 /// [retryStart] does the same on demand (used by `--no-watch`, which has no
 /// file watcher to recover automatically).
@@ -120,7 +89,6 @@ class WatchSession {
   final FullGenerateAction? _fullGenerate;
   final ServerProcessFactory? _createServer;
   final Set<String> _generatedDirPaths;
-  final ProtocolChangeClassifier _classifyProtocolChange;
   final ApplyMigrationsAction _applyMigrationsAction;
 
   /// Tracks the server package's own dependency closure so a shared-resolution
@@ -132,6 +100,9 @@ class WatchSession {
   final FlutterAppManager? _flutterManager;
   final FlutterAppsLoader? _flutterAppsLoader;
 
+  /// Whether the pod serves web pages, read on each reload since it can change.
+  final bool Function() _servesWeb;
+
   /// Whether a Flutter app process is currently running. Used e.g. to label
   /// the Ctrl+R action as a start or a restart.
   bool get isFlutterAppRunning =>
@@ -139,16 +110,17 @@ class WatchSession {
 
   final Completer<int> _done = Completer<int>();
 
-  /// Dart file paths from prior compile cycles that were rejected.
-  /// These must be re-invalidated on the next compile attempt since the FES
-  /// rolled back to its last accepted state and no longer knows about them.
+  /// Dart file paths from prior cycles that the FES has not accepted: their
+  /// compile was rejected, or code generation failed before they were compiled.
+  /// These must be invalidated on the next compile attempt since the FES
+  /// rolled back to its last accepted state or never heard about them.
   final Set<String> _pendingPaths = {};
 
   /// Whether a prior `package_config.json` change still needs to be invalidated
-  /// because the compile that carried it failed (and was rolled back). Without
-  /// this, a dependency change that races a transient compile error would be
-  /// dropped, and the new package would stay unresolved until the next
-  /// `package_config.json` write.
+  /// because the compile that carried it failed (and was rolled back) or never
+  /// ran because code generation failed. Without this, a dependency change that
+  /// races a transient error would be dropped, and the new package would stay
+  /// unresolved until the next `package_config.json` write.
   bool _pendingPackageConfig = false;
 
   /// The running server, or `null` while the session is degraded (no server
@@ -187,6 +159,19 @@ class WatchSession {
     });
   }
 
+  /// Runs [body] after any in-flight work, or throws [StateError] if disposed.
+  Future<T> runSerialized<T>(Future<T> Function() body) {
+    if (_state == SessionState.disposed) {
+      throw StateError('Session has been disposed.');
+    }
+    return _chain(() async {
+      if (_state == SessionState.disposed) {
+        throw StateError('Session has been disposed.');
+      }
+      return body();
+    });
+  }
+
   final StreamController<void> _vmServiceUriChangesController =
       StreamController<void>.broadcast();
 
@@ -198,20 +183,19 @@ class WatchSession {
     ServerProcessFactory? createServer,
     ServerProcess? initialServer,
     required Set<String> generatedDirPaths,
-    ProtocolChangeClassifier classifyProtocolChange =
-        defaultProtocolChangeClassifier,
     required ApplyMigrationsAction applyMigrationsAction,
     PackageDependencyTracker? serverDependencyTracker,
     FlutterAppManager? flutterManager,
     FlutterAppsLoader? flutterAppsLoader,
+    bool Function() servesWeb = _alwaysServesWeb,
   }) : _compiler = compiler,
+       _servesWeb = servesWeb,
        _nativeAssetsBuilder = nativeAssetsBuilder,
        _generate = generate,
        _fullGenerate = fullGenerate,
        _createServer = createServer,
        _server = initialServer,
        _generatedDirPaths = generatedDirPaths,
-       _classifyProtocolChange = classifyProtocolChange,
        _applyMigrationsAction = applyMigrationsAction,
        _serverDependencyTracker = serverDependencyTracker,
        _flutterManager = flutterManager,
@@ -255,8 +239,8 @@ class WatchSession {
     // dev/test-only) dependency change rewrites package_config.json without
     // touching the server's closure - and must not reload the server. Always
     // call refreshClosure() when the file changed so the tracker's baseline
-    // advances even when we suppress; only a `none` result downgrades, and a
-    // pending invalidation from a prior failed compile still rides along
+    // advances even when we suppress. Only a `none` result downgrades, and a
+    // pending invalidation from a prior failed cycle still rides along
     // independently (see _pendingPackageConfig in _compileAndReload).
     var serverDepsChanged = event.packageConfigChanged;
     if (event.packageConfigChanged &&
@@ -306,34 +290,34 @@ class WatchSession {
     if (event.modelFiles.isNotEmpty) log.debug('  .spy: ${event.modelFiles}');
     if (serverDepsChanged) log.debug('  package_config.json changed');
 
-    // Narrow source files to those that may affect the generated protocol.
-    // Helper files and pure business logic that don't declare endpoints or
-    // future calls can skip the regen step - compile alone picks up their
-    // changes.
-    final protocolSourceFiles = <String>{};
-    for (final f in sourceDartFiles) {
-      if (await _classifyProtocolChange(f)) protocolSourceFiles.add(f);
-    }
-
-    final needsGeneration =
-        protocolSourceFiles.isNotEmpty || event.modelFiles.isNotEmpty;
+    // Hand every changed source file to generation. Its analysis of the
+    // files decides whether they affect the generated code: helper files and
+    // pure business logic that don't declare endpoints or future calls
+    // generate nothing - compile alone picks up their changes.
+    final affectedPaths = {
+      ...sourceDartFiles,
+      ...event.modelFiles,
+    };
 
     Set<String> genOutputFiles = const {};
-    if (needsGeneration) {
-      final affectedPaths = {
-        ...protocolSourceFiles,
-        ...event.modelFiles,
-      };
-
-      final genRequirements = GenerationRequirements(
-        generateModels: event.modelFiles.isNotEmpty,
-        generateProtocol:
-            protocolSourceFiles.isNotEmpty || event.modelFiles.isNotEmpty,
-      );
-
-      final genResult = await _generate(affectedPaths, genRequirements);
+    if (affectedPaths.isNotEmpty) {
+      final genResult = await _generate(affectedPaths);
       if (!genResult.success) {
         log.error('Code generation failed. Server not reloaded.');
+        // Nothing is compiled this cycle, so carry its changes over to the
+        // next compile. Otherwise the FES is never told about them and keeps
+        // compiling their previous content.
+        _pendingPaths.addAll({
+          ...sourceDartFiles,
+          ...genResult.generatedFiles,
+          ...generatedDartFiles,
+        });
+        if (serverDepsChanged) {
+          _pendingPackageConfig = true;
+          // The skipped compile would also have made the hook runner re-read
+          // package_config.json.
+          _nativeAssetsBuilder?.reset();
+        }
         return;
       }
       genOutputFiles = genResult.generatedFiles;
@@ -448,6 +432,7 @@ class WatchSession {
   /// both for static file changes and after the server reloads new Dart code,
   /// so server-rendered web pages stay in sync.
   Future<void> _notifyBrowserRefresh() async {
+    if (!_servesWeb()) return;
     final server = _server;
     if (server == null || !server.isVmServiceConnected) {
       log.debug('Server VM service not connected; skipping browser refresh.');
@@ -473,18 +458,19 @@ class WatchSession {
   }) async {
     final compiler = _compiler!;
 
-    // Compile changes. Merge any paths carried over from prior rejected
-    // compiles so the FES re-invalidates them (reject rolls back its state).
+    // Compile changes. Merge any paths carried over from prior cycles whose
+    // compile was rejected or skipped, so the FES invalidates them (reject
+    // rolls back its state).
     final changedPaths = {..._pendingPaths, ...dartFiles};
     // Likewise carry a package_config change forward if a prior compile that
-    // should have invalidated it failed.
+    // should have invalidated it failed or was skipped.
     final invalidatePackageConfig =
         packageConfigChanged || _pendingPackageConfig;
 
     // 1. Run native build hooks (if configured). The hook runner caches on
     //    input hashes, so this is cheap when nothing changed. A manifest
     //    content change requires a fresh FES because `--native-assets` is
-    //    only read at startup; the apply step restarts in that case and
+    //    only read at startup. The apply step restarts in that case and
     //    reports back so we don't double-restart below.
     var compilerRestartedByHooks = false;
     final builder = _nativeAssetsBuilder;
@@ -562,7 +548,7 @@ class WatchSession {
     return _reloadOrRestart(result);
   }
 
-  /// Attempts hot reload; falls back to a server restart if reload fails.
+  /// Attempts hot reload, falling back to a server restart if reload fails.
   ///
   /// Returns `true` if the server is now running the new code (via a
   /// successful hot reload or restart), `false` otherwise.
@@ -614,7 +600,7 @@ class WatchSession {
     return _chain(() async {
       final bool reloaded;
       if (_compiler == null) {
-        // forceReload doesn't fall through to restart; the file-change
+        // forceReload doesn't fall through to restart. The file-change
         // path does (via _reloadOrRestart). Different intents.
         reloaded = await _reload(null);
       } else {
@@ -693,14 +679,18 @@ class WatchSession {
     }, whenDisposed: () {});
   }
 
-  /// Recovers from a degraded start: re-runs a full code generation and, on
-  /// success, compiles and boots the server.
+  /// Queues [FlutterAppManager.launchAutoLaunchApps] behind in-flight work.
   ///
-  /// This is the manual counterpart to the automatic recovery that the file
-  /// watcher drives in watch mode — it is the recovery path for `--no-watch`,
-  /// where no watcher exists. A no-op if a server is already running (use
-  /// [forceRestart] then). Throws a [StateError] if the session has been
-  /// disposed.
+  /// A session disposed while this waits launches nothing.
+  Future<void> launchAutoLaunchApps() {
+    return _chainGuarded(() async {
+      await _flutterManager?.launchAutoLaunchApps();
+    }, whenDisposed: () {});
+  }
+
+  /// Recovers from a degraded start by regenerating, compiling and booting.
+  ///
+  /// A no-op while a server runs. Throws a [StateError] after [dispose].
   Future<void> retryStart() {
     if (_state == SessionState.disposed) {
       throw StateError('Session has been disposed.');
@@ -777,7 +767,7 @@ class WatchSession {
       _state = SessionState.applyingMigration;
       try {
         await _applyMigrationsAction();
-        // Migrations regen the client lib; refresh Flutter.
+        // Migrations regen the client lib, so refresh Flutter.
         await _reloadAllFlutterApps();
       } finally {
         if (_state == SessionState.applyingMigration) {
@@ -788,7 +778,7 @@ class WatchSession {
   }
 
   /// Hot-reloads via `vmService.reloadSources`. With a non-null [dillPath],
-  /// the VM loads the pre-compiled dill; with `null`, the VM's own kernel
+  /// the VM loads the pre-compiled dill. With `null`, the VM's own kernel
   /// service compiles changed sources. Logs success or failure.
   ///
   /// Returns `true` on success, `false` if the VM service is not connected

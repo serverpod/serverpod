@@ -1,11 +1,10 @@
 // ignore_for_file: implementation_imports
 
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:cli_tools/cli_tools.dart';
+import 'package:logging/logging.dart' as logging;
 import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:serverpod_cli/src/analytics/cli_analytics.dart';
@@ -18,20 +17,24 @@ import 'package:serverpod_cli/src/create/template_context.dart';
 import 'package:serverpod_cli/src/downloads/resource_manager.dart';
 import 'package:serverpod_cli/src/generated/version.dart';
 import 'package:serverpod_cli/src/shared/environment.dart';
+import 'package:serverpod_cli/src/util/android_signing_modifier.dart';
 import 'package:serverpod_cli/src/util/command_line_tools.dart';
 import 'package:serverpod_cli/src/util/directory.dart';
 import 'package:serverpod_cli/src/util/entitlements_modifier.dart';
 import 'package:serverpod_cli/src/util/project_name.dart';
 import 'package:serverpod_cli/src/util/pubspec_helpers.dart';
+import 'package:serverpod_cli/src/util/sdk_resolver.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 import 'package:serverpod_cli/src/util/string_validators.dart';
 import 'package:serverpod_shared/serverpod_shared.dart';
 import 'package:skills/skills.dart';
+import 'package:skills/src/agent/agent.dart';
+import 'package:skills/src/core/migration.dart';
 import 'package:skills/src/core/workspace_resolver.dart';
-import 'package:skills/src/ide/ide.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
 import 'copier.dart';
+import 'reserved_project_names.dart';
 import 'template_renderer.dart';
 
 enum ServerpodTemplateType {
@@ -67,13 +70,13 @@ extension ServerpodTemplateTypeExtension on ServerpodTemplateType {
 }
 
 extension TemplateIdeExtension on List<TemplateIde> {
-  List<Ide> get toSkillIdes {
+  List<Agent> get toSkillAgents {
     return map((templateIde) {
       return switch (templateIde) {
-        TemplateIde.claude => Ide.claude,
-        TemplateIde.cursor => Ide.cursor,
-        TemplateIde.openCode => Ide.opencode,
-        _ => Ide.generic,
+        TemplateIde.claude => Agent.claude,
+        TemplateIde.cursor => Agent.cursor,
+        TemplateIde.openCode => Agent.opencode,
+        _ => Agent.generic,
       };
     }).toList();
   }
@@ -131,6 +134,9 @@ Future<CreateResult> performCreate(
   /// Identifies which command scaffolded the project (`create` or `quickstart`)
   /// for the `cli.project_created` event. Omit to skip the event.
   String? analyticsMethod,
+
+  /// Organization for the Flutter app, passed to `flutter create --org`.
+  String? org,
 }) async {
   _errorBuffer.clear();
   // Resolve where the project will be created relative to [workingDirectory]
@@ -172,10 +178,21 @@ Future<CreateResult> performCreate(
     return CreateFailure();
   }
 
+  final reservedReason = reservedProjectNames[name];
+  if (reservedReason != null) {
+    _logError('Invalid project name. "$name" is reserved. $reservedReason');
+    return CreateFailure();
+  }
+
   var serverpodDirs = ServerpodDirectories(
     projectDir: Directory(p.join(projectRoot.path, name)),
     name: name,
   );
+
+  // Resolved against the directory being created into, so a pin
+  // applies to the new project's `flutter create` and `pub get`.
+  rescopeSdkResolver(serverpodDirs.projectDir);
+
   var pubspecFile = File(p.join(serverpodDirs.projectDir.path, 'pubspec.yaml'));
   if (pubspecFile.existsSync()) {
     _logError('Project $name already exists.');
@@ -281,11 +298,19 @@ Future<CreateResult> performCreate(
     success &= await log.progress(
       'Creating Flutter app platform files.',
       () {
-        return CommandLineTools.flutterCreate(serverpodDirs.flutterDir);
+        return CommandLineTools.flutterCreate(
+          serverpodDirs.flutterDir,
+          org: org,
+        );
       },
     );
     await log.progress('Updating Flutter app MacOS entitlements.', () {
       return EntitlementsModifier.addNetworkToEntitlements(
+        serverpodDirs.flutterDir,
+      );
+    });
+    await log.progress('Adding Android release signing config.', () {
+      return AndroidSigningModifier.addReleaseSigningConfig(
         serverpodDirs.flutterDir,
       );
     });
@@ -354,97 +379,52 @@ Future<void> _configureAgentSkillsAndMcp({
     );
 
     await log.progress('Installing agent skills', () async {
-      try {
-        if (context.ides.contains(TemplateIde.claude)) {
-          await _createFileAndWrite(
-            p.join(serverpodDirs.projectDir.path, 'CLAUDE.md'),
-            '@AGENTS.md\n',
-          );
+      // getSkills requires a package:logging Logger. A detached logger keeps
+      // its records off Logger.root and lets us forward them to the CLI log.
+      // skills' internal classes log through their own named loggers, which
+      // publish to Logger.root and are dropped since nothing listens there.
+      final skillsLogger = logging.Logger.detached('skills');
+      final subscription = skillsLogger.onRecord.listen((record) {
+        if (record.level >= logging.Level.SEVERE) {
+          _logError(record.message);
+        } else if (record.level >= logging.Level.WARNING) {
+          log.warning(record.message);
+        } else {
+          log.debug(record.message);
         }
-
+      });
+      try {
         final workspace = await const WorkspaceResolver().resolve(
           serverpodDirs.projectDir.path,
         );
 
-        final stdoutController = StreamController<List<int>>();
-        stdoutController.stream
-            .transform(const Utf8Decoder(allowMalformed: true))
-            .transform(const LineSplitter())
-            .listen((data) => log.debug(data));
-        final toDebugLog = IOSink(stdoutController);
-        final stderrController = StreamController<List<int>>();
-        stderrController.stream
-            .transform(const Utf8Decoder(allowMalformed: true))
-            .transform(const LineSplitter())
-            .listen((data) => _logError(data));
-        final toErrorLog = IOSink(stderrController);
+        // getSkills does not migrate manifests written by skills 0.x, such
+        // as in projects created by older CLIs that are being upgraded.
+        // Unmigrated package keys make it delete the skills it just installed.
+        await runMigrations(workspace.rootPath, null);
 
+        // Without allFlag and a DialogSupport, getSkills only lists the
+        // available skills and returns false. allFlag also makes the prune
+        // step remove global git sources that have no installs on disk.
         final success = await getSkills(
-          ides: context.ides.toSkillIdes,
+          agents: context.ides.toSkillAgents,
           workspace: workspace,
-          stdout: toDebugLog,
-          stderr: toErrorLog,
+          logger: skillsLogger,
+          allFlag: true,
         );
 
         if (!success) {
           _logError('Failed to install agent skills');
           return false;
         }
-
-        final agentDir = Directory(
-          p.join(serverpodDirs.projectDir.path, '.agent'),
-        );
-        if (await agentDir.exists()) {
-          final agentsDir = Directory(
-            p.join(serverpodDirs.projectDir.path, '.agents'),
-          );
-
-          try {
-            await _moveDirectoryContents(agentDir, agentsDir);
-            await agentDir.delete();
-          } on FileSystemException {
-            //
-          }
-        }
       } catch (_) {
         _logError('Failed to install agent skills');
         return false;
+      } finally {
+        await subscription.cancel();
       }
       return true;
     });
-  }
-}
-
-Future<void> _moveDirectoryContents(
-  Directory source,
-  Directory destination,
-) async {
-  if (!await source.exists()) {
-    throw Exception('Source directory does not exist: ${source.path}');
-  }
-
-  // Ensure destination exists
-  if (!await destination.exists()) {
-    await destination.create(recursive: true);
-  }
-
-  await for (final entity in source.list()) {
-    final newPath = p.join(destination.path, p.basename(entity.path));
-
-    if (entity is File) {
-      // Never overwrite files already present at the destination, such as the
-      // Antigravity plugin config written under .agents/plugins/ before this
-      // move runs.
-      if (await File(newPath).exists()) {
-        log.debug('Skipped moving ${entity.path}: $newPath already exists.');
-        continue;
-      }
-      await entity.rename(newPath);
-    } else if (entity is Directory) {
-      final newDir = await Directory(newPath).create(recursive: true);
-      await _moveDirectoryContents(entity, newDir);
-      await entity.delete();
-    }
   }
 }
 
@@ -811,6 +791,8 @@ Future<List<String>> _copyFlutterUpgrade(
           ),
           type: DependencyType.normal,
         ),
+        // 11.x requires compileSdk 37, above Flutter's current default, so new
+        // projects stay on 10.x until Flutter's default catches up.
         (
           name: 'flutter_secure_storage',
           source: DependencySource.version(
@@ -874,6 +856,10 @@ Future<List<String>> _copyServerUpgrade(
       Replacement(
         slotName: 'projectname',
         replacement: name,
+      ),
+      Replacement(
+        slotName: 'flutter_app_display_name',
+        replacement: formatFlutterAppDisplayName(name),
       ),
       Replacement(
         slotName: 'awsname',
@@ -1094,6 +1080,59 @@ Future<List<String>> _copyServerUpgrade(
       );
     }
   }
+
+  log.debug(
+    'Adding cloud storage dependencies to server pubspec',
+    newParagraph: true,
+  );
+  _addDependenciesToPubspec(
+    pubspecFile: File(p.join(serverpodDirs.serverDir.path, 'pubspec.yaml')),
+    additions: [
+      (
+        name: 'serverpod_cloud_storage',
+        source: DependencySource.version(
+          VersionConstraint.parse(templateVersion),
+        ),
+        type: DependencyType.normal,
+      ),
+    ],
+  );
+
+  if (customServerpodPath != null) {
+    log.debug(
+      'Adding cloud storage path overrides to root pubspec',
+      newParagraph: true,
+    );
+    _addDependenciesToPubspec(
+      pubspecFile: File(
+        p.join(serverpodDirs.projectDir.path, 'pubspec.yaml'),
+      ),
+      additions: [
+        (
+          name: 'serverpod_cloud_storage',
+          source: DependencySourcePath(
+            '$customServerpodPath/integrations/serverpod_cloud_storage',
+          ),
+          type: DependencyType.override,
+        ),
+        (
+          name: 'serverpod_cloud_storage_gcp',
+          source: DependencySourcePath(
+            '$customServerpodPath/integrations/serverpod_cloud_storage_gcp',
+          ),
+          type: DependencyType.override,
+        ),
+        (
+          name: 'serverpod_cloud_storage_s3_compat',
+          source: DependencySourcePath(
+            '$customServerpodPath/integrations/serverpod_cloud_storage_s3_compat',
+          ),
+          type: DependencyType.override,
+        ),
+      ],
+    );
+  }
+
   return writtenPaths;
 }
 
@@ -1399,6 +1438,7 @@ Future<bool> _runGenerate(
     return await GenerateFiles.generateFiles(
       Directory(serverDirPath),
       interactive: interactive,
+      dartSdkPath: await sdkResolver.dartSdk,
     );
   });
 }

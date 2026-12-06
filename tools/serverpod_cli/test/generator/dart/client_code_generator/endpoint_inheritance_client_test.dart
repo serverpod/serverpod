@@ -131,15 +131,18 @@ void main() {
           expect(endpointField, isNotNull);
         });
 
-        test('initializes subclass endpoint in constructor body.', () {
-          var constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                clientClass,
-                name: null,
-              )!;
-
-          var constructorBody = constructor.body.toString();
-          expect(constructorBody, contains(subclassEndpointName));
+        test('initializes subclass endpoint lazily.', () {
+          expect(
+            CompilationUnitHelpers.hasFieldDeclaration(
+              clientClass,
+              name: subclassEndpointName,
+              type: 'Endpoint${subclassEndpointName.pascalCase}',
+              isFinal: true,
+              isLate: true,
+              initializerMethod: 'Endpoint${subclassEndpointName.pascalCase}',
+            ),
+            isTrue,
+          );
         });
 
         test('contains subclass endpoint in endpointRefLookup.', () {

@@ -38,6 +38,10 @@ class PostgresPoolManager implements DatabasePoolManager {
   /// supervisor owns). Retained so [stop] can shut it down.
   Future<void> Function()? _stopEmbeddedPostgres;
 
+  /// The embedded PostgreSQL resolved on start, if any.
+  ResolvedEmbeddedPostgres? get embeddedPostgres => _embeddedPostgres;
+  ResolvedEmbeddedPostgres? _embeddedPostgres;
+
   Future<void>? _startedFuture;
   bool _databaseStopped = false;
 
@@ -70,16 +74,20 @@ class PostgresPoolManager implements DatabasePoolManager {
         sslMode: config.requireSsl ? pg.SslMode.require : pg.SslMode.disable,
         typeRegistry: pg.TypeRegistry(encoders: [pgvectorEncoder]),
         onOpen: (connection) async {
-          var parameters =
-              runtimeParametersBuilder?.call(RuntimeParametersBuilder()) ?? [];
+          var builtParameters =
+              runtimeParametersBuilder?.call(RuntimeParametersBuilder()) ??
+              const <RuntimeParameters>[];
 
-          if (!parameters.any((p) => p is SearchPathsConfig) &&
-              config.searchPaths != null &&
-              config.searchPaths!.isNotEmpty) {
-            parameters.add(
+          // The configured search paths are applied first, so the builder's
+          // parameters resolve unqualified names against them. A new list is
+          // built, as the returned one may be unmodifiable or shared.
+          var parameters = [
+            if (!builtParameters.any((p) => p is SearchPathsConfig) &&
+                config.searchPaths != null &&
+                config.searchPaths!.isNotEmpty)
               SearchPathsConfig(searchPaths: config.searchPaths),
-            );
-          }
+            ...builtParameters,
+          ];
 
           var setParametersStatements = parameters
               .map((p) => p.buildStatements(isLocal: false))
@@ -132,6 +140,7 @@ class PostgresPoolManager implements DatabasePoolManager {
       );
       _stopEmbeddedPostgres = stopLaunched;
       stopLaunched = null;
+      _embeddedPostgres = resolved;
     } catch (e, st) {
       await stopLaunched?.call();
       await _stopEmbeddedPostgres?.call();
@@ -144,8 +153,13 @@ class PostgresPoolManager implements DatabasePoolManager {
   @override
   Future<void> get started => _startedFuture ??= _bootstrap();
 
+  /// Closes the pool, then stops the embedded PostgreSQL this manager
+  /// launched.
+  ///
+  /// Waits for connections in use to be returned unless [force] is set, which
+  /// aborts their queries instead.
   @override
-  Future<void> stop() async {
+  Future<void> stop({bool force = false}) async {
     _databaseStopped = true;
     final pgPool = _pgPool;
     final stopEmbeddedPostgres = _stopEmbeddedPostgres;
@@ -154,7 +168,7 @@ class PostgresPoolManager implements DatabasePoolManager {
     _stopEmbeddedPostgres = null;
     _startedFuture = null;
 
-    await pgPool?.close();
+    await pgPool?.close(force: force);
     await stopEmbeddedPostgres?.call();
   }
 

@@ -84,11 +84,109 @@ class EndpointAppleIdp extends _iaic.EndpointAppleIdpBase {
 }
 
 /// {@category Endpoint}
-class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
+class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'emailIdp';
+
+  /// Starts a passwordless login by sending a one-time password to [email].
+  ///
+  /// The code is sent whether or not an account is registered for the email.
+  /// If none is, verifying the code lets the user create a new account.
+  ///
+  /// Always returns a login request ID, which must be passed to
+  /// [verifyOtpLoginCode] together with the one-time password.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.policyViolation] if the email is
+  ///   not valid.
+  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
+  ///   one-time passwords have been requested for the email.
+  @override
+  _ida.Future<_isc.UuidValue> startOtpLogin({required String email}) =>
+      caller.callServerEndpoint<_isc.UuidValue>(
+        'emailIdp',
+        'startOtpLogin',
+        {'email': email},
+      );
+
+  /// Verifies a one-time password and returns a token to complete the login.
+  ///
+  /// If [EmailAccountOtpVerificationResult.accountExists] is `true`, pass the
+  /// token to [finishOtpLogin] to sign in. Otherwise, have the user accept the
+  /// terms (and optionally set a password if
+  /// [EmailAccountOtpVerificationResult.allowPassword] is `true`) and pass it
+  /// to [finishOtpRegistration] to create the account.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
+  ///   already expired.
+  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if the user has
+  ///   made too many attempts to verify the code.
+  /// - [EmailAccountRequestExceptionReason.invalid] if no request exists for
+  ///   the given [otpLoginRequestId] or [verificationCode] is invalid.
+  @override
+  _ida.Future<_iaic.EmailAccountOtpVerificationResult> verifyOtpLoginCode({
+    required _isc.UuidValue otpLoginRequestId,
+    required String verificationCode,
+  }) => caller.callServerEndpoint<_iaic.EmailAccountOtpVerificationResult>(
+    'emailIdp',
+    'verifyOtpLoginCode',
+    {
+      'otpLoginRequestId': otpLoginRequestId,
+      'verificationCode': verificationCode,
+    },
+  );
+
+  /// Completes a passwordless login for an existing account and returns a new
+  /// session.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
+  ///   already expired.
+  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
+  ///   invalid or no account exists for the email.
+  ///
+  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
+  @override
+  _ida.Future<_iacc.AuthSuccess> finishOtpLogin({
+    required String otpLoginToken,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'emailIdp',
+    'finishOtpLogin',
+    {'otpLoginToken': otpLoginToken},
+  );
+
+  /// Completes a passwordless login for an email without an account, by
+  /// creating a new auth user with a profile and attaching the verified email
+  /// to it.
+  ///
+  /// Must only be called after the user accepted the terms. The [password] is
+  /// optional, and may only be set if
+  /// [EmailAccountOtpVerificationResult.allowPassword] was `true`.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
+  ///   already expired.
+  /// - [EmailAccountRequestExceptionReason.policyViolation] if a password is
+  ///   given but not allowed, or it does not comply with the password policy.
+  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
+  ///   invalid or an account already exists for the email.
+  ///
+  /// Returns a session for the newly created user.
+  @override
+  _ida.Future<_iacc.AuthSuccess> finishOtpRegistration({
+    required String otpLoginToken,
+    String? password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'emailIdp',
+    'finishOtpRegistration',
+    {
+      'otpLoginToken': otpLoginToken,
+      'password': password,
+    },
+  );
 
   /// Logs in the user and returns a new session.
   ///
@@ -119,9 +217,14 @@ class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   /// sent to [email] with a verification link, which the user must open to
   /// complete the registration.
   ///
-  /// Always returns a account request ID, which can be used to complete the
+  /// Returns an account request ID, which can be used to complete the
   /// registration. If the email is already registered, the returned ID will not
   /// be valid.
+  ///
+  /// Throws an [EmailAccountRequestException] with reason
+  /// [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
+  /// registrations have been started for [email] within the configured
+  /// timeframe.
   @override
   _ida.Future<_isc.UuidValue> startRegistration({required String email}) =>
       caller.callServerEndpoint<_isc.UuidValue>(
@@ -563,14 +666,13 @@ class EndpointGreeting extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    serverpod_auth_idp = _iaic.Caller(client);
-    serverpod_auth_core = _iacc.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iaic.Caller serverpod_auth_idp;
+  final Client _client;
 
-  late final _iacc.Caller serverpod_auth_core;
+  late final _iaic.Caller serverpod_auth_idp = _iaic.Caller(_client);
+
+  late final _iacc.Caller serverpod_auth_core = _iacc.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -599,44 +701,32 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    anonymousIdp = EndpointAnonymousIdp(this);
-    appleIdp = EndpointAppleIdp(this);
-    emailIdp = EndpointEmailIdp(this);
-    facebookIdp = EndpointFacebookIdp(this);
-    firebaseIdp = EndpointFirebaseIdp(this);
-    gitHubIdp = EndpointGitHubIdp(this);
-    googleIdp = EndpointGoogleIdp(this);
-    refreshJwtTokens = EndpointRefreshJwtTokens(this);
-    microsoftIdp = EndpointMicrosoftIdp(this);
-    passkeyIdp = EndpointPasskeyIdp(this);
-    greeting = EndpointGreeting(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointAnonymousIdp anonymousIdp;
+  late final EndpointAnonymousIdp anonymousIdp = EndpointAnonymousIdp(this);
 
-  late final EndpointAppleIdp appleIdp;
+  late final EndpointAppleIdp appleIdp = EndpointAppleIdp(this);
 
-  late final EndpointEmailIdp emailIdp;
+  late final EndpointEmailIdp emailIdp = EndpointEmailIdp(this);
 
-  late final EndpointFacebookIdp facebookIdp;
+  late final EndpointFacebookIdp facebookIdp = EndpointFacebookIdp(this);
 
-  late final EndpointFirebaseIdp firebaseIdp;
+  late final EndpointFirebaseIdp firebaseIdp = EndpointFirebaseIdp(this);
 
-  late final EndpointGitHubIdp gitHubIdp;
+  late final EndpointGitHubIdp gitHubIdp = EndpointGitHubIdp(this);
 
-  late final EndpointGoogleIdp googleIdp;
+  late final EndpointGoogleIdp googleIdp = EndpointGoogleIdp(this);
 
-  late final EndpointRefreshJwtTokens refreshJwtTokens;
+  late final EndpointRefreshJwtTokens refreshJwtTokens =
+      EndpointRefreshJwtTokens(this);
 
-  late final EndpointMicrosoftIdp microsoftIdp;
+  late final EndpointMicrosoftIdp microsoftIdp = EndpointMicrosoftIdp(this);
 
-  late final EndpointPasskeyIdp passkeyIdp;
+  late final EndpointPasskeyIdp passkeyIdp = EndpointPasskeyIdp(this);
 
-  late final EndpointGreeting greeting;
+  late final EndpointGreeting greeting = EndpointGreeting(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

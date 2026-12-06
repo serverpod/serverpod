@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
@@ -68,6 +69,10 @@ abstract class Session implements DatabaseSession {
 
   /// The time the session object was created.
   DateTime get startTime => _startTime;
+
+  /// Measures [duration] with a monotonic clock, so it is not affected by
+  /// changes to the system clock.
+  final Stopwatch _stopwatch = Stopwatch();
 
   AuthenticationInfo? _authenticated;
 
@@ -163,6 +168,7 @@ abstract class Session implements DatabaseSession {
   }) : _authenticationKey = authenticationKey,
        sessionId = sessionId ?? const Uuid().v4obj() {
     _startTime = DateTime.now();
+    _stopwatch.start();
 
     storage = StorageAccess._(this);
     messages = MessageCentralAccess._(this);
@@ -187,7 +193,7 @@ abstract class Session implements DatabaseSession {
   }
 
   /// Returns the duration this session has been open.
-  Duration get duration => DateTime.now().difference(_startTime);
+  Duration get duration => _stopwatch.elapsed;
 
   /// Closes the session. This method should only be called if you have
   /// manually created a the [Session] e.g. by calling [createSession] on
@@ -283,8 +289,14 @@ class MethodCallSession extends Session {
   /// The uri that was used to call the server.
   final Uri uri;
 
+  final Uint8List _bodyBytes;
+
   /// The body of the server call.
-  final String body;
+  @Deprecated(
+    'Use queryParameters for the decoded arguments, or request for the raw '
+    'request. Will be removed in a future release.',
+  )
+  late final String body = utf8.decode(_bodyBytes);
 
   /// Query parameters of the server call.
   final Map<String, dynamic> queryParameters;
@@ -305,7 +317,7 @@ class MethodCallSession extends Session {
   MethodCallSession._({
     required super.server,
     required this.uri,
-    required this.body,
+    required Uint8List bodyBytes,
     required String path,
     required Request request,
     required super.endpoint,
@@ -313,7 +325,8 @@ class MethodCallSession extends Session {
     required this.queryParameters,
     required super.authenticationKey,
     super.enableLogging = true,
-  }) : _method = method,
+  }) : _bodyBytes = bodyBytes,
+       _method = method,
        _request = request,
        super(method: method, request: request);
 }
@@ -370,10 +383,15 @@ class FutureCallSession extends Session {
   /// Name of the [FutureCall].
   final String futureCallName;
 
+  /// How many retries of the [FutureCall] have already run. It is 0 for the
+  /// first run, 1 for the first retry, and so on.
+  final int retryAttempt;
+
   /// Creates a new [Session] for a [FutureCall].
   FutureCallSession({
     required super.server,
     required this.futureCallName,
+    this.retryAttempt = 0,
     super.enableLogging = true,
   }) : super(endpoint: 'FutureCall', method: futureCallName);
 }
@@ -628,7 +646,7 @@ extension SessionInternalMethods on Session {
   static Future<MethodCallSession> createMethodCallSession({
     required Server server,
     required Uri uri,
-    required String body,
+    required Uint8List bodyBytes,
     required String path,
     required Request request,
     required String method,
@@ -640,7 +658,7 @@ extension SessionInternalMethods on Session {
     final session = MethodCallSession._(
       server: server,
       uri: uri,
-      body: body,
+      bodyBytes: bodyBytes,
       path: path,
       request: request,
       method: method,

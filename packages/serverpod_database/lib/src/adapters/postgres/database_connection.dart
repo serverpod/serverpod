@@ -339,7 +339,7 @@ class PostgresDatabaseConnection
     const tableAlias = 't';
 
     var query =
-        'UPDATE "${table.tableName}" AS $tableAlias SET $setColumns FROM (VALUES $values) AS data($columnNames) WHERE data.id = $tableAlias.id';
+        'UPDATE ${table.quotedTableName} AS $tableAlias SET $setColumns FROM (VALUES $values) AS data($columnNames) WHERE data.id = $tableAlias.id';
     if (!noReturn) {
       var returning = buildReturningClause(table, tableAlias: tableAlias);
       query += ' RETURNING $returning';
@@ -397,10 +397,15 @@ class PostgresDatabaseConnection
         })
         .join(', ');
 
+    var returning = buildReturningClause(
+      table,
+      tableAlias: table.unqualifiedTableName,
+    );
+
     var query =
-        'UPDATE "${table.tableName}" SET $setClause '
+        'UPDATE ${table.quotedTableName} SET $setClause '
         'WHERE "${table.id.columnName}" = ${poolManager.encoder.convert(id)} '
-        'RETURNING *';
+        'RETURNING $returning';
 
     var result = await _mappedResultsQuery(
       session,
@@ -469,28 +474,41 @@ class PostgresDatabaseConnection
         // unnecessary: run the UPDATE directly against the selected ids.
         updateQuery =
             'WITH rows_to_update AS ($subquery) '
-            'UPDATE "${table.tableName}" SET $setClause '
+            'UPDATE ${table.quotedTableName} SET $setClause '
             'WHERE "${table.id.columnName}" IN (SELECT "$idAlias" FROM rows_to_update)';
       } else {
+        const updatedAlias = 'updated';
+
+        // Qualify the order columns with the CTE alias so they resolve to the
+        // database columns rather than the field-name aliases selected below.
         var orderByClause = switch (orders) {
           != null when orders.isNotEmpty =>
             ' ORDER BY '
-                '${orders.map((o) => o.toString().replaceAll('"${table.tableName}".', '')).join(', ')}',
+                '${orders.map((o) => o.toString().replaceAll('"${table.tableName}".', '"$updatedAlias".')).join(', ')}',
           _ => '',
         };
 
+        var returning = buildReturningClause(table, tableAlias: updatedAlias);
+
         updateQuery =
             'WITH rows_to_update AS ($subquery), '
-            'updated AS ('
-            'UPDATE "${table.tableName}" SET $setClause '
+            '$updatedAlias AS ('
+            'UPDATE ${table.quotedTableName} SET $setClause '
             'WHERE "${table.id.columnName}" IN (SELECT "$idAlias" FROM rows_to_update) '
             'RETURNING *'
             ') '
-            'SELECT * FROM updated$orderByClause';
+            'SELECT $returning FROM $updatedAlias$orderByClause';
       }
     } else {
-      updateQuery = 'UPDATE "${table.tableName}" SET $setClause WHERE $where';
-      if (!noReturn) updateQuery += ' RETURNING *';
+      updateQuery =
+          'UPDATE ${table.quotedTableName} SET $setClause WHERE $where';
+      if (!noReturn) {
+        var returning = buildReturningClause(
+          table,
+          tableAlias: table.unqualifiedTableName,
+        );
+        updateQuery += ' RETURNING $returning';
+      }
     }
 
     var result = await _mappedResultsQuery(
@@ -661,6 +679,7 @@ class PostgresDatabaseConnection
         : null;
 
     var startTime = DateTime.now();
+    var stopwatch = Stopwatch()..start();
     try {
       final resolvedContext = await context;
       var result = await resolvedContext.execute(
@@ -676,7 +695,7 @@ class PostgresDatabaseConnection
       _logQuery(
         session,
         query,
-        startTime,
+        stopwatch,
         numRowsAffected: result.affectedRows,
       );
       return result;
@@ -695,7 +714,7 @@ class PostgresDatabaseConnection
       _logQuery(
         session,
         query,
-        startTime,
+        stopwatch,
         exception: serverpodException,
         trace: trace,
       );
@@ -705,13 +724,13 @@ class PostgresDatabaseConnection
       _logQuery(
         session,
         query,
-        startTime,
+        stopwatch,
         exception: serverpodException,
         trace: trace,
       );
       Error.throwWithStackTrace(serverpodException, trace);
     } catch (exception, trace) {
-      _logQuery(session, query, startTime, exception: exception, trace: trace);
+      _logQuery(session, query, stopwatch, exception: exception, trace: trace);
       rethrow;
     }
   }
@@ -753,6 +772,36 @@ class PostgresDatabaseConnection
     );
 
     return result.affectedRows;
+  }
+
+  @override
+  Stream<List<T>> watch<T extends TableRow>(
+    DatabaseSession session, {
+    Expression? where,
+    int? limit,
+    int? offset,
+    Column? orderBy,
+    List<Column>? orderByList,
+    Include? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<Table>? alsoTriggerOnTables,
+  }) {
+    throw UnsupportedError(
+      'Database.watch is not supported on PostgreSQL.',
+    );
+  }
+
+  @override
+  Stream<DatabaseResult> unsafeWatch(
+    DatabaseSession session,
+    String query, {
+    QueryParameters? parameters,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<String>? triggerOnTables,
+  }) {
+    throw UnsupportedError(
+      'Database.unsafeWatch is not supported on PostgreSQL.',
+    );
   }
 
   Future<Iterable<Map<String, dynamic>>> _mappedResultsQuery(
@@ -828,12 +877,13 @@ class PostgresDatabaseConnection
   static void _logQuery(
     DatabaseSession session,
     String query,
-    DateTime startTime, {
+    Stopwatch stopwatch, {
     int? numRowsAffected,
     dynamic exception,
     StackTrace? trace,
   }) {
-    var duration = DateTime.now().difference(startTime);
+    stopwatch.stop();
+    var duration = stopwatch.elapsed;
 
     // Use the current stack trace if there is no exception.
     trace ??= StackTrace.current;

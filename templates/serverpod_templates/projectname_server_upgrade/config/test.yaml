@@ -35,7 +35,10 @@ webServer:
 database:
   # {{#postgres}}
   host: localhost
-  port: 9090
+  # Port 0 lets the embedded test database use an available port with no conflicts.
+  # If using Docker or other external PostgreSQL instances, use their actual port
+  # and remove `dataPath`.
+  port: 0
   name: projectname_test
   user: postgres
   dataPath: .serverpod/test/pgdata
@@ -63,8 +66,8 @@ sessionLogs:
   consoleEnabled: true
 # consoleLogFormat: json # Defaults to "json", options are "text" or "json"
 
-# futureCallExecutionEnabled: true # Defaults to true
-
 #futureCall:
+#  enabled: true # Defaults to true, set to false to disable scheduling and running future calls
+#  executionEnabled: true # Defaults to true
 #  concurrencyLimit: 1 # Defaults to 1, a negative or null value removes the limit
 #  scanInterval: 5000 # Unit in milliseconds, defaults to 5000

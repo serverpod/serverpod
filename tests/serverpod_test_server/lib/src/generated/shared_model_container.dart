@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/protocol.dart' as _igqrxdcj;
 import 'package:serverpod_test_shared/serverpod_test_shared.dart' as _ilwf0zl1;
@@ -252,27 +253,36 @@ abstract class SharedModelContainer
     int? id,
     _ilwf0zl1.SharedModel? sharedModel,
     _ilwf0zl1.SharedModel? sharedModelWithModuleAlias,
-    _ilwf0zl1.SharedModel? sharedModelNullable,
-    _ilwf0zl1.SharedModel? nonPersistedSharedModel,
-    _ilwf0zl1.SharedModel? serverOnlySharedModel,
+    _ilwf0zl1.SharedModel? sharedModelNullable =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
+    _ilwf0zl1.SharedModel? nonPersistedSharedModel =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
+    _ilwf0zl1.SharedModel? serverOnlySharedModel =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
     _ilwf0zl1.SharedSubclass? sharedSubclass,
-    _ilwf0zl1.SharedSubclass? sharedSubclassNullable,
+    _ilwf0zl1.SharedSubclass? sharedSubclassNullable =
+        const _UndefinedSharedModelContainer$sharedSubclassNullable(),
     _ilwf0zl1.SharedEnum? sharedEnum,
     _ilwf0zl1.SharedEnum? sharedEnumNullable,
     _ilwf0zl1.SharedSealedParent? sharedSealedParent,
     _ilwf0zl1.SharedSealedParent? sharedSealedParentNullable,
     _ilwf0zl1.SharedSealedChild? sharedSealedChild,
-    _ilwf0zl1.SharedSealedChild? sharedSealedChildNullable,
+    _ilwf0zl1.SharedSealedChild? sharedSealedChildNullable =
+        const _UndefinedSharedModelContainer$sharedSealedChildNullable(),
     _iu5vt3uc.SharedModelSubclass? sharedModelSubclass,
-    _iu5vt3uc.SharedModelSubclass? sharedModelSubclassNullable,
+    _iu5vt3uc.SharedModelSubclass? sharedModelSubclassNullable =
+        const _UndefinedSharedModelContainer$sharedModelSubclassNullable(),
     List<_ilwf0zl1.SharedModel>? sharedModelList,
     List<_ilwf0zl1.SharedModel?>? sharedModelNullableList,
-    List<_ilwf0zl1.SharedModel>? sharedModelListNullable,
+    List<_ilwf0zl1.SharedModel>? sharedModelListNullable =
+        const _is.$UndefinedList<_ilwf0zl1.SharedModel>(),
     Map<String, _ilwf0zl1.SharedModel>? sharedModelMap,
-    Map<String, _ilwf0zl1.SharedModel>? sharedModelMapNullable,
+    Map<String, _ilwf0zl1.SharedModel>? sharedModelMapNullable =
+        const _is.$UndefinedMap<String, _ilwf0zl1.SharedModel>(),
     Map<String, _ilwf0zl1.SharedSubclass>? sharedSubclassMap,
     Set<_ilwf0zl1.SharedModel>? sharedModelSet,
-    Set<_ilwf0zl1.SharedModel>? sharedModelSetNullable,
+    Set<_ilwf0zl1.SharedModel>? sharedModelSetNullable =
+        const _is.$UndefinedSet<_ilwf0zl1.SharedModel>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -416,6 +426,30 @@ abstract class SharedModelContainer
 
 class _Undefined {}
 
+class _UndefinedSharedModelContainer$sharedModelNullable
+    extends _is.UndefinedSentinel
+    implements _ilwf0zl1.SharedModel {
+  const _UndefinedSharedModelContainer$sharedModelNullable();
+}
+
+class _UndefinedSharedModelContainer$sharedSubclassNullable
+    extends _is.UndefinedSentinel
+    implements _ilwf0zl1.SharedSubclass {
+  const _UndefinedSharedModelContainer$sharedSubclassNullable();
+}
+
+class _UndefinedSharedModelContainer$sharedSealedChildNullable
+    extends _is.UndefinedSentinel
+    implements _ilwf0zl1.SharedSealedChild {
+  const _UndefinedSharedModelContainer$sharedSealedChildNullable();
+}
+
+class _UndefinedSharedModelContainer$sharedModelSubclassNullable
+    extends _is.UndefinedSentinel
+    implements _iu5vt3uc.SharedModelSubclass {
+  const _UndefinedSharedModelContainer$sharedModelSubclassNullable();
+}
+
 class _SharedModelContainerImpl extends SharedModelContainer {
   _SharedModelContainerImpl({
     int? id,
@@ -477,27 +511,36 @@ class _SharedModelContainerImpl extends SharedModelContainer {
     Object? id = _Undefined,
     _ilwf0zl1.SharedModel? sharedModel,
     _ilwf0zl1.SharedModel? sharedModelWithModuleAlias,
-    Object? sharedModelNullable = _Undefined,
-    Object? nonPersistedSharedModel = _Undefined,
-    Object? serverOnlySharedModel = _Undefined,
+    _ilwf0zl1.SharedModel? sharedModelNullable =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
+    _ilwf0zl1.SharedModel? nonPersistedSharedModel =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
+    _ilwf0zl1.SharedModel? serverOnlySharedModel =
+        const _UndefinedSharedModelContainer$sharedModelNullable(),
     _ilwf0zl1.SharedSubclass? sharedSubclass,
-    Object? sharedSubclassNullable = _Undefined,
+    _ilwf0zl1.SharedSubclass? sharedSubclassNullable =
+        const _UndefinedSharedModelContainer$sharedSubclassNullable(),
     _ilwf0zl1.SharedEnum? sharedEnum,
     Object? sharedEnumNullable = _Undefined,
     _ilwf0zl1.SharedSealedParent? sharedSealedParent,
     Object? sharedSealedParentNullable = _Undefined,
     _ilwf0zl1.SharedSealedChild? sharedSealedChild,
-    Object? sharedSealedChildNullable = _Undefined,
+    _ilwf0zl1.SharedSealedChild? sharedSealedChildNullable =
+        const _UndefinedSharedModelContainer$sharedSealedChildNullable(),
     _iu5vt3uc.SharedModelSubclass? sharedModelSubclass,
-    Object? sharedModelSubclassNullable = _Undefined,
+    _iu5vt3uc.SharedModelSubclass? sharedModelSubclassNullable =
+        const _UndefinedSharedModelContainer$sharedModelSubclassNullable(),
     List<_ilwf0zl1.SharedModel>? sharedModelList,
     List<_ilwf0zl1.SharedModel?>? sharedModelNullableList,
-    Object? sharedModelListNullable = _Undefined,
+    List<_ilwf0zl1.SharedModel>? sharedModelListNullable =
+        const _is.$UndefinedList<_ilwf0zl1.SharedModel>(),
     Map<String, _ilwf0zl1.SharedModel>? sharedModelMap,
-    Object? sharedModelMapNullable = _Undefined,
+    Map<String, _ilwf0zl1.SharedModel>? sharedModelMapNullable =
+        const _is.$UndefinedMap<String, _ilwf0zl1.SharedModel>(),
     Map<String, _ilwf0zl1.SharedSubclass>? sharedSubclassMap,
     Set<_ilwf0zl1.SharedModel>? sharedModelSet,
-    Object? sharedModelSetNullable = _Undefined,
+    Set<_ilwf0zl1.SharedModel>? sharedModelSetNullable =
+        const _is.$UndefinedSet<_ilwf0zl1.SharedModel>(),
   }) {
     return SharedModelContainer(
       id: id is int? ? id : this.id,
@@ -505,20 +548,19 @@ class _SharedModelContainerImpl extends SharedModelContainer {
       sharedModelWithModuleAlias:
           sharedModelWithModuleAlias ??
           this.sharedModelWithModuleAlias.copyWith(),
-      sharedModelNullable: sharedModelNullable is _ilwf0zl1.SharedModel?
-          ? sharedModelNullable
-          : this.sharedModelNullable?.copyWith(),
-      nonPersistedSharedModel: nonPersistedSharedModel is _ilwf0zl1.SharedModel?
-          ? nonPersistedSharedModel
-          : this.nonPersistedSharedModel?.copyWith(),
-      serverOnlySharedModel: serverOnlySharedModel is _ilwf0zl1.SharedModel?
-          ? serverOnlySharedModel
-          : this.serverOnlySharedModel?.copyWith(),
+      sharedModelNullable: sharedModelNullable is _is.UndefinedSentinel
+          ? this.sharedModelNullable?.copyWith()
+          : sharedModelNullable,
+      nonPersistedSharedModel: nonPersistedSharedModel is _is.UndefinedSentinel
+          ? this.nonPersistedSharedModel?.copyWith()
+          : nonPersistedSharedModel,
+      serverOnlySharedModel: serverOnlySharedModel is _is.UndefinedSentinel
+          ? this.serverOnlySharedModel?.copyWith()
+          : serverOnlySharedModel,
       sharedSubclass: sharedSubclass ?? this.sharedSubclass.copyWith(),
-      sharedSubclassNullable:
-          sharedSubclassNullable is _ilwf0zl1.SharedSubclass?
-          ? sharedSubclassNullable
-          : this.sharedSubclassNullable?.copyWith(),
+      sharedSubclassNullable: sharedSubclassNullable is _is.UndefinedSentinel
+          ? this.sharedSubclassNullable?.copyWith()
+          : sharedSubclassNullable,
       sharedEnum: sharedEnum ?? this.sharedEnum,
       sharedEnumNullable: sharedEnumNullable is _ilwf0zl1.SharedEnum?
           ? sharedEnumNullable
@@ -531,25 +573,24 @@ class _SharedModelContainerImpl extends SharedModelContainer {
           : this.sharedSealedParentNullable?.copyWith(),
       sharedSealedChild: sharedSealedChild ?? this.sharedSealedChild.copyWith(),
       sharedSealedChildNullable:
-          sharedSealedChildNullable is _ilwf0zl1.SharedSealedChild?
-          ? sharedSealedChildNullable
-          : this.sharedSealedChildNullable?.copyWith(),
+          sharedSealedChildNullable is _is.UndefinedSentinel
+          ? this.sharedSealedChildNullable?.copyWith()
+          : sharedSealedChildNullable,
       sharedModelSubclass:
           sharedModelSubclass ?? this.sharedModelSubclass.copyWith(),
       sharedModelSubclassNullable:
-          sharedModelSubclassNullable is _iu5vt3uc.SharedModelSubclass?
-          ? sharedModelSubclassNullable
-          : this.sharedModelSubclassNullable?.copyWith(),
+          sharedModelSubclassNullable is _is.UndefinedSentinel
+          ? this.sharedModelSubclassNullable?.copyWith()
+          : sharedModelSubclassNullable,
       sharedModelList:
           sharedModelList ??
           this.sharedModelList.map((e0) => e0.copyWith()).toList(),
       sharedModelNullableList:
           sharedModelNullableList ??
           this.sharedModelNullableList.map((e0) => e0?.copyWith()).toList(),
-      sharedModelListNullable:
-          sharedModelListNullable is List<_ilwf0zl1.SharedModel>?
-          ? sharedModelListNullable
-          : this.sharedModelListNullable?.map((e0) => e0.copyWith()).toList(),
+      sharedModelListNullable: sharedModelListNullable is _is.UndefinedSentinel
+          ? this.sharedModelListNullable?.map((e0) => e0.copyWith()).toList()
+          : sharedModelListNullable,
       sharedModelMap:
           sharedModelMap ??
           this.sharedModelMap.map(
@@ -561,10 +602,8 @@ class _SharedModelContainerImpl extends SharedModelContainer {
               value0.copyWith(),
             ),
           ),
-      sharedModelMapNullable:
-          sharedModelMapNullable is Map<String, _ilwf0zl1.SharedModel>?
-          ? sharedModelMapNullable
-          : this.sharedModelMapNullable?.map(
+      sharedModelMapNullable: sharedModelMapNullable is _is.UndefinedSentinel
+          ? this.sharedModelMapNullable?.map(
               (
                 key0,
                 value0,
@@ -572,7 +611,8 @@ class _SharedModelContainerImpl extends SharedModelContainer {
                 key0,
                 value0.copyWith(),
               ),
-            ),
+            )
+          : sharedModelMapNullable,
       sharedSubclassMap:
           sharedSubclassMap ??
           this.sharedSubclassMap.map(
@@ -587,10 +627,9 @@ class _SharedModelContainerImpl extends SharedModelContainer {
       sharedModelSet:
           sharedModelSet ??
           this.sharedModelSet.map((e0) => e0.copyWith()).toSet(),
-      sharedModelSetNullable:
-          sharedModelSetNullable is Set<_ilwf0zl1.SharedModel>?
-          ? sharedModelSetNullable
-          : this.sharedModelSetNullable?.map((e0) => e0.copyWith()).toSet(),
+      sharedModelSetNullable: sharedModelSetNullable is _is.UndefinedSentinel
+          ? this.sharedModelSetNullable?.map((e0) => e0.copyWith()).toSet()
+          : sharedModelSetNullable,
     );
   }
 }
@@ -1017,6 +1056,69 @@ class SharedModelContainerRepository {
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [SharedModelContainer]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `SharedModelContainer.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<SharedModelContainer>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<SharedModelContainerTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<SharedModelContainerTable>? orderBy,
+    _is.OrderByListBuilder<SharedModelContainerTable>? orderByList,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<SharedModelContainer>(
+      where: where?.call(SharedModelContainer.t),
+      orderBy: orderBy?.call(SharedModelContainer.t),
+      orderByList: orderByList?.call(SharedModelContainer.t),
+      limit: limit,
+      offset: offset,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

@@ -50,6 +50,12 @@ class ServerpodFutureCallConfigMap {
 
   /// The delay for the future call queue.
   static const String scanInterval = 'scanInterval';
+
+  /// Whether future calls are enabled.
+  static const String enabled = 'enabled';
+
+  /// Whether future calls are executed by this server.
+  static const String executionEnabled = 'executionEnabled';
 }
 
 /// The default environment variables used by the server.
@@ -156,6 +162,9 @@ enum ServerpodEnv {
   /// Toggle to disable future call execution.
   futureCallExecutionEnabled,
 
+  /// Toggle to disable future calls entirely, including scheduling.
+  futureCallEnabled,
+
   /// If true, the server will check for broken future calls on startup.
   futureCallCheckBrokenCalls,
 
@@ -203,6 +212,9 @@ enum ServerpodEnv {
   /// When false, uses non-typed header API, allowing headers without
   /// required formatting (e.g., unwrapped tokens in Authorization header).
   validateHeaders,
+
+  /// The HTTP server implementation, `native` or `io`.
+  httpAdapter,
 
   /// The interval in seconds between websocket ping messages.
   websocketPingInterval,
@@ -269,7 +281,9 @@ enum ServerpodEnv {
         ServerpodFutureCallConfigMap.concurrencyLimit,
       (ServerpodEnv.futureCallScanInterval) =>
         ServerpodFutureCallConfigMap.scanInterval,
-      (ServerpodEnv.futureCallExecutionEnabled) => 'futureCallExecutionEnabled',
+      (ServerpodEnv.futureCallEnabled) => ServerpodFutureCallConfigMap.enabled,
+      (ServerpodEnv.futureCallExecutionEnabled) =>
+        ServerpodFutureCallConfigMap.executionEnabled,
       (ServerpodEnv.futureCallCheckBrokenCalls) => 'checkBrokenCalls',
       (ServerpodEnv.futureCallDeleteBrokenCalls) => 'deleteBrokenCalls',
       (ServerpodEnv.sessionPersistentLogEnabled) => 'persistentEnabled',
@@ -285,6 +299,7 @@ enum ServerpodEnv {
       (ServerpodEnv.applyMigrations) => 'applyMigrations',
       (ServerpodEnv.applyRepairMigration) => 'applyRepairMigration',
       (ServerpodEnv.validateHeaders) => 'validateHeaders',
+      (ServerpodEnv.httpAdapter) => 'httpAdapter',
       (ServerpodEnv.websocketPingInterval) => 'websocketPingInterval',
       (ServerpodEnv.allowedOrigins) => 'allowedOrigins',
       (ServerpodEnv.authCookieName) => 'name',
@@ -341,6 +356,7 @@ enum ServerpodEnv {
         'SERVERPOD_FUTURE_CALL_SCAN_INTERVAL',
       (ServerpodEnv.futureCallExecutionEnabled) =>
         'SERVERPOD_FUTURE_CALL_EXECUTION_ENABLED',
+      (ServerpodEnv.futureCallEnabled) => 'SERVERPOD_FUTURE_CALL_ENABLED',
       (ServerpodEnv.futureCallCheckBrokenCalls) =>
         'SERVERPOD_FUTURE_CALL_CHECK_BROKEN_CALLS',
       (ServerpodEnv.futureCallDeleteBrokenCalls) =>
@@ -364,6 +380,7 @@ enum ServerpodEnv {
       (ServerpodEnv.applyMigrations) => 'SERVERPOD_APPLY_MIGRATIONS',
       (ServerpodEnv.applyRepairMigration) => 'SERVERPOD_APPLY_REPAIR_MIGRATION',
       (ServerpodEnv.validateHeaders) => 'SERVERPOD_VALIDATE_HEADERS',
+      (ServerpodEnv.httpAdapter) => 'SERVERPOD_HTTP_ADAPTER',
       (ServerpodEnv.websocketPingInterval) =>
         'SERVERPOD_WEBSOCKET_PING_INTERVAL',
       (ServerpodEnv.allowedOrigins) => 'SERVERPOD_ALLOWED_ORIGINS',
@@ -386,6 +403,9 @@ enum ServerpodPassword {
   /// The secret used by insights to authenticate the client.
   serviceSecret,
 
+  /// Comma-separated secrets that unlock the health check endpoint bodies.
+  healthCheckSecrets,
+
   /// The password for the redis broker.
   redisPassword,
   ;
@@ -395,6 +415,7 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'database',
       (ServerpodPassword.serviceSecret) => 'serviceSecret',
+      (ServerpodPassword.healthCheckSecrets) => 'healthCheckSecrets',
       (ServerpodPassword.redisPassword) => 'redis',
     };
   }
@@ -404,6 +425,8 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'SERVERPOD_DATABASE_PASSWORD',
       (ServerpodPassword.serviceSecret) => 'SERVERPOD_SERVICE_SECRET',
+      (ServerpodPassword.healthCheckSecrets) =>
+        'SERVERPOD_HEALTH_CHECK_SECRETS',
       (ServerpodPassword.redisPassword) => 'SERVERPOD_REDIS_PASSWORD',
     };
   }

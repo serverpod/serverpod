@@ -8,6 +8,7 @@ import 'package:serverpod_cli/src/generator/yaml/serverpod_manifest_generator.da
 import 'package:test/test.dart';
 
 import '../../test_util/builders/generator_config_builder.dart';
+import '../../test_util/builders/module_config_builder.dart';
 
 const generator = ServerpodManifestGenerator();
 const protocolDefinition = ProtocolDefinition(
@@ -48,6 +49,39 @@ void main() {
 version: 1
 shared_packages:
   - example_shared
+''',
+        }),
+      );
+    },
+  );
+
+  test(
+    'Given a module depending on the serverpod_offline_sync module, '
+    'when generating its Serverpod manifest, '
+    'then the manifest contains the sync tables flag.',
+    () {
+      var config = GeneratorConfigBuilder()
+          .withPackageType(PackageType.module)
+          .withModules([
+            ModuleConfigBuilder(
+              'serverpod_offline_sync',
+              'offline_sync',
+            ).build(),
+          ])
+          .build();
+
+      var codeMap = generator.generateProtocolCode(
+        protocolDefinition: protocolDefinition,
+        config: config,
+      );
+
+      expect(
+        codeMap,
+        equals({
+          expectedFileName: '''
+version: 1
+shared_packages: []
+sync_tables: true
 ''',
         }),
       );

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:serverpod/serverpod.dart';
-import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/src/providers/anonymous/business/anonymous_idp.dart';
 
 import '../../../../../core.dart';
@@ -57,9 +56,9 @@ class AnonymousIdpConfig extends IdentityProviderBuilder<AnonymousIdp> {
 
   @override
   AnonymousIdp build({
-    required final TokenManager tokenManager,
-    required final AuthUsers authUsers,
-    required final UserProfiles userProfiles,
+    required TokenManager tokenManager,
+    required AuthUsers authUsers,
+    required UserProfiles userProfiles,
   }) {
     return AnonymousIdp(
       this,

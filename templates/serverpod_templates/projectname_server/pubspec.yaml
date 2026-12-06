@@ -9,15 +9,18 @@ environment:
 #resolution: workspace #--UNCOMMENT_LINE--#
 
 dependencies:
-  serverpod: 4.0.0-rc.1
+  serverpod: 4.2.0
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'
-  serverpod_test: 4.0.0-rc.1
+  serverpod_test: 4.2.0
   test: ^1.25.5
 
-# {{#flutterApp}}
 serverpod:
+  # Show local development session alerts as desktop notifications.
+  enable_development_notifications: true
+
+# {{#flutterApp}}
   scripts:
     # Build the Flutter web app and copy it to the server's web directory.
     # Windows uses xcopy since flutter's --output flag doesn't work there.

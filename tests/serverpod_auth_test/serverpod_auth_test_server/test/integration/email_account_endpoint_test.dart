@@ -2,6 +2,8 @@ import 'package:clock/clock.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
+import 'package:serverpod_auth_test_client/serverpod_auth_test_client.dart'
+    show Client;
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
@@ -31,7 +33,7 @@ void main() {
 
   withServerpod(
     'Given no users,',
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       tearDown(() async {
         await _cleanUpDatabase(sessionBuilder.build());
       });
@@ -46,11 +48,11 @@ void main() {
             secretHashPepper: 'test',
             sendRegistrationVerificationCode:
                 (
-                  final session, {
-                  required final accountRequestId,
-                  required final email,
-                  required final transaction,
-                  required final verificationCode,
+                  session, {
+                  required accountRequestId,
+                  required email,
+                  required transaction,
+                  required verificationCode,
                 }) {
                   receivedVerificationCode = verificationCode;
                   receivedAccountRequestId = accountRequestId;
@@ -90,7 +92,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountLoginException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountLoginExceptionReason.invalidCredentials,
               ),
@@ -98,6 +100,40 @@ void main() {
           );
         },
       );
+
+      group('when requesting a password reset over HTTP from 127.0.0.1, ', () {
+        late List<RateLimitedRequestAttempt> attempts;
+
+        setUp(() async {
+          const email = 'rate-limit-ip@serverpod.dev';
+          final session = sessionBuilder.build();
+          final client = Client('http://127.0.0.1:${session.server.port}/');
+
+          try {
+            await client.emailAccount.startPasswordReset(email: email);
+          } finally {
+            client.close();
+          }
+
+          attempts = await RateLimitedRequestAttempt.db.find(
+            session,
+            where: (t) =>
+                t.domain.equals('email') &
+                t.source.equals('password_reset') &
+                t.key.equals(email),
+          );
+        });
+
+        test('then the rate-limit attempt stores the client IP address.', () {
+          expect(attempts, hasLength(1));
+
+          // Dual-stack listeners may report an IPv4-mapped IPv6 address.
+          expect(
+            attempts.single.ipAddress,
+            anyOf('127.0.0.1', '::ffff:7f00:1'),
+          );
+        });
+      });
 
       group('when calling `startPasswordReset` for a non existing email', () {
         UuidValue? receivedPasswordResetRequestId;
@@ -113,11 +149,11 @@ void main() {
             ),
             sendPasswordResetVerificationCode:
                 (
-                  final session, {
-                  required final email,
-                  required final passwordResetRequestId,
-                  required final transaction,
-                  required final verificationCode,
+                  session, {
+                  required email,
+                  required passwordResetRequestId,
+                  required transaction,
+                  required verificationCode,
                 }) {
                   receivedVerificationCode = verificationCode;
                   receivedPasswordResetRequestId = passwordResetRequestId;
@@ -148,7 +184,7 @@ void main() {
           expect(
             await EmailAccountPasswordResetRequest.db.findFirstRow(
               sessionBuilder.build(),
-              where: (final t) => t.id.equals(clientReceivedRequestId!),
+              where: (t) => t.id.equals(clientReceivedRequestId!),
             ),
             isNull,
           );
@@ -161,7 +197,7 @@ void main() {
   withServerpod(
     'Given a pending account request,',
     rollbackDatabase: RollbackDatabase.disabled,
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       late UuidValue receivedAccountRequestId;
       late String receivedVerificationCode;
       const verificationCodeLifetime = Duration(minutes: 15);
@@ -171,11 +207,11 @@ void main() {
           secretHashPepper: 'test',
           sendRegistrationVerificationCode:
               (
-                final session, {
-                required final accountRequestId,
-                required final email,
-                required final transaction,
-                required final verificationCode,
+                session, {
+                required accountRequestId,
+                required email,
+                required transaction,
+                required verificationCode,
               }) {
                 receivedAccountRequestId = accountRequestId;
                 receivedVerificationCode = verificationCode;
@@ -244,7 +280,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.verifyRegistrationCode(
                 sessionBuilder,
                 accountRequestId: receivedAccountRequestId,
@@ -253,7 +289,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountRequestException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountRequestExceptionReason.expired,
               ),
@@ -274,7 +310,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountRequestException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountRequestExceptionReason.invalid,
               ),
@@ -289,7 +325,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.verifyRegistrationCode(
                 sessionBuilder,
                 accountRequestId: receivedAccountRequestId,
@@ -298,7 +334,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountRequestException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountRequestExceptionReason.invalid,
               ),
@@ -312,7 +348,7 @@ void main() {
   withServerpod(
     'Given an invalid account request id,',
     rollbackDatabase: RollbackDatabase.disabled,
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       tearDown(() async {
         await _cleanUpDatabase(sessionBuilder.build());
       });
@@ -329,7 +365,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountRequestException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountRequestExceptionReason.invalid,
               ),
@@ -342,7 +378,7 @@ void main() {
 
   withServerpod(
     'Given an active account,',
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       const email = 'test@serverpod.dev';
       const password = 'Foobar123!';
       String? receivedVerificationCode;
@@ -360,21 +396,21 @@ void main() {
           secretHashPepper: 'test',
           sendRegistrationVerificationCode:
               (
-                final session, {
-                required final accountRequestId,
-                required final email,
-                required final transaction,
-                required final verificationCode,
+                session, {
+                required accountRequestId,
+                required email,
+                required transaction,
+                required verificationCode,
               }) {
                 receivedVerificationCode = verificationCode;
               },
           sendPasswordResetVerificationCode:
               (
-                final session, {
-                required final email,
-                required final passwordResetRequestId,
-                required final transaction,
-                required final verificationCode,
+                session, {
+                required email,
+                required passwordResetRequestId,
+                required transaction,
+                required verificationCode,
               }) {
                 receivedPasswordResetCode = verificationCode;
               },
@@ -419,7 +455,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountLoginException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountLoginExceptionReason.invalidCredentials,
               ),
@@ -453,7 +489,7 @@ void main() {
           expect(
             await EmailAccountRequest.db.findFirstRow(
               sessionBuilder.build(),
-              where: (final t) => t.id.equals(clientReceivedRequestId!),
+              where: (t) => t.id.equals(clientReceivedRequestId!),
             ),
             isNull,
           );
@@ -478,7 +514,7 @@ void main() {
   withServerpod(
     'Given an email authentication for a blocked `AuthUser`,',
     rollbackDatabase: RollbackDatabase.disabled,
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       const email = 'test@serverpod.dev';
       const password = 'Foobar123!';
 
@@ -519,7 +555,7 @@ void main() {
 
   withServerpod(
     'Given an auth user with a pending password reset,',
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       const email = 'test@serverpod.dev';
 
       late UuidValue authUserId;
@@ -575,7 +611,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.verifyPasswordResetCode(
                 sessionBuilder,
                 passwordResetRequestId: passwordResetRequestId,
@@ -584,7 +620,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.expired,
               ),
@@ -599,7 +635,7 @@ void main() {
         () async {
           await EmailAccount.db.deleteWhere(
             sessionBuilder.build(),
-            where: (final t) => t.authUserId.equals(authUserId),
+            where: (t) => t.authUserId.equals(authUserId),
           );
 
           await expectLater(
@@ -610,7 +646,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -631,7 +667,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -646,7 +682,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.verifyPasswordResetCode(
                 sessionBuilder,
                 passwordResetRequestId: passwordResetRequestId,
@@ -655,7 +691,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -676,7 +712,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.policyViolation,
               ),
@@ -690,7 +726,7 @@ void main() {
 
   withServerpod(
     'Given an auth user with a verified password reset,',
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       const email = 'test@serverpod.dev';
 
       late UuidValue authUserId;
@@ -753,7 +789,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.finishPasswordReset(
                 sessionBuilder,
                 finishPasswordResetToken: finishPasswordResetToken,
@@ -762,7 +798,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.expired,
               ),
@@ -777,7 +813,7 @@ void main() {
         () async {
           await EmailAccount.db.deleteWhere(
             sessionBuilder.build(),
-            where: (final t) => t.authUserId.equals(authUserId),
+            where: (t) => t.authUserId.equals(authUserId),
           );
 
           await expectLater(
@@ -788,7 +824,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -809,7 +845,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -824,7 +860,7 @@ void main() {
         () async {
           await expectLater(
             () => withClock(
-              Clock.fixed(DateTime.now().add(verificationCodeLifetime)),
+              _clockAfter(verificationCodeLifetime),
               () => endpoints.emailAccount.finishPasswordReset(
                 sessionBuilder,
                 finishPasswordResetToken: finishPasswordResetToken,
@@ -833,7 +869,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.expired,
               ),
@@ -854,7 +890,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final exception) => exception.reason,
+                (exception) => exception.reason,
                 'Reason',
                 EmailAccountPasswordResetExceptionReason.policyViolation,
               ),
@@ -869,7 +905,7 @@ void main() {
   withServerpod(
     'Given an invalid password reset request id,',
     rollbackDatabase: RollbackDatabase.disabled,
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       tearDown(() async {
         await _cleanUpDatabase(sessionBuilder.build());
       });
@@ -886,7 +922,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -907,7 +943,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountPasswordResetException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountPasswordResetExceptionReason.invalid,
               ),
@@ -920,7 +956,7 @@ void main() {
 
   withServerpod(
     'Given an auth user with a changed password,',
-    (final sessionBuilder, final endpoints) {
+    (sessionBuilder, endpoints) {
       const email = 'test@serverpod.dev';
       const oldPassword = 'Foobar123!';
       const newPassword = 'BarFoo789?';
@@ -966,7 +1002,7 @@ void main() {
             ),
             throwsA(
               isA<EmailAccountLoginException>().having(
-                (final e) => e.reason,
+                (e) => e.reason,
                 'reason',
                 EmailAccountLoginExceptionReason.invalidCredentials,
               ),
@@ -1013,9 +1049,9 @@ void main() {
 
 extension on TestEndpoints {
   Future<({String sessionKey, UuidValue authUserId})> _registerEmailAccount(
-    final TestSessionBuilder sessionBuilder, {
-    required final String email,
-    required final String password,
+    TestSessionBuilder sessionBuilder, {
+    required String email,
+    required String password,
   }) async {
     late UuidValue receivedAccountRequestId;
     late String receivedVerificationCode;
@@ -1027,11 +1063,11 @@ extension on TestEndpoints {
       ),
       sendRegistrationVerificationCode:
           (
-            final session, {
-            required final accountRequestId,
-            required final email,
-            required final transaction,
-            required final verificationCode,
+            session, {
+            required accountRequestId,
+            required email,
+            required transaction,
+            required verificationCode,
           }) {
             receivedAccountRequestId = accountRequestId;
             receivedVerificationCode = verificationCode;
@@ -1070,8 +1106,8 @@ extension on TestEndpoints {
 
   Future<({UuidValue passwordResetRequestId, String verificationCode})>
   _startPasswordReset(
-    final TestSessionBuilder sessionBuilder, {
-    required final String email,
+    TestSessionBuilder sessionBuilder, {
+    required String email,
   }) async {
     late UuidValue receivedPasswordResetRequestId;
     late String receivedVerificationCode;
@@ -1079,11 +1115,11 @@ extension on TestEndpoints {
       secretHashPepper: 'test',
       sendPasswordResetVerificationCode:
           (
-            final session, {
-            required final email,
-            required final passwordResetRequestId,
-            required final transaction,
-            required final verificationCode,
+            session, {
+            required email,
+            required passwordResetRequestId,
+            required transaction,
+            required verificationCode,
           }) {
             receivedPasswordResetRequestId = passwordResetRequestId;
             receivedVerificationCode = verificationCode;
@@ -1107,9 +1143,9 @@ extension on TestEndpoints {
 
   /// Returns the new session key after successful password change.
   Future<void> _changePassword(
-    final TestSessionBuilder sessionBuilder, {
-    required final String email,
-    required final String password,
+    TestSessionBuilder sessionBuilder, {
+    required String email,
+    required String password,
   }) async {
     final passwordReset = await _startPasswordReset(
       sessionBuilder,
@@ -1130,19 +1166,28 @@ extension on TestEndpoints {
   }
 }
 
-Future<void> _cleanUpDatabase(final Session session) async {
+/// Strictly after [lifetime]. Expiry checks are exclusive, so advancing by
+/// exactly [lifetime] is still valid when the row shares a clock tick with
+/// [DateTime.now].
+Clock _clockAfter(Duration lifetime) {
+  return Clock.fixed(
+    DateTime.now().add(lifetime + const Duration(seconds: 1)),
+  );
+}
+
+Future<void> _cleanUpDatabase(Session session) async {
   await AuthUser.db.deleteWhere(
     session,
-    where: (final _) => Constant.bool(true),
+    where: (_) => Constant.bool(true),
   );
 
   await EmailAccountRequest.db.deleteWhere(
     session,
-    where: (final _) => Constant.bool(true),
+    where: (_) => Constant.bool(true),
   );
 
   await RateLimitedRequestAttempt.db.deleteWhere(
     session,
-    where: (final t) => t.domain.equals('email'),
+    where: (t) => t.domain.equals('email'),
   );
 }

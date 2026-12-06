@@ -155,3 +155,5 @@ Future<String> resolveDatabasePath(String fileName) async {
 ```
 
 Note that the `serverpod_database` package will have to be added as dependency on the client package.
+
+For tables that sync between the client and the server for offline-first use (`database: sync`), see the [Serverpod Offline Sync](../serverpod-offline-sync/SKILL.md) skill.

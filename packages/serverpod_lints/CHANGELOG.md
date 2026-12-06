@@ -1,6 +1,194 @@
-## 4.0.0-rc.1
+## 4.2.0
 
-Release candidate for Serverpod 4.
+Serverpod 4.2 brings the most awaited feature since its launch: offline-first sync. After thoroughly testing and several performance improvements since the experimental release in 4.0, it is now officially ready for production usage. And using it is as simple as adding the dependencies and the `database: sync` key to the models that will be synchronized. The package also ships with a skill for agents to know how to use the module.
+
+But this is not all! We have also been working on a major improvement to the HTTP engine. Relic 2.0 was recently released with a new native adapter built in Zig that is ~5-10x faster than the previous `dart:io` adapter. In Serverpod 4.2, `relic_native` is the new default HTTP adapter for the API, Insights and web servers, so you don't have to do anything to benefit from it.
+
+To help users get started easily, we are introducing a new install script for macOS and Linux that installs Flutter, Serverpod, and configure the PATH accordingly. It will help users setup machines from zero by just running `curl -fsSL https://serverpod.dev/install.sh | sh`.
+
+Another UX improvement for local development is the ability to opt-in to CLI desktop notifications for session alerts, such as email authentication codes. Instead of having to check the TUI or ask the agent for a code, a notification will appear in the notification center of the OS. This feature is enabled by default in new projects, and can also be enabled on any project by setting `enable_development_notifications: true` in the `serverpod` section of the server `pubspec.yaml`.
+
+As a last highlight, we have added the possibility to configure retry policies to future calls, so the server can automatically retry them when they fail, with built-in fixed, linear, exponential, random and custom delay policies.
+
+And much more! Check the detailed changelog below for the complete list of new features, performance improvements, and bug fixes.
+
+> [!IMPORTANT]
+> As part of a security improvement, the `/livez`, `/readyz` and `/startupz` health check endpoints now return their body only for the service secret or one of the new `healthCheckSecrets`. Their status codes are still public, so only monitoring that reads the body needs to send a secret.
+
+### Core
+
+- feat: Adds the comma-separated `healthCheckSecrets` password (`SERVERPOD_HEALTH_CHECK_SECRETS`) to unlock the body of the health check endpoints without granting access to Insights.
+- feat: Adds retries to failed future calls through `withRetryPolicy`, with built-in fixed, linear, exponential, random and custom delay policies that can be chained.
+- feat: Adds the `trgmOps` operator class (`gin_trgm_ops`) for `gin` indexes on `String` columns, speeding up `LIKE`, `ILIKE` and similarity searches.
+- feat: Allows null-containing sets in regular column `inSet` and `notInSet` filters.
+- feat: Exports the `serverpodVersion` constant from the `serverpod` package.
+- fix: BREAKING. Returns the body of the `/livez`, `/readyz` and `/startupz` health check endpoints only for the service secret or a health check secret.
+- fix: Prevents runtime type errors in `t.id.inSet({...})` and `t.id.notInSet({...})` when the table has a nullable ID type. ([@BiAksoy](https://github.com/BiAksoy))
+- fix: Raises the default `streamingConnectionTimeout` of the client from 5 to 20 seconds, matching `connectionTimeout`.
+- fix: Closes method streams with paused input promptly, without stalling other calls on the same WebSocket.
+- fix: Releases savepoints after rolling back to them in `DatabaseUtil.runInTransactionOrSavepoint` and in `serverpod_test`. ([@yeegz](https://github.com/yeegz))
+- fix: Applies the configured search paths before the runtime parameters from `runtimeParametersBuilder`, without modifying the list it returns. ([@shu-chen-dot-ca](https://github.com/shu-chen-dot-ca))
+- fix: Measures session and query durations with a monotonic clock, so they are no longer affected by system clock changes. ([@mackings](https://github.com/mackings))
+- fix: Ignores failed database session log writes when draining them on shutdown, instead of throwing an `ArgumentError`. ([@valeriikot](https://github.com/valeriikot))
+- perf: Opens method streams without a preliminary ping round trip.
+
+### Offline sync
+
+- feat: Removes the experimental gate from the `database: sync` model option.
+- docs: Adds the `serverpod-offline-sync` skill for designing and using `database: sync` models.
+- chore: Releases `serverpod_offline_sync` under the same versioning as all Serverpod packages.
+
+### Authentication
+
+- feat: Adds a per-email rate limit to starting an email registration, configurable through `EmailIdpConfig.maxRegistrationAttempts` and defaulting to 3 attempts per hour. ([@vchrisb](https://github.com/vchrisb))
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user. Backported to 3.4.14 and 2.9.6.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported to 3.4.14 and 2.9.6.
+- fix: Fixes sign-up tokens missing scopes granted in account creation callbacks. ([@valeriikot](https://github.com/valeriikot))
+- fix: Exports `UserFacingException` from `serverpod_auth_idp_flutter`.
+- fix: Gives the verification code input of the default auth theme a visible fill and border, so it shows when not hovered. ([@craiglabenz](https://github.com/craiglabenz))
+- fix: Allows `firebase_auth` 7 in `serverpod_auth_idp_flutter_firebase`.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported to 3.4.14 and 2.9.6.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported to 3.4.14 and 2.9.6.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported to 3.4.14 and 2.9.6.
+
+### Web server
+
+- feat: Serves the API, Insights and web servers on the `relic_native` HTTP adapter by default, falling back to `dart:io` on platforms without a native library. Set `httpAdapter: io` or `SERVERPOD_HTTP_ADAPTER=io` to keep the `dart:io` adapter.
+- feat: Adds `SecurityContextConfig.pem` and `PemCertificate` to serve HTTPS on either HTTP adapter. The native adapter speaks TLS 1.3 only.
+- chore: Upgrades `relic` to 2.0, with the new `relic_native` native adapter as default.
+
+### Developer tooling
+
+- feat: Adds an install script for macOS and Linux that installs Flutter and Serverpod, run with `curl -fsSL https://serverpod.dev/install.sh | sh`.
+- feat: Adds `serverpod setup`, which installs what Serverpod needs and puts it on PATH, and is safe to rerun to repair a setup.
+- feat: Adds opt-in CLI desktop notifications for local development session alerts, including email authentication codes, enabled by default in new projects.
+- feat: Adds an `--org` option to `serverpod create` to set the organization of the generated Flutter app.
+- fix: Fixes `serverpod start` and `serverpod generate --watch` dropping endpoints that use a model change pulled together with its generated code. ([@BiAksoy](https://github.com/BiAksoy))
+- fix: Allows newly added endpoints to be called after hot reload during `serverpod start`. ([@sanketpatel32](https://github.com/sanketpatel32))
+- fix: Fixes the Serverpod MCP server failing to start in Antigravity on projects created with `serverpod create`.
+- fix: Rejects reserved project names such as `test` in `serverpod create` before creating any files.
+- fix: Fixes `serverpod create-repair-migration` generating column renames for a database that is already in sync when fields are mapped to each other's column names. ([@ChandraChaan](https://github.com/ChandraChaan))
+- fix: Prints the server address that `serverpod create-repair-migration` connects to, also when fetching the live database schema fails. ([@mackings](https://github.com/mackings))
+
+## 4.1.2
+
+- fix: Makes the verification code input usable on iOS web that uses Safari.
+- fix: Bundles missing PostgreSQL contrib extensions in embedded PostgreSQL.
+- fix: Allows Google client secret without `redirect_uris` on IDP configuration. ([@mackings](https://github.com/mackings))
+- fix: Fixes excessive memory usage on generated definitions when modules depend on each other.
+- docs: Updates package descriptions and READMEs.
+- chore: Adds Android release signing config to new Flutter apps.
+
+## 4.1.1
+
+- fix: Generates deserializers for container types of exception and sealed parent fields. ([@BiAksoy](https://github.com/BiAksoy))
+- fix: Circumvents a Dart bug preventing `serverpod_cli` from installing on Windows with Dart 3.13.7.
+
+## 4.1.0
+
+Serverpod 4.1 brings more improvements to agentic development by introducing the `serverpod runner` command that allows agents to run multiple worktrees concurrently in a detached mode, each with its own server and database. To work in collaboration with the agent, just run `serverpod start` and it will attach to the runner to show the same outputs that the agent sees.
+
+For client-side development, 4.1 introduces the new `Model.db.watch` method that enables reactive ORM operations. It also features dramatic performance improvements to SQLite and serialization that will make your apps feel snappier.
+
+On authentication, we added support for passwordless OTP login (already as default for new projects) for you to ship apps with greater security and reduced sign-up friction.
+
+And more! Check the detailed changelog below for the complete list of new features, performance improvements, and bug fixes.
+
+> [!NOTE]
+> We had to postpone `serverpod_offline_sync` from 4.1 to ensure adequate sync performance between client and server for production. The interface is already stable and client-side performance is already great, so it can be used for development without expecting code-level breaking changes. However, the underlying sync protocol can still change, which is why we advise against using it for production yet.
+
+### Core
+
+- feat: Allows embedded PostgreSQL to start with simultaneous TCP and Unix socket support.
+- feat: Exposes `Model.db.watch` for reactive ORM operations on the client.
+- fix: Fixes wrong serialization of models in record and map responses on the test framework.
+- fix: Hashes `pgvector` types by value to match equality. ([@RaphaelFakhri](https://github.com/RaphaelFakhri))
+- fix: Drops method stream values that arrive after the stream is closed.
+- fix: Properly initializes module future calls on projects.
+- fix: Ignores foreign key violations for concurrent future call claims.
+- fix: Fixes future call generation when using only basic Dart types on parameters.
+- fix: Normalizes method stream cancellation futures before timeout. ([@donavonguyot](https://github.com/donavonguyot))
+- fix: Prevents exiting the server on development when the startup database integrity check fails.
+- fix: Improves type-safety of generated `copyWith` constructors by using typed sentinels.
+- fix: Returns 400 instead of 500 for malformed endpoint argument values. ([@vchrisb](https://github.com/vchrisb))
+- fix: Returns field names from `updateWhere` and `updateById` on models with explicit column names. ([@vchrisb](https://github.com/vchrisb))
+- fix: Skips error reporting when sending on an already closed method stream WebSocket. ([@uveshm003](https://github.com/uveshm003))
+- fix: Marks `MethodCallSession.body` as deprecated in favor of `queryParameters` and `request`.
+- perf: Improves JSON encoding and decoding performance by using utf8 directly.
+- perf: Improves file uploader performance by using streamed uploads instead of buffered uploads.
+- perf: Speeds up deserialization of shared and module models by ~x3.
+- perf: Speeds up SQLite operations from ~1.1x to ~55x.
+
+### Authentication
+
+- feat: Adds passwordless OTP login to the email identity provider.
+- fix: Keeps password-reset cleanup deterministic on coarse clocks.
+
+### Developer tooling
+
+- feat: Adds support for FVM and other Flutter/Dart installation sources on the CLI.
+- feat: Exposes the runner logs through a `tail_runner_logs` MCP tool.
+- feat: Adds the `serverpod doctor` command for local environment diagnostics.
+- feat: Adds support for custom target entrypoints in runner commands. ([@mathis6787](https://github.com/mathis6787))
+- feat: Adds `serverpod runner` command with `start`, `attach`, `status` and `stop` subcommands.
+- feat: Allows `serverpod start` and `serverpod mcp-server` to attach to an already running server.
+- fix: Prevents unrelated models from being deleted due to subsequent generate failures.
+- fix: Compiles file changes that arrived with a failed code generation. ([@BiAksoy](https://github.com/BiAksoy))
+- fix: Reuses the cached upgrade prompt only for the CLI version that wrote it.
+- fix: Clears generation staleness state together on the `serverpod clean` command.
+- fix: Raises analyzer dependency ceiling to support primary constructors.
+- fix: Stops the runner on quit when `serverpod start` spawned it.
+- fix: Reports a missing Flutter app package when launching from `serverpod start`.
+- fix: Uses available ports for test databases on new projects.
+- perf: Greatly improves `serverpod generate` performance on one-shot and incremental runs.
+- chore: Creates project-specific application IDs for new projects.
+- chore: Updates the skills and agent instructions to use the `serverpod runner` command.
+- chore: Adds a Serverpod Cloud deploy workflow to the project template.
+
+## 4.0.4
+
+- fix: Adds `serverpod clean` command to delete stale cached server kernels.
+- fix: Quotes column in composites foreign keys separately. ([@mackings](https://github.com/mackings))
+- fix: Validates `SetNull` and `SetDefault` relation actions against the foreign key column type.
+- fix: Stops tearing down Flutter apps on slow heartbeat replies.
+- fix: Resets the Redis connecting flag when the error handler throws.
+- fix: Times out method stream connection when the WebSocket upgrade is never answered.
+- fix: Restores two-way table comparison in the database integrity check. ([@BiAksoy](https://github.com/BiAksoy))
+- fix: Ignores commented workspace declarations during project discovery. ([@donavonguyot](https://github.com/donavonguyot))
+- fix: Invalidates the cached kernel when local dependencies change.
+- chore: Stops generating `CLAUDE.md` in favor of `AGENTS.md`.
+- chore: Redesigns the serverpod create TUI as sequential prompts with IDE/agent selection first.
+
+## 4.0.3
+
+- fix: Prints the reason why `serverpod start` stopped after the TUI ends with an error.
+- fix: Fixes the CLI using the private port to connect to Insights.
+- fix: Allows opting out of ephemeral database on tests.
+- fix: Stops reporting database integrity errors for unmanaged tables.
+- fix: Defers the profile image foreign key check to commit to fix Postgres dump restore.
+- fix: Standardizes the future call feature flag name to `futureCall.executionEnabled`.
+- fix: Exposes missing `futureCall.enabled` flag to completely disable scheduling future calls.
+- fix: Fixes Windows paths comparison in the endpoint and future call analyzers.
+- fix: Gives `hooks_runner` the `dart.exe` path on Windows.
+- perf: Reduces the cost of argon2 usage for a better experience on low-end VMs.
+
+## 4.0.2
+
+- fix: Adds missing callbacks to `ServerpodCloudEmailIdpConfig` constructor.
+- fix: Adds the missing method to create `ServerpodCloudStorage` custom `storageId`s.
+- perf: Forces upgrade of the `postgres` library to improve performance and security.
+
+## 4.0.1
+
+- fix: Fixes `github/workflows/tests.yml` tests on the template project. ([@dario-valles](https://github.com/dario-valles))
+- fix: Infers database feature flag for generator from run-mode configurations.
+- fix: Returns false from `initialize()` when the auth validation times out.
+- fix: Includes port in presigned PUT host signature. ([@Valley-15](https://github.com/Valley-15))
+- fix: Reports rejected database storage uploads and honors `maxFileSize`.
+- fix: Re-registers database cloud storage endpoint on hot reload.
+- fix: Exits with code 1 when the maintenance role fails to apply migrations.
+
+## 4.0.0
 
 Serverpod 4 is a major overhaul of the development experience. It introduces a new development experience with an interactive command that boots your entire stack, makes Serverpod projects agent-ready out of the box, and lays the foundation for client-side databases with the new SQLite dialect.
 
@@ -39,6 +227,7 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - refactor: BREAKING. Refactors the `ServerpodClientException` hierarchy to introduce a proper exception for network errors. Previous HTTP-related exceptions now extend the sealed `ServerpodClientHttpException` class.
 - refactor: BREAKING. Refactors the database exception hierarchy to throw specific exceptions for common operation errors (unique/foreign key constraint violations, SQLite database locked, etc.).
 - refactor: BREAKING. Merges normal and `*withOptions` methods on the `CloudStorage` interface.
+- refactor: BREAKING. Simplifies the `RateLimiter` utility on the `serverpod_auth_idp` module.
 - fix: BREAKING. Requires the `.spy.yaml` extension for model files.
 - fix: BREAKING. Removes the native Google Sign-In web implementation in favor of OAuth2.
 - fix: BREAKING. Removes dead email-related exceptions. ([@realmeylisdev](https://github.com/realmeylisdev))
@@ -54,6 +243,7 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 
 #### Models, ORM and database:
 
+- feat: Generates the sync tables list and session wrappers for `database: sync` models.
 - feat: Allows using the `table` keyword on shared package models configured with `database: all`.
 - feat: Introduces new `upsert` and `upsertRow` methods on the ORM. ([@sedobrengocce](https://github.com/sedobrengocce))
 - feat: Adds a `noReturn` parameter to all ORM methods to allow skipping the returning the data.
@@ -83,6 +273,7 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 
 #### Server, web server and client:
 
+- feat: Adds the `serverpod_cloud_storage` package for native Serverpod Cloud provider support.
 - feat: Ensures at-least-once semantics for future calls execution.
 - feat: Adds dedicated support for recurring future calls.
 - feat: Exposes configuration options for finding and deleting broken future calls on server startup.
@@ -101,6 +292,9 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - fix: Exports WebSocket event types. ([@loopassembly](https://github.com/loopassembly))
 - fix: Throws `StateError` instead of `Exception` for not configured features. ([@realmeylisdev](https://github.com/realmeylisdev))
 - fix: Changes the default cache policy for Flutter web assets to `private, no-cache` for all files.
+- fix: Fixes `Serverpod.shutdown` not releasing `ProcessSignal` watchers after in-process shutdown/start calls.
+- fix: Waits for Redis subscription confirmation before publishing messages.
+- fix: Makes object ACL optional for native GCP storage integration
 - perf: Optimizes Insights queries 60x by using object relations and improved indexes.
 
 #### Authentication:
@@ -127,6 +321,7 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 
 #### Command line and developer tooling:
 
+- feat: Allows Ctrl/Cmd+Click to navigate to model definitions on VS Code IDEs.
 - feat: Exposes flags on the `serverpod create` command to customize the created project.
 - feat: Adds support for creating server only projects.
 - feat: Exposes unified access to `scloud` through the new `serverpod cloud` command.
@@ -140,6 +335,7 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - fix: Prunes trailing empty migration dirs. ([@Moe1211](https://github.com/Moe1211))
 - fix: Improves the "Flutter web app not built" page on the template.
 - fix: Serves Flutter app config file on the correct path when project uses only webapp.
+- fix: Prints correct version on `serverpod upgrade`, and prevents accidental downgrades.
 - chore: Changes the template to serve the Flutter web app under root if website is not enabled.
 - chore: Removes automatic run of `flutter_build` during `create` command.
 - chore: Disables WASM by default on new projects.
@@ -160,10 +356,17 @@ To allow easily building offline-first Flutter apps, the experimental `database:
 - perf: Activates the staleness check on the `generate` command to avoid redundant work. Use `--force` to bypass.
 - chore: Generates stable import prefixes on generated code to reduce conflicts and diff noise.
 
+## 3.4.14
+
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword`, and the reset code must then belong to that user. Backported from 4.2.0.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported from 4.2.0.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported from 4.2.0.
+
 ## 3.4.13
 
-- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds`
-on `AuthConfig` to their bundle and services ids. Backported to 2.9.5.
+- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds` on `AuthConfig` to their bundle and services ids. Backported to 2.9.5.
 - fix: BREAKING. Fixes Firebase on legacy auth accepting unverified identities. Firebase sign-in with no email verification are still accepted, but won't register the e-mail on `UserInfo` and, therefore, won't merge with other sign-in options. Backported to 2.9.5.
 - fix: Restores inbound foreign keys on migrations when a table is recreated.
 - chore: Allows overriding the default cache headers for `StaticRoute` and `SpaRoute` from env vars.
@@ -541,9 +744,15 @@ Serverpod now supports polymorphism on models and endpoints. This allows you to 
 - chore: Marks `AuthenticationKeyManager` as deprecated in favour of the new `ClientAuthKeyProvider` interface.
 - chore: Bumps minimum Dart version to 3.8.0 and Flutter version to 3.32.0.
 
+## 2.9.6
+- fix: Adds an optional `email` to the legacy `EmailEndpoint.resetPassword` for the reset code to belong to the correct user. Backported from 4.2.0.
+- fix: Adds `AuthConfig.requireEmailForPasswordReset` to reject legacy password resets without an email. Backported from 4.2.0.
+- fix: Generates legacy `serverpod_auth` email verification and password reset codes with `Random.secure()`. Backported from 4.2.0.
+- fix: Counts a wrong legacy password reset code sent with an email as a failed sign-in for that email. Backported from 4.2.0.
+- fix: Sends the email from `EmailAuthController.resetPassword` in `serverpod_auth_email_flutter`. Backported from 4.2.0.
+
 ## 2.9.5
-- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds`
-on `AuthConfig` to their bundle and services ids. Backported from 3.4.13.
+- fix: BREAKING. Fixes Apple on legacy auth accepting unverified identities. Deployments using Sign in with Apple must set `appleClientIds` on `AuthConfig` to their bundle and services ids. Backported from 3.4.13.
 - fix: BREAKING. Fixes Firebase on legacy auth accepting unverified identities. Firebase sign-in with no email verification are still accepted, but won't register the e-mail on `UserInfo` and, therefore, won't merge with other sign-in options. Backported from 3.4.13.
 
 ## 2.9.4

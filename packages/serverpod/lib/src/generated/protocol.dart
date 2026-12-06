@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'package:serverpod/src/server/future_call_manager/future_call_retry_policies.dart'
+    as _ibkzyeqm;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'authentication/revoked_authentication_auth_id.dart' as _i0ntvx71;
 import 'authentication/revoked_authentication_scope.dart' as _ivj17zej;
@@ -85,14 +87,171 @@ export 'session_log_filter.dart';
 export 'session_log_info.dart';
 export 'session_log_result.dart';
 
-class Protocol extends _is.DatabaseSerializationManager {
+class Protocol extends _is.DatabaseSerializationManager
+    implements _is.DatabaseProtocolDeserializationProvider {
   Protocol._();
 
   factory Protocol() => _instance;
 
   static final Protocol _instance = Protocol._().._registerHostProtocols();
 
-  static List<_isp.TableDefinition> get targetTableDefinitions => [
+  @override
+  _is.ProtocolDeserialization get deserializationMetadata =>
+      _is.ProtocolDeserialization.cached(
+        this,
+        types: const [
+          _is.getType<_i0ntvx71.RevokedAuthenticationAuthId>,
+          _is.getType<_ivj17zej.RevokedAuthenticationScope>,
+          _is.getType<_iubydmqj.RevokedAuthenticationUser>,
+          _is.getType<_ihncus9g.CacheInfo>,
+          _is.getType<_iuu4tkmh.CachesInfo>,
+          _is.getType<_il44s43u.CloudStorageEntry>,
+          _is.getType<_i97jjzdk.CloudStorageDirectDownloadEntry>,
+          _is.getType<_ihrv9246.CloudStorageDirectUploadEntry>,
+          _is.getType<_ix58cu06.ClusterInfo>,
+          _is.getType<_i0iseagh.ClusterServerInfo>,
+          _is.getType<_is8pd350.CronFutureCallScheduling>,
+          _is.getType<_i2x83mx1.DatabaseMigrationVersion>,
+          _is.getType<_imsb8zuu.DistributedCacheEntry>,
+          _is.getType<_ier2zjtm.AccessDeniedException>,
+          _is.getType<_icej9e0v.FileNotFoundException>,
+          _is.getType<_iil91lk2.FutureCallClaimEntry>,
+          _is.getType<_ipstj2hb.FutureCallEntry>,
+          _is.getType<_is8pd350.IntervalFutureCallScheduling>,
+          _is.getType<_iv7ld46g.LogEntry>,
+          _is.getType<_iavjjqw5.LogLevel>,
+          _is.getType<_i6wf5evp.LogResult>,
+          _is.getType<_illv0ea4.LogSettings>,
+          _is.getType<_i5sjxqb6.LogSettingsOverride>,
+          _is.getType<_iky1nb92.MessageLogEntry>,
+          _is.getType<_iphoy7x3.MethodInfo>,
+          _is.getType<_inqjskye.QueryLogEntry>,
+          _is.getType<_i2c0cuss.ReadWriteTestEntry>,
+          _is.getType<_im7ye3v2.RuntimeSettings>,
+          _is.getType<_igb3a02z.ServerHealthConnectionInfo>,
+          _is.getType<_i8823art.ServerHealthMetric>,
+          _is.getType<_ife0uun1.ServerHealthResult>,
+          _is.getType<_i641wcmx.ServerpodSqlException>,
+          _is.getType<_i3jtimpl.SessionLogEntry>,
+          _is.getType<_i2jy9zag.SessionLogFilter>,
+          _is.getType<_i783h20h.SessionLogInfo>,
+          _is.getType<_idz92mnt.SessionLogResult>,
+          _is.getType<_i0ntvx71.RevokedAuthenticationAuthId?>,
+          _is.getType<_ivj17zej.RevokedAuthenticationScope?>,
+          _is.getType<_iubydmqj.RevokedAuthenticationUser?>,
+          _is.getType<_ihncus9g.CacheInfo?>,
+          _is.getType<_iuu4tkmh.CachesInfo?>,
+          _is.getType<_il44s43u.CloudStorageEntry?>,
+          _is.getType<_i97jjzdk.CloudStorageDirectDownloadEntry?>,
+          _is.getType<_ihrv9246.CloudStorageDirectUploadEntry?>,
+          _is.getType<_ix58cu06.ClusterInfo?>,
+          _is.getType<_i0iseagh.ClusterServerInfo?>,
+          _is.getType<_is8pd350.CronFutureCallScheduling?>,
+          _is.getType<_i2x83mx1.DatabaseMigrationVersion?>,
+          _is.getType<_imsb8zuu.DistributedCacheEntry?>,
+          _is.getType<_ier2zjtm.AccessDeniedException?>,
+          _is.getType<_icej9e0v.FileNotFoundException?>,
+          _is.getType<_iil91lk2.FutureCallClaimEntry?>,
+          _is.getType<_ipstj2hb.FutureCallEntry?>,
+          _is.getType<_is8pd350.IntervalFutureCallScheduling?>,
+          _is.getType<_iv7ld46g.LogEntry?>,
+          _is.getType<_iavjjqw5.LogLevel?>,
+          _is.getType<_i6wf5evp.LogResult?>,
+          _is.getType<_illv0ea4.LogSettings?>,
+          _is.getType<_i5sjxqb6.LogSettingsOverride?>,
+          _is.getType<_iky1nb92.MessageLogEntry?>,
+          _is.getType<_iphoy7x3.MethodInfo?>,
+          _is.getType<_inqjskye.QueryLogEntry?>,
+          _is.getType<_i2c0cuss.ReadWriteTestEntry?>,
+          _is.getType<_im7ye3v2.RuntimeSettings?>,
+          _is.getType<_igb3a02z.ServerHealthConnectionInfo?>,
+          _is.getType<_i8823art.ServerHealthMetric?>,
+          _is.getType<_ife0uun1.ServerHealthResult?>,
+          _is.getType<_i641wcmx.ServerpodSqlException?>,
+          _is.getType<_i3jtimpl.SessionLogEntry?>,
+          _is.getType<_i2jy9zag.SessionLogFilter?>,
+          _is.getType<_i783h20h.SessionLogInfo?>,
+          _is.getType<_idz92mnt.SessionLogResult?>,
+          _is.getType<List<String>>,
+          _is.getType<List<String>?>,
+          _is.getType<List<_i0iseagh.ClusterServerInfo>>,
+          _is.getType<List<_iv7ld46g.LogEntry>>,
+          _is.getType<List<_i5sjxqb6.LogSettingsOverride>>,
+          _is.getType<List<_i8823art.ServerHealthMetric>>,
+          _is.getType<List<_igb3a02z.ServerHealthConnectionInfo>>,
+          _is.getType<List<_iv7ld46g.LogEntry>?>,
+          _is.getType<List<_inqjskye.QueryLogEntry>>,
+          _is.getType<List<_inqjskye.QueryLogEntry>?>,
+          _is.getType<List<_iky1nb92.MessageLogEntry>>,
+          _is.getType<List<_iky1nb92.MessageLogEntry>?>,
+          _is.getType<List<_i783h20h.SessionLogInfo>>,
+          _is.getType<List<_isd.TableDefinition>>,
+          _is.getType<List<String>>,
+          _is.getType<_ibkzyeqm.FixedDelayRetryPolicy>,
+          _is.getType<_ibkzyeqm.LinearBackoffRetryPolicy>,
+          _is.getType<_ibkzyeqm.ExponentialBackoffRetryPolicy>,
+          _is.getType<_ibkzyeqm.RandomDelayRetryPolicy>,
+          _is.getType<_ibkzyeqm.CustomDelaysRetryPolicy>,
+          _is.getType<_ibkzyeqm.ChainedRetryPolicies>,
+          _is.getType<_ibkzyeqm.FixedDelayRetryPolicy?>,
+          _is.getType<_ibkzyeqm.LinearBackoffRetryPolicy?>,
+          _is.getType<_ibkzyeqm.ExponentialBackoffRetryPolicy?>,
+          _is.getType<_ibkzyeqm.RandomDelayRetryPolicy?>,
+          _is.getType<_ibkzyeqm.CustomDelaysRetryPolicy?>,
+          _is.getType<_ibkzyeqm.ChainedRetryPolicies?>,
+        ],
+        modules: const [_isd.Protocol.new],
+        classNames: const [
+          'RevokedAuthenticationAuthId',
+          'RevokedAuthenticationScope',
+          'RevokedAuthenticationUser',
+          'CacheInfo',
+          'CachesInfo',
+          'CloudStorageEntry',
+          'CloudStorageDirectDownloadEntry',
+          'CloudStorageDirectUploadEntry',
+          'ClusterInfo',
+          'ClusterServerInfo',
+          'CronFutureCallScheduling',
+          'DatabaseMigrationVersion',
+          'DistributedCacheEntry',
+          'AccessDeniedException',
+          'FileNotFoundException',
+          'FutureCallClaimEntry',
+          'FutureCallEntry',
+          'IntervalFutureCallScheduling',
+          'LogEntry',
+          'LogLevel',
+          'LogResult',
+          'LogSettings',
+          'LogSettingsOverride',
+          'MessageLogEntry',
+          'MethodInfo',
+          'QueryLogEntry',
+          'ReadWriteTestEntry',
+          'RuntimeSettings',
+          'ServerHealthConnectionInfo',
+          'ServerHealthMetric',
+          'ServerHealthResult',
+          'ServerpodSqlException',
+          'SessionLogEntry',
+          'SessionLogFilter',
+          'SessionLogInfo',
+          'SessionLogResult',
+          'FixedDelayRetryPolicy',
+          'LinearBackoffRetryPolicy',
+          'ExponentialBackoffRetryPolicy',
+          'RandomDelayRetryPolicy',
+          'CustomDelaysRetryPolicy',
+          'ChainedRetryPolicies',
+        ],
+        classNamePrefix: 'serverpod.',
+      );
+
+  static List<_isp.TableDefinition> get targetTableDefinitions =>
+      _ownTableDefinitions;
+
+  static List<_isp.TableDefinition> get _ownTableDefinitions => [
     _isp.TableDefinition(
       name: 'serverpod_cloud_storage',
       dartName: 'CloudStorageEntry',
@@ -447,6 +606,19 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.json,
           isNullable: true,
           dartType: 'protocol:FutureCallScheduling?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'serializedRetryPolicy',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'failedAttempts',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
         ),
       ],
       foreignKeys: [],
@@ -1346,17 +1518,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     ),
     ..._isd.Protocol() is _is.DatabaseSerializationManager
         ? (_isd.Protocol() as _is.DatabaseSerializationManager)
-              .getTargetTableDefinitions()
+              .getOwnTableDefinitions()
         : [],
   ];
 
-  static String? getClassNameFromObjectJson(dynamic data) {
-    if (data is! Map) return null;
-    final className = data['__className__'] as String?;
-    if (className == null) return null;
-    if (!className.startsWith('serverpod.')) return className;
-    return className.substring(10);
-  }
+  static String? getClassNameFromObjectJson(dynamic data) =>
+      _is.ProtocolDeserialization.normalizeClassName(
+        _is.ProtocolDeserialization.readClassName(data),
+        prefix: 'serverpod.',
+      );
 
   @override
   T deserialize<T>(
@@ -1364,8 +1534,11 @@ class Protocol extends _is.DatabaseSerializationManager {
     Type? t,
   ]) {
     t ??= T;
-
-    final dataClassName = getClassNameFromObjectJson(data);
+    final rawDataClassName = _is.ProtocolDeserialization.readClassName(data);
+    final dataClassName = _is.ProtocolDeserialization.normalizeClassName(
+      rawDataClassName,
+      prefix: 'serverpod.',
+    );
     if (dataClassName != null && dataClassName != getClassNameForType(t)) {
       try {
         return deserializeByClassName({
@@ -1743,9 +1916,70 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    try {
-      return _isd.Protocol().deserialize<T>(data, t);
-    } on _is.DeserializationTypeNotFoundException catch (_) {}
+    if (t == _ibkzyeqm.FixedDelayRetryPolicy) {
+      return _ibkzyeqm.FixedDelayRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _ibkzyeqm.LinearBackoffRetryPolicy) {
+      return _ibkzyeqm.LinearBackoffRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _ibkzyeqm.ExponentialBackoffRetryPolicy) {
+      return _ibkzyeqm.ExponentialBackoffRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _ibkzyeqm.RandomDelayRetryPolicy) {
+      return _ibkzyeqm.RandomDelayRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _ibkzyeqm.CustomDelaysRetryPolicy) {
+      return _ibkzyeqm.CustomDelaysRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _ibkzyeqm.ChainedRetryPolicies) {
+      return _ibkzyeqm.ChainedRetryPolicies.fromJson(data) as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.FixedDelayRetryPolicy?>()) {
+      return (data != null
+              ? _ibkzyeqm.FixedDelayRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.LinearBackoffRetryPolicy?>()) {
+      return (data != null
+              ? _ibkzyeqm.LinearBackoffRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.ExponentialBackoffRetryPolicy?>()) {
+      return (data != null
+              ? _ibkzyeqm.ExponentialBackoffRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.RandomDelayRetryPolicy?>()) {
+      return (data != null
+              ? _ibkzyeqm.RandomDelayRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.CustomDelaysRetryPolicy?>()) {
+      return (data != null
+              ? _ibkzyeqm.CustomDelaysRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ibkzyeqm.ChainedRetryPolicies?>()) {
+      return (data != null
+              ? _ibkzyeqm.ChainedRetryPolicies.fromJson(data)
+              : null)
+          as T;
+    }
+    final modules = deserializationMetadata.modulesForDeserialization(
+      t,
+      className: rawDataClassName,
+    );
+    for (final module in modules) {
+      try {
+        return module.deserialize<T>(data, t);
+      } on _is.DeserializationTypeNotFoundException catch (_) {}
+    }
+
     return super.deserialize<T>(data, t);
   }
 
@@ -1789,6 +2023,13 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i2jy9zag.SessionLogFilter => 'SessionLogFilter',
       _i783h20h.SessionLogInfo => 'SessionLogInfo',
       _idz92mnt.SessionLogResult => 'SessionLogResult',
+      _ibkzyeqm.FixedDelayRetryPolicy => 'FixedDelayRetryPolicy',
+      _ibkzyeqm.LinearBackoffRetryPolicy => 'LinearBackoffRetryPolicy',
+      _ibkzyeqm.ExponentialBackoffRetryPolicy =>
+        'ExponentialBackoffRetryPolicy',
+      _ibkzyeqm.RandomDelayRetryPolicy => 'RandomDelayRetryPolicy',
+      _ibkzyeqm.CustomDelaysRetryPolicy => 'CustomDelaysRetryPolicy',
+      _ibkzyeqm.ChainedRetryPolicies => 'ChainedRetryPolicies',
       _ => null,
     };
   }
@@ -1802,6 +2043,24 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data['__className__'] as String).replaceFirst('serverpod.', '');
     }
 
+    if (data.runtimeType == _ibkzyeqm.FixedDelayRetryPolicy) {
+      return 'FixedDelayRetryPolicy';
+    }
+    if (data.runtimeType == _ibkzyeqm.LinearBackoffRetryPolicy) {
+      return 'LinearBackoffRetryPolicy';
+    }
+    if (data.runtimeType == _ibkzyeqm.ExponentialBackoffRetryPolicy) {
+      return 'ExponentialBackoffRetryPolicy';
+    }
+    if (data.runtimeType == _ibkzyeqm.RandomDelayRetryPolicy) {
+      return 'RandomDelayRetryPolicy';
+    }
+    if (data.runtimeType == _ibkzyeqm.CustomDelaysRetryPolicy) {
+      return 'CustomDelaysRetryPolicy';
+    }
+    if (data.runtimeType == _ibkzyeqm.ChainedRetryPolicies) {
+      return 'ChainedRetryPolicies';
+    }
     switch (data) {
       case _i0ntvx71.RevokedAuthenticationAuthId():
         return 'RevokedAuthenticationAuthId';
@@ -2001,10 +2260,33 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'SessionLogResult') {
       return deserialize<_idz92mnt.SessionLogResult>(data['data']);
     }
-    if (dataClassName.startsWith('serverpod_database.')) {
-      data['className'] = dataClassName.substring(19);
-      return _isd.Protocol().deserializeByClassName(data);
+    if (dataClassName == 'FixedDelayRetryPolicy') {
+      return deserialize<_ibkzyeqm.FixedDelayRetryPolicy>(data['data']);
     }
+    if (dataClassName == 'LinearBackoffRetryPolicy') {
+      return deserialize<_ibkzyeqm.LinearBackoffRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'ExponentialBackoffRetryPolicy') {
+      return deserialize<_ibkzyeqm.ExponentialBackoffRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'RandomDelayRetryPolicy') {
+      return deserialize<_ibkzyeqm.RandomDelayRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'CustomDelaysRetryPolicy') {
+      return deserialize<_ibkzyeqm.CustomDelaysRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'ChainedRetryPolicies') {
+      return deserialize<_ibkzyeqm.ChainedRetryPolicies>(data['data']);
+    }
+    if (dataClassName.startsWith('serverpod_database.')) {
+      return _isd.Protocol().deserializeByClassName({
+        ...data,
+        'className': dataClassName.substring(19),
+      });
+    }
+    try {
+      return _isd.Protocol().deserializeByClassName(data);
+    } on _is.DeserializationClassNameNotFoundException catch (_) {}
     return super.deserializeByClassName(data);
   }
 
@@ -2061,6 +2343,9 @@ class Protocol extends _is.DatabaseSerializationManager {
   @override
   List<_isp.TableDefinition> getTargetTableDefinitions() =>
       targetTableDefinitions;
+
+  @override
+  List<_isp.TableDefinition> getOwnTableDefinitions() => _ownTableDefinitions;
 
   @override
   String getModuleName() => 'serverpod';
