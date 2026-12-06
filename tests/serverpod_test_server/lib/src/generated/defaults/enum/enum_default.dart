@@ -222,43 +222,41 @@ class EnumDefaultUpdateTable extends _is.UpdateTable<EnumDefaultTable> {
 }
 
 class EnumDefaultTable extends _is.Table<int?> {
-  EnumDefaultTable({super.tableRelation}) : super(tableName: 'enum_default') {
-    updateTable = EnumDefaultUpdateTable(this);
-    byNameEnumDefault = _is.ColumnEnum(
-      'byNameEnumDefault',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    byNameEnumDefaultNull = _is.ColumnEnum(
-      'byNameEnumDefaultNull',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    byIndexEnumDefault = _is.ColumnEnum(
-      'byIndexEnumDefault',
-      this,
-      _is.EnumSerialization.byIndex,
-      hasDefault: true,
-    );
-    byIndexEnumDefaultNull = _is.ColumnEnum(
-      'byIndexEnumDefaultNull',
-      this,
-      _is.EnumSerialization.byIndex,
-      hasDefault: true,
-    );
-  }
+  EnumDefaultTable({super.tableRelation}) : super(tableName: 'enum_default');
 
-  late final EnumDefaultUpdateTable updateTable;
+  late final EnumDefaultUpdateTable updateTable = EnumDefaultUpdateTable(this);
 
-  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefault;
+  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefault =
+      _is.ColumnEnum(
+        'byNameEnumDefault',
+        this,
+        _is.EnumSerialization.byName,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefaultNull;
+  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefaultNull =
+      _is.ColumnEnum(
+        'byNameEnumDefaultNull',
+        this,
+        _is.EnumSerialization.byName,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefault;
+  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefault =
+      _is.ColumnEnum(
+        'byIndexEnumDefault',
+        this,
+        _is.EnumSerialization.byIndex,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefaultNull;
+  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefaultNull =
+      _is.ColumnEnum(
+        'byIndexEnumDefaultNull',
+        this,
+        _is.EnumSerialization.byIndex,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

@@ -143,18 +143,16 @@ class DoubleDefaultPersistUpdateTable
 
 class DoubleDefaultPersistTable extends _is.Table<int?> {
   DoubleDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'double_default_persist') {
-    updateTable = DoubleDefaultPersistUpdateTable(this);
-    doubleDefaultPersist = _is.ColumnDouble(
-      'doubleDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'double_default_persist');
 
-  late final DoubleDefaultPersistUpdateTable updateTable;
+  late final DoubleDefaultPersistUpdateTable updateTable =
+      DoubleDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnDouble doubleDefaultPersist;
+  late final _is.ColumnDouble doubleDefaultPersist = _is.ColumnDouble(
+    'doubleDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

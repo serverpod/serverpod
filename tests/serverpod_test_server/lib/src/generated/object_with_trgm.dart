@@ -175,29 +175,26 @@ class ObjectWithTrgmUpdateTable extends _is.UpdateTable<ObjectWithTrgmTable> {
 
 class ObjectWithTrgmTable extends _is.Table<int?> {
   ObjectWithTrgmTable({super.tableRelation})
-    : super(tableName: 'object_with_trgm') {
-    updateTable = ObjectWithTrgmUpdateTable(this);
-    searchText = _is.ColumnString(
-      'searchText',
-      this,
-    );
-    searchTextIndexed = _is.ColumnString(
-      'searchTextIndexed',
-      this,
-    );
-    nullableSearchTextIndexed = _is.ColumnString(
-      'nullableSearchTextIndexed',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_trgm');
 
-  late final ObjectWithTrgmUpdateTable updateTable;
+  late final ObjectWithTrgmUpdateTable updateTable = ObjectWithTrgmUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnString searchText;
+  late final _is.ColumnString searchText = _is.ColumnString(
+    'searchText',
+    this,
+  );
 
-  late final _is.ColumnString searchTextIndexed;
+  late final _is.ColumnString searchTextIndexed = _is.ColumnString(
+    'searchTextIndexed',
+    this,
+  );
 
-  late final _is.ColumnString nullableSearchTextIndexed;
+  late final _is.ColumnString nullableSearchTextIndexed = _is.ColumnString(
+    'nullableSearchTextIndexed',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

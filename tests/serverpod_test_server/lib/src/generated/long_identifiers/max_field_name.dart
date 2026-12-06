@@ -144,20 +144,18 @@ class MaxFieldNameUpdateTable extends _is.UpdateTable<MaxFieldNameTable> {
 }
 
 class MaxFieldNameTable extends _is.Table<int?> {
-  MaxFieldNameTable({super.tableRelation})
-    : super(tableName: 'max_field_name') {
-    updateTable = MaxFieldNameUpdateTable(this);
-    thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNameFo =
-        _is.ColumnString(
-          'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNameFo',
-          this,
-        );
-  }
+  MaxFieldNameTable({super.tableRelation}) : super(tableName: 'max_field_name');
 
-  late final MaxFieldNameUpdateTable updateTable;
+  late final MaxFieldNameUpdateTable updateTable = MaxFieldNameUpdateTable(
+    this,
+  );
 
   late final _is.ColumnString
-  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNameFo;
+  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNameFo =
+      _is.ColumnString(
+        'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNameFo',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

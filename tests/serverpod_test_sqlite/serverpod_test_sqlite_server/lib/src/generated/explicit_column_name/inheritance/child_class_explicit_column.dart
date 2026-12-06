@@ -155,25 +155,22 @@ class ChildClassExplicitColumnUpdateTable
 
 class ChildClassExplicitColumnTable extends _is.Table<int?> {
   ChildClassExplicitColumnTable({super.tableRelation})
-    : super(tableName: 'child_table_explicit_column') {
-    updateTable = ChildClassExplicitColumnUpdateTable(this);
-    nonTableParentField = _is.ColumnString(
-      'non_table_parent_field',
-      this,
-      fieldName: 'nonTableParentField',
-    );
-    childField = _is.ColumnString(
-      'child_field',
-      this,
-      fieldName: 'childField',
-    );
-  }
+    : super(tableName: 'child_table_explicit_column');
 
-  late final ChildClassExplicitColumnUpdateTable updateTable;
+  late final ChildClassExplicitColumnUpdateTable updateTable =
+      ChildClassExplicitColumnUpdateTable(this);
 
-  late final _is.ColumnString nonTableParentField;
+  late final _is.ColumnString nonTableParentField = _is.ColumnString(
+    'non_table_parent_field',
+    this,
+    fieldName: 'nonTableParentField',
+  );
 
-  late final _is.ColumnString childField;
+  late final _is.ColumnString childField = _is.ColumnString(
+    'child_field',
+    this,
+    fieldName: 'childField',
+  );
 
   @override
   List<_is.Column> get columns => [

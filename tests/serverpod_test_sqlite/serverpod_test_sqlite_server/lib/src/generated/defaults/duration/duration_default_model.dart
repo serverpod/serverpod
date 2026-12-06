@@ -188,23 +188,20 @@ class DurationDefaultModelUpdateTable
 
 class DurationDefaultModelTable extends _is.Table<int?> {
   DurationDefaultModelTable({super.tableRelation})
-    : super(tableName: 'duration_default_model') {
-    updateTable = DurationDefaultModelUpdateTable(this);
-    durationDefaultModel = _is.ColumnDuration(
-      'durationDefaultModel',
-      this,
-    );
-    durationDefaultModelNull = _is.ColumnDuration(
-      'durationDefaultModelNull',
-      this,
-    );
-  }
+    : super(tableName: 'duration_default_model');
 
-  late final DurationDefaultModelUpdateTable updateTable;
+  late final DurationDefaultModelUpdateTable updateTable =
+      DurationDefaultModelUpdateTable(this);
 
-  late final _is.ColumnDuration durationDefaultModel;
+  late final _is.ColumnDuration durationDefaultModel = _is.ColumnDuration(
+    'durationDefaultModel',
+    this,
+  );
 
-  late final _is.ColumnDuration durationDefaultModelNull;
+  late final _is.ColumnDuration durationDefaultModelNull = _is.ColumnDuration(
+    'durationDefaultModelNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

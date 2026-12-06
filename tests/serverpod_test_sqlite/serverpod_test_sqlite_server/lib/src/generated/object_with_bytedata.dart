@@ -139,17 +139,15 @@ class ObjectWithByteDataUpdateTable
 
 class ObjectWithByteDataTable extends _is.Table<int?> {
   ObjectWithByteDataTable({super.tableRelation})
-    : super(tableName: 'object_with_bytedata') {
-    updateTable = ObjectWithByteDataUpdateTable(this);
-    byteData = _is.ColumnByteData(
-      'byteData',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_bytedata');
 
-  late final ObjectWithByteDataUpdateTable updateTable;
+  late final ObjectWithByteDataUpdateTable updateTable =
+      ObjectWithByteDataUpdateTable(this);
 
-  late final _is.ColumnByteData byteData;
+  late final _is.ColumnByteData byteData = _is.ColumnByteData(
+    'byteData',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

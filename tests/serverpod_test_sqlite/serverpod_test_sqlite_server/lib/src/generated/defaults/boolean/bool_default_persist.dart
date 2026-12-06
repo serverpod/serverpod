@@ -172,25 +172,22 @@ class BoolDefaultPersistUpdateTable
 
 class BoolDefaultPersistTable extends _is.Table<int?> {
   BoolDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'bool_default_persist') {
-    updateTable = BoolDefaultPersistUpdateTable(this);
-    boolDefaultPersistTrue = _is.ColumnBool(
-      'boolDefaultPersistTrue',
-      this,
-      hasDefault: true,
-    );
-    boolDefaultPersistFalse = _is.ColumnBool(
-      'boolDefaultPersistFalse',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'bool_default_persist');
 
-  late final BoolDefaultPersistUpdateTable updateTable;
+  late final BoolDefaultPersistUpdateTable updateTable =
+      BoolDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnBool boolDefaultPersistTrue;
+  late final _is.ColumnBool boolDefaultPersistTrue = _is.ColumnBool(
+    'boolDefaultPersistTrue',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBool boolDefaultPersistFalse;
+  late final _is.ColumnBool boolDefaultPersistFalse = _is.ColumnBool(
+    'boolDefaultPersistFalse',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

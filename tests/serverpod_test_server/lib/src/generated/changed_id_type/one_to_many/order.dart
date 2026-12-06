@@ -205,23 +205,19 @@ class OrderUuidUpdateTable extends _is.UpdateTable<OrderUuidTable> {
 }
 
 class OrderUuidTable extends _is.Table<_is.UuidValue> {
-  OrderUuidTable({super.tableRelation}) : super(tableName: 'order_uuid') {
-    updateTable = OrderUuidUpdateTable(this);
-    description = _is.ColumnString(
-      'description',
-      this,
-    );
-    customerId = _is.ColumnInt(
-      'customerId',
-      this,
-    );
-  }
+  OrderUuidTable({super.tableRelation}) : super(tableName: 'order_uuid');
 
-  late final OrderUuidUpdateTable updateTable;
+  late final OrderUuidUpdateTable updateTable = OrderUuidUpdateTable(this);
 
-  late final _is.ColumnString description;
+  late final _is.ColumnString description = _is.ColumnString(
+    'description',
+    this,
+  );
 
-  late final _is.ColumnInt customerId;
+  late final _is.ColumnInt customerId = _is.ColumnInt(
+    'customerId',
+    this,
+  );
 
   _iwdajoe0.CustomerIntTable? _customer;
 

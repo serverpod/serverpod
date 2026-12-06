@@ -680,161 +680,144 @@ class TypesUpdateTable extends _is.UpdateTable<TypesTable> {
 }
 
 class TypesTable extends _is.Table<int?> {
-  TypesTable({super.tableRelation}) : super(tableName: 'types') {
-    updateTable = TypesUpdateTable(this);
-    anInt = _is.ColumnInt(
-      'anInt',
-      this,
-    );
-    aBool = _is.ColumnBool(
-      'aBool',
-      this,
-    );
-    aDouble = _is.ColumnDouble(
-      'aDouble',
-      this,
-    );
-    aDateTime = _is.ColumnDateTime(
-      'aDateTime',
-      this,
-    );
-    aString = _is.ColumnString(
-      'aString',
-      this,
-    );
-    aByteData = _is.ColumnByteData(
-      'aByteData',
-      this,
-    );
-    aDuration = _is.ColumnDuration(
-      'aDuration',
-      this,
-    );
-    aUuid = _is.ColumnUuid(
-      'aUuid',
-      this,
-    );
-    aUri = _is.ColumnUri(
-      'aUri',
-      this,
-    );
-    aBigInt = _is.ColumnBigInt(
-      'aBigInt',
-      this,
-    );
-    aVector = _is.ColumnVector(
-      'aVector',
-      this,
-      dimension: 3,
-    );
-    aHalfVector = _is.ColumnHalfVector(
-      'aHalfVector',
-      this,
-      dimension: 3,
-    );
-    aSparseVector = _is.ColumnSparseVector(
-      'aSparseVector',
-      this,
-      dimension: 3,
-    );
-    aBit = _is.ColumnBit(
-      'aBit',
-      this,
-      dimension: 3,
-    );
-    aGeographyPoint = _is.ColumnGeographyPoint(
-      'aGeographyPoint',
-      this,
-    );
-    aGeographyLineString = _is.ColumnGeographyLineString(
-      'aGeographyLineString',
-      this,
-    );
-    aGeographyPolygon = _is.ColumnGeographyPolygon(
-      'aGeographyPolygon',
-      this,
-    );
-    aGeographyGeometryCollection = _is.ColumnGeographyGeometryCollection(
-      'aGeographyGeometryCollection',
-      this,
-    );
-    anEnum = _is.ColumnEnum(
-      'anEnum',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    aStringifiedEnum = _is.ColumnEnum(
-      'aStringifiedEnum',
-      this,
-      _is.EnumSerialization.byName,
-    );
-    aList = _is.ColumnSerializable<List<int>>(
-      'aList',
-      this,
-    );
-    aMap = _is.ColumnSerializable<Map<int, int>>(
-      'aMap',
-      this,
-    );
-    aSet = _is.ColumnSerializable<Set<int>>(
-      'aSet',
-      this,
-    );
-    aRecord = _is.ColumnSerializable<(String, {Uri? optionalUri})>(
-      'aRecord',
-      this,
-    );
-  }
+  TypesTable({super.tableRelation}) : super(tableName: 'types');
 
-  late final TypesUpdateTable updateTable;
+  late final TypesUpdateTable updateTable = TypesUpdateTable(this);
 
-  late final _is.ColumnInt anInt;
+  late final _is.ColumnInt anInt = _is.ColumnInt(
+    'anInt',
+    this,
+  );
 
-  late final _is.ColumnBool aBool;
+  late final _is.ColumnBool aBool = _is.ColumnBool(
+    'aBool',
+    this,
+  );
 
-  late final _is.ColumnDouble aDouble;
+  late final _is.ColumnDouble aDouble = _is.ColumnDouble(
+    'aDouble',
+    this,
+  );
 
-  late final _is.ColumnDateTime aDateTime;
+  late final _is.ColumnDateTime aDateTime = _is.ColumnDateTime(
+    'aDateTime',
+    this,
+  );
 
-  late final _is.ColumnString aString;
+  late final _is.ColumnString aString = _is.ColumnString(
+    'aString',
+    this,
+  );
 
-  late final _is.ColumnByteData aByteData;
+  late final _is.ColumnByteData aByteData = _is.ColumnByteData(
+    'aByteData',
+    this,
+  );
 
-  late final _is.ColumnDuration aDuration;
+  late final _is.ColumnDuration aDuration = _is.ColumnDuration(
+    'aDuration',
+    this,
+  );
 
-  late final _is.ColumnUuid aUuid;
+  late final _is.ColumnUuid aUuid = _is.ColumnUuid(
+    'aUuid',
+    this,
+  );
 
-  late final _is.ColumnUri aUri;
+  late final _is.ColumnUri aUri = _is.ColumnUri(
+    'aUri',
+    this,
+  );
 
-  late final _is.ColumnBigInt aBigInt;
+  late final _is.ColumnBigInt aBigInt = _is.ColumnBigInt(
+    'aBigInt',
+    this,
+  );
 
-  late final _is.ColumnVector aVector;
+  late final _is.ColumnVector aVector = _is.ColumnVector(
+    'aVector',
+    this,
+    dimension: 3,
+  );
 
-  late final _is.ColumnHalfVector aHalfVector;
+  late final _is.ColumnHalfVector aHalfVector = _is.ColumnHalfVector(
+    'aHalfVector',
+    this,
+    dimension: 3,
+  );
 
-  late final _is.ColumnSparseVector aSparseVector;
+  late final _is.ColumnSparseVector aSparseVector = _is.ColumnSparseVector(
+    'aSparseVector',
+    this,
+    dimension: 3,
+  );
 
-  late final _is.ColumnBit aBit;
+  late final _is.ColumnBit aBit = _is.ColumnBit(
+    'aBit',
+    this,
+    dimension: 3,
+  );
 
-  late final _is.ColumnGeographyPoint aGeographyPoint;
+  late final _is.ColumnGeographyPoint aGeographyPoint =
+      _is.ColumnGeographyPoint(
+        'aGeographyPoint',
+        this,
+      );
 
-  late final _is.ColumnGeographyLineString aGeographyLineString;
+  late final _is.ColumnGeographyLineString aGeographyLineString =
+      _is.ColumnGeographyLineString(
+        'aGeographyLineString',
+        this,
+      );
 
-  late final _is.ColumnGeographyPolygon aGeographyPolygon;
+  late final _is.ColumnGeographyPolygon aGeographyPolygon =
+      _is.ColumnGeographyPolygon(
+        'aGeographyPolygon',
+        this,
+      );
 
-  late final _is.ColumnGeographyGeometryCollection aGeographyGeometryCollection;
+  late final _is.ColumnGeographyGeometryCollection
+  aGeographyGeometryCollection = _is.ColumnGeographyGeometryCollection(
+    'aGeographyGeometryCollection',
+    this,
+  );
 
-  late final _is.ColumnEnum<_ionapfu9.TestEnum> anEnum;
+  late final _is.ColumnEnum<_ionapfu9.TestEnum> anEnum = _is.ColumnEnum(
+    'anEnum',
+    this,
+    _is.EnumSerialization.byIndex,
+  );
 
-  late final _is.ColumnEnum<_i7liykk2.TestEnumStringified> aStringifiedEnum;
+  late final _is.ColumnEnum<_i7liykk2.TestEnumStringified> aStringifiedEnum =
+      _is.ColumnEnum(
+        'aStringifiedEnum',
+        this,
+        _is.EnumSerialization.byName,
+      );
 
-  late final _is.ColumnSerializable<List<int>> aList;
+  late final _is.ColumnSerializable<List<int>> aList =
+      _is.ColumnSerializable<List<int>>(
+        'aList',
+        this,
+      );
 
-  late final _is.ColumnSerializable<Map<int, int>> aMap;
+  late final _is.ColumnSerializable<Map<int, int>> aMap =
+      _is.ColumnSerializable<Map<int, int>>(
+        'aMap',
+        this,
+      );
 
-  late final _is.ColumnSerializable<Set<int>> aSet;
+  late final _is.ColumnSerializable<Set<int>> aSet =
+      _is.ColumnSerializable<Set<int>>(
+        'aSet',
+        this,
+      );
 
-  late final _is.ColumnSerializable<(String, {Uri? optionalUri})> aRecord;
+  late final _is.ColumnSerializable<(String, {Uri? optionalUri})> aRecord =
+      _is.ColumnSerializable<(String, {Uri? optionalUri})>(
+        'aRecord',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

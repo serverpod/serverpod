@@ -110,11 +110,10 @@ class ServerOnlyChangedIdFieldClassUpdateTable
 
 class ServerOnlyChangedIdFieldClassTable extends _is.Table<_is.UuidValue?> {
   ServerOnlyChangedIdFieldClassTable({super.tableRelation})
-    : super(tableName: 'server_only_changed_id_field_class') {
-    updateTable = ServerOnlyChangedIdFieldClassUpdateTable(this);
-  }
+    : super(tableName: 'server_only_changed_id_field_class');
 
-  late final ServerOnlyChangedIdFieldClassUpdateTable updateTable;
+  late final ServerOnlyChangedIdFieldClassUpdateTable updateTable =
+      ServerOnlyChangedIdFieldClassUpdateTable(this);
 
   @override
   List<_is.Column> get columns => [id];

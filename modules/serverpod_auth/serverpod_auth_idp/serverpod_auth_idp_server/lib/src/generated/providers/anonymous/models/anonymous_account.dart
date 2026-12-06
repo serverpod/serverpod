@@ -186,27 +186,24 @@ class AnonymousAccountUpdateTable
 
 class AnonymousAccountTable extends _is.Table<_is.UuidValue?> {
   AnonymousAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_anonymous_account') {
-    updateTable = AnonymousAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_anonymous_account');
 
-  late final AnonymousAccountUpdateTable updateTable;
+  late final AnonymousAccountUpdateTable updateTable =
+      AnonymousAccountUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

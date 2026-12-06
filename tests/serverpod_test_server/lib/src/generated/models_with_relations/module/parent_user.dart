@@ -150,23 +150,19 @@ class ParentUserUpdateTable extends _is.UpdateTable<ParentUserTable> {
 }
 
 class ParentUserTable extends _is.Table<int?> {
-  ParentUserTable({super.tableRelation}) : super(tableName: 'parent_user') {
-    updateTable = ParentUserUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    userInfoId = _is.ColumnInt(
-      'userInfoId',
-      this,
-    );
-  }
+  ParentUserTable({super.tableRelation}) : super(tableName: 'parent_user');
 
-  late final ParentUserUpdateTable updateTable;
+  late final ParentUserUpdateTable updateTable = ParentUserUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt userInfoId;
+  late final _is.ColumnInt userInfoId = _is.ColumnInt(
+    'userInfoId',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

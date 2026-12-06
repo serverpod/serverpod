@@ -260,53 +260,49 @@ class ObjectWithHalfVectorUpdateTable
 
 class ObjectWithHalfVectorTable extends _is.Table<int?> {
   ObjectWithHalfVectorTable({super.tableRelation})
-    : super(tableName: 'object_with_half_vector') {
-    updateTable = ObjectWithHalfVectorUpdateTable(this);
-    halfVector = _is.ColumnHalfVector(
-      'halfVector',
-      this,
-      dimension: 512,
-    );
-    halfVectorNullable = _is.ColumnHalfVector(
-      'halfVectorNullable',
-      this,
-      dimension: 512,
-    );
-    halfVectorIndexedHnsw = _is.ColumnHalfVector(
-      'halfVectorIndexedHnsw',
-      this,
-      dimension: 512,
-    );
-    halfVectorIndexedHnswWithParams = _is.ColumnHalfVector(
-      'halfVectorIndexedHnswWithParams',
-      this,
-      dimension: 512,
-    );
-    halfVectorIndexedIvfflat = _is.ColumnHalfVector(
-      'halfVectorIndexedIvfflat',
-      this,
-      dimension: 512,
-    );
-    halfVectorIndexedIvfflatWithParams = _is.ColumnHalfVector(
-      'halfVectorIndexedIvfflatWithParams',
-      this,
-      dimension: 512,
-    );
-  }
+    : super(tableName: 'object_with_half_vector');
 
-  late final ObjectWithHalfVectorUpdateTable updateTable;
+  late final ObjectWithHalfVectorUpdateTable updateTable =
+      ObjectWithHalfVectorUpdateTable(this);
 
-  late final _is.ColumnHalfVector halfVector;
+  late final _is.ColumnHalfVector halfVector = _is.ColumnHalfVector(
+    'halfVector',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnHalfVector halfVectorNullable;
+  late final _is.ColumnHalfVector halfVectorNullable = _is.ColumnHalfVector(
+    'halfVectorNullable',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnHalfVector halfVectorIndexedHnsw;
+  late final _is.ColumnHalfVector halfVectorIndexedHnsw = _is.ColumnHalfVector(
+    'halfVectorIndexedHnsw',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnHalfVector halfVectorIndexedHnswWithParams;
+  late final _is.ColumnHalfVector halfVectorIndexedHnswWithParams =
+      _is.ColumnHalfVector(
+        'halfVectorIndexedHnswWithParams',
+        this,
+        dimension: 512,
+      );
 
-  late final _is.ColumnHalfVector halfVectorIndexedIvfflat;
+  late final _is.ColumnHalfVector halfVectorIndexedIvfflat =
+      _is.ColumnHalfVector(
+        'halfVectorIndexedIvfflat',
+        this,
+        dimension: 512,
+      );
 
-  late final _is.ColumnHalfVector halfVectorIndexedIvfflatWithParams;
+  late final _is.ColumnHalfVector halfVectorIndexedIvfflatWithParams =
+      _is.ColumnHalfVector(
+        'halfVectorIndexedIvfflatWithParams',
+        this,
+        dimension: 512,
+      );
 
   @override
   List<_is.Column> get columns => [

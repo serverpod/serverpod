@@ -186,21 +186,15 @@ class LegacyEmailPasswordUpdateTable
 
 class LegacyEmailPasswordTable extends _is.Table<_is.UuidValue?> {
   LegacyEmailPasswordTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_bridge_email_password') {
-    updateTable = LegacyEmailPasswordUpdateTable(this);
-    emailAccountId = _is.ColumnUuid(
-      'emailAccountId',
-      this,
-    );
-    hash = _is.ColumnString(
-      'hash',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_bridge_email_password');
 
-  late final LegacyEmailPasswordUpdateTable updateTable;
+  late final LegacyEmailPasswordUpdateTable updateTable =
+      LegacyEmailPasswordUpdateTable(this);
 
-  late final _is.ColumnUuid emailAccountId;
+  late final _is.ColumnUuid emailAccountId = _is.ColumnUuid(
+    'emailAccountId',
+    this,
+  );
 
   /// The [EmailAccount] this password could log in.
   _iais.EmailAccountTable? _emailAccount;
@@ -208,7 +202,10 @@ class LegacyEmailPasswordTable extends _is.Table<_is.UuidValue?> {
   /// The hashed password of the user.
   ///
   /// As stored by the legacy `serverpod_auth`'s `EmailAuth` model.
-  late final _is.ColumnString hash;
+  late final _is.ColumnString hash = _is.ColumnString(
+    'hash',
+    this,
+  );
 
   _iais.EmailAccountTable get emailAccount {
     if (_emailAccount != null) return _emailAccount!;

@@ -168,29 +168,25 @@ class UpsertTestModelUpdateTable extends _is.UpdateTable<UpsertTestModelTable> {
 
 class UpsertTestModelTable extends _is.Table<int?> {
   UpsertTestModelTable({super.tableRelation})
-    : super(tableName: 'upsert_test_model') {
-    updateTable = UpsertTestModelUpdateTable(this);
-    code = _is.ColumnString(
-      'code',
-      this,
-    );
-    category = _is.ColumnString(
-      'category',
-      this,
-    );
-    value = _is.ColumnInt(
-      'value',
-      this,
-    );
-  }
+    : super(tableName: 'upsert_test_model');
 
-  late final UpsertTestModelUpdateTable updateTable;
+  late final UpsertTestModelUpdateTable updateTable =
+      UpsertTestModelUpdateTable(this);
 
-  late final _is.ColumnString code;
+  late final _is.ColumnString code = _is.ColumnString(
+    'code',
+    this,
+  );
 
-  late final _is.ColumnString category;
+  late final _is.ColumnString category = _is.ColumnString(
+    'category',
+    this,
+  );
 
-  late final _is.ColumnInt value;
+  late final _is.ColumnInt value = _is.ColumnInt(
+    'value',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -247,49 +247,43 @@ class UserProfileImageUpdateTable
 
 class UserProfileImageTable extends _is.Table<_is.UuidValue?> {
   UserProfileImageTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_core_profile_image') {
-    updateTable = UserProfileImageUpdateTable(this);
-    userProfileId = _is.ColumnUuid(
-      'userProfileId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    storageId = _is.ColumnString(
-      'storageId',
-      this,
-    );
-    path = _is.ColumnString(
-      'path',
-      this,
-    );
-    url = _is.ColumnUri(
-      'url',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_core_profile_image');
 
-  late final UserProfileImageUpdateTable updateTable;
+  late final UserProfileImageUpdateTable updateTable =
+      UserProfileImageUpdateTable(this);
 
-  late final _is.ColumnUuid userProfileId;
+  late final _is.ColumnUuid userProfileId = _is.ColumnUuid(
+    'userProfileId',
+    this,
+  );
 
   /// The [UserProfile] this image belongs to.
   _ixqiikps.UserProfileTable? _userProfile;
 
   /// The time when this profile image was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
   /// Storage in which the image is stored.
-  late final _is.ColumnString storageId;
+  late final _is.ColumnString storageId = _is.ColumnString(
+    'storageId',
+    this,
+  );
 
   /// Path inside [storageId] at which the image is stored.
-  late final _is.ColumnString path;
+  late final _is.ColumnString path = _is.ColumnString(
+    'path',
+    this,
+  );
 
   /// The public URL to access the image.
-  late final _is.ColumnUri url;
+  late final _is.ColumnUri url = _is.ColumnUri(
+    'url',
+    this,
+  );
 
   _ixqiikps.UserProfileTable get userProfile {
     if (_userProfile != null) return _userProfile!;

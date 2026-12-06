@@ -203,32 +203,28 @@ class UuidDefaultPersistUpdateTable
 
 class UuidDefaultPersistTable extends _is.Table<int?> {
   UuidDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'uuid_default_persist') {
-    updateTable = UuidDefaultPersistUpdateTable(this);
-    uuidDefaultPersistRandom = _is.ColumnUuid(
-      'uuidDefaultPersistRandom',
-      this,
-      hasDefault: true,
-    );
-    uuidDefaultPersistRandomV7 = _is.ColumnUuid(
-      'uuidDefaultPersistRandomV7',
-      this,
-      hasDefault: true,
-    );
-    uuidDefaultPersistStr = _is.ColumnUuid(
-      'uuidDefaultPersistStr',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'uuid_default_persist');
 
-  late final UuidDefaultPersistUpdateTable updateTable;
+  late final UuidDefaultPersistUpdateTable updateTable =
+      UuidDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnUuid uuidDefaultPersistRandom;
+  late final _is.ColumnUuid uuidDefaultPersistRandom = _is.ColumnUuid(
+    'uuidDefaultPersistRandom',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid uuidDefaultPersistRandomV7;
+  late final _is.ColumnUuid uuidDefaultPersistRandomV7 = _is.ColumnUuid(
+    'uuidDefaultPersistRandomV7',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid uuidDefaultPersistStr;
+  late final _is.ColumnUuid uuidDefaultPersistStr = _is.ColumnUuid(
+    'uuidDefaultPersistStr',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

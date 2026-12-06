@@ -190,32 +190,29 @@ class DoubleDefaultMixUpdateTable
 
 class DoubleDefaultMixTable extends _is.Table<int?> {
   DoubleDefaultMixTable({super.tableRelation})
-    : super(tableName: 'double_default_mix') {
-    updateTable = DoubleDefaultMixUpdateTable(this);
-    doubleDefaultAndDefaultModel = _is.ColumnDouble(
-      'doubleDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    doubleDefaultAndDefaultPersist = _is.ColumnDouble(
-      'doubleDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    doubleDefaultModelAndDefaultPersist = _is.ColumnDouble(
-      'doubleDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'double_default_mix');
 
-  late final DoubleDefaultMixUpdateTable updateTable;
+  late final DoubleDefaultMixUpdateTable updateTable =
+      DoubleDefaultMixUpdateTable(this);
 
-  late final _is.ColumnDouble doubleDefaultAndDefaultModel;
+  late final _is.ColumnDouble doubleDefaultAndDefaultModel = _is.ColumnDouble(
+    'doubleDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDouble doubleDefaultAndDefaultPersist;
+  late final _is.ColumnDouble doubleDefaultAndDefaultPersist = _is.ColumnDouble(
+    'doubleDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDouble doubleDefaultModelAndDefaultPersist;
+  late final _is.ColumnDouble doubleDefaultModelAndDefaultPersist =
+      _is.ColumnDouble(
+        'doubleDefaultModelAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

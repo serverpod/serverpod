@@ -193,32 +193,29 @@ class BoolDefaultMixUpdateTable extends _is.UpdateTable<BoolDefaultMixTable> {
 
 class BoolDefaultMixTable extends _is.Table<int?> {
   BoolDefaultMixTable({super.tableRelation})
-    : super(tableName: 'bool_default_mix') {
-    updateTable = BoolDefaultMixUpdateTable(this);
-    boolDefaultAndDefaultModel = _is.ColumnBool(
-      'boolDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    boolDefaultAndDefaultPersist = _is.ColumnBool(
-      'boolDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    boolDefaultModelAndDefaultPersist = _is.ColumnBool(
-      'boolDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'bool_default_mix');
 
-  late final BoolDefaultMixUpdateTable updateTable;
+  late final BoolDefaultMixUpdateTable updateTable = BoolDefaultMixUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnBool boolDefaultAndDefaultModel;
+  late final _is.ColumnBool boolDefaultAndDefaultModel = _is.ColumnBool(
+    'boolDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBool boolDefaultAndDefaultPersist;
+  late final _is.ColumnBool boolDefaultAndDefaultPersist = _is.ColumnBool(
+    'boolDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBool boolDefaultModelAndDefaultPersist;
+  late final _is.ColumnBool boolDefaultModelAndDefaultPersist = _is.ColumnBool(
+    'boolDefaultModelAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

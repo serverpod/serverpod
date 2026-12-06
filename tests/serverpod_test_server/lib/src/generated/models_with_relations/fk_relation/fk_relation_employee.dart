@@ -227,31 +227,27 @@ class FkRelationEmployeeUpdateTable
 
 class FkRelationEmployeeTable extends _is.Table<int?> {
   FkRelationEmployeeTable({super.tableRelation})
-    : super(tableName: 'fk_relation_employee') {
-    updateTable = FkRelationEmployeeUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    companyId = _is.ColumnInt(
-      'companyId',
-      this,
-    );
-    previousCompanyId = _is.ColumnInt(
-      'previousCompanyId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_relation_employee');
 
-  late final FkRelationEmployeeUpdateTable updateTable;
+  late final FkRelationEmployeeUpdateTable updateTable =
+      FkRelationEmployeeUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt companyId;
+  late final _is.ColumnInt companyId = _is.ColumnInt(
+    'companyId',
+    this,
+  );
 
   _ikyus01r.FkRelationCompanyTable? _company;
 
-  late final _is.ColumnInt previousCompanyId;
+  late final _is.ColumnInt previousCompanyId = _is.ColumnInt(
+    'previousCompanyId',
+    this,
+  );
 
   _ikyus01r.FkRelationCompanyTable? _previousCompany;
 

@@ -177,23 +177,19 @@ class AddressUpdateTable extends _is.UpdateTable<AddressTable> {
 }
 
 class AddressTable extends _is.Table<int?> {
-  AddressTable({super.tableRelation}) : super(tableName: 'address') {
-    updateTable = AddressUpdateTable(this);
-    street = _is.ColumnString(
-      'street',
-      this,
-    );
-    inhabitantId = _is.ColumnInt(
-      'inhabitantId',
-      this,
-    );
-  }
+  AddressTable({super.tableRelation}) : super(tableName: 'address');
 
-  late final AddressUpdateTable updateTable;
+  late final AddressUpdateTable updateTable = AddressUpdateTable(this);
 
-  late final _is.ColumnString street;
+  late final _is.ColumnString street = _is.ColumnString(
+    'street',
+    this,
+  );
 
-  late final _is.ColumnInt inhabitantId;
+  late final _is.ColumnInt inhabitantId = _is.ColumnInt(
+    'inhabitantId',
+    this,
+  );
 
   _igho3lba.CitizenTable? _inhabitant;
 

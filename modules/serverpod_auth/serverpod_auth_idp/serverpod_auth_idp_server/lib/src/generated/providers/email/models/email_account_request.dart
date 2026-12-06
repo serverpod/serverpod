@@ -261,43 +261,38 @@ class EmailAccountRequestUpdateTable
 
 class EmailAccountRequestTable extends _is.Table<_is.UuidValue?> {
   EmailAccountRequestTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_email_account_request') {
-    updateTable = EmailAccountRequestUpdateTable(this);
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    challengeId = _is.ColumnUuid(
-      'challengeId',
-      this,
-    );
-    createAccountChallengeId = _is.ColumnUuid(
-      'createAccountChallengeId',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_email_account_request');
 
-  late final EmailAccountRequestUpdateTable updateTable;
+  late final EmailAccountRequestUpdateTable updateTable =
+      EmailAccountRequestUpdateTable(this);
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
   /// The email of the user.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
-  late final _is.ColumnUuid challengeId;
+  late final _is.ColumnUuid challengeId = _is.ColumnUuid(
+    'challengeId',
+    this,
+  );
 
   /// The associated challenge for this request
   _i7k1fa50.SecretChallengeTable? _challenge;
 
-  late final _is.ColumnUuid createAccountChallengeId;
+  late final _is.ColumnUuid createAccountChallengeId = _is.ColumnUuid(
+    'createAccountChallengeId',
+    this,
+  );
 
   /// Used to complete the account creation.
   /// This will be set after the account creation challenge has been validated.

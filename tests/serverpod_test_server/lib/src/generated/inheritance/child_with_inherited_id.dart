@@ -222,37 +222,32 @@ class ChildWithInheritedIdUpdateTable
 
 class ChildWithInheritedIdTable extends _is.Table<_is.UuidValue> {
   ChildWithInheritedIdTable({super.tableRelation})
-    : super(tableName: 'child_with_inherited_id') {
-    updateTable = ChildWithInheritedIdUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    updatedAt = _is.ColumnDateTime(
-      'updatedAt',
-      this,
-    );
-  }
+    : super(tableName: 'child_with_inherited_id');
 
-  late final ChildWithInheritedIdUpdateTable updateTable;
+  late final ChildWithInheritedIdUpdateTable updateTable =
+      ChildWithInheritedIdUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _id412n1c.ChildWithInheritedIdTable? _parent;
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
-  late final _is.ColumnDateTime updatedAt;
+  late final _is.ColumnDateTime updatedAt = _is.ColumnDateTime(
+    'updatedAt',
+    this,
+  );
 
   _id412n1c.ChildWithInheritedIdTable get parent {
     if (_parent != null) return _parent!;

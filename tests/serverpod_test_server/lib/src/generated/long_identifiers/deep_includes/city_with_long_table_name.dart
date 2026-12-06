@@ -197,17 +197,15 @@ class CityWithLongTableNameUpdateTable
 
 class CityWithLongTableNameTable extends _is.Table<int?> {
   CityWithLongTableNameTable({super.tableRelation})
-    : super(tableName: 'city_with_long_table_name_that_is_still_valid') {
-    updateTable = CityWithLongTableNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'city_with_long_table_name_that_is_still_valid');
 
-  late final CityWithLongTableNameUpdateTable updateTable;
+  late final CityWithLongTableNameUpdateTable updateTable =
+      CityWithLongTableNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _i5nficvp.PersonWithLongTableNameTable? ___citizens;
 

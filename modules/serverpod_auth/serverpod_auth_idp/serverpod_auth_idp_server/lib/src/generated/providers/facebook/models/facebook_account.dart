@@ -280,50 +280,30 @@ class FacebookAccountUpdateTable extends _is.UpdateTable<FacebookAccountTable> {
 
 class FacebookAccountTable extends _is.Table<_is.UuidValue?> {
   FacebookAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_facebook_account') {
-    updateTable = FacebookAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    fullName = _is.ColumnString(
-      'fullName',
-      this,
-    );
-    firstName = _is.ColumnString(
-      'firstName',
-      this,
-    );
-    lastName = _is.ColumnString(
-      'lastName',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_facebook_account');
 
-  late final FacebookAccountUpdateTable updateTable;
+  late final FacebookAccountUpdateTable updateTable =
+      FacebookAccountUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// The Facebook-provided user identifier (Facebook User ID).
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   /// The verified email of the user, as received from Facebook.
   ///
@@ -333,18 +313,30 @@ class FacebookAccountTable extends _is.Table<_is.UuidValue?> {
   /// Stored in lower-case.
   ///
   /// This may be null if the user hasn't granted email permission.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The user's full name from Facebook.
   ///
   /// Combined first and last name as provided by Facebook.
-  late final _is.ColumnString fullName;
+  late final _is.ColumnString fullName = _is.ColumnString(
+    'fullName',
+    this,
+  );
 
   /// The user's first name from Facebook.
-  late final _is.ColumnString firstName;
+  late final _is.ColumnString firstName = _is.ColumnString(
+    'firstName',
+    this,
+  );
 
   /// The user's last name from Facebook.
-  late final _is.ColumnString lastName;
+  late final _is.ColumnString lastName = _is.ColumnString(
+    'lastName',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

@@ -151,23 +151,20 @@ class ObjectWithIndexUpdateTable extends _is.UpdateTable<ObjectWithIndexTable> {
 
 class ObjectWithIndexTable extends _is.Table<int?> {
   ObjectWithIndexTable({super.tableRelation})
-    : super(tableName: 'object_with_index') {
-    updateTable = ObjectWithIndexUpdateTable(this);
-    indexed = _is.ColumnInt(
-      'indexed',
-      this,
-    );
-    indexed2 = _is.ColumnInt(
-      'indexed2',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_index');
 
-  late final ObjectWithIndexUpdateTable updateTable;
+  late final ObjectWithIndexUpdateTable updateTable =
+      ObjectWithIndexUpdateTable(this);
 
-  late final _is.ColumnInt indexed;
+  late final _is.ColumnInt indexed = _is.ColumnInt(
+    'indexed',
+    this,
+  );
 
-  late final _is.ColumnInt indexed2;
+  late final _is.ColumnInt indexed2 = _is.ColumnInt(
+    'indexed2',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

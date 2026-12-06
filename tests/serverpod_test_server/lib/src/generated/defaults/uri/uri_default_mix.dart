@@ -200,32 +200,29 @@ class UriDefaultMixUpdateTable extends _is.UpdateTable<UriDefaultMixTable> {
 
 class UriDefaultMixTable extends _is.Table<int?> {
   UriDefaultMixTable({super.tableRelation})
-    : super(tableName: 'uri_default_mix') {
-    updateTable = UriDefaultMixUpdateTable(this);
-    uriDefaultAndDefaultModel = _is.ColumnUri(
-      'uriDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    uriDefaultAndDefaultPersist = _is.ColumnUri(
-      'uriDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    uriDefaultModelAndDefaultPersist = _is.ColumnUri(
-      'uriDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'uri_default_mix');
 
-  late final UriDefaultMixUpdateTable updateTable;
+  late final UriDefaultMixUpdateTable updateTable = UriDefaultMixUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUri uriDefaultAndDefaultModel;
+  late final _is.ColumnUri uriDefaultAndDefaultModel = _is.ColumnUri(
+    'uriDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUri uriDefaultAndDefaultPersist;
+  late final _is.ColumnUri uriDefaultAndDefaultPersist = _is.ColumnUri(
+    'uriDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUri uriDefaultModelAndDefaultPersist;
+  late final _is.ColumnUri uriDefaultModelAndDefaultPersist = _is.ColumnUri(
+    'uriDefaultModelAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

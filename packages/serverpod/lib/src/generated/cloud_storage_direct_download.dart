@@ -236,53 +236,46 @@ class CloudStorageDirectDownloadEntryUpdateTable
 
 class CloudStorageDirectDownloadEntryTable extends _is.Table<int?> {
   CloudStorageDirectDownloadEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_cloud_storage_direct_download') {
-    updateTable = CloudStorageDirectDownloadEntryUpdateTable(this);
-    storageId = _is.ColumnString(
-      'storageId',
-      this,
-    );
-    path = _is.ColumnString(
-      'path',
-      this,
-    );
-    expiration = _is.ColumnDateTime(
-      'expiration',
-      this,
-    );
-    authKey = _is.ColumnString(
-      'authKey',
-      this,
-    );
-    downloadFileName = _is.ColumnString(
-      'downloadFileName',
-      this,
-    );
-    contentType = _is.ColumnString(
-      'contentType',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_cloud_storage_direct_download');
 
-  late final CloudStorageDirectDownloadEntryUpdateTable updateTable;
+  late final CloudStorageDirectDownloadEntryUpdateTable updateTable =
+      CloudStorageDirectDownloadEntryUpdateTable(this);
 
   /// The storage containing the file.
-  late final _is.ColumnString storageId;
+  late final _is.ColumnString storageId = _is.ColumnString(
+    'storageId',
+    this,
+  );
 
   /// The path of the file.
-  late final _is.ColumnString path;
+  late final _is.ColumnString path = _is.ColumnString(
+    'path',
+    this,
+  );
 
   /// The expiration time of the temporary URL.
-  late final _is.ColumnDateTime expiration;
+  late final _is.ColumnDateTime expiration = _is.ColumnDateTime(
+    'expiration',
+    this,
+  );
 
   /// Opaque access key carried by the temporary URL.
-  late final _is.ColumnString authKey;
+  late final _is.ColumnString authKey = _is.ColumnString(
+    'authKey',
+    this,
+  );
 
   /// Optional filename presented to the downloader.
-  late final _is.ColumnString downloadFileName;
+  late final _is.ColumnString downloadFileName = _is.ColumnString(
+    'downloadFileName',
+    this,
+  );
 
   /// Optional response MIME type override.
-  late final _is.ColumnString contentType;
+  late final _is.ColumnString contentType = _is.ColumnString(
+    'contentType',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

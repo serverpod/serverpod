@@ -195,39 +195,34 @@ class EmailCreateAccountRequestUpdateTable
 
 class EmailCreateAccountRequestTable extends _is.Table<int?> {
   EmailCreateAccountRequestTable({super.tableRelation})
-    : super(tableName: 'serverpod_email_create_request') {
-    updateTable = EmailCreateAccountRequestUpdateTable(this);
-    userName = _is.ColumnString(
-      'userName',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    hash = _is.ColumnString(
-      'hash',
-      this,
-    );
-    verificationCode = _is.ColumnString(
-      'verificationCode',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_email_create_request');
 
-  late final EmailCreateAccountRequestUpdateTable updateTable;
+  late final EmailCreateAccountRequestUpdateTable updateTable =
+      EmailCreateAccountRequestUpdateTable(this);
 
   /// The name of the user.
-  late final _is.ColumnString userName;
+  late final _is.ColumnString userName = _is.ColumnString(
+    'userName',
+    this,
+  );
 
   /// The email of the user.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// Hash of the user's requested password.
-  late final _is.ColumnString hash;
+  late final _is.ColumnString hash = _is.ColumnString(
+    'hash',
+    this,
+  );
 
   /// The verification code sent to the user.
-  late final _is.ColumnString verificationCode;
+  late final _is.ColumnString verificationCode = _is.ColumnString(
+    'verificationCode',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

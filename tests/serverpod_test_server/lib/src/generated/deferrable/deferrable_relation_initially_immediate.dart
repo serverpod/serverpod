@@ -140,17 +140,15 @@ class DeferrableRelationInitiallyImmediateUpdateTable
 
 class DeferrableRelationInitiallyImmediateTable extends _is.Table<int?> {
   DeferrableRelationInitiallyImmediateTable({super.tableRelation})
-    : super(tableName: 'deferrable_relation_initially_immediate') {
-    updateTable = DeferrableRelationInitiallyImmediateUpdateTable(this);
-    parentId = _is.ColumnInt(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'deferrable_relation_initially_immediate');
 
-  late final DeferrableRelationInitiallyImmediateUpdateTable updateTable;
+  late final DeferrableRelationInitiallyImmediateUpdateTable updateTable =
+      DeferrableRelationInitiallyImmediateUpdateTable(this);
 
-  late final _is.ColumnInt parentId;
+  late final _is.ColumnInt parentId = _is.ColumnInt(
+    'parentId',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [
