@@ -27,6 +27,44 @@ class _HtmlRoute extends Route {
   }
 }
 
+class _ThrowingRoute extends Route {
+  bool throwOnCall = true;
+
+  @override
+  FutureOr<Result> handleCall(Session session, Request request) {
+    if (throwOnCall) {
+      throw StateError('render failure details');
+    }
+    return Response.ok(
+      body: Body.fromString(
+        '<html><body>recovered</body></html>',
+        mimeType: MimeType.html,
+      ),
+    );
+  }
+}
+
+class _HtmlErrorRoute extends Route {
+  @override
+  FutureOr<Result> handleCall(Session session, Request request) {
+    return Response.internalServerError(
+      body: Body.fromString(
+        '<html><body>broken</body></html>',
+        mimeType: MimeType.html,
+      ),
+    );
+  }
+}
+
+class _PlainTextErrorRoute extends Route {
+  @override
+  FutureOr<Result> handleCall(Session session, Request request) {
+    return Response.internalServerError(
+      body: Body.fromString('plain error'),
+    );
+  }
+}
+
 void main() {
   final portZeroConfig = ServerConfig(
     port: 0,
@@ -38,6 +76,7 @@ void main() {
   group('Given a WebServer started in dev mode', () {
     late Serverpod pod;
     late int port;
+    late _ThrowingRoute throwingRoute;
 
     setUp(() async {
       pod = Serverpod(
@@ -50,8 +89,12 @@ void main() {
         ),
       );
 
+      throwingRoute = _ThrowingRoute();
       pod.webServer.addRoute(_DummyRoute(), '/dummy');
       pod.webServer.addRoute(_HtmlRoute(), '/page');
+      pod.webServer.addRoute(throwingRoute, '/throwing');
+      pod.webServer.addRoute(_HtmlErrorRoute(), '/html-error');
+      pod.webServer.addRoute(_PlainTextErrorRoute(), '/plain-error');
       pod.webServer.setDevModeForTesting(true);
 
       await pod.start();
@@ -89,6 +132,59 @@ void main() {
     );
 
     test(
+      'when an HTML error response is returned, '
+      'then the auto-refresh script is injected',
+      () async {
+        final response = await http.get(
+          Uri.parse('http://localhost:$port/html-error'),
+        );
+
+        expect(response.statusCode, 500);
+        expect(response.body, contains('broken'));
+        expect(response.body, contains('/__dev/version'));
+      },
+    );
+
+    test(
+      'when a render exception is corrected, '
+      'then the error page can refresh and the route recovers',
+      () async {
+        final errorResponse = await http.get(
+          Uri.parse('http://localhost:$port/throwing'),
+        );
+
+        expect(errorResponse.statusCode, 500);
+        expect(errorResponse.headers['content-type'], contains('text/html'));
+        expect(errorResponse.body, contains('Internal Server Error'));
+        expect(errorResponse.body, contains('/__dev/version'));
+        expect(errorResponse.body, isNot(contains('render failure details')));
+
+        throwingRoute.throwOnCall = false;
+        final recoveredResponse = await http.get(
+          Uri.parse('http://localhost:$port/throwing'),
+        );
+
+        expect(recoveredResponse.statusCode, 200);
+        expect(recoveredResponse.body, contains('recovered'));
+        expect(recoveredResponse.body, contains('/__dev/version'));
+      },
+    );
+
+    test(
+      'when a non-HTML error response is returned, '
+      'then it is not modified',
+      () async {
+        final response = await http.get(
+          Uri.parse('http://localhost:$port/plain-error'),
+        );
+
+        expect(response.statusCode, 500);
+        expect(response.headers['content-type'], contains('text/plain'));
+        expect(response.body, 'plain error');
+      },
+    );
+
+    test(
       'when the dev auto-refresh script is inspected, '
       'then it contains a polling fetch to /__dev/version',
       () {
@@ -115,6 +211,9 @@ void main() {
 
       pod.webServer.addRoute(_DummyRoute(), '/dummy');
       pod.webServer.addRoute(_HtmlRoute(), '/page');
+      pod.webServer.addRoute(_ThrowingRoute(), '/throwing');
+      pod.webServer.addRoute(_HtmlErrorRoute(), '/html-error');
+      pod.webServer.addRoute(_PlainTextErrorRoute(), '/plain-error');
       pod.webServer.setDevModeForTesting(false);
 
       await pod.start();
@@ -147,6 +246,34 @@ void main() {
 
         expect(response.statusCode, 200);
         expect(response.body, isNot(contains('/__dev/version')));
+      },
+    );
+
+    test(
+      'when an HTML error response is returned, '
+      'then the auto-refresh script is not injected',
+      () async {
+        final response = await http.get(
+          Uri.parse('http://localhost:$port/html-error'),
+        );
+
+        expect(response.statusCode, 500);
+        expect(response.body, isNot(contains('/__dev/version')));
+      },
+    );
+
+    test(
+      'when a render exception occurs, '
+      'then the plain 500 response is unchanged',
+      () async {
+        final response = await http.get(
+          Uri.parse('http://localhost:$port/throwing'),
+        );
+
+        expect(response.statusCode, 500);
+        expect(response.headers['content-type'], contains('text/plain'));
+        expect(response.body, 'Internal Server Error');
+        expect(response.body, isNot(contains('render failure details')));
       },
     );
   });
