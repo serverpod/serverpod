@@ -253,7 +253,8 @@ class WebServer {
       // Reload templates before serving so changes are picked up immediately.
       await _reloadTemplatesIfNeeded();
       final result = await next(req);
-      if (result is! Response || result.statusCode != 200) return result;
+      if (result is! Response) return result;
+      if (result.statusCode != 200 && result.statusCode != 500) return result;
 
       final mimeType = result.body.bodyType?.mimeType;
       if (mimeType != MimeType.html) return result;
@@ -346,6 +347,13 @@ class _ReportExceptionMiddleware extends MiddlewareObject {
           session: req.sessionOrNull,
           request: req,
         );
+        if (_webServer._isDevMode) {
+          const html =
+              '<html><body>Internal Server Error$devAutoRefreshScript</body></html>';
+          return Response.internalServerError(
+            body: Body.fromString(html, mimeType: MimeType.html),
+          );
+        }
         return Response.internalServerError();
       }
     };
