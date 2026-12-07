@@ -10,7 +10,7 @@ import 'package:serverpod_cli/src/generator/dart/shared_code_generator.dart';
 import 'package:serverpod_cli/src/runner/line_sink.dart';
 import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 import 'package:test/test.dart';
-import 'package:vm_service/vm_service.dart' show InstanceRef;
+import 'package:vm_service/vm_service.dart' show Instance, InstanceRef;
 
 import '../../test_util/builders/generator_config_builder.dart';
 import '../../test_util/builders/model_class_definition_builder.dart';
@@ -99,17 +99,23 @@ void main() {
     }
   }
 
-  Future<Object?> readColumns() async {
-    final result = await serverProcess.vmService!.evaluate(
+  Future<Object?> evaluate(String function) async {
+    final service = serverProcess.vmService!;
+    final result = await service.evaluate(
       isolateId,
       libraryId,
-      'jsonEncode(columnNames())',
+      'jsonEncode($function())',
     );
-    if (result is! InstanceRef || result.valueAsString == null) {
-      throw StateError('Column evaluation failed: ${result.json}');
+    if (result is! InstanceRef || result.id == null) {
+      throw StateError('Evaluation of $function failed: ${result.json}');
+    }
+    // The reference truncates its value at 128 characters; the object does not.
+    final json = await service.getObject(isolateId, result.id!);
+    if (json is! Instance || json.valueAsString == null) {
+      throw StateError('Reading the result of $function failed: ${json.json}');
     }
 
-    return jsonDecode(result.valueAsString!);
+    return jsonDecode(json.valueAsString!);
   }
 
   group('Given a running server that has used a table,', () {
@@ -118,7 +124,7 @@ void main() {
     setUp(() async {
       await _writeModel(directory, fields: ['name']);
       await start();
-      before = await readColumns();
+      before = await evaluate('columnNames');
     });
 
     group('when a field is added to the model and the server hot reloads,', () {
@@ -127,7 +133,7 @@ void main() {
       setUp(() async {
         await _writeModel(directory, fields: ['name', 'nickname']);
         await reload();
-        after = await readColumns();
+        after = await evaluate('columnNames');
       });
 
       test('then the table has the new column.', () {
@@ -136,30 +142,73 @@ void main() {
       });
     });
   });
+
+  group('Given a running server that has checked the table for column '
+      'mapping,', () {
+    late Object? before;
+
+    setUp(() async {
+      await _writeModel(directory, fields: ['name']);
+      await start();
+      before = await evaluate('columnMapping');
+    });
+
+    group('when a field with an explicit column name is added to the model '
+        'and the server hot reloads,', () {
+      late Object? after;
+
+      setUp(() async {
+        await _writeModel(
+          directory,
+          fields: ['name', 'nickname'],
+          columnNames: {'nickname': 'nick_name'},
+        );
+        await reload();
+        after = await evaluate('columnMapping');
+      });
+
+      test('then the table has a column mapping.', () {
+        expect(before, {'hasColumnMapping': false, 'returning': '*'});
+        expect(after, {
+          'hasColumnMapping': true,
+          'returning':
+              '"example"."id" AS "id", '
+              '"example"."name" AS "name", '
+              '"example"."nick_name" AS "nickname"',
+        });
+      });
+    });
+  });
 }
 
 /// Writes the model library as `serverpod generate` would for a table model
-/// with the given String [fields]. The shared generator is used because its
-/// output depends only on packages that this package depends on.
+/// with the given String [fields], stored in the columns named in
+/// [columnNames]. The shared generator is used because its output depends
+/// only on packages that this package depends on.
 Future<void> _writeModel(
   Directory directory, {
   required List<String> fields,
+  Map<String, String> columnNames = const {},
 }) async {
+  SerializableModelFieldDefinition buildField(String name) {
+    var builder = FieldDefinitionBuilder()
+        .withName(name)
+        .withTypeDefinition('String', false)
+        .withScope(ModelFieldScopeDefinition.all)
+        .withShouldPersist(true);
+    var columnName = columnNames[name];
+    if (columnName != null) builder.withColumnNameOverride(columnName);
+
+    return builder.build();
+  }
+
   var model = ModelClassDefinitionBuilder()
       .withClassName('Example')
       .withFileName('example')
       .withTableName('example')
       .withDatabase(ModelDatabaseDefinition.all)
       .withSharedPackageName(_sharedPackageName)
-      .withFields([
-        for (var field in fields)
-          FieldDefinitionBuilder()
-              .withName(field)
-              .withTypeDefinition('String', false)
-              .withScope(ModelFieldScopeDefinition.all)
-              .withShouldPersist(true)
-              .build(),
-      ])
+      .withFields([for (var field in fields) buildField(field)])
       .build();
 
   var codeMap = const DartSharedCodeGenerator().generateSerializableModelsCode(
@@ -182,11 +231,24 @@ const _main = '''
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:serverpod_database/src/adapters/postgres/sql_query_builder.dart';
+
 import 'example.dart';
 
 Object columnNames() {
   try {
     return Example.t.columns.map((column) => column.columnName).toList();
+  } on Error catch (error) {
+    return error.toString();
+  }
+}
+
+Object columnMapping() {
+  try {
+    return {
+      'hasColumnMapping': Example.t.hasColumnMapping,
+      'returning': buildReturningClause(Example.t),
+    };
   } on Error catch (error) {
     return error.toString();
   }
