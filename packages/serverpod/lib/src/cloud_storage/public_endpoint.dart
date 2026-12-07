@@ -216,10 +216,19 @@ class CloudStoragePublicEndpoint extends Endpoint {
           mutableHeaders['Content-Disposition'] = [disposition];
         }
       });
+      var bodyType = BodyType.fromContentType(contentType);
+      final charset = contentType.charset;
+      if (charset != null && Encoding.getByName(charset) == null) {
+        // Without an encoding for the charset, relic labels text as UTF-8.
+        bodyType = BodyType(
+          mimeType: bodyType.mimeType,
+          parameters: bodyType.parameters,
+        );
+      }
       return Response.ok(
         body: Body(
           bytes: Uint8List.sublistView(file),
-          bodyType: BodyType.fromContentType(contentType),
+          bodyType: bodyType,
         ),
         headers: headers,
       );
