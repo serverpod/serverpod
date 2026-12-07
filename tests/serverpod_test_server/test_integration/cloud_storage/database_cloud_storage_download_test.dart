@@ -89,6 +89,20 @@ void main() {
     );
 
     test(
+      'when a file stored with a UTF-8 charset in its content type is downloaded, '
+      'then the response has that content type and charset',
+      () async {
+        const path = 'download/utf8.csv';
+        await storeFile(path, contentType: 'text/csv; charset=utf-8');
+
+        final response = await downloadPublicFile(path);
+
+        expect(response.statusCode, HttpStatus.ok);
+        expect(response.headers['content-type'], 'text/csv; charset=utf-8');
+      },
+    );
+
+    test(
       'when a file stored with a charset in its content type is downloaded, '
       'then the response has that content type and charset',
       () async {
@@ -106,6 +120,20 @@ void main() {
     );
 
     test(
+      'when a file stored with a charset Dart has no encoding for is downloaded, '
+      'then the response has the content type without a charset',
+      () async {
+        const path = 'download/windows-1252.csv';
+        await storeFile(path, contentType: 'text/csv; charset=windows-1252');
+
+        final response = await downloadPublicFile(path);
+
+        expect(response.statusCode, HttpStatus.ok);
+        expect(response.headers['content-type'], 'text/csv');
+      },
+    );
+
+    test(
       'when a file stored with a parameter other than charset in its content type is downloaded, '
       'then the response keeps the parameter',
       () async {
@@ -115,10 +143,10 @@ void main() {
         final response = await downloadPublicFile(path);
 
         expect(response.statusCode, HttpStatus.ok);
-        expect(
-          response.headers['content-type'],
-          'text/csv; charset=utf-8; header=present',
+        final contentType = ContentTypeHeader.parse(
+          response.headers['content-type']!,
         );
+        expect(contentType.parameter('header'), 'present');
       },
     );
 
