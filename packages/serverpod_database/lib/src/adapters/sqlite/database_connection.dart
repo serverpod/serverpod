@@ -1216,14 +1216,13 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     }
   }
 
-  /// Maps a row from database column names to protocol field names when the
-  /// table has explicit column names. Required so RETURNING * deserialization
+  /// Maps a row from database column names to protocol field names, for
+  /// tables with explicit column names. Required so RETURNING * deserialization
   /// matches what Protocol expects (field names).
   static Map<String, dynamic> _rowDbColumnNamesToFieldNames(
     Table table,
     Map<String, dynamic> row,
   ) {
-    if (!table.hasColumnMapping) return row;
     var result = <String, dynamic>{};
     for (var col in table.columns) {
       if (row.containsKey(col.columnName)) {
@@ -1239,9 +1238,10 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     Include? include,
     bool prefixedColumns = false,
     ColumnAliasResolver? aliasResolver,
+    bool? hasColumnMapping,
   }) {
     if (!prefixedColumns) {
-      final fieldNamedRow = table.hasColumnMapping
+      final fieldNamedRow = hasColumnMapping ?? table.hasColumnMapping
           ? _rowDbColumnNamesToFieldNames(table, row)
           : row;
 
@@ -1356,6 +1356,7 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     var rows = result.map((row) => Map<String, dynamic>.from(row));
     if (table != null) {
       var aliasResolver = ColumnAliasResolver.forQuery(table, include);
+      var hasColumnMapping = table.hasColumnMapping;
       rows = rows.map(
         (row) => _normalizeQueryResultRow(
           row,
@@ -1363,6 +1364,7 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
           include: include,
           prefixedColumns: prefixedColumns,
           aliasResolver: aliasResolver,
+          hasColumnMapping: hasColumnMapping,
         ),
       );
     }
@@ -1733,10 +1735,12 @@ class _SqliteRowWriteExecutor<T extends TableRow> {
   void _collectResults(List<ResultSet> returned) {
     for (var index = 0; index < returned.length; index++) {
       final input = rows[_offset + index];
+      final hasColumnMapping = input.table.hasColumnMapping;
       for (final row in returned[index]) {
         final normalized = connection._normalizeQueryResultRow(
           Map<String, dynamic>.from(row),
           input.table,
+          hasColumnMapping: hasColumnMapping,
         );
 
         if (rejectDuplicateTargets) {
