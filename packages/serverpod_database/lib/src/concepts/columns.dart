@@ -674,37 +674,40 @@ mixin _NullableColumnDefaultOperations<T> on _ValueOperatorColumn<T> {
     return _IsDistinctFromExpression(this, _encodeValueForQuery(value));
   }
 
-  /// Creates and [Expression] checking if the value in the column is included
-  /// in the specified set of values.
-  /// If the set is empty, the expression will always be false and match no
-  /// rows.
-  Expression inSet(Set<T> values) {
-    if (values.isEmpty) {
-      return Constant.bool(false);
-    }
+  /// Creates an [Expression] checking membership in [values].
+  /// An empty set matches no rows. A set containing null also matches rows
+  /// where the column is null, including columns of an absent joined row.
+  Expression inSet(Set<T?> values) {
+    if (values.isEmpty) return Constant.bool(false);
 
-    var valuesAsExpressions = values
-        .map((e) => _encodeValueForQuery(e))
-        .toList();
+    final valuesAsExpressions = [
+      for (final value in values)
+        if (value != null) _encodeValueForQuery(value),
+    ];
+    if (valuesAsExpressions.isEmpty) return _IsNullExpression(this);
 
-    return _InSetExpression(this, valuesAsExpressions);
+    final expression = _InSetExpression(this, valuesAsExpressions);
+    return values.contains(null)
+        ? expression | _IsNullExpression(this)
+        : expression;
   }
 
-  /// Creates and [Expression] checking if the value in the column is NOT
-  /// included in the specified set of values.
-  /// If the set is empty, the expression will always be true and match all
-  /// rows.
-  Expression notInSet(Set<T> values) {
-    if (values.isEmpty) {
-      return Constant.bool(true);
-    }
+  /// Creates an [Expression] checking non-membership in [values].
+  /// An empty set matches all rows. Rows where the column is null are included
+  /// unless [values] contains null, in which case they are excluded.
+  Expression notInSet(Set<T?> values) {
+    if (values.isEmpty) return Constant.bool(true);
 
-    var valuesAsExpressions = values
-        .map((e) => _encodeValueForQuery(e))
-        .toList();
+    final valuesAsExpressions = [
+      for (final value in values)
+        if (value != null) _encodeValueForQuery(value),
+    ];
+    if (valuesAsExpressions.isEmpty) return _IsNotNullExpression(this);
 
-    return _NotInSetExpression(this, valuesAsExpressions) |
-        _IsNullExpression(this);
+    final expression = _NotInSetExpression(this, valuesAsExpressions);
+    return values.contains(null)
+        ? expression & _IsNotNullExpression(this)
+        : expression | _IsNullExpression(this);
   }
 }
 

@@ -40,15 +40,19 @@ typedef DartInstallResult = ({bool success, String errorOutput});
 
 /// Runs `dart install <descriptor>` behind a progress spinner labeled
 /// [message], leaving the reporting of both outcomes to the caller.
+///
+/// [dartExecutable] is the `dart` to run it with, for callers that know a
+/// Dart SDK the resolver cannot see, such as one just installed.
 Future<DartInstallResult> runDartInstall(
   String descriptor, {
   required String message,
+  String? dartExecutable,
 }) async {
   final errorOutput = StringBuffer();
 
   final success = await log.progress(message, () async {
     log.debug('Running `dart install $descriptor`...');
-    final process = await Process.start(dartExecutablePath, [
+    final process = await Process.start(dartExecutable ?? dartExecutablePath, [
       'install',
       descriptor,
     ]);

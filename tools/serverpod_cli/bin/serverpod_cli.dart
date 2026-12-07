@@ -23,6 +23,7 @@ import 'package:serverpod_cli/src/commands/quickstart.dart';
 import 'package:serverpod_cli/src/commands/run.dart';
 import 'package:serverpod_cli/src/commands/runner.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
+import 'package:serverpod_cli/src/commands/setup.dart';
 import 'package:serverpod_cli/src/commands/start.dart';
 import 'package:serverpod_cli/src/commands/upgrade.dart';
 import 'package:serverpod_cli/src/commands/version.dart';
@@ -124,6 +125,7 @@ ServerpodCommandRunner buildCommandRunner() {
     MigrateCommand(),
     RunCommand(),
     RunnerCommand(),
+    SetupCommand(),
     StartCommand(),
     UpgradeCommand(),
     VersionCommand(version),

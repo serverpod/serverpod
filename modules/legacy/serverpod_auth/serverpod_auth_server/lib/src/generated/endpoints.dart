@@ -25,6 +25,11 @@ import '../endpoints/user_endpoint.dart' as _iymy5306;
 class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
+    initializeOwnEndpoints(server);
+  }
+
+  @override
+  void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
       'admin': _i5t1w2d2.AdminEndpoint()
         ..initialize(
@@ -243,6 +248,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String>(),
               nullable: false,
             ),
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -253,6 +263,7 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['verificationCode'],
                     params['password'],
+                    email: params['email'],
                   ),
         ),
         'createAccountRequest': _is.MethodConnector(

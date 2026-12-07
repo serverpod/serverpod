@@ -54,7 +54,7 @@ Two rules follow from how migrations are applied:
 - A database that has no migrations installed is created from the latest `definition.sql` alone and never runs `migration.sql`. An existing database applies each newer `migration.sql` in order. So the schema an edited `migration.sql` ends up with must stay identical to `definition.sql`, and data transformations in it only affect databases that upgrade through that version.
 - Editing a migration that has already been applied does nothing to the databases that ran it. Create a new migration for those.
 
-On the client side (models with `database: client` or `database: all`), the same applies to the migration SQL inside the version's `migration.dart`; its definition SQL and JSON files are equally off limits.
+On the client side (models with `database: client`, `database: all` or `database: sync`), the same applies to the migration SQL inside the version's `migration.dart`; its definition SQL and JSON files are equally off limits.
 
 ## Repair migrations
 

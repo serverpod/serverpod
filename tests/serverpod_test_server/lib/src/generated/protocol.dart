@@ -17,6 +17,8 @@ import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i1n3uhu0;
 import 'package:serverpod_test_module_server/serverpod_test_module_server.dart'
     as _iom2gwyu;
+import 'package:serverpod_test_server/src/futureCalls/test_retry_policies.dart'
+    as _irwwg01u;
 import 'package:serverpod_test_server/src/generated/inheritance/polymorphism/parent.dart'
     as _ieub4zqi;
 import 'package:serverpod_test_server/src/generated/simple_data.dart'
@@ -118,6 +120,8 @@ import 'future_calls_generated_models/test_generated_call_hello_model.dart'
     as _ifspsmem;
 import 'future_calls_generated_models/test_generated_call_invoke_model.dart'
     as _i3yv7lzj;
+import 'future_calls_generated_models/test_retry_call_fail_model.dart'
+    as _iu5opqcr;
 import 'immutable/immutable_child_object.dart' as _isas41s9;
 import 'immutable/immutable_child_object_with_no_additional_fields.dart'
     as _i8ali8rk;
@@ -252,6 +256,7 @@ import 'object_with_sealed_class.dart' as _im4j7lpz;
 import 'object_with_sealed_exception.dart' as _itdevv9e;
 import 'object_with_self_parent.dart' as _ihluvkmz;
 import 'object_with_sparse_vector.dart' as _i8t20dyr;
+import 'object_with_trgm.dart' as _imx80w87;
 import 'object_with_uuid.dart' as _iusk9w05;
 import 'object_with_vector.dart' as _itmc4j9i;
 import 'record.dart' as _ificmsie;
@@ -489,6 +494,7 @@ export 'object_with_sealed_class.dart';
 export 'object_with_sealed_exception.dart';
 export 'object_with_self_parent.dart';
 export 'object_with_sparse_vector.dart';
+export 'object_with_trgm.dart';
 export 'object_with_uuid.dart';
 export 'object_with_vector.dart';
 export 'record.dart';
@@ -628,6 +634,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_ilmnz413.TestGeneratedCallExecuteWithTriggerModel>,
       _is.getType<_ifspsmem.TestGeneratedCallHelloModel>,
       _is.getType<_i3yv7lzj.TestGeneratedCallInvokeModel>,
+      _is.getType<_iu5opqcr.TestRetryCallFailModel>,
       _is.getType<_isas41s9.ImmutableChildObject>,
       _is.getType<_i8ali8rk.ImmutableChildObjectWithNoAdditionalFields>,
       _is.getType<_ib4436rb.ImmutableObject>,
@@ -746,6 +753,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_itdevv9e.ObjectWithSealedException>,
       _is.getType<_ihluvkmz.ObjectWithSelfParent>,
       _is.getType<_i8t20dyr.ObjectWithSparseVector>,
+      _is.getType<_imx80w87.ObjectWithTrgm>,
       _is.getType<_iusk9w05.ObjectWithUuid>,
       _is.getType<_itmc4j9i.ObjectWithVector>,
       _is.getType<_ificmsie.Record>,
@@ -871,6 +879,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_ilmnz413.TestGeneratedCallExecuteWithTriggerModel?>,
       _is.getType<_ifspsmem.TestGeneratedCallHelloModel?>,
       _is.getType<_i3yv7lzj.TestGeneratedCallInvokeModel?>,
+      _is.getType<_iu5opqcr.TestRetryCallFailModel?>,
       _is.getType<_isas41s9.ImmutableChildObject?>,
       _is.getType<_i8ali8rk.ImmutableChildObjectWithNoAdditionalFields?>,
       _is.getType<_ib4436rb.ImmutableObject?>,
@@ -989,6 +998,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_itdevv9e.ObjectWithSealedException?>,
       _is.getType<_ihluvkmz.ObjectWithSelfParent?>,
       _is.getType<_i8t20dyr.ObjectWithSparseVector?>,
+      _is.getType<_imx80w87.ObjectWithTrgm?>,
       _is.getType<_iusk9w05.ObjectWithUuid?>,
       _is.getType<_itmc4j9i.ObjectWithVector?>,
       _is.getType<_ificmsie.Record?>,
@@ -1634,6 +1644,11 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_ilwf0zl1.ProtocolCustomClass>,
       _is.getType<_ilwf0zl1.ExternalCustomClass>,
       _is.getType<_ilwf0zl1.FreezedCustomClass>,
+      _is.getType<_irwwg01u.TestRetryPolicy>,
+      _is.getType<_irwwg01u.TestRetryPolicyWithDoubling>,
+      _is.getType<_irwwg01u.TestCountingRetryPolicy>,
+      _is.getType<_irwwg01u.TestThrowingRetryPolicy>,
+      _is.getType<_irwwg01u.TestUnsavableRetryPolicy>,
       _is.getType<_ilwf0zl1.CustomClass?>,
       _is.getType<_ilwf0zl1.CustomClass2?>,
       _is.getType<_ilwf0zl1.CustomClassWithoutProtocolSerialization?>,
@@ -1642,6 +1657,11 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_ilwf0zl1.ProtocolCustomClass?>,
       _is.getType<_ilwf0zl1.ExternalCustomClass?>,
       _is.getType<_ilwf0zl1.FreezedCustomClass?>,
+      _is.getType<_irwwg01u.TestRetryPolicy?>,
+      _is.getType<_irwwg01u.TestRetryPolicyWithDoubling?>,
+      _is.getType<_irwwg01u.TestCountingRetryPolicy?>,
+      _is.getType<_irwwg01u.TestThrowingRetryPolicy?>,
+      _is.getType<_irwwg01u.TestUnsavableRetryPolicy?>,
       _is.getType<List<_i685tvwm.SimpleData>?>,
       _is.getType<(String, _ieub4zqi.PolymorphicParent)>,
       _is.getType<(int?,)?>,
@@ -1771,6 +1791,7 @@ class Protocol extends _is.DatabaseSerializationManager
       'TestGeneratedCallExecuteWithTriggerModel',
       'TestGeneratedCallHelloModel',
       'TestGeneratedCallInvokeModel',
+      'TestRetryCallFailModel',
       'ImmutableChildObject',
       'ImmutableChildObjectWithNoAdditionalFields',
       'ImmutableObject',
@@ -1889,6 +1910,7 @@ class Protocol extends _is.DatabaseSerializationManager
       'ObjectWithSealedException',
       'ObjectWithSelfParent',
       'ObjectWithSparseVector',
+      'ObjectWithTrgm',
       'ObjectWithUuid',
       'ObjectWithVector',
       'Record',
@@ -1931,6 +1953,11 @@ class Protocol extends _is.DatabaseSerializationManager
       'UniqueData',
       'UniqueDataWithNonPersist',
       'UpsertTestModel',
+      'TestRetryPolicy',
+      'TestRetryPolicyWithDoubling',
+      'TestCountingRetryPolicy',
+      'TestThrowingRetryPolicy',
+      'TestUnsavableRetryPolicy',
       'List<int>',
       'List<SimpleData>',
       'List<serverpod_auth.UserInfo>',
@@ -1951,6 +1978,14 @@ class Protocol extends _is.DatabaseSerializationManager
   );
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
+    ..._ownTableDefinitions,
+    ..._i1n3uhu0.Protocol().getOwnTableDefinitions(),
+    ..._iom2gwyu.Protocol().getOwnTableDefinitions(),
+    ..._iyx9etqn.Protocol().getOwnTableDefinitions(),
+    ..._isp.Protocol.targetTableDefinitions,
+  ];
+
+  static List<_isp.TableDefinition> get _ownTableDefinitions => [
     _isp.TableDefinition(
       name: 'address',
       dartName: 'Address',
@@ -6344,6 +6379,71 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'object_with_trgm',
+      dartName: 'ObjectWithTrgm',
+      schema: 'public',
+      module: 'serverpod_test',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'searchText',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'searchTextIndexed',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'nullableSearchTextIndexed',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'search_text_trgm_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'searchTextIndexed',
+            ),
+          ],
+          type: 'gin',
+          isUnique: false,
+          isPrimary: false,
+          ginOperatorClass: _isp.GinOperatorClass.trgmOps,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'nullable_search_text_trgm_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'nullableSearchTextIndexed',
+            ),
+          ],
+          type: 'gin',
+          isUnique: false,
+          isPrimary: false,
+          ginOperatorClass: _isp.GinOperatorClass.trgmOps,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'object_with_uuid',
       dartName: 'ObjectWithUuid',
       schema: 'public',
@@ -8599,14 +8699,10 @@ class Protocol extends _is.DatabaseSerializationManager
       indexes: [],
       managed: true,
     ),
-    ..._i1n3uhu0.Protocol.targetTableDefinitions,
-    ..._iom2gwyu.Protocol.targetTableDefinitions,
-    ..._iyx9etqn.Protocol.targetTableDefinitions,
     ..._ilwf0zl1.Protocol() is _is.DatabaseSerializationManager
         ? (_ilwf0zl1.Protocol() as _is.DatabaseSerializationManager)
-              .getTargetTableDefinitions()
+              .getOwnTableDefinitions()
         : [],
-    ..._isp.Protocol.targetTableDefinitions,
   ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -8882,6 +8978,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i3yv7lzj.TestGeneratedCallInvokeModel) {
       return _i3yv7lzj.TestGeneratedCallInvokeModel.fromJson(data) as T;
+    }
+    if (t == _iu5opqcr.TestRetryCallFailModel) {
+      return _iu5opqcr.TestRetryCallFailModel.fromJson(data) as T;
     }
     if (t == _isas41s9.ImmutableChildObject) {
       return _isas41s9.ImmutableChildObject.fromJson(data) as T;
@@ -9238,6 +9337,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i8t20dyr.ObjectWithSparseVector) {
       return _i8t20dyr.ObjectWithSparseVector.fromJson(data) as T;
+    }
+    if (t == _imx80w87.ObjectWithTrgm) {
+      return _imx80w87.ObjectWithTrgm.fromJson(data) as T;
     }
     if (t == _iusk9w05.ObjectWithUuid) {
       return _iusk9w05.ObjectWithUuid.fromJson(data) as T;
@@ -9719,6 +9821,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i3yv7lzj.TestGeneratedCallInvokeModel?>()) {
       return (data != null
               ? _i3yv7lzj.TestGeneratedCallInvokeModel.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iu5opqcr.TestRetryCallFailModel?>()) {
+      return (data != null
+              ? _iu5opqcr.TestRetryCallFailModel.fromJson(data)
               : null)
           as T;
     }
@@ -10262,6 +10370,10 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null
               ? _i8t20dyr.ObjectWithSparseVector.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _is.getType<_imx80w87.ObjectWithTrgm?>()) {
+      return (data != null ? _imx80w87.ObjectWithTrgm.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_iusk9w05.ObjectWithUuid?>()) {
@@ -14534,6 +14646,21 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ilwf0zl1.FreezedCustomClass) {
       return _ilwf0zl1.FreezedCustomClass.fromJson(data) as T;
     }
+    if (t == _irwwg01u.TestRetryPolicy) {
+      return _irwwg01u.TestRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _irwwg01u.TestRetryPolicyWithDoubling) {
+      return _irwwg01u.TestRetryPolicyWithDoubling.fromJson(data) as T;
+    }
+    if (t == _irwwg01u.TestCountingRetryPolicy) {
+      return _irwwg01u.TestCountingRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _irwwg01u.TestThrowingRetryPolicy) {
+      return _irwwg01u.TestThrowingRetryPolicy.fromJson(data) as T;
+    }
+    if (t == _irwwg01u.TestUnsavableRetryPolicy) {
+      return _irwwg01u.TestUnsavableRetryPolicy.fromJson(data) as T;
+    }
     if (t == _is.getType<_ilwf0zl1.CustomClass?>()) {
       return (data != null ? _ilwf0zl1.CustomClass.fromJson(data) : null) as T;
     }
@@ -14576,6 +14703,34 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_ilwf0zl1.FreezedCustomClass?>()) {
       return (data != null ? _ilwf0zl1.FreezedCustomClass.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_irwwg01u.TestRetryPolicy?>()) {
+      return (data != null ? _irwwg01u.TestRetryPolicy.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_irwwg01u.TestRetryPolicyWithDoubling?>()) {
+      return (data != null
+              ? _irwwg01u.TestRetryPolicyWithDoubling.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_irwwg01u.TestCountingRetryPolicy?>()) {
+      return (data != null
+              ? _irwwg01u.TestCountingRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_irwwg01u.TestThrowingRetryPolicy?>()) {
+      return (data != null
+              ? _irwwg01u.TestThrowingRetryPolicy.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_irwwg01u.TestUnsavableRetryPolicy?>()) {
+      return (data != null
+              ? _irwwg01u.TestUnsavableRetryPolicy.fromJson(data)
+              : null)
           as T;
     }
     if (t == _is.getType<List<_i685tvwm.SimpleData>?>()) {
@@ -14857,6 +15012,7 @@ class Protocol extends _is.DatabaseSerializationManager
         'TestGeneratedCallExecuteWithTriggerModel',
       _ifspsmem.TestGeneratedCallHelloModel => 'TestGeneratedCallHelloModel',
       _i3yv7lzj.TestGeneratedCallInvokeModel => 'TestGeneratedCallInvokeModel',
+      _iu5opqcr.TestRetryCallFailModel => 'TestRetryCallFailModel',
       _isas41s9.ImmutableChildObject => 'ImmutableChildObject',
       _i8ali8rk.ImmutableChildObjectWithNoAdditionalFields =>
         'ImmutableChildObjectWithNoAdditionalFields',
@@ -14988,6 +15144,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _itdevv9e.ObjectWithSealedException => 'ObjectWithSealedException',
       _ihluvkmz.ObjectWithSelfParent => 'ObjectWithSelfParent',
       _i8t20dyr.ObjectWithSparseVector => 'ObjectWithSparseVector',
+      _imx80w87.ObjectWithTrgm => 'ObjectWithTrgm',
       _iusk9w05.ObjectWithUuid => 'ObjectWithUuid',
       _itmc4j9i.ObjectWithVector => 'ObjectWithVector',
       _ificmsie.Record => 'Record',
@@ -15030,6 +15187,11 @@ class Protocol extends _is.DatabaseSerializationManager
       _iufhyrjh.UniqueData => 'UniqueData',
       _ip8yzqii.UniqueDataWithNonPersist => 'UniqueDataWithNonPersist',
       _iwbeyn4p.UpsertTestModel => 'UpsertTestModel',
+      _irwwg01u.TestRetryPolicy => 'TestRetryPolicy',
+      _irwwg01u.TestRetryPolicyWithDoubling => 'TestRetryPolicyWithDoubling',
+      _irwwg01u.TestCountingRetryPolicy => 'TestCountingRetryPolicy',
+      _irwwg01u.TestThrowingRetryPolicy => 'TestThrowingRetryPolicy',
+      _irwwg01u.TestUnsavableRetryPolicy => 'TestUnsavableRetryPolicy',
       _ => null,
     };
   }
@@ -15046,6 +15208,21 @@ class Protocol extends _is.DatabaseSerializationManager
       );
     }
 
+    if (data.runtimeType == _irwwg01u.TestRetryPolicy) {
+      return 'TestRetryPolicy';
+    }
+    if (data.runtimeType == _irwwg01u.TestRetryPolicyWithDoubling) {
+      return 'TestRetryPolicyWithDoubling';
+    }
+    if (data.runtimeType == _irwwg01u.TestCountingRetryPolicy) {
+      return 'TestCountingRetryPolicy';
+    }
+    if (data.runtimeType == _irwwg01u.TestThrowingRetryPolicy) {
+      return 'TestThrowingRetryPolicy';
+    }
+    if (data.runtimeType == _irwwg01u.TestUnsavableRetryPolicy) {
+      return 'TestUnsavableRetryPolicy';
+    }
     switch (data) {
       case _ilwf0zl1.CustomClass():
         return 'CustomClass';
@@ -15229,6 +15406,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'TestGeneratedCallHelloModel';
       case _i3yv7lzj.TestGeneratedCallInvokeModel():
         return 'TestGeneratedCallInvokeModel';
+      case _iu5opqcr.TestRetryCallFailModel():
+        return 'TestRetryCallFailModel';
       case _isas41s9.ImmutableChildObject():
         return 'ImmutableChildObject';
       case _i8ali8rk.ImmutableChildObjectWithNoAdditionalFields():
@@ -15465,6 +15644,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ObjectWithSelfParent';
       case _i8t20dyr.ObjectWithSparseVector():
         return 'ObjectWithSparseVector';
+      case _imx80w87.ObjectWithTrgm():
+        return 'ObjectWithTrgm';
       case _iusk9w05.ObjectWithUuid():
         return 'ObjectWithUuid';
       case _itmc4j9i.ObjectWithVector():
@@ -15929,6 +16110,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'TestGeneratedCallInvokeModel') {
       return deserialize<_i3yv7lzj.TestGeneratedCallInvokeModel>(data['data']);
     }
+    if (dataClassName == 'TestRetryCallFailModel') {
+      return deserialize<_iu5opqcr.TestRetryCallFailModel>(data['data']);
+    }
     if (dataClassName == 'ImmutableChildObject') {
       return deserialize<_isas41s9.ImmutableChildObject>(data['data']);
     }
@@ -16299,6 +16483,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'ObjectWithSparseVector') {
       return deserialize<_i8t20dyr.ObjectWithSparseVector>(data['data']);
     }
+    if (dataClassName == 'ObjectWithTrgm') {
+      return deserialize<_imx80w87.ObjectWithTrgm>(data['data']);
+    }
     if (dataClassName == 'ObjectWithUuid') {
       return deserialize<_iusk9w05.ObjectWithUuid>(data['data']);
     }
@@ -16424,6 +16611,21 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'UpsertTestModel') {
       return deserialize<_iwbeyn4p.UpsertTestModel>(data['data']);
+    }
+    if (dataClassName == 'TestRetryPolicy') {
+      return deserialize<_irwwg01u.TestRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'TestRetryPolicyWithDoubling') {
+      return deserialize<_irwwg01u.TestRetryPolicyWithDoubling>(data['data']);
+    }
+    if (dataClassName == 'TestCountingRetryPolicy') {
+      return deserialize<_irwwg01u.TestCountingRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'TestThrowingRetryPolicy') {
+      return deserialize<_irwwg01u.TestThrowingRetryPolicy>(data['data']);
+    }
+    if (dataClassName == 'TestUnsavableRetryPolicy') {
+      return deserialize<_irwwg01u.TestUnsavableRetryPolicy>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth.')) {
       return _i1n3uhu0.Protocol().deserializeByClassName({
@@ -16845,6 +17047,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ihluvkmz.ObjectWithSelfParent.t;
       case _i8t20dyr.ObjectWithSparseVector:
         return _i8t20dyr.ObjectWithSparseVector.t;
+      case _imx80w87.ObjectWithTrgm:
+        return _imx80w87.ObjectWithTrgm.t;
       case _iusk9w05.ObjectWithUuid:
         return _iusk9w05.ObjectWithUuid.t;
       case _itmc4j9i.ObjectWithVector:
@@ -16876,6 +17080,9 @@ class Protocol extends _is.DatabaseSerializationManager
   @override
   List<_isp.TableDefinition> getTargetTableDefinitions() =>
       targetTableDefinitions;
+
+  @override
+  List<_isp.TableDefinition> getOwnTableDefinitions() => _ownTableDefinitions;
 
   @override
   String getModuleName() => 'serverpod_test';

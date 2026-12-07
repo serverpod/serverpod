@@ -110,7 +110,7 @@
   "devDependencies": {
     "@types/glob": "^9.0.0",
     "@types/mocha": "^10.0.1",
-    "@types/node": "26.5.1",
+    "@types/node": "26.6.6",
     "@types/semver": "^7.7.1",
     "@types/sinon": "^22.0.0",
     "@types/vscode": "^1.75.1",
@@ -120,7 +120,7 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^3.6.0",
     "esbuild": "^0.27.0",
-    "eslint": "^9.37.0",
+    "eslint": "^10.16.0",
     "glob": "^13.0.0",
     "mocha": "^11.7.2",
     "ovsx": "^0.10.5",

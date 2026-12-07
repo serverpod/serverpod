@@ -97,7 +97,8 @@ class AuthConfig {
 
   /// Max allowed failed email sign in attempts within the reset period.
   /// Defaults to 5. (By default, a user can make 5 sign in attempts within a
-  /// 5 minute window.)
+  /// 5 minute window.) A password reset with a wrong code and an email counts
+  /// as a failed sign in for that email.
   final int maxAllowedEmailSignInAttempts;
 
   /// The reset period for email sign in attempts. Defaults to 5 minutes.
@@ -200,6 +201,11 @@ class AuthConfig {
   /// generation.
   final bool allowUnsecureRandom;
 
+  /// True if [Emails.resetPassword] rejects a reset without the email of the
+  /// user. Clients built before `resetPassword` took an email cannot reset
+  /// passwords while this is on. Default is false.
+  final bool requireEmailForPasswordReset;
+
   /// Create a custom hash for the password
   final PasswordHashGenerator passwordHashGenerator;
 
@@ -238,6 +244,7 @@ class AuthConfig {
     this.maxPasswordLength = 128,
     this.minPasswordLength = 8,
     this.allowUnsecureRandom = false,
+    this.requireEmailForPasswordReset = false,
     this.passwordHashGenerator = defaultGeneratePasswordHash,
     this.passwordHashValidator = defaultValidatePasswordHash,
   }) {

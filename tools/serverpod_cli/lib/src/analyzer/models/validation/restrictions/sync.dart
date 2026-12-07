@@ -10,7 +10,6 @@ import 'package:serverpod_cli/src/analyzer/models/definitions.dart';
 import 'package:serverpod_cli/src/analyzer/models/utils/model_relation_utils.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/model_relations.dart';
 import 'package:serverpod_cli/src/config/config.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 
 /// The field every synced model must declare to hold the owner space of a row.
 const String syncSpaceIdFieldName = 'spaceId';
@@ -23,12 +22,9 @@ const String syncSpacesTableName = 'offline_sync_spaces';
 const String syncModuleName = 'serverpod_offline_sync';
 
 extension GeneratorConfigSyncModule on GeneratorConfig {
-  /// The `serverpod_offline_sync` module, when the `databaseSync` experimental
-  /// feature is enabled and the module is a dependency of the project.
+  /// The `serverpod_offline_sync` module, when it is a dependency of the
+  /// project.
   ModuleConfig? get syncModule {
-    if (!isExperimentalFeatureEnabled(ExperimentalFeature.databaseSync)) {
-      return null;
-    }
     for (var module in modules) {
       if (module.name == syncModuleName) return module;
     }
@@ -169,7 +165,9 @@ String? validateSyncRelationBoundary({
 /// Unique indexes must include the `spaceId` column to partition by space and
 /// contain at least one other column that can be released on conflicts. The
 /// only global unique indexes allowed are those composed exclusively of
-/// nullable foreign keys to other sync tables.
+/// nullable foreign keys to other sync tables. No unique index can include a
+/// column stored as JSON, since the sync engine has no equality for JSON values
+/// that holds across databases.
 String? validateSyncUniqueIndex(
   ModelClassDefinition model,
   SerializableModelIndexDefinition index,
@@ -187,6 +185,14 @@ String? validateSyncUniqueIndex(
 
   // Fields that could not be resolved are reported by the index validation.
   if (columns.length != index.fields.length) return null;
+
+  var jsonColumns = columns.where(_isJsonColumn);
+  if (jsonColumns.isNotEmpty) {
+    return 'The unique index "${index.name}" cannot include the fields '
+        '${jsonColumns.map((f) => '"${f.name}"').join(', ')} on tables with '
+        '"database: sync", because they are stored as JSON and the sync '
+        'engine cannot compare JSON values across databases.';
+  }
 
   var otherColumns = columns
       .where((field) => field.columnName != syncSpaceIdFieldName)
@@ -220,6 +226,11 @@ String? validateSyncUniqueIndex(
   }
 
   return null;
+}
+
+bool _isJsonColumn(SerializableModelFieldDefinition field) {
+  var databaseType = field.type.databaseType;
+  return databaseType == 'json' || databaseType == 'jsonb';
 }
 
 bool _isSyncReleasableColumn(SerializableModelFieldDefinition field) {
