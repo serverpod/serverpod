@@ -1000,53 +1000,48 @@ void main() {
     );
   });
 
-  group('Given a runner whose pod has not reported its addresses yet,', () {
-    test(
-      'when applying migrations asks for the Insights address, '
-      'then it fails saying the runner is still starting',
-      () {
-        expect(
-          () => stackInsightsAddress(
-            null,
-            command: 'applying migrations',
-            runMode: 'development',
-          ),
-          throwsA(isA<RunnerStartingException>()),
-        );
-      },
-    );
-  });
-
-  group(
-    'Given a runner whose pod has reported its addresses without an Insights address,',
+  test(
+    'Given a runner whose pod has not reported its addresses yet, '
+    'when applying migrations asks for the Insights address, '
+    'then it fails saying the runner is still starting',
     () {
-      test(
-        'when applying migrations asks for the Insights address, '
-        'then it fails naming what the Insights server needs, '
-        'not that the runner is still starting',
-        () {
-          expect(
-            () => stackInsightsAddress(
-              const ServerpodAddresses(api: 'http://localhost:8080'),
-              command: 'applying migrations',
-              runMode: 'development',
-              hint: 'A hot restart applies pending migrations.',
+      expect(
+        () => stackInsightsAddress(
+          null,
+          command: 'applying migrations',
+          runMode: 'development',
+        ),
+        throwsA(isA<RunnerStartingException>()),
+      );
+    },
+  );
+
+  test(
+    'Given a runner whose pod has reported its addresses without an Insights address, '
+    'when applying migrations asks for the Insights address, '
+    'then it fails naming what the Insights server needs, '
+    'not that the runner is still starting',
+    () {
+      expect(
+        () => stackInsightsAddress(
+          const ServerpodAddresses(api: 'http://localhost:8080'),
+          command: 'applying migrations',
+          runMode: 'development',
+          hint: 'A hot restart applies pending migrations.',
+        ),
+        throwsA(
+          isA<InsightsServerUnavailableException>().having(
+            (e) => '$e',
+            'message',
+            allOf(
+              contains('applying migrations is not available'),
+              contains('`insightsServer`'),
+              contains('`config/development.yaml`'),
+              contains('`serviceSecret`'),
+              endsWith('A hot restart applies pending migrations.'),
             ),
-            throwsA(
-              isA<InsightsServerUnavailableException>().having(
-                (e) => '$e',
-                'message',
-                allOf(
-                  contains('applying migrations is not available'),
-                  contains('`insightsServer`'),
-                  contains('`config/development.yaml`'),
-                  contains('`serviceSecret`'),
-                  endsWith('A hot restart applies pending migrations.'),
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
