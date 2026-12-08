@@ -32,7 +32,7 @@ dependencies:
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'
-  path: ^1.8.3
+  path: ^1.9.1
   serverpod_cli: 4.2.0
   serverpod_service_client: 4.2.0
   serverpod_test: 4.2.0

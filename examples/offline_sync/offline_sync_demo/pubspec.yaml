@@ -17,7 +17,7 @@ dependencies:
   flutter_driver:
     sdk: flutter
   http: ^1.1.0
-  path: ^1.8.3
+  path: ^1.9.1
   path_provider: ^2.1.5
   serverpod_database: 4.2.0
   serverpod_offline_sync_client:

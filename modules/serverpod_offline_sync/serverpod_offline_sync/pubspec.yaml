@@ -13,7 +13,7 @@ resolution: workspace
 
 dependencies:
   clock: ^1.1.1
-  meta: ^1.15.0
+  meta: ^1.18.3
   serverpod_database: 4.2.0
   serverpod_serialization: 4.2.0
   serverpod_shared: 4.2.0

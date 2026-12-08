@@ -35,7 +35,7 @@ dev_dependencies:
   cli_tools: ^0.15.0
   config: ^1.0.0
   melos: ^8.0.0
-  path: ^1.8.3
+  path: ^1.9.1
   sort_pubspec_dependencies: ^0.0.2
 
 melos:
