@@ -8,7 +8,11 @@ import 'package:serverpod_cli/src/runner/runner_manifest.dart';
 import 'package:serverpod_cli/src/runner/runner_paths.dart';
 import 'package:serverpod_cli/src/runner/runner_registry.dart';
 import 'package:serverpod_shared/serverpod_shared.dart'
-    show connectUnixSocket, maxUnixSocketPathBytes, unixSocketPathFits;
+    show
+        closeUnixSocket,
+        connectUnixSocket,
+        maxUnixSocketPathBytes,
+        unixSocketPathFits;
 
 /// What resolving a server package's runner found.
 sealed class RunnerResolution {
@@ -168,7 +172,7 @@ String runnerSocketPath(
 Future<bool> _isListening(String path, Duration timeout) async {
   try {
     final probe = await connectUnixSocket(path, timeout: timeout);
-    probe.destroy();
+    closeUnixSocket(probe);
     return true;
   } catch (_) {
     return false;

@@ -10,7 +10,8 @@ import 'package:serverpod_cli/src/runner/runner_api.dart';
 import 'package:serverpod_cli/src/runner/runner_event.dart';
 import 'package:serverpod_cli/src/runner/runner_snapshot.dart';
 import 'package:serverpod_cli/src/runner/runner_socket_server.dart';
-import 'package:serverpod_shared/serverpod_shared.dart' show connectUnixSocket;
+import 'package:serverpod_shared/serverpod_shared.dart'
+    show closeUnixSocket, connectUnixSocket;
 
 /// Thrown when the runner cannot be reached.
 class RunnerUnreachableException implements Exception {
@@ -57,7 +58,6 @@ class RunnerClient implements RunnerApi {
       StreamController<bool>.broadcast();
 
   json_rpc.Peer? _peer;
-  Socket? _socket;
 
   /// Whether this client takes snapshots and reconnects, until [gone].
   bool _attached = false;
@@ -125,8 +125,6 @@ class RunnerClient implements RunnerApi {
     try {
       await peer?.close();
     } catch (_) {}
-    _socket?.destroy();
-    _socket = null;
     await _events.close();
     await _connectionChanges.close();
   }
@@ -143,7 +141,7 @@ class RunnerClient implements RunnerApi {
       return false;
     }
     if (_closed) {
-      socket.destroy();
+      closeUnixSocket(socket);
       return false;
     }
 
@@ -154,14 +152,11 @@ class RunnerClient implements RunnerApi {
       );
       if (event != null) _apply(event);
     });
-    _socket = socket;
     unawaited(_listenUntilClosed(peer));
 
     if (_attached) {
       Future<bool> abandon() async {
         await peer.close();
-        if (identical(_socket, socket)) _socket = null;
-        socket.destroy();
         return false;
       }
 
@@ -206,7 +201,6 @@ class RunnerClient implements RunnerApi {
   void _onDisconnected() {
     if (_closed) return;
     _peer = null;
-    _socket = null;
     if (!_connectionChanges.isClosed) _connectionChanges.add(false);
     if (_attached) unawaited(_reconnect());
   }
