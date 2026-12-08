@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -165,4 +166,139 @@ void main() {
       );
     },
   );
+
+  // TCP stands in for a Unix socket: the helper only uses the Socket API.
+  group('Given a connected socket', () {
+    late ServerSocket server;
+    late Socket socket;
+    late Socket peer;
+    late Future<void> peerEndOfStream;
+
+    setUp(() async {
+      server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      var accepted = server.first;
+      socket = await Socket.connect(InternetAddress.loopbackIPv4, server.port);
+      peer = await accepted;
+      peerEndOfStream = peer.drain<void>().catchError((_) {});
+      unawaited(peer.done.catchError((_) {}));
+    });
+
+    tearDown(() async {
+      socket.destroy();
+      peer.destroy();
+      await server.close();
+    });
+
+    test(
+      'when calling closeUnixSocket waiting for the peer, '
+      'then the peer reaches end of stream.',
+      () async {
+        closeUnixSocket(socket, waitForPeer: true);
+
+        await expectLater(peerEndOfStream, completes);
+      },
+    );
+
+    test(
+      'when calling closeUnixSocket waiting for the peer, '
+      'then the socket is not destroyed.',
+      () async {
+        closeUnixSocket(socket, waitForPeer: true);
+        await peerEndOfStream;
+
+        expect(_isDestroyed(socket), isFalse);
+      },
+    );
+
+    test(
+      'when calling closeUnixSocket without waiting for the peer, '
+      'then the socket is destroyed.',
+      () {
+        closeUnixSocket(socket, waitForPeer: false);
+
+        expect(_isDestroyed(socket), isTrue);
+      },
+    );
+
+    test(
+      'when calling closeUnixSocket with its subscription waiting for the peer, '
+      'then data from the peer no longer reaches the subscription handler.',
+      () async {
+        var received = <List<int>>[];
+        var subscription = socket.listen(received.add);
+
+        closeUnixSocket(socket, subscription: subscription, waitForPeer: true);
+        peer.add([1, 2, 3]);
+        await peer.flush();
+        peer.destroy();
+        await _untilDestroyed(socket);
+
+        expect(received, isEmpty);
+      },
+    );
+  });
+
+  group('Given a socket closed with closeUnixSocket waiting for the peer', () {
+    late ServerSocket server;
+    late Socket socket;
+    late Socket peer;
+
+    setUp(() async {
+      server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      var accepted = server.first;
+      socket = await Socket.connect(InternetAddress.loopbackIPv4, server.port);
+      peer = await accepted;
+      var peerEndOfStream = peer.drain<void>().catchError((_) {});
+      unawaited(peer.done.catchError((_) {}));
+
+      closeUnixSocket(socket, waitForPeer: true);
+      await peerEndOfStream;
+    });
+
+    tearDown(() async {
+      socket.destroy();
+      peer.destroy();
+      await server.close();
+    });
+
+    test(
+      'when the peer sends data, '
+      'then the write completes without an error.',
+      () async {
+        peer.add([1, 2, 3]);
+
+        await expectLater(peer.flush(), completes);
+      },
+    );
+
+    test(
+      'when the peer closes, '
+      'then the socket is destroyed.',
+      () async {
+        peer.destroy();
+
+        await expectLater(_untilDestroyed(socket), completes);
+      },
+    );
+  });
+}
+
+/// Whether [socket] has been destroyed, which a half-closed socket has not.
+bool _isDestroyed(Socket socket) {
+  try {
+    socket.remotePort;
+    return false;
+  } on SocketException {
+    return true;
+  }
+}
+
+Future<void> _untilDestroyed(Socket socket) async {
+  var waited = Stopwatch()..start();
+  while (!_isDestroyed(socket)) {
+    if (waited.elapsed > const Duration(seconds: 5)) {
+      throw TimeoutException('The socket was never destroyed.');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
