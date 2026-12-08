@@ -9,6 +9,7 @@ import 'package:serverpod_cli/src/analytics/cli_analytics.dart';
 import 'package:serverpod_cli/src/analytics/project_metadata_store.dart';
 import 'package:serverpod_cli/src/commands/create.dart';
 import 'package:serverpod_cli/src/commands/language_server.dart';
+import 'package:serverpod_cli/src/commands/mcp.dart';
 import 'package:serverpod_cli/src/commands/quickstart.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
@@ -478,6 +479,16 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('Given the pre-command hooks,', () {
+    test('when the MCP bridge runs, then they are skipped', () {
+      expect(runsPreCommandHooks(McpCommand()), isFalse);
+    });
+
+    test('when a project command runs, then they run', () {
+      expect(runsPreCommandHooks(MockCommand()), isTrue);
     });
   });
 

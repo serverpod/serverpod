@@ -19,6 +19,7 @@ import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 
 import 'create.dart' show CreateCommand, CreateOption;
 import 'doctor.dart' show DoctorCommand;
+import 'mcp.dart' show McpCommand;
 import 'quickstart.dart' show QuickstartCommand, QuickstartOption;
 import 'serverpod_command.dart';
 import 'setup.dart' show SetupCommand;
@@ -245,24 +246,35 @@ Future<void> _beforeCommand(CommandContext<GlobalOption, void> context) async {
   }
 }
 
+/// Whether the environment checks, the welcome page, and the update prompt
+/// run before [command].
+///
+/// Doctor reports on missing SDKs and setup installs them, so neither can
+/// refuse to run without them. Scripts also need doctor's stdout and the
+/// user's profile left untouched. The MCP bridge speaks JSON-RPC over stdout,
+/// so the update prompt would corrupt the protocol, and it does not use the
+/// SDKs either.
+bool runsPreCommandHooks(Object? command) => switch (command) {
+  DoctorCommand() ||
+  SetupCommand() ||
+  McpCommand() ||
+  CompletionCommand() => false,
+  _ => true,
+};
+
 /// Environment checks, the welcome page, and the update prompt.
 ///
 /// Runs after [setLogLevel], so `--quiet` and the language server suppress
 /// the checks. Skipped for completion and the global `--version` action, which
-/// return before this work, and for `doctor` and `setup`. Doctor reports on
-/// missing SDKs and setup installs them, so neither can refuse to run without
-/// them. Scripts also need doctor's stdout and the user's profile left
-/// untouched.
+/// return before this work, and for the commands [runsPreCommandHooks]
+/// excludes.
 Future<void> _runPreCommandHooks(
   CommandContext<GlobalOption, void> context,
   ServerpodCommandRunner runner,
 ) async {
   if (context.runMode == CommandRunMode.completion) return;
   if (_isRunningVersion(context)) return;
-
-  final command = context.next?.command;
-  if (command is DoctorCommand || command is SetupCommand) return;
-  if (command is CompletionCommand) return;
+  if (!runsPreCommandHooks(context.next?.command)) return;
 
   await _preCommandEnvironmentChecks();
   await _preCommandWelcome(context);
