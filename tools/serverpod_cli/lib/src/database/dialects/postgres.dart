@@ -7,6 +7,7 @@ import 'package:serverpod_database/serverpod_database.dart';
 import 'package:serverpod_database/src/adapters/postgres/postgres_default_value.dart';
 import 'package:serverpod_serialization/serverpod_serialization.dart'
     show Geography;
+
 import '../sql_generator.dart';
 
 class PostgresSqlGenerator implements SqlGenerator {

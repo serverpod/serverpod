@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:typed_data';
 import 'dart:math' as math;
+
 import 'utils.dart';
 
 /// Represents a vector of half-precision float values.

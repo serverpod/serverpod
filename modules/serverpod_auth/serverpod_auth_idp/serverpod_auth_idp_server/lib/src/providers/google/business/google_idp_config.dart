@@ -12,32 +12,29 @@ import 'google_idp_utils.dart';
 
 /// Function to be called to check whether a Google account details match the
 /// requirements during registration.
-typedef GoogleAccountDetailsValidation =
-    void Function(
-      GoogleAccountDetails accountDetails,
-    );
+typedef GoogleAccountDetailsValidation = void Function(
+  GoogleAccountDetails accountDetails,
+);
 
 /// Function to be called to extract additional information from Google APIs
 /// using the access token. The [session] and [transaction] can be used to
 /// store additional information in the database.
-typedef GetExtraGoogleInfoCallback =
-    Future<void> Function(
-      Session session, {
-      required GoogleAccountDetails accountDetails,
-      required String accessToken,
-      required Transaction? transaction,
-    });
+typedef GetExtraGoogleInfoCallback = Future<void> Function(
+  Session session, {
+  required GoogleAccountDetails accountDetails,
+  required String accessToken,
+  required Transaction? transaction,
+});
 
 /// Callback to be invoked after a new Google account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterGoogleAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      GoogleAccount googleAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterGoogleAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  GoogleAccount googleAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the Google identity provider.
 class GoogleIdpConfig extends IdentityProviderBuilder<GoogleIdp> {

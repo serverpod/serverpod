@@ -84,11 +84,9 @@ void main() {
   test(
     'Given field initializer matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass(
-                'User',
-              ).withUnnamedConstructor().withFieldInitializer('name')
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withUnnamedConstructor().withFieldInitializer('name') as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

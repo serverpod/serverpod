@@ -189,8 +189,7 @@ void main() {
               'serverpod_test_tools.dart',
             ),
           ),
-          reason:
-              'Expected serverpod_test_tools.dart file to be present, found none.',
+          reason: 'Expected serverpod_test_tools.dart file to be present, found none.',
         );
       });
     },
@@ -223,8 +222,7 @@ void main() {
         expect(
           listContainsTestToolsFilename,
           false,
-          reason:
-              'Expected serverpod_test_tools.dart file to not be present, but it was found.',
+          reason: 'Expected serverpod_test_tools.dart file to not be present, but it was found.',
         );
       });
     },
@@ -262,8 +260,7 @@ void main() {
                 'serverpod_test_tools.dart',
               ),
             ),
-            reason:
-                'Expected serverpod_test_tools.dart file to be present, found none.',
+            reason: 'Expected serverpod_test_tools.dart file to be present, found none.',
           );
         },
       );

@@ -15,8 +15,9 @@ abstract class MessageCentralServerpodChannels {
 }
 
 /// The callback used by listeners of the [MessageCentral].
-typedef MessageCentralListenerCallback =
-    void Function(SerializableModel message);
+typedef MessageCentralListenerCallback = void Function(
+  SerializableModel message,
+);
 
 /// Determines how a message posted to the [MessageCentral] is delivered.
 enum MessageScope {

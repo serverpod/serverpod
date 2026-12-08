@@ -60,20 +60,19 @@ class _$FreezedCustomClassCopyWithImpl<$Res, $Val extends FreezedCustomClass>
   }) {
     return _then(
       _value.copyWith(
-            firstName: null == firstName
-                ? _value.firstName
-                : firstName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            lastName: null == lastName
-                ? _value.lastName
-                : lastName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            age: null == age
-                ? _value.age
-                : age // ignore: cast_nullable_to_non_nullable
-                      as int,
-          )
-          as $Val,
+        firstName: null == firstName
+            ? _value.firstName
+            : firstName // ignore: cast_nullable_to_non_nullable
+                  as String,
+        lastName: null == lastName
+            ? _value.lastName
+            : lastName // ignore: cast_nullable_to_non_nullable
+                  as String,
+        age: null == age
+            ? _value.age
+            : age // ignore: cast_nullable_to_non_nullable
+                  as int,
+      ) as $Val,
     );
   }
 }
@@ -182,9 +181,9 @@ class _$_FreezedCustomClass implements _FreezedCustomClass {
 
 abstract class _FreezedCustomClass implements FreezedCustomClass {
   const factory _FreezedCustomClass({
-    required final String firstName,
-    required final String lastName,
-    required final int age,
+    required String firstName,
+    required String lastName,
+    required int age,
   }) = _$_FreezedCustomClass;
 
   factory _FreezedCustomClass.fromJson(Map<String, dynamic> json) =

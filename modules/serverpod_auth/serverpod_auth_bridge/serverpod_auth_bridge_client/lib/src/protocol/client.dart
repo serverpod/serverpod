@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_bridge_client/src/protocol/legacy_authentication_response.dart'
     as _ipoqf6n1;
 import 'package:serverpod_auth_bridge_client/src/protocol/legacy_user_info.dart'

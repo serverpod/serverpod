@@ -19,15 +19,16 @@ typedef _Retry = ({Duration delay, String serializedRetryPolicy});
 ///
 /// [retryAttempt] is how many retries of the call have already run: 0 for the
 /// first run, 1 for the first retry, and so on.
-typedef FutureCallSessionBuilder =
-    Session Function(String futureCallName, int retryAttempt);
+typedef FutureCallSessionBuilder = Session Function(
+  String futureCallName,
+  int retryAttempt,
+);
 
 /// A function that initializes a [FutureCall].
-typedef InitializeFutureCall =
-    void Function(
-      FutureCall futureCall,
-      String name,
-    );
+typedef InitializeFutureCall = void Function(
+  FutureCall futureCall,
+  String name,
+);
 
 /// The [FutureCallManager] is responsible for managing and executing
 /// [FutureCall]s in the [Serverpod] framework. A [FutureCall] is a task

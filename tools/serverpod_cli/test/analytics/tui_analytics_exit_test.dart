@@ -24,9 +24,9 @@ void main() {
       final requests = <HttpRequest>[];
       final allReceived = Completer<void>();
       server.listen((request) async {
-        final body =
-            jsonDecode(await utf8.decoder.bind(request).join())
-                as Map<String, dynamic>;
+        final body = jsonDecode(
+          await utf8.decoder.bind(request).join(),
+        ) as Map<String, dynamic>;
         events.add(body['event'] as String);
         requests.add(request);
         if (requests.length == 3) allReceived.complete();

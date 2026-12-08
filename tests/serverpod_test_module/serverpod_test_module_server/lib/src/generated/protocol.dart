@@ -15,6 +15,7 @@ import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_module_server/src/generated/module_streaming_class.dart'
     as _irv1xa50;
+
 import 'dynamic_on_module.dart' as _ircaal6o;
 import 'future_calls_generated_models/test_generated_call_hello_model.dart'
     as _ifspsmem;
@@ -217,14 +218,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<(int?, _irv1xa50.ModuleStreamingClass?)>()) {
       return (
-            ((data as Map)['p'] as List)[0] == null
-                ? null
-                : deserialize<int>(data['p'][0]),
-            ((data)['p'] as List)[1] == null
-                ? null
-                : deserialize<_irv1xa50.ModuleStreamingClass>(data['p'][1]),
-          )
-          as T;
+        ((data as Map)['p'] as List)[0] == null
+            ? null
+            : deserialize<int>(data['p'][0]),
+        ((data)['p'] as List)[1] == null
+            ? null
+            : deserialize<_irv1xa50.ModuleStreamingClass>(data['p'][1]),
+      ) as T;
     }
     if (t == _is.getType<(bool,)?>()) {
       return (data == null)
@@ -233,14 +233,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<(int?, _irv1xa50.ModuleStreamingClass?)>()) {
       return (
-            ((data as Map)['p'] as List)[0] == null
-                ? null
-                : deserialize<int>(data['p'][0]),
-            ((data)['p'] as List)[1] == null
-                ? null
-                : deserialize<_irv1xa50.ModuleStreamingClass>(data['p'][1]),
-          )
-          as T;
+        ((data as Map)['p'] as List)[0] == null
+            ? null
+            : deserialize<int>(data['p'][0]),
+        ((data)['p'] as List)[1] == null
+            ? null
+            : deserialize<_irv1xa50.ModuleStreamingClass>(data['p'][1]),
+      ) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

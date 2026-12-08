@@ -1211,8 +1211,7 @@ void main() async {
         expect(
           org1Result?.people?.map((e) => e.name).toList(),
           ['Person_50', 'Person_51', 'Person_52'],
-          reason:
-              'Expected first 3 people alphabetically: Person_50, Person_51, Person_52',
+          reason: 'Expected first 3 people alphabetically: Person_50, Person_51, Person_52',
         );
 
         var org2Result = result?.organizations?.firstWhere(
@@ -1222,8 +1221,7 @@ void main() async {
         expect(
           org2Result?.people?.map((e) => e.name).toList(),
           ['Member_50', 'Member_51', 'Member_52'],
-          reason:
-              'Expected first 3 people alphabetically: Member_50, Member_51, Member_52',
+          reason: 'Expected first 3 people alphabetically: Member_50, Member_51, Member_52',
         );
       });
     },

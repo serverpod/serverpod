@@ -13,9 +13,11 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/src/generated/protocol.dart'
     as _i8reeoob;
+
 import '../../auth_user/models/auth_user.dart' as _ivyervu7;
 
 /// Refresh token for JWT-based authentication.

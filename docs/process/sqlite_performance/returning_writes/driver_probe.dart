@@ -57,8 +57,7 @@ END''');
 
   final parameterSets = <BoundStatement>[
     (
-      sql:
-          'INSERT INTO proof(k,payload) VALUES(?,?) RETURNING id,k,v,hex(payload)',
+      sql: 'INSERT INTO proof(k,payload) VALUES(?,?) RETURNING id,k,v,hex(payload)',
       parameters: [
         'a',
         Uint8List.fromList([0, 255]),

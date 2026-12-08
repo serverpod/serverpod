@@ -224,8 +224,7 @@ void main() {
           expect(
             grantAllowanceAlterActions,
             hasLength(1),
-            reason:
-                'grant_allowance should be altered to drop the foreign key and column',
+            reason: 'grant_allowance should be altered to drop the foreign key and column',
           );
         },
       );
@@ -541,8 +540,7 @@ void main() {
           expect(
             mainTableAlterActions,
             hasLength(1),
-            reason:
-                'main_table should be altered to remove the foreign key to table_b',
+            reason: 'main_table should be altered to remove the foreign key to table_b',
           );
         },
       );
@@ -562,8 +560,7 @@ void main() {
           expect(
             alterTable?.deleteForeignKeys,
             contains('main_table_fk_0'),
-            reason:
-                'alterTable should delete the foreign key with constraintName main_table_fk_0 that referenced table_b',
+            reason: 'alterTable should delete the foreign key with constraintName main_table_fk_0 that referenced table_b',
           );
 
           expect(
@@ -579,8 +576,7 @@ void main() {
                   fk.referenceTable == 'table_c',
             ),
             isTrue,
-            reason:
-                'alterTable should add a foreign key with constraintName main_table_fk_0 referencing table_c',
+            reason: 'alterTable should add a foreign key with constraintName main_table_fk_0 referencing table_c',
           );
         },
       );

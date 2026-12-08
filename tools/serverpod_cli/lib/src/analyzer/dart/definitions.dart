@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:recase/recase.dart';
+
 import '../../generator/types.dart';
 import '../models/definitions.dart';
 

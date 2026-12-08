@@ -57,8 +57,10 @@ T unsafeConvertToEnum<T extends Enum>({
   );
 }
 
-typedef DeepNestedNodeHandler =
-    YamlMap Function(String? content, SourceSpan span);
+typedef DeepNestedNodeHandler = YamlMap Function(
+  String? content,
+  SourceSpan span,
+);
 
 YamlMap convertStringifiedNestedNodesToYamlMap(
   String? content,

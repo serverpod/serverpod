@@ -73,59 +73,62 @@ void main() {
     },
   );
 
-  group('Given an endpoint which overrides a few methods of the base class, ', () {
-    test(
-      'when calling `echoString`, then the input value is returned verbatim (re-using the `super` implementation).',
-      () async {
-        var response = await client.moduleEndpointAdaptation.echoString(
-          'hello',
-        );
+  group(
+    'Given an endpoint which overrides a few methods of the base class, ',
+    () {
+      test(
+        'when calling `echoString`, then the input value is returned verbatim (re-using the `super` implementation).',
+        () async {
+          var response = await client.moduleEndpointAdaptation.echoString(
+            'hello',
+          );
 
-        expect(response, 're-exposed: hello');
-      },
-    );
+          expect(response, 're-exposed: hello');
+        },
+      );
 
-    test(
-      'when calling `echoRecord`, then the request supports the optional parameter and returns the modified value.',
-      () async {
-        var response = await client.moduleEndpointAdaptation.echoRecord(
-          (5, BigInt.from(100)),
-          2,
-        );
+      test(
+        'when calling `echoRecord`, then the request supports the optional parameter and returns the modified value.',
+        () async {
+          var response = await client.moduleEndpointAdaptation.echoRecord(
+            (5, BigInt.from(100)),
+            2,
+          );
 
-        expect(response, (10, BigInt.from(200)));
-      },
-    );
+          expect(response, (10, BigInt.from(200)));
+        },
+      );
 
-    test(
-      'when calling `echoContainer`, then the input value is returned verbatim (re-using the `super` implementation).',
-      () async {
-        var response = await client.moduleEndpointAdaptation.echoContainer({
-          1,
-          2,
-          3,
-        });
+      test(
+        'when calling `echoContainer`, then the input value is returned verbatim (re-using the `super` implementation).',
+        () async {
+          var response = await client.moduleEndpointAdaptation.echoContainer({
+            1,
+            2,
+            3,
+          });
 
-        expect(response, {1, 2, 3});
-      },
-    );
+          expect(response, {1, 2, 3});
+        },
+      );
 
-    test(
-      'when calling `echoModel`, then the input value is returned verbatim (re-using the `super` implementation).',
-      () async {
-        var response = await client.moduleEndpointAdaptation.echoModel(
-          ModuleClass(name: 'test', data: 1),
-        );
+      test(
+        'when calling `echoModel`, then the input value is returned verbatim (re-using the `super` implementation).',
+        () async {
+          var response = await client.moduleEndpointAdaptation.echoModel(
+            ModuleClass(name: 'test', data: 1),
+          );
 
-        expect(
-          response,
-          isA<ModuleClass>()
-              .having((c) => c.name, 'name', 'test')
-              .having((c) => c.data, 'data', 1),
-        );
-      },
-    );
-  });
+          expect(
+            response,
+            isA<ModuleClass>()
+                .having((c) => c.name, 'name', 'test')
+                .having((c) => c.data, 'data', 1),
+          );
+        },
+      );
+    },
+  );
 
   group('Given an endpoint which a further method of the base class, ', () {
     test(

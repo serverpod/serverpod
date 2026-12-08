@@ -58,9 +58,9 @@ void main() {
       test(
         'when matching with nullable field then mismatch description is correct',
         () {
-          final matcher =
-              containsClass('User').withField('name', isNullable: true)
-                  as Matcher;
+          final matcher = containsClass(
+            'User',
+          ).withField('name', isNullable: true) as Matcher;
           final description = StringDescription();
           matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -74,9 +74,9 @@ void main() {
       test(
         'when matching with non-final field then mismatch description is correct',
         () {
-          final matcher =
-              containsClass('User').withField('name', isFinal: false)
-                  as Matcher;
+          final matcher = containsClass(
+            'User',
+          ).withField('name', isFinal: false) as Matcher;
           final description = StringDescription();
           matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -105,9 +105,9 @@ void main() {
       test(
         'when matching with override field then mismatch description is correct',
         () {
-          final matcher =
-              containsClass('User').withField('name', isOverride: true)
-                  as Matcher;
+          final matcher = containsClass(
+            'User',
+          ).withField('name', isOverride: true) as Matcher;
           final description = StringDescription();
           matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -138,16 +138,14 @@ void main() {
       test(
         'when matching with nullable late non-final override int field then mismatch description is correct',
         () {
-          final matcher =
-              containsClass('User').withField(
-                    'name',
-                    isFinal: false,
-                    isNullable: true,
-                    isLate: true,
-                    isOverride: true,
-                    type: 'int',
-                  )
-                  as Matcher;
+          final matcher = containsClass('User').withField(
+            'name',
+            isFinal: false,
+            isNullable: true,
+            isLate: true,
+            isOverride: true,
+            type: 'int',
+          ) as Matcher;
           final description = StringDescription();
           matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -174,9 +172,9 @@ void main() {
     test(
       'when matching with non-nullable field then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').withField('name', isNullable: false)
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withField('name', isNullable: false) as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -251,9 +249,9 @@ void main() {
     test(
       'when matching with non-override field then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').withField('name', isOverride: false)
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withField('name', isOverride: false) as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 

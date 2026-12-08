@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/protocol.dart' as _ic00rqxb;
+
 import 'log_entry.dart' as _iv7ld46g;
 
 /// A list of log entries, used to return logging data.

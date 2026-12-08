@@ -14,6 +14,7 @@ import 'package:auth_example_server/src/generated/future_calls.dart'
     as _i2o1w9mh;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i1n3uhu0;
+
 import '../endpoints/example_endpoint.dart' as _i7oio0x0;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
 

@@ -191,11 +191,9 @@ void main() {
         );
         final data = jsonDecode(description.encode()) as Map<String, dynamic>;
         final fields = data['request-fields'] as Map<String, dynamic>;
-        final policy =
-            jsonDecode(
-                  utf8.decode(base64.decode(fields['Policy'] as String)),
-                )
-                as Map<String, dynamic>;
+        final policy = jsonDecode(
+          utf8.decode(base64.decode(fields['Policy'] as String)),
+        ) as Map<String, dynamic>;
 
         expect(
           policy['conditions'],
@@ -224,11 +222,9 @@ void main() {
         );
         final data = jsonDecode(description.encode()) as Map<String, dynamic>;
         final fields = data['request-fields'] as Map<String, dynamic>;
-        final policy =
-            jsonDecode(
-                  utf8.decode(base64.decode(fields['Policy'] as String)),
-                )
-                as Map<String, dynamic>;
+        final policy = jsonDecode(
+          utf8.decode(base64.decode(fields['Policy'] as String)),
+        ) as Map<String, dynamic>;
 
         final expiresAt = DateTime.parse(policy['expiration'] as String);
         final stillValidAt = before.add(

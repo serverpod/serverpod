@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../../changed_id_type/many_to_many/enrollment.dart' as _ih6xbg05;
 
 abstract class CourseUuid

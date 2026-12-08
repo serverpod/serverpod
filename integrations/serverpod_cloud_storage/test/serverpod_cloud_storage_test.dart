@@ -312,14 +312,13 @@ void main() {
             _bucket(visibility: 'public', bucketName: 'public-bucket'),
           ]),
           fallback: _unexpectedFallback,
-          createStorage:
-              ({
-                required storageId,
-                required bucket,
-                required public,
-                required serviceAccountJson,
-                publicHost,
-              }) => throw StateError('Unable to create storage.'),
+          createStorage: ({
+            required storageId,
+            required bucket,
+            required public,
+            required serviceAccountJson,
+            publicHost,
+          }) => throw StateError('Unable to create storage.'),
         ),
         throwsA(isA<StateError>()),
       );

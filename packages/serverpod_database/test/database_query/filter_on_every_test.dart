@@ -69,14 +69,17 @@ void main() {
         table: citizenTable,
       ).withWhere(where).build();
 
-      test('then a sub query is created for the first many relation filter.', () {
-        expect(
-          query,
-          contains(
-            '"where_every_citizen_company_company_1" AS (SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."id" = "citizen_company_company"."id" WHERE NOT "citizen_company_company"."id" = 1 OR "citizen_company_company"."id" IS NULL GROUP BY "citizen"."id")',
-          ),
-        );
-      });
+      test(
+        'then a sub query is created for the first many relation filter.',
+        () {
+          expect(
+            query,
+            contains(
+              '"where_every_citizen_company_company_1" AS (SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."id" = "citizen_company_company"."id" WHERE NOT "citizen_company_company"."id" = 1 OR "citizen_company_company"."id" IS NULL GROUP BY "citizen"."id")',
+            ),
+          );
+        },
+      );
 
       test('then a sub query is joined with a where in main query.', () {
         expect(
@@ -163,14 +166,17 @@ void main() {
         table: citizenTable,
       ).withWhere(where).build();
 
-      test('then a sub query is created for the first many relation filter.', () {
-        expect(
-          query,
-          contains(
-            '"where_every_citizen_company_company_1" AS (SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."id" = "citizen_company_company"."id" WHERE NOT "citizen_company_company"."id" = 1 OR "citizen_company_company"."id" IS NULL GROUP BY "citizen"."id")',
-          ),
-        );
-      });
+      test(
+        'then a sub query is created for the first many relation filter.',
+        () {
+          expect(
+            query,
+            contains(
+              '"where_every_citizen_company_company_1" AS (SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."id" = "citizen_company_company"."id" WHERE NOT "citizen_company_company"."id" = 1 OR "citizen_company_company"."id" IS NULL GROUP BY "citizen"."id")',
+            ),
+          );
+        },
+      );
 
       test('then a sub query is joined with a where in main query.', () {
         expect(

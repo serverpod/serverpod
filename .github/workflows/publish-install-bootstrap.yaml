@@ -49,7 +49,7 @@ jobs:
       - uses: ./.github/actions/use-dart-only-workspace
       - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
         with:
-          sdk: "3.13.0"
+          sdk: "3.13.3"
       - name: Build the bundle
         run: bash tools/serverpod_cli/install/build_bootstrap.sh "${{ matrix.platform }}" "$RUNNER_TEMP/release"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

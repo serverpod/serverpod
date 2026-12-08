@@ -23,9 +23,9 @@ void main() {
     test(
       'when matching with non-existent generic on the extended class then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').thatExtends('Parent').withGeneric('T')
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).thatExtends('Parent').withGeneric('T') as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -64,9 +64,9 @@ void main() {
     test(
       'when matching incorrect generic on the extended class then test fails',
       () {
-        final matcher =
-            containsClass('User').thatExtends('Parent').withGeneric('X')
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).thatExtends('Parent').withGeneric('X') as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -107,9 +107,9 @@ void main() {
     test(
       'when matching incorrect generic on the extended class then test fails',
       () {
-        final matcher =
-            containsClass('User').thatExtends('Parent').withGeneric('X')
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).thatExtends('Parent').withGeneric('X') as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -126,9 +126,9 @@ void main() {
   test(
     'Given generics matcher with when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').thatExtends('Parent').withGeneric('T')
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).thatExtends('Parent').withGeneric('T') as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

@@ -10,13 +10,12 @@ import 'apple_idp.dart';
 /// Callback to be invoked after a new Apple account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterAppleAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      AppleAccount appleAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterAppleAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  AppleAccount appleAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the Apple identity provider.
 class AppleIdpConfig extends IdentityProviderBuilder<AppleIdp> {

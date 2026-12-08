@@ -12,8 +12,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/protocol.dart' as _igqrxdcj;
+
 import '../../long_identifiers/deep_includes/city_with_long_table_name.dart'
     as _ii8bs4lb;
 import '../../long_identifiers/deep_includes/person_with_long_table_name.dart'

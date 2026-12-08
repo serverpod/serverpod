@@ -751,17 +751,20 @@ void main() {
       expect(result, 'SET LOCAL custom.key = 1;');
     });
 
-    test('when buildCheckValues is called then SELECT statement is correct.', () {
-      var params = MapRuntimeParameters({
-        'a': 1,
-        'b': 'x',
-      });
-      var result = params.buildCheckValues();
-      expect(
-        result,
-        "SELECT current_setting('a', true) as a, current_setting('b', true) as b;",
-      );
-    });
+    test(
+      'when buildCheckValues is called then SELECT statement is correct.',
+      () {
+        var params = MapRuntimeParameters({
+          'a': 1,
+          'b': 'x',
+        });
+        var result = params.buildCheckValues();
+        expect(
+          result,
+          "SELECT current_setting('a', true) as a, current_setting('b', true) as b;",
+        );
+      },
+    );
   });
 }
 

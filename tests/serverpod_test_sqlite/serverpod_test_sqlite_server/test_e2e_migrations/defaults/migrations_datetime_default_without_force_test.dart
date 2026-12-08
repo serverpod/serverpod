@@ -54,8 +54,7 @@ void main() {
           expect(
             createMigrationExitCode,
             isNot(0),
-            reason:
-                'Expected an error when creating the migration without force, but exit code was 0.',
+            reason: 'Expected an error when creating the migration without force, but exit code was 0.',
           );
         });
       },
@@ -109,8 +108,7 @@ void main() {
         expect(
           createMigrationExitCode,
           isNot(0),
-          reason:
-              'Expected an error when creating the migration without force, but exit code was 0.',
+          reason: 'Expected an error when creating the migration without force, but exit code was 0.',
         );
       });
     });

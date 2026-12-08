@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Root widget that installs sign-in flow coordination for descendant UI.
 class SignInFlowCoordinatorWidget extends StatefulWidget {

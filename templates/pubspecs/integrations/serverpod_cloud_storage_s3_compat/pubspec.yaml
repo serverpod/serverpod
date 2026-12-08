@@ -17,7 +17,7 @@ dependencies:
   crypto: ^3.0.2
   http: '>=1.1.0 <2.0.0'
   mime: ^2.0.0
-  path: ^1.8.3
+  path: ^1.9.1
   serverpod: SERVERPOD_VERSION
   serverpod_client: SERVERPOD_VERSION
 

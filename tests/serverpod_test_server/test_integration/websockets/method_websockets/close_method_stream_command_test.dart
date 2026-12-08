@@ -6,6 +6,7 @@ import 'package:serverpod_test_server/test_util/test_serverpod.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 import 'package:web_socket/web_socket.dart';
+
 import '../websocket_extensions.dart';
 
 void main() {
@@ -110,8 +111,7 @@ void main() {
           await expectLater(
             delayedStreamIsCanceled.future.timeout(Duration(seconds: 5)),
             completes,
-            reason:
-                'Websocket connection was not closed when only stream was closed.',
+            reason: 'Websocket connection was not closed when only stream was closed.',
           );
         },
       );

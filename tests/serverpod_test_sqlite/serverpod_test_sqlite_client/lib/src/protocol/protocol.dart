@@ -12,6 +12,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -26,6 +27,7 @@ import 'package:serverpod_test_sqlite_client/src/protocol/simple_data.dart'
     as _ilnisupq;
 import 'package:serverpod_test_sqlite_shared/serverpod_test_sqlite_shared.dart'
     as _iqfgygbv;
+
 import 'changed_id_type/many_to_many/course.dart' as _ik6ri27s;
 import 'changed_id_type/many_to_many/enrollment.dart' as _icdgc05t;
 import 'changed_id_type/many_to_many/student.dart' as _ibrjea6w;
@@ -3726,23 +3728,21 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<String, dynamic>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<dynamic>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<dynamic>(v)),
+      ) as T;
     }
     if (t == Set<dynamic>) {
       return (data as List).map((e) => deserialize<dynamic>(e)).toSet() as T;
     }
     if (t == Map<dynamic, dynamic>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) => MapEntry(
-                deserialize<dynamic>(e['k']),
-                deserialize<dynamic>(e['v']),
-              ),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(
+            deserialize<dynamic>(e['k']),
+            deserialize<dynamic>(e['v']),
+          ),
+        ),
+      ) as T;
     }
     if (t == List<_ionapfu9.TestEnum>) {
       return (data as List)
@@ -3779,9 +3779,8 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<String, String>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+      ) as T;
     }
     if (t == _isc.getType<List<String>?>()) {
       return (data != null
@@ -3791,110 +3790,85 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<String, _i0zisc0t.SimpleData>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_i0zisc0t.SimpleData>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<_i0zisc0t.SimpleData>(v),
+        ),
+      ) as T;
     }
     if (t == Map<String, int>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+      ) as T;
     }
     if (t == Map<String, DateTime>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<DateTime>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<DateTime>(v)),
+      ) as T;
     }
     if (t == Map<String, _idt.ByteData>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<_idt.ByteData>(v)),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_idt.ByteData>(v)),
+      ) as T;
     }
     if (t == Map<String, Duration>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<Duration>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<Duration>(v)),
+      ) as T;
     }
     if (t == Map<String, _isc.UuidValue>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_isc.UuidValue>(v),
-            ),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_isc.UuidValue>(v)),
+      ) as T;
     }
     if (t == Map<String, _i0zisc0t.SimpleData?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_i0zisc0t.SimpleData?>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<_i0zisc0t.SimpleData?>(v),
+        ),
+      ) as T;
     }
     if (t == Map<String, int?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<int?>(v)),
+      ) as T;
     }
     if (t == Map<String, String?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String?>(v)),
+      ) as T;
     }
     if (t == Map<String, DateTime?>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<DateTime?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<DateTime?>(v)),
+      ) as T;
     }
     if (t == Map<String, _idt.ByteData?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_idt.ByteData?>(v),
-            ),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_idt.ByteData?>(v)),
+      ) as T;
     }
     if (t == Map<String, Duration?>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<Duration?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<Duration?>(v)),
+      ) as T;
     }
     if (t == Map<String, _isc.UuidValue?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_isc.UuidValue?>(v),
-            ),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_isc.UuidValue?>(v)),
+      ) as T;
     }
     if (t == Map<int, int>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) =>
-                  MapEntry(deserialize<int>(e['k']), deserialize<int>(e['v'])),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(deserialize<int>(e['k']), deserialize<int>(e['v'])),
+        ),
+      ) as T;
     }
     if (t == List<_i0zisc0t.SimpleData>) {
       return (data as List)
@@ -3940,12 +3914,11 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<String, List<List<Map<int, _i0zisc0t.SimpleData>>?>>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<List<List<Map<int, _i0zisc0t.SimpleData>>?>>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<List<List<Map<int, _i0zisc0t.SimpleData>>?>>(v),
+        ),
+      ) as T;
     }
     if (t == List<List<Map<int, _i0zisc0t.SimpleData>>?>) {
       return (data as List)
@@ -3961,14 +3934,13 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<int, _i0zisc0t.SimpleData>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) => MapEntry(
-                deserialize<int>(e['k']),
-                deserialize<_i0zisc0t.SimpleData>(e['v']),
-              ),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(
+            deserialize<int>(e['k']),
+            deserialize<_i0zisc0t.SimpleData>(e['v']),
+          ),
+        ),
+      ) as T;
     }
     if (t == _isc.getType<List<Map<int, _i0zisc0t.SimpleData>>?>()) {
       return (data != null
@@ -4003,12 +3975,11 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == Map<String, Map<int, _i0zisc0t.SimpleData>>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<Map<int, _i0zisc0t.SimpleData>>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<Map<int, _i0zisc0t.SimpleData>>(v),
+        ),
+      ) as T;
     }
     if (t == _isc.getType<Map<String, Map<int, _i0zisc0t.SimpleData>>?>()) {
       return (data != null
@@ -4062,12 +4033,11 @@ class Protocol extends _isd.DatabaseSerializationManager
       return (data == null)
           ? null as T
           : (
-                  deserialize<String>(((data as Map)['p'] as List)[0]),
-                  optionalUri: ((data)['n'] as Map)['optionalUri'] == null
-                      ? null
-                      : deserialize<Uri>(data['n']['optionalUri']),
-                )
-                as T;
+              deserialize<String>(((data as Map)['p'] as List)[0]),
+              optionalUri: ((data)['n'] as Map)['optionalUri'] == null
+                  ? null
+                  : deserialize<Uri>(data['n']['optionalUri']),
+            ) as T;
     }
     if (t == List<_ilnisupq.SimpleData>) {
       return (data as List)
@@ -4079,12 +4049,11 @@ class Protocol extends _isd.DatabaseSerializationManager
       return (data == null)
           ? null as T
           : (
-                  deserialize<String>(((data as Map)['p'] as List)[0]),
-                  optionalUri: ((data)['n'] as Map)['optionalUri'] == null
-                      ? null
-                      : deserialize<Uri>(data['n']['optionalUri']),
-                )
-                as T;
+              deserialize<String>(((data as Map)['p'] as List)[0]),
+              optionalUri: ((data)['n'] as Map)['optionalUri'] == null
+                  ? null
+                  : deserialize<Uri>(data['n']['optionalUri']),
+            ) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

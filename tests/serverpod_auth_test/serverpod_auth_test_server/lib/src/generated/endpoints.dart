@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_bridge_server/serverpod_auth_bridge_server.dart'
     as _iabs;
@@ -23,6 +24,7 @@ import 'package:serverpod_auth_migration_server/serverpod_auth_migration_server.
 import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i1n3uhu0;
 import 'package:serverpod_auth_test_server/src/generated/protocol.dart'
     as _ik2mg1i3;
+
 import '../endpoints/apple_account_endpoint.dart' as _icrxlub7;
 import '../endpoints/auth_test_endpoint.dart' as _ippcuuzn;
 import '../endpoints/authenticated_streaming_test_endpoint.dart' as _iuowvgje;

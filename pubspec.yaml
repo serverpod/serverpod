@@ -2,7 +2,7 @@ name: serverpod_workspace
 publish_to: none
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 workspace:
   - examples/auth/*
@@ -33,7 +33,7 @@ dev_dependencies:
   cli_tools: ^0.13.2
   config: ^0.9.0
   melos: ^8.0.0
-  path: ^1.8.3
+  path: ^1.9.1
   sort_pubspec_dependencies: ^0.0.2
 
 melos:

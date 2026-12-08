@@ -270,9 +270,10 @@ void main() {
         initializeLoggerWith(ServerpodCliLogger(writer));
         addTearDown(closeLogger);
 
-        startingRunner.onCreateMigration =
-            ({String? tag, bool force = false}) async =>
-                const MigrationResult(message: 'Server migration skipped.');
+        startingRunner.onCreateMigration = ({
+          String? tag,
+          bool force = false,
+        }) async => const MigrationResult(message: 'Server migration skipped.');
 
         final binding = RunnerStateBinding(
           client: client,

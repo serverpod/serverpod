@@ -55,8 +55,7 @@ void main() {
         () {
           expect(logs, [
             (
-              query:
-                  'INSERT INTO "items" ("id", "name") VALUES (?, ?) RETURNING *',
+              query: 'INSERT INTO "items" ("id", "name") VALUES (?, ?) RETURNING *',
               rows: 256,
               error: null,
             ),
