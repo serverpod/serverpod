@@ -30,7 +30,7 @@ Serverpod is designed for building apps with an AI coding agent. When you create
 
 ## Getting started
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.44.4 or later.
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.47.3 or later.
 
 Install the Serverpod CLI:
 

@@ -8,12 +8,11 @@ import 'package:yaml/yaml.dart';
 typedef Convert<T> = T Function(String value);
 
 /// Parser for the database configuration.
-typedef DatabaseConfigParser =
-    DatabaseConfig Function(
-      Map<dynamic, dynamic> dbSetup,
-      Map<dynamic, dynamic> passwords,
-      String name,
-    );
+typedef DatabaseConfigParser = DatabaseConfig Function(
+  Map<dynamic, dynamic> dbSetup,
+  Map<dynamic, dynamic> passwords,
+  String name,
+);
 
 const int _defaultMaxRequestSize = 524288;
 

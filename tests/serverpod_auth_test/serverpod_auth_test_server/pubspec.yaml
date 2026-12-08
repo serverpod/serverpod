@@ -7,7 +7,7 @@ name: serverpod_auth_test_server
 description: Test server for new Serverpod authentication modules
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 

@@ -30,8 +30,8 @@ dependencies:
   collection: ^1.18.0
   crypto: ^3.0.2
   http: '>=1.1.0 <2.0.0'
-  meta: ^1.15.0
-  path: ^1.8.3
+  meta: ^1.18.3
+  path: ^1.9.1
   postgres: ^3.5.16
   redis: ^4.0.0
   relic: 2.0.0

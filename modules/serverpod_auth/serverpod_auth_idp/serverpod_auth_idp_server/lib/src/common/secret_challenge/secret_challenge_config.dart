@@ -6,34 +6,31 @@ import '../../../core.dart';
 ///
 /// Should include the challenge relation in the query.
 /// Returns `null` if the request is not found.
-typedef GetRequestCallback<T> =
-    Future<T?> Function(
-      Session session,
-      UuidValue requestId, {
-      required Transaction? transaction,
-    });
+typedef GetRequestCallback<T> = Future<T?> Function(
+  Session session,
+  UuidValue requestId, {
+  required Transaction? transaction,
+});
 
 /// Callback called when a request has expired.
 ///
 /// Should delete the request outside of the transaction so it's not rolled back.
-typedef OnExpiredCallback<T> =
-    Future<void> Function(
-      Session session,
-      T request,
-    );
+typedef OnExpiredCallback<T> = Future<void> Function(
+  Session session,
+  T request,
+);
 
 /// Callback called when a request is linked to a completion challenge.
 ///
 /// Should update the request to link the completion challenge ID.
 /// May throw [ChallengeAlreadyUsedException] if the challenge has already
 /// been linked.
-typedef LinkCompletionTokenCallback<T> =
-    Future<void> Function(
-      Session session,
-      T request,
-      SecretChallenge completionChallenge, {
-      required Transaction? transaction,
-    });
+typedef LinkCompletionTokenCallback<T> = Future<void> Function(
+  Session session,
+  T request,
+  SecretChallenge completionChallenge, {
+  required Transaction? transaction,
+});
 
 /// Configuration for challenge verification with all protection mechanisms.
 ///

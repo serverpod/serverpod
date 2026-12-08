@@ -13,6 +13,7 @@
 import 'package:serverpod_auth_core_client/src/protocol/protocol.dart'
     as _ifwxqeej;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../auth_user/models/auth_user.dart' as _ivyervu7;
 import '../../profile/models/user_profile_image.dart' as _i7y29ltp;
 

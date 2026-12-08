@@ -14,6 +14,7 @@
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i1n3uhu0;
+
 import 'example.dart' as _itx02h2p;
 export 'example.dart';
 

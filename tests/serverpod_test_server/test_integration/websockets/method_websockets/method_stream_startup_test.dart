@@ -1001,110 +1001,113 @@ void main() {
     },
   );
 
-  group('Given a timed-out method and an accepted peer on the same socket,', () {
-    late _WebSocketRelay wire;
-    late StreamController<int> peerInput;
-    late Future<List<Object>> peerOutput;
-    late _Input stalledInput;
-    late List<Object> stalledEvents;
-    late UuidValue stalledId;
-    late CloseMethodStreamCommand timeoutClose;
-    late _Frame acceptance;
-    late _Frame data;
+  group(
+    'Given a timed-out method and an accepted peer on the same socket,',
+    () {
+      late _WebSocketRelay wire;
+      late StreamController<int> peerInput;
+      late Future<List<Object>> peerOutput;
+      late _Input stalledInput;
+      late List<Object> stalledEvents;
+      late UuidValue stalledId;
+      late CloseMethodStreamCommand timeoutClose;
+      late _Frame acceptance;
+      late _Frame data;
 
-    setUpAll(() async {
-      const stalledMethod = 'directOneIntReturnWithStreamInput';
-      wire = await openWire(
-        hold: (message) =>
-            message is WebSocketMessageInfo &&
-            (message as WebSocketMessageInfo).method == stalledMethod,
+      setUpAll(() async {
+        const stalledMethod = 'directOneIntReturnWithStreamInput';
+        wire = await openWire(
+          hold: (message) =>
+              message is WebSocketMessageInfo &&
+              (message as WebSocketMessageInfo).method == stalledMethod,
+        );
+        final client = _client(wire, openTimeout: _shortOpenTimeout);
+        peerInput = _inputController();
+        peerOutput = _events(
+          client.methodStreaming.intEchoStream(peerInput.stream),
+        );
+        await wire.fromServer<OpenMethodStreamResponse>();
+        stalledInput = _Input(42);
+        // Keep the output stream observable after its startup error. The generated
+        // endpoint exposes this single server result as a Future<int>.
+        final stalled = _events(
+          client.callStreamingServerEndpoint<Stream<int>, int>(
+            'methodStreaming',
+            stalledMethod,
+            {},
+            {'stream': stalledInput.stream},
+          ) as Stream<int>,
+        );
+        acceptance = await wire.fromServer<OpenMethodStreamResponse>(
+          (message) => message.method == stalledMethod,
+        );
+        stalledId =
+            (acceptance.message as OpenMethodStreamResponse).connectionId;
+        data = await wire.fromServer<MethodStreamMessage>(
+          (message) => message.connectionId == stalledId,
+        );
+        stalledEvents = await stalled;
+        timeoutClose = await wire.fromClient<CloseMethodStreamCommand>(
+          (message) => message.connectionId == stalledId,
+        );
+      });
+
+      group(
+        'when late acceptance and data are delivered for the timed-out method,',
+        () {
+          late CloseMethodStreamCommand lateDataClose;
+          late bool listened;
+          late List<Object> values;
+          late bool socketRemainedOpen;
+          late int sockets;
+
+          setUpAll(() async {
+            final checkpoint = wire.sent.length;
+            acceptance.forward();
+            data.forward();
+            lateDataClose = await wire.fromClient<CloseMethodStreamCommand>(
+              (message) => message.connectionId == stalledId,
+              after: checkpoint,
+            );
+            listened = stalledInput.listened;
+            socketRemainedOpen = !wire.connections.single.closed.isCompleted;
+            peerInput.add(7);
+            unawaited(peerInput.close());
+            values = await peerOutput;
+            sockets = wire.connections.length;
+          });
+
+          test('then the stalled output already ended with one timeout.', () {
+            expect(stalledEvents, [isA<ConnectionAttemptTimedOutException>()]);
+          });
+
+          test('then the timeout sends an error close for that method.', () {
+            expect(timeoutClose.reason, CloseReason.error);
+          });
+
+          test('then the client rejects the late data for that method.', () {
+            expect(lateDataClose.reason, CloseReason.error);
+          });
+
+          test('then the timed-out input was never consumed.', () {
+            expect(listened, isFalse);
+          });
+
+          test('then the peer still delivers its result.', () {
+            expect(values, [7]);
+          });
+
+          test('then the peer keeps the original socket open.', () {
+            expect(socketRemainedOpen, isTrue);
+          });
+
+          test('then both methods used one socket.', () {
+            expect(sockets, 1);
+          });
+        },
       );
-      final client = _client(wire, openTimeout: _shortOpenTimeout);
-      peerInput = _inputController();
-      peerOutput = _events(
-        client.methodStreaming.intEchoStream(peerInput.stream),
-      );
-      await wire.fromServer<OpenMethodStreamResponse>();
-      stalledInput = _Input(42);
-      // Keep the output stream observable after its startup error. The generated
-      // endpoint exposes this single server result as a Future<int>.
-      final stalled = _events(
-        client.callStreamingServerEndpoint<Stream<int>, int>(
-              'methodStreaming',
-              stalledMethod,
-              {},
-              {'stream': stalledInput.stream},
-            )
-            as Stream<int>,
-      );
-      acceptance = await wire.fromServer<OpenMethodStreamResponse>(
-        (message) => message.method == stalledMethod,
-      );
-      stalledId = (acceptance.message as OpenMethodStreamResponse).connectionId;
-      data = await wire.fromServer<MethodStreamMessage>(
-        (message) => message.connectionId == stalledId,
-      );
-      stalledEvents = await stalled;
-      timeoutClose = await wire.fromClient<CloseMethodStreamCommand>(
-        (message) => message.connectionId == stalledId,
-      );
-    });
-
-    group(
-      'when late acceptance and data are delivered for the timed-out method,',
-      () {
-        late CloseMethodStreamCommand lateDataClose;
-        late bool listened;
-        late List<Object> values;
-        late bool socketRemainedOpen;
-        late int sockets;
-
-        setUpAll(() async {
-          final checkpoint = wire.sent.length;
-          acceptance.forward();
-          data.forward();
-          lateDataClose = await wire.fromClient<CloseMethodStreamCommand>(
-            (message) => message.connectionId == stalledId,
-            after: checkpoint,
-          );
-          listened = stalledInput.listened;
-          socketRemainedOpen = !wire.connections.single.closed.isCompleted;
-          peerInput.add(7);
-          unawaited(peerInput.close());
-          values = await peerOutput;
-          sockets = wire.connections.length;
-        });
-
-        test('then the stalled output already ended with one timeout.', () {
-          expect(stalledEvents, [isA<ConnectionAttemptTimedOutException>()]);
-        });
-
-        test('then the timeout sends an error close for that method.', () {
-          expect(timeoutClose.reason, CloseReason.error);
-        });
-
-        test('then the client rejects the late data for that method.', () {
-          expect(lateDataClose.reason, CloseReason.error);
-        });
-
-        test('then the timed-out input was never consumed.', () {
-          expect(listened, isFalse);
-        });
-
-        test('then the peer still delivers its result.', () {
-          expect(values, [7]);
-        });
-
-        test('then the peer keeps the original socket open.', () {
-          expect(socketRemainedOpen, isTrue);
-        });
-
-        test('then both methods used one socket.', () {
-          expect(sockets, 1);
-        });
-      },
-    );
-  });
+    },
+  );
 }
 
 Client _client(

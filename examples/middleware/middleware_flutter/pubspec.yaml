@@ -21,8 +21,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 resolution: workspace
 
@@ -32,6 +32,7 @@ dependencies:
   cupertino_icons: ^1.0.5
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   middleware_client:
     path: ../middleware_client
   serverpod_flutter: 4.2.0

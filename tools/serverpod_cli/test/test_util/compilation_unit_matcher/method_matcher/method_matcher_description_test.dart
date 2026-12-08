@@ -22,9 +22,9 @@ void main() {
   test(
     'Given override method matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withMethod('methodName', isOverride: true)
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withMethod('methodName', isOverride: true) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 
@@ -38,9 +38,9 @@ void main() {
   test(
     'Given non-override method matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withMethod('methodName', isOverride: false)
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withMethod('methodName', isOverride: false) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 
@@ -54,9 +54,9 @@ void main() {
   test(
     'Given String return method matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withMethod('methodName', returnType: 'String')
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withMethod('methodName', returnType: 'String') as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

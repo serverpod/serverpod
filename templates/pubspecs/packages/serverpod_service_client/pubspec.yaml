@@ -14,7 +14,7 @@ resolution: workspace
 
 dependencies:
   http: '>=1.1.0 <2.0.0'
-  meta: ^1.15.0
+  meta: ^1.18.3
   serverpod_client: SERVERPOD_VERSION
   serverpod_database: SERVERPOD_VERSION
   serverpod_shared: SERVERPOD_VERSION

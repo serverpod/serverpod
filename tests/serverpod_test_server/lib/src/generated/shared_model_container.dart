@@ -11,9 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/protocol.dart' as _igqrxdcj;
 import 'package:serverpod_test_shared/serverpod_test_shared.dart' as _ilwf0zl1;
+
 import 'shared_model_subclass.dart' as _iu5vt3uc;
 
 abstract class SharedModelContainer

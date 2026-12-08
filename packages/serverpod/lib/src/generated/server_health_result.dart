@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/protocol.dart' as _ic00rqxb;
+
 import 'server_health_connection_info.dart' as _igb3a02z;
 import 'server_health_metric.dart' as _i8823art;
 

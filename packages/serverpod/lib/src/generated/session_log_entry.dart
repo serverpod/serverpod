@@ -12,8 +12,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/protocol.dart' as _ic00rqxb;
+
 import 'log_entry.dart' as _iv7ld46g;
 import 'message_log_entry.dart' as _iky1nb92;
 import 'query_log_entry.dart' as _inqjskye;
