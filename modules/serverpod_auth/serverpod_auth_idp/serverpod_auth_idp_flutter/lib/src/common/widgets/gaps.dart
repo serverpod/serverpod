@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A tiny gap to use between very closely related widgets.
 const tinyGap = SizedBox(height: 8);

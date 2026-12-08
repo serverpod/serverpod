@@ -18,6 +18,7 @@ dependencies:
   connectivity_plus: '>=6.0.3 <8.0.0'
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   serverpod_client: 4.2.0
 
 dev_dependencies:

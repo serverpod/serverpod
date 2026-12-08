@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows [child] when [expanded] is `true`, growing into place and fading in,
 /// so that the widgets below are pushed down smoothly. Collapsing reverses the

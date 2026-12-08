@@ -35,6 +35,7 @@ dependencies:
   firebase_ui_auth: ^3.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   serverpod_auth_idp_flutter: 4.2.0
   serverpod_auth_idp_flutter_facebook: 4.2.0
   serverpod_auth_idp_flutter_firebase: 4.2.0

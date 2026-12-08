@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../email_auth_controller.dart';
 import '../shared/shared_email_text_field.dart';
 
