@@ -164,11 +164,9 @@ start:
     'when calling toString, '
     'then the output includes source context',
     () {
-      var yaml =
-          loadYaml('''
+      var yaml = loadYaml('''
 invalid_value: 123
-''')
-              as YamlMap;
+''') as YamlMap;
       var span = yaml.nodes['invalid_value']!.span;
 
       var exception = ScriptParseException('Value must be a string', span);

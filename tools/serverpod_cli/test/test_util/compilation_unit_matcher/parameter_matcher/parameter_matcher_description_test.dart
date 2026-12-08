@@ -6,9 +6,9 @@ void main() {
   test(
     'Given parameter matcher chained on constructor matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withUnnamedConstructor().withParameter('name')
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withUnnamedConstructor().withParameter('name') as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 
@@ -24,9 +24,9 @@ void main() {
   test(
     'Given parameter matcher chained on method matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withMethod('method').withParameter('name')
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withMethod('method').withParameter('name') as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 
@@ -120,11 +120,10 @@ void main() {
     () {
       final matcher =
           containsClass('User').withUnnamedConstructor().withTypedParameter(
-                'name',
-                'String',
-                isRequired: true,
-              )
-              as Matcher;
+            'name',
+            'String',
+            isRequired: true,
+          ) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

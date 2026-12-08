@@ -108,13 +108,12 @@ void main() {
 
         authUsers = AuthUsers(
           config: AuthUsersConfig(
-            onBeforeAuthUserCreated:
-                (
-                  session,
-                  scopes,
-                  blocked, {
-                  required transaction,
-                }) => (scopes: {...scopes, Scope.admin}, blocked: true),
+            onBeforeAuthUserCreated: (
+              session,
+              scopes,
+              blocked, {
+              required transaction,
+            }) => (scopes: {...scopes, Scope.admin}, blocked: true),
           ),
         );
       });

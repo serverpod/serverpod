@@ -104,14 +104,13 @@ Future<CloudStorage> createServerpodCloudStorage({
 }
 
 /// Creates a cloud storage instance from Serverpod Cloud configuration.
-typedef ServerpodCloudStorageFactory =
-    FutureOr<CloudStorage> Function({
-      required String storageId,
-      required String bucket,
-      required bool public,
-      required String serviceAccountJson,
-      String? publicHost,
-    });
+typedef ServerpodCloudStorageFactory = FutureOr<CloudStorage> Function({
+  required String storageId,
+  required String bucket,
+  required bool public,
+  required String serviceAccountJson,
+  String? publicHost,
+});
 
 Future<CloudStorage> _createNativeStorage({
   required String storageId,

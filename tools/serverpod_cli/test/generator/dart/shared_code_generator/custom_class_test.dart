@@ -85,8 +85,7 @@ void main() {
             "CustomClass.fromJson(jsonSerialization['customClassField'])",
           ),
           isTrue,
-          reason:
-              'The fromJson method should pass data as dynamic to CustomClass.fromJson but doesn\'t.',
+          reason: 'The fromJson method should pass data as dynamic to CustomClass.fromJson but doesn\'t.',
         );
       },
     );

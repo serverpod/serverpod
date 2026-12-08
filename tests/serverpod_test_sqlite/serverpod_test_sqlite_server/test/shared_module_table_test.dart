@@ -33,14 +33,12 @@ void main() {
         'then it deserializes it under the module identity.',
         () {
           final protocol = module_server.Protocol();
-          final serialized =
-              jsonDecode(
-                    protocol.encodeWithType(serverTable),
-                  )
-                  as Map<String, dynamic>;
-          final deserialized =
-              protocol.deserializeByClassName({...serialized})
-                  as module_server.SharedModuleTable;
+          final serialized = jsonDecode(
+            protocol.encodeWithType(serverTable),
+          ) as Map<String, dynamic>;
+          final deserialized = protocol.deserializeByClassName({
+            ...serialized,
+          }) as module_server.SharedModuleTable;
 
           expect(protocol.getModuleName(), 'serverpod_test_shared_module');
           expect(serialized['className'], 'SharedModuleTable');
@@ -60,14 +58,12 @@ void main() {
         'then it deserializes it under the module identity.',
         () {
           final protocol = module_client.Protocol();
-          final serialized =
-              jsonDecode(
-                    protocol.encodeWithType(clientTable),
-                  )
-                  as Map<String, dynamic>;
-          final deserialized =
-              protocol.deserializeByClassName({...serialized})
-                  as module_client.SharedModuleTable;
+          final serialized = jsonDecode(
+            protocol.encodeWithType(clientTable),
+          ) as Map<String, dynamic>;
+          final deserialized = protocol.deserializeByClassName({
+            ...serialized,
+          }) as module_client.SharedModuleTable;
 
           expect(protocol.getModuleName(), 'serverpod_test_shared_module');
           expect(serialized['className'], 'SharedModuleTable');
@@ -87,12 +83,12 @@ void main() {
         'then it uses the owning module prefix.',
         () {
           final protocol = sqlite_server.Protocol();
-          final serialized =
-              jsonDecode(protocol.encodeWithType(serverTable))
-                  as Map<String, dynamic>;
-          final deserialized =
-              protocol.deserializeByClassName({...serialized})
-                  as module_server.SharedModuleTable;
+          final serialized = jsonDecode(
+            protocol.encodeWithType(serverTable),
+          ) as Map<String, dynamic>;
+          final deserialized = protocol.deserializeByClassName({
+            ...serialized,
+          }) as module_server.SharedModuleTable;
 
           expect(
             protocol.getClassNameForObject(serverTable),
@@ -111,12 +107,12 @@ void main() {
         'then it uses the owning module prefix.',
         () {
           final protocol = sqlite_client.Protocol();
-          final serialized =
-              jsonDecode(protocol.encodeWithType(clientTable))
-                  as Map<String, dynamic>;
-          final deserialized =
-              protocol.deserializeByClassName({...serialized})
-                  as module_client.SharedModuleTable;
+          final serialized = jsonDecode(
+            protocol.encodeWithType(clientTable),
+          ) as Map<String, dynamic>;
+          final deserialized = protocol.deserializeByClassName({
+            ...serialized,
+          }) as module_client.SharedModuleTable;
 
           expect(
             protocol.getClassNameForObject(clientTable),
@@ -193,12 +189,12 @@ void main() {
             ),
           );
 
-          final serialized =
-              jsonDecode(protocol.encodeWithType(table))
-                  as Map<String, dynamic>;
-          final deserialized =
-              protocol.deserializeByClassName({...serialized})
-                  as module_server.SharedModuleTable;
+          final serialized = jsonDecode(
+            protocol.encodeWithType(table),
+          ) as Map<String, dynamic>;
+          final deserialized = protocol.deserializeByClassName({
+            ...serialized,
+          }) as module_server.SharedModuleTable;
 
           expect(
             serialized['className'],

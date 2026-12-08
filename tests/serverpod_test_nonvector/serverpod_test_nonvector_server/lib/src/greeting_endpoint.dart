@@ -1,4 +1,5 @@
 import 'generated/protocol.dart';
+
 import 'package:serverpod/serverpod.dart';
 
 class GreetingEndpoint extends Endpoint {

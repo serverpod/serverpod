@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:ci/ci.dart' as ci;
 
 abstract final class BrowserLauncher {
