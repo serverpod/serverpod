@@ -18,7 +18,7 @@ dependencies:
   async: ^2.11.0
   ci: ^0.1.0
   cli_tools: ^0.13.2
-  code_assets: '>=1.1.0 <3.0.0'
+  code_assets: ^2.2.0
   # 4.12.0 reorders the generated `ignore_for_file` comments and deprecates
   # `Expression.expression`, breaking `serverpod generate` verification and
   # `dart analyze`. Unpin once the generator is updated for it.
