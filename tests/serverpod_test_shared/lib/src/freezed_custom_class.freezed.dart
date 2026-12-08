@@ -182,9 +182,9 @@ class _$_FreezedCustomClass implements _FreezedCustomClass {
 
 abstract class _FreezedCustomClass implements FreezedCustomClass {
   const factory _FreezedCustomClass({
-    required final String firstName,
-    required final String lastName,
-    required final int age,
+    required String firstName,
+    required String lastName,
+    required int age,
   }) = _$_FreezedCustomClass;
 
   factory _FreezedCustomClass.fromJson(Map<String, dynamic> json) =
