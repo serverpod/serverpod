@@ -17,6 +17,7 @@ import 'package:serverpod_test_module_server/src/generated/module_class.dart'
     as _i6f0lekx;
 import 'package:serverpod_test_module_server/src/generated/module_streaming_class.dart'
     as _irv1xa50;
+
 import '../endpoints/abstract_endpoint.dart' as _iaxb2v6g;
 import '../endpoints/module_endpoint.dart' as _irho5ak1;
 import '../endpoints/record_streaming.dart' as _i157ib2o;

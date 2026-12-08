@@ -12,9 +12,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_idp_server/src/generated/protocol.dart'
     as _i99s0abf;
+
 import '../../../common/secret_challenge/models/secret_challenge.dart'
     as _i7k1fa50;
 import '../../../providers/email/models/email_account.dart' as _imety4f2;

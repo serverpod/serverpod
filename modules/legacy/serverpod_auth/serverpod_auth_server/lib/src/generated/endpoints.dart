@@ -11,9 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_server/src/generated/apple_auth_info.dart'
     as _idx01old;
+
 import '../endpoints/admin_endpoint.dart' as _i5t1w2d2;
 import '../endpoints/apple_endpoint.dart' as _i9swvpdc;
 import '../endpoints/email_endpoint.dart' as _i5tf3zut;

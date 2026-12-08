@@ -12,9 +12,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_sqlite_server/src/generated/protocol.dart'
     as _i08l111i;
+
 import '../../../models_with_relations/self_relation/one_to_one/post.dart'
     as _ittc76ec;
 
