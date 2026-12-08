@@ -210,8 +210,7 @@ void main() {
               "ColumnSparseVector('sparse_data', this, dimension: 1024)",
             ),
             isTrue,
-            reason:
-                'Constructor should initialize sparse vector with dimension: 1024',
+            reason: 'Constructor should initialize sparse vector with dimension: 1024',
           );
         },
       );

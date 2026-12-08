@@ -55,9 +55,12 @@ void main() {
 
             final authUsers = AuthUsers(
               config: AuthUsersConfig(
-                onBeforeAuthUserCreated:
-                    (session, scopes, blocked, {required transaction}) =>
-                        (scopes: {initialScope}, blocked: blocked),
+                onBeforeAuthUserCreated: (
+                  session,
+                  scopes,
+                  blocked, {
+                  required transaction,
+                }) => (scopes: {initialScope}, blocked: blocked),
                 onAfterAuthUserCreated: callback == _Callback.authUser
                     ? (session, authUser, {required transaction}) =>
                           replaceScopes(session, authUser.id, transaction)
@@ -90,14 +93,13 @@ void main() {
               secretHashPepper: 'test-pepper',
               registrationVerificationCodeGenerator: () => '123456',
               otpLoginVerificationCodeGenerator: () => '123456',
-              sendOtpLoginVerificationCode:
-                  (
-                    session, {
-                    required email,
-                    required otpLoginRequestId,
-                    required verificationCode,
-                    required transaction,
-                  }) {},
+              sendOtpLoginVerificationCode: (
+                session, {
+                required email,
+                required otpLoginRequestId,
+                required verificationCode,
+                required transaction,
+              }) {},
               onAfterAccountCreated: callback == _Callback.emailAccount
                   ? (
                       session, {
@@ -111,12 +113,11 @@ void main() {
             final anonymousIdp = AnonymousIdp(
               callback == _Callback.provider
                   ? AnonymousIdpConfig(
-                      onAfterAnonymousAccountCreated:
-                          (
-                            session, {
-                            required authUserId,
-                            required transaction,
-                          }) => replaceScopes(session, authUserId, transaction),
+                      onAfterAnonymousAccountCreated: (
+                        session, {
+                        required authUserId,
+                        required transaction,
+                      }) => replaceScopes(session, authUserId, transaction),
                     )
                   : const AnonymousIdpConfig(),
               tokenManager: tokenManager,
@@ -128,14 +129,12 @@ void main() {
               callback == _Callback.provider
                   ? GoogleIdpConfig(
                       clientSecret: baseGoogleConfig.clientSecret,
-                      onAfterGoogleAccountCreated:
-                          (
-                            session,
-                            authUser,
-                            googleAccount, {
-                            required transaction,
-                          }) =>
-                              replaceScopes(session, authUser.id, transaction),
+                      onAfterGoogleAccountCreated: (
+                        session,
+                        authUser,
+                        googleAccount, {
+                        required transaction,
+                      }) => replaceScopes(session, authUser.id, transaction),
                     )
                   : baseGoogleConfig,
               tokenIssuer: tokenManager,

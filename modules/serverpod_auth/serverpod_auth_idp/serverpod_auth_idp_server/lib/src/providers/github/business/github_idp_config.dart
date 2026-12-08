@@ -9,30 +9,29 @@ import 'github_idp_utils.dart';
 
 /// Function to be called to check whether a GitHub account details match the
 /// requirements during registration.
-typedef GitHubAccountDetailsValidation =
-    void Function(GitHubAccountDetails accountDetails);
+typedef GitHubAccountDetailsValidation = void Function(
+  GitHubAccountDetails accountDetails,
+);
 
 /// Function to be called to extract additional information from GitHub APIs
 /// using the access token. The [session] and [transaction] can be used to
 /// store additional information in the database.
-typedef GetExtraGitHubInfoCallback =
-    Future<void> Function(
-      Session session, {
-      required GitHubAccountDetails accountDetails,
-      required String accessToken,
-      required Transaction? transaction,
-    });
+typedef GetExtraGitHubInfoCallback = Future<void> Function(
+  Session session, {
+  required GitHubAccountDetails accountDetails,
+  required String accessToken,
+  required Transaction? transaction,
+});
 
 /// Callback to be invoked after a new GitHub account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterGitHubAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      GitHubAccount githubAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterGitHubAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  GitHubAccount githubAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the GitHub identity provider.
 class GitHubIdpConfig extends IdentityProviderBuilder<GitHubIdp> {

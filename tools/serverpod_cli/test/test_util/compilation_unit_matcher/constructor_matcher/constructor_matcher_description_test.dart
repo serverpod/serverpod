@@ -37,9 +37,9 @@ void main() {
   test(
     'Given unnamed factory constructor matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withUnnamedConstructor(isFactory: true)
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withUnnamedConstructor(isFactory: true) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 
@@ -53,9 +53,9 @@ void main() {
   test(
     'Given named factory constructor matcher when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withNamedConstructor('_', isFactory: true)
-              as Matcher;
+      final matcher = containsClass(
+        'User',
+      ).withNamedConstructor('_', isFactory: true) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

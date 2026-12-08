@@ -7,11 +7,10 @@ import '../generated/protocol.dart';
 import 'engine.dart';
 
 /// Opens the remote half of a CRDT sync stream.
-typedef OfflineSyncTransport =
-    Stream<OfflineSyncStreamEvent> Function({
-      required Stream<OfflineSyncStreamEvent> changes,
-      required bool once,
-    });
+typedef OfflineSyncTransport = Stream<OfflineSyncStreamEvent> Function({
+  required Stream<OfflineSyncStreamEvent> changes,
+  required bool once,
+});
 
 /// A running continuous CRDT sync session.
 class OfflineSyncSubscription {

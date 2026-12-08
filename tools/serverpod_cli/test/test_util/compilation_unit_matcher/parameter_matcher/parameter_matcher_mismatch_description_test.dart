@@ -18,11 +18,9 @@ void main() {
         test(
           'when matching with non-existent parameter then mismatch description is correct',
           () {
-            final matcher =
-                containsClass(
-                      'User',
-                    ).withUnnamedConstructor().withParameter('nonExistent')
-                    as Matcher;
+            final matcher = containsClass(
+              'User',
+            ).withUnnamedConstructor().withParameter('nonExistent') as Matcher;
             final description = StringDescription();
             matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -150,10 +148,9 @@ void main() {
           () {
             final matcher =
                 containsClass('User').withUnnamedConstructor().withParameter(
-                      'name',
-                      isRequired: false,
-                    )
-                    as Matcher;
+                  'name',
+                  isRequired: false,
+                ) as Matcher;
             final description = StringDescription();
             matcher.describeMismatch(compilationUnit, description, {}, false);
 

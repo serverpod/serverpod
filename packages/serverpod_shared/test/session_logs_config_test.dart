@@ -382,8 +382,7 @@ sessionLogs:
       expect(
         config.sessionLogs.persistentEnabled,
         isTrue,
-        reason:
-            'Persistent logging should default to true when database is enabled',
+        reason: 'Persistent logging should default to true when database is enabled',
       );
       expect(config.sessionLogs.consoleEnabled, isTrue);
       expect(

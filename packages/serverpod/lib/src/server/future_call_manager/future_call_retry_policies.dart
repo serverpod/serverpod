@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:serverpod_serialization/serverpod_serialization.dart';
+
 import 'future_call_retry_policy.dart';
 import 'future_call_retry_policy_serialization.dart';
 
@@ -338,9 +339,8 @@ final class ChainedRetryPolicies extends FutureCallRetryPolicy {
       [
         for (var policy in json['policies'] as List)
           serializationManager.deserializeByClassName(
-                policy as Map<String, dynamic>,
-              )
-              as FutureCallRetryPolicy,
+            policy as Map<String, dynamic>,
+          ) as FutureCallRetryPolicy,
       ],
       currentPolicy: json['currentPolicy'] as int,
       currentPolicyStart: json['currentPolicyStart'] as int,

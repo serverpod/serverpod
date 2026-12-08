@@ -48,8 +48,7 @@ void main() async {
           expect(
             File(path.join(projectDir, 'pubspec.yaml')).existsSync(),
             isTrue,
-            reason:
-                'Root workspace pubspec should be created in the current directory',
+            reason: 'Root workspace pubspec should be created in the current directory',
           );
           expect(
             Directory(

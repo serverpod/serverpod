@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:web_socket/web_socket.dart';
 
 /// Extension to provide backward-compatible stream-based API for WebSocket.

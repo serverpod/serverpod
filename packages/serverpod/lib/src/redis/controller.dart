@@ -5,8 +5,10 @@ import 'package:redis/redis.dart';
 import 'package:serverpod_shared/log.dart';
 
 /// Callback when messages are received on a specific channel from Redis.
-typedef RedisSubscriptionCallback =
-    void Function(String channel, String message);
+typedef RedisSubscriptionCallback = void Function(
+  String channel,
+  String message,
+);
 
 /// A type alias for the [Command] class from the `redis` package.
 ///

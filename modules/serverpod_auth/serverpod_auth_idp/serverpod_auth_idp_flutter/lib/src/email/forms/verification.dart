@@ -6,6 +6,7 @@ import 'shared/shared_verification_form.dart';
 
 // Export types used in the [VerificationCodeConfig] class.
 export 'package:flutter/services.dart' show TextInputType;
+
 export '../../common/text_formatters.dart' show LetterCase;
 
 /// Email verification form widget.

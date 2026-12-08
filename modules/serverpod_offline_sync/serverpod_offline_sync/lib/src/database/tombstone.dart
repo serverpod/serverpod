@@ -104,8 +104,10 @@ Expression? mergeWhereWithTombstone<T extends TableRow>(
 /// spaces are always left out, and hidden rows too unless [includeHidden].
 /// Returns null when [table] needs no predicate.
 @internal
-typedef ReadablePredicate =
-    Expression? Function(Table table, {required bool includeHidden});
+typedef ReadablePredicate = Expression? Function(
+  Table table, {
+  required bool includeHidden,
+});
 
 /// Adds visibility predicates to a query-owned include graph and root filter.
 ///

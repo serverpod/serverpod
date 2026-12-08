@@ -328,34 +328,37 @@ abstract class Base extends Endpoint {}
       },
     );
 
-    group('when the file is deleted and incremental generation runs for it,', () {
-      late GenerationRequirements requirements;
+    group(
+      'when the file is deleted and incremental generation runs for it,',
+      () {
+        late GenerationRequirements requirements;
 
-      setUp(() async {
-        endpointFile.deleteSync();
-        requirements = await updateAndGenerate(endpointFile);
-      });
+        setUp(() async {
+          endpointFile.deleteSync();
+          requirements = await updateAndGenerate(endpointFile);
+        });
 
-      test('then the analyzers require protocol generation.', () {
-        expect(requirements.generateProtocol, isTrue);
-      });
-
-      test('then the endpoint is no longer generated.', () {
-        expect(generatedEndpoints(), isNot(contains('HelperEndpoint')));
-      });
-
-      test(
-        'when the file is recreated with its previous content and incremental generation runs for it,'
-        'then the endpoint is generated again.',
-        () async {
-          endpointFile.writeAsStringSync(endpointSource);
-
-          final requirements = await updateAndGenerate(endpointFile);
-
+        test('then the analyzers require protocol generation.', () {
           expect(requirements.generateProtocol, isTrue);
-          expect(generatedEndpoints(), contains('HelperEndpoint'));
-        },
-      );
-    });
+        });
+
+        test('then the endpoint is no longer generated.', () {
+          expect(generatedEndpoints(), isNot(contains('HelperEndpoint')));
+        });
+
+        test(
+          'when the file is recreated with its previous content and incremental generation runs for it,'
+          'then the endpoint is generated again.',
+          () async {
+            endpointFile.writeAsStringSync(endpointSource);
+
+            final requirements = await updateAndGenerate(endpointFile);
+
+            expect(requirements.generateProtocol, isTrue);
+            expect(generatedEndpoints(), contains('HelperEndpoint'));
+          },
+        );
+      },
+    );
   });
 }

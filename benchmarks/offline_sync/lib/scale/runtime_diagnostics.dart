@@ -149,7 +149,6 @@ Future<Map<String, dynamic>> databaseRoundTripProbe(Session session) async {
     'select1Plan': plan,
     'cpuCgroupBefore': before,
     'cpuCgroupAfter': cpuCgroup.sample(),
-    'measurement':
-        'Same warmed connection; includes driver, network, server execution and scheduling.',
+    'measurement': 'Same warmed connection; includes driver, network, server execution and scheduling.',
   };
 }

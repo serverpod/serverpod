@@ -48,9 +48,9 @@ class _CreateUserSheetState extends State<_CreateUserSheet> {
           children: [
             const Text('Create demo user').large().semiBold(),
             const Gap(4),
-            const Text(
-              'Authenticates by username only and opens its replicas.',
-            ).small().muted(),
+            const Text('Authenticates by username only and opens its replicas.')
+                .small()
+                .muted(),
             const Gap(12),
             const Text('Username').small().muted(),
             const Gap(4),

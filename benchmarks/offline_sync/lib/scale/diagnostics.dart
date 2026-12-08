@@ -441,8 +441,7 @@ class SyncTrace {
     'batchesSent': batchesSent,
     'batchesCommitted': batchesCommitted,
     'pendingBatchIds': _pendingBatches.keys.toList(),
-    'timingSemantics':
-        'Independent worker spans can overlap; their sums are not an exclusive wall-time breakdown.',
+    'timingSemantics': 'Independent worker spans can overlap; their sums are not an exclusive wall-time breakdown.',
     'merges': merges,
     'stage': _stage,
     'stageAgeMicros': max(0, watch.elapsedMicroseconds - _stageStart),

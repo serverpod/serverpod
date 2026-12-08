@@ -57,9 +57,9 @@ void main() {
     test(
       'when matching class and override method then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').withMethod('getName', isOverride: true)
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withMethod('getName', isOverride: true) as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -73,9 +73,9 @@ void main() {
     test(
       'when matching class and int return method then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').withMethod('getName', returnType: 'int')
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withMethod('getName', returnType: 'int') as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -89,11 +89,9 @@ void main() {
     test(
       'when matching class and override int return method then mismatch description is correct',
       () {
-        final matcher =
-            containsClass(
-                  'User',
-                ).withMethod('getName', isOverride: true, returnType: 'int')
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withMethod('getName', isOverride: true, returnType: 'int') as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 
@@ -147,9 +145,9 @@ void main() {
     test(
       'when matching class and non-overridden method then mismatch description is correct',
       () {
-        final matcher =
-            containsClass('User').withMethod('getName', isOverride: false)
-                as Matcher;
+        final matcher = containsClass(
+          'User',
+        ).withMethod('getName', isOverride: false) as Matcher;
         final description = StringDescription();
         matcher.describeMismatch(compilationUnit, description, {}, false);
 

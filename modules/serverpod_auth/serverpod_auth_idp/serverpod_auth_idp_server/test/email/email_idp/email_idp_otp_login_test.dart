@@ -25,14 +25,13 @@ void main() {
         fixture = EmailIdpTestFixture(
           config: EmailIdpConfig(
             secretHashPepper: 'pepper',
-            sendOtpLoginVerificationCode:
-                (
-                  session, {
-                  required email,
-                  required otpLoginRequestId,
-                  required verificationCode,
-                  required transaction,
-                }) => sentCodes.add(verificationCode),
+            sendOtpLoginVerificationCode: (
+              session, {
+              required email,
+              required otpLoginRequestId,
+              required verificationCode,
+              required transaction,
+            }) => sentCodes.add(verificationCode),
           ),
         );
       });
@@ -138,14 +137,13 @@ void main() {
             secretHashPepper: 'pepper',
             otpLoginVerificationCodeGenerator: () =>
                 defaultVerificationCodeGenerator(length: 8),
-            sendOtpLoginVerificationCode:
-                (
-                  session, {
-                  required email,
-                  required otpLoginRequestId,
-                  required verificationCode,
-                  required transaction,
-                }) => sentCodes.add(verificationCode),
+            sendOtpLoginVerificationCode: (
+              session, {
+              required email,
+              required otpLoginRequestId,
+              required verificationCode,
+              required transaction,
+            }) => sentCodes.add(verificationCode),
           ),
         );
       });
@@ -486,14 +484,13 @@ void main() {
             allowPasswordOnOtpRegistration: true,
             passwordValidationFunction: (password) =>
                 password == allowedPassword,
-            onAfterAccountCreated:
-                (
-                  session, {
-                  required email,
-                  required authUserId,
-                  required emailAccountId,
-                  required transaction,
-                }) => createdAccounts.add(emailAccountId),
+            onAfterAccountCreated: (
+              session, {
+              required email,
+              required authUserId,
+              required emailAccountId,
+              required transaction,
+            }) => createdAccounts.add(emailAccountId),
           ),
         );
 
@@ -999,22 +996,20 @@ void main() {
         fixture = EmailIdpTestFixture(
           config: EmailIdpConfig(
             secretHashPepper: 'pepper',
-            sendRegistrationVerificationCode:
-                (
-                  session, {
-                  required email,
-                  required accountRequestId,
-                  required verificationCode,
-                  required transaction,
-                }) => registrationCodes.add(verificationCode),
-            sendOtpLoginVerificationCode:
-                (
-                  session, {
-                  required email,
-                  required otpLoginRequestId,
-                  required verificationCode,
-                  required transaction,
-                }) => otpCodes.add(verificationCode),
+            sendRegistrationVerificationCode: (
+              session, {
+              required email,
+              required accountRequestId,
+              required verificationCode,
+              required transaction,
+            }) => registrationCodes.add(verificationCode),
+            sendOtpLoginVerificationCode: (
+              session, {
+              required email,
+              required otpLoginRequestId,
+              required verificationCode,
+              required transaction,
+            }) => otpCodes.add(verificationCode),
           ),
         );
       });

@@ -78,8 +78,7 @@ void main() {
         () {
           var import = CompilationUnitHelpers.tryFindImportDirective(
             compilationUnit,
-            uri:
-                'package:serverpod_auth_core_client/src/protocol/common/models/auth_success.dart',
+            uri: 'package:serverpod_auth_core_client/src/protocol/common/models/auth_success.dart',
           );
 
           expect(
@@ -95,15 +94,13 @@ void main() {
         () {
           var import = CompilationUnitHelpers.tryFindImportDirective(
             compilationUnit,
-            uri:
-                'package:clientpod_auth_core_server/src/protocol/common/models/auth_success.dart',
+            uri: 'package:clientpod_auth_core_server/src/protocol/common/models/auth_success.dart',
           );
 
           expect(
             import,
             isNull,
-            reason:
-                'Should not have incorrect import from clientpod_auth_core_server (bug)',
+            reason: 'Should not have incorrect import from clientpod_auth_core_server (bug)',
           );
         },
       );
@@ -113,15 +110,13 @@ void main() {
         () {
           var import = CompilationUnitHelpers.tryFindImportDirective(
             compilationUnit,
-            uri:
-                'package:clientpod_auth_core_client/src/protocol/common/models/auth_success.dart',
+            uri: 'package:clientpod_auth_core_client/src/protocol/common/models/auth_success.dart',
           );
 
           expect(
             import,
             isNull,
-            reason:
-                'Should not have incorrect import from clientpod_auth_core_client (another variant of the bug)',
+            reason: 'Should not have incorrect import from clientpod_auth_core_client (another variant of the bug)',
           );
         },
       );

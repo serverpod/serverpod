@@ -10,120 +10,123 @@ import '../../../../../test_util/builders/model_source_builder.dart';
 void main() {
   var config = GeneratorConfigBuilder().build();
 
-  group('Given a class with a self relation on a field with the class datatype', () {
-    var models = [
-      ModelSourceBuilder().withYaml(
-        '''
+  group(
+    'Given a class with a self relation on a field with the class datatype',
+    () {
+      var models = [
+        ModelSourceBuilder().withYaml(
+          '''
         class: Example
         table: example
         fields:
           parent: Example?, relation
         ''',
-      ).build(),
-    ];
+        ).build(),
+      ];
 
-    var collector = CodeGenerationCollector();
-    StatefulAnalyzer analyzer = StatefulAnalyzer(
-      config,
-      models,
-      onErrorsCollector(collector),
-    );
-    var definitions = analyzer.validateAll();
-    var classDefinition = definitions.first as ClassDefinition;
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer analyzer = StatefulAnalyzer(
+        config,
+        models,
+        onErrorsCollector(collector),
+      );
+      var definitions = analyzer.validateAll();
+      var classDefinition = definitions.first as ClassDefinition;
 
-    test('then no errors are collected.', () {
-      expect(collector.errors, isEmpty);
-    });
+      test('then no errors are collected.', () {
+        expect(collector.errors, isEmpty);
+      });
 
-    test('then the field should not be persisted.', () {
-      var parent = classDefinition.findField('parent');
-      expect(parent?.shouldPersist, isFalse);
-    });
+      test('then the field should not be persisted.', () {
+        var parent = classDefinition.findField('parent');
+        expect(parent?.shouldPersist, isFalse);
+      });
 
-    test(
-      'then a relation field with the same name appended with Id is set on the relation field.',
-      () {
+      test(
+        'then a relation field with the same name appended with Id is set on the relation field.',
+        () {
+          var parent = classDefinition.findField('parent');
+          var relation = parent?.relation;
+          expect(relation.runtimeType, ObjectRelationDefinition);
+          expect(
+            (relation as ObjectRelationDefinition).fieldName,
+            'parentId',
+          );
+        },
+      );
+
+      test('has the nullableRelation set to false', () {
         var parent = classDefinition.findField('parent');
         var relation = parent?.relation;
-        expect(relation.runtimeType, ObjectRelationDefinition);
-        expect(
-          (relation as ObjectRelationDefinition).fieldName,
-          'parentId',
-        );
-      },
-    );
 
-    test('has the nullableRelation set to false', () {
-      var parent = classDefinition.findField('parent');
-      var relation = parent?.relation;
-
-      expect((relation as ObjectRelationDefinition).nullableRelation, false);
-    });
-
-    var parentId = classDefinition.findField('parentId');
-
-    test('then the class has a relation field for the id.', () {
-      expect(
-        parentId,
-        isNotNull,
-        reason: 'Expected to find a field named parentId.',
-      );
-    });
-
-    group('', () {
-      test('then the relation field has the global scope.', () {
-        expect(parentId?.scope, ModelFieldScopeDefinition.all);
+        expect((relation as ObjectRelationDefinition).nullableRelation, false);
       });
 
-      test('then the relation field should be persisted.', () {
-        expect(parentId?.shouldPersist, isTrue);
-      });
+      var parentId = classDefinition.findField('parentId');
 
-      test('then the relation field type defaults to non-nullable.', () {
+      test('then the class has a relation field for the id.', () {
         expect(
-          parentId?.type.nullable,
-          isFalse,
-          reason: 'Expected to be non-nullable.',
+          parentId,
+          isNotNull,
+          reason: 'Expected to find a field named parentId.',
         );
       });
 
-      test(
-        'then the relation field has the parent table set from the object reference.',
-        () {
-          var parent = classDefinition.findField('parentId');
-          var relation = parent?.relation;
+      group('', () {
+        test('then the relation field has the global scope.', () {
+          expect(parentId?.scope, ModelFieldScopeDefinition.all);
+        });
 
-          expect(relation.runtimeType, ForeignRelationDefinition);
+        test('then the relation field should be persisted.', () {
+          expect(parentId?.shouldPersist, isTrue);
+        });
+
+        test('then the relation field type defaults to non-nullable.', () {
           expect(
-            (relation as ForeignRelationDefinition).parentTable,
-            'example',
+            parentId?.type.nullable,
+            isFalse,
+            reason: 'Expected to be non-nullable.',
           );
+        });
+
+        test(
+          'then the relation field has the parent table set from the object reference.',
+          () {
+            var parent = classDefinition.findField('parentId');
+            var relation = parent?.relation;
+
+            expect(relation.runtimeType, ForeignRelationDefinition);
+            expect(
+              (relation as ForeignRelationDefinition).parentTable,
+              'example',
+            );
+          },
+        );
+
+        test(
+          'then the relation field has the reference field set to the relation id field.',
+          () {
+            var parent = classDefinition.findField('parentId');
+            var relation = parent?.relation;
+
+            expect(relation.runtimeType, ForeignRelationDefinition);
+            expect(
+              (relation as ForeignRelationDefinition).foreignFieldName,
+              'id',
+            );
+          },
+        );
+      }, skip: parentId == null);
+
+      test(
+        'then the order of the generated field comes before the relation field but after the id.',
+        () {
+          var fieldNames = classDefinition.fields.map((e) => e.name).toList();
+          expect(fieldNames, ['id', 'parentId', 'parent']);
         },
       );
-
-      test(
-        'then the relation field has the reference field set to the relation id field.',
-        () {
-          var parent = classDefinition.findField('parentId');
-          var relation = parent?.relation;
-
-          expect(relation.runtimeType, ForeignRelationDefinition);
-          expect(
-            (relation as ForeignRelationDefinition).foreignFieldName,
-            'id',
-          );
-        },
-      );
-    }, skip: parentId == null);
-
-    test(
-      'then the order of the generated field comes before the relation field but after the id.',
-      () {
-        var fieldNames = classDefinition.fields.map((e) => e.name).toList();
-        expect(fieldNames, ['id', 'parentId', 'parent']);
-      },
-    );
-  });
+    },
+  );
 
   group(
     'Given a class with a self relation on a field with the class datatype where the relation is optional',

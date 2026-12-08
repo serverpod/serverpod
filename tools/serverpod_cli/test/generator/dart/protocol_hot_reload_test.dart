@@ -164,51 +164,53 @@ void main() {
     },
   );
 
-  group('Given cached misses and a later owner behind an unchanged parent,', () {
-    late Map<String, dynamic> before;
-    late Map<String, dynamic> after;
+  group(
+    'Given cached misses and a later owner behind an unchanged parent,',
+    () {
+      late Map<String, dynamic> before;
+      late Map<String, dynamic> after;
 
-    setUp(() async {
-      await _writeProtocol(directory, 'first', types: []);
-      await _writeProtocol(
-        directory,
-        'second',
-        types: [refer('Choice')],
-        decoder: 'if (t == Choice) return Choice.second as T;',
-      );
-      await _writeProtocol(directory, 'middle', modules: ['first']);
-      await _writeProtocol(directory, 'root', modules: ['middle', 'second']);
-      await start();
-      before = await readOutcome('warm');
-    });
-
-    group('when a transitive module gains handlers during hot reload,', () {
       setUp(() async {
-        await File('${directory.path}/models.dart').writeAsString('''
+        await _writeProtocol(directory, 'first', types: []);
+        await _writeProtocol(
+          directory,
+          'second',
+          types: [refer('Choice')],
+          decoder: 'if (t == Choice) return Choice.second as T;',
+        );
+        await _writeProtocol(directory, 'middle', modules: ['first']);
+        await _writeProtocol(directory, 'root', modules: ['middle', 'second']);
+        await start();
+        before = await readOutcome('warm');
+      });
+
+      group('when a transitive module gains handlers during hot reload,', () {
+        setUp(() async {
+          await File('${directory.path}/models.dart').writeAsString('''
 $_models
 class NewModel {
   @override
   String toString() => 'NewModel';
 }
 ''');
-        await File('${directory.path}/main.dart').writeAsString(
-          _main.replaceFirst(
-            "'check' => {",
-            "'check' => {'newModel': outcome<NewModel>(),",
-          ),
-        );
-        await _writeProtocol(
-          directory,
-          'first',
-          types: [
-            refer('Choice'),
-            refer('Added'),
-            refer('NewModel'),
-            refer('getType').call([], {}, [refer('Added?')]),
-            refer('getType').call([], {}, [refer('List<Added?>?')]),
-            refer('getType').call([], {}, [refer('(String, int)')]),
-          ],
-          decoder: '''
+          await File('${directory.path}/main.dart').writeAsString(
+            _main.replaceFirst(
+              "'check' => {",
+              "'check' => {'newModel': outcome<NewModel>(),",
+            ),
+          );
+          await _writeProtocol(
+            directory,
+            'first',
+            types: [
+              refer('Choice'),
+              refer('Added'),
+              refer('NewModel'),
+              refer('getType').call([], {}, [refer('Added?')]),
+              refer('getType').call([], {}, [refer('List<Added?>?')]),
+              refer('getType').call([], {}, [refer('(String, int)')]),
+            ],
+            decoder: '''
             if (t == Choice) return Choice.first as T;
             if (t == Added) return Added() as T;
             if (t == NewModel) return NewModel() as T;
@@ -216,30 +218,31 @@ class NewModel {
             if (t == getType<List<Added?>?>()) return <Added?>[Added(), null] as T;
             if (t == getType<(String, int)>()) return ('record', 1) as T;
           ''',
-        );
-        await reload();
-        after = await readOutcome('check');
-      });
+          );
+          await reload();
+          after = await readOutcome('check');
+        });
 
-      test(
-        'then both cached and previously unrequested types use the new handlers.',
-        () {
-          expect(before, {
-            'choice': 'Choice.second',
-            'added': 'type not found',
-          });
-          expect(after, {
-            'choice': 'Choice.first',
-            'added': 'Added',
-            'newModel': 'NewModel',
-            'nullable': 'null',
-            'list': '[Added, null]',
-            'record': '(record, 1)',
-          });
-        },
-      );
-    });
-  });
+        test(
+          'then both cached and previously unrequested types use the new handlers.',
+          () {
+            expect(before, {
+              'choice': 'Choice.second',
+              'added': 'type not found',
+            });
+            expect(after, {
+              'choice': 'Choice.first',
+              'added': 'Added',
+              'newModel': 'NewModel',
+              'nullable': 'null',
+              'list': '[Added, null]',
+              'record': '(record, 1)',
+            });
+          },
+        );
+      });
+    },
+  );
 
   group('Given cached routing through a module list,', () {
     late Map<String, dynamic> before;

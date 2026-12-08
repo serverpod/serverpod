@@ -1036,10 +1036,9 @@ class CrdtMutationRecorder {
       );
     }
     return _session.db.serializationManager.deserializeByClassName({
-          'className': className,
-          'data': data,
-        })
-        as T;
+      'className': className,
+      'data': data,
+    }) as T;
   }
 
   /// Resolves fixed UUID FK defaults for projection planning and conflict keys.

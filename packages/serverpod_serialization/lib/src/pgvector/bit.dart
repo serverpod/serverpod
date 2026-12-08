@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'utils.dart';
 
 /// Represents a binary vector, where each element is either `true` or `false`.

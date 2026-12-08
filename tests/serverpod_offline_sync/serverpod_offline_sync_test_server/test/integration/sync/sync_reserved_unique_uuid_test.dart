@@ -408,100 +408,103 @@ void main() {
     });
   });
 
-  group('Given a visible UUID claim displayed as a generated conflict alternative, ', () {
-    late SyncNode node;
-    late SyncNode target;
-    late UniqueUuid displayed;
-
-    setUp(() async {
-      node = await syncNode(await createAdditionalTestSession(), syncTables);
-      target = await syncNode(await createAdditionalTestSession(), syncTables);
-      final winner = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
-      final loser = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
-      await node.offlineSync.db.transactionForUser(
-        testCrdtUserId,
-        (tx) => UniqueUuid.db.insertRow(node.offlineSync, winner, transaction: tx),
-      );
-      await mergeIndependentInsert(
-        node.offlineSync,
-        loser,
-        space: testCrdtUserId,
-        tables: syncTables,
-      );
-
-      displayed = (await UniqueUuid.db.find(
-        node.offlineSync,
-        where: (t) => t.id.equals(loser.id) & t.includeHiddenRows,
-      )).single;
-    });
-
-    group('when its unchanged model is updated and exported, ', () {
-      late List<CrdtMergeChange> changes;
+  group(
+    'Given a visible UUID claim displayed as a generated conflict alternative, ',
+    () {
+      late SyncNode node;
+      late SyncNode target;
+      late UniqueUuid displayed;
 
       setUp(() async {
-        await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
-          await UniqueUuid.db.updateRow(node.offlineSync, displayed, transaction: tx);
-        });
-        changes = await _export(node);
-        await pushChanges(node, target);
+        node = await syncNode(await createAdditionalTestSession(), syncTables);
+        target = await syncNode(await createAdditionalTestSession(), syncTables);
+        final winner = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
+        final loser = UniqueUuid(id: const Uuid().v7obj(), value: ordinary);
+        await node.offlineSync.db.transactionForUser(
+          testCrdtUserId,
+          (tx) => UniqueUuid.db.insertRow(node.offlineSync, winner, transaction: tx),
+        );
+        await mergeIndependentInsert(
+          node.offlineSync,
+          loser,
+          space: testCrdtUserId,
+          tables: syncTables,
+        );
+
+        displayed = (await UniqueUuid.db.find(
+          node.offlineSync,
+          where: (t) => t.id.equals(loser.id) & t.includeHiddenRows,
+        )).single;
       });
 
-      test(
-        'then its original claim survives and a fresh device reconstructs the same state.',
-        () async {
-          expect(displayed.value.version, 8);
-          expect(
-            changes.whereType<CrdtMergeInsert>().map(
-              (c) => (c.data as UniqueUuid).value,
-            ),
-            everyElement(ordinary),
-          );
-          expect(
-            changes.whereType<CrdtMergeUpdate>().map((c) => c.value),
-            everyElement(ordinary),
-          );
-          expect(await _domain(target), await _domain(node));
-          expect(await _facts(target), await _facts(node));
-        },
-      );
-    });
+      group('when its unchanged model is updated and exported, ', () {
+        late List<CrdtMergeChange> changes;
 
-    group('when its unchanged model is upserted and exported, ', () {
-      late List<CrdtMergeChange> changes;
-
-      setUp(() async {
-        await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
-          await UniqueUuid.db.upsertRow(
-            node.offlineSync,
-            displayed,
-            conflictColumns: (t) => [t.id],
-            transaction: tx,
-          );
+        setUp(() async {
+          await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
+            await UniqueUuid.db.updateRow(node.offlineSync, displayed, transaction: tx);
+          });
+          changes = await _export(node);
+          await pushChanges(node, target);
         });
-        changes = await _export(node);
-        await pushChanges(node, target);
+
+        test(
+          'then its original claim survives and a fresh device reconstructs the same state.',
+          () async {
+            expect(displayed.value.version, 8);
+            expect(
+              changes.whereType<CrdtMergeInsert>().map(
+                (c) => (c.data as UniqueUuid).value,
+              ),
+              everyElement(ordinary),
+            );
+            expect(
+              changes.whereType<CrdtMergeUpdate>().map((c) => c.value),
+              everyElement(ordinary),
+            );
+            expect(await _domain(target), await _domain(node));
+            expect(await _facts(target), await _facts(node));
+          },
+        );
       });
 
-      test(
-        'then its original claim survives and a fresh device reconstructs the same state.',
-        () async {
-          expect(displayed.value.version, 8);
-          expect(
-            changes.whereType<CrdtMergeInsert>().map(
-              (c) => (c.data as UniqueUuid).value,
-            ),
-            everyElement(ordinary),
-          );
-          expect(
-            changes.whereType<CrdtMergeUpdate>().map((c) => c.value),
-            everyElement(ordinary),
-          );
-          expect(await _domain(target), await _domain(node));
-          expect(await _facts(target), await _facts(node));
-        },
-      );
-    });
-  });
+      group('when its unchanged model is upserted and exported, ', () {
+        late List<CrdtMergeChange> changes;
+
+        setUp(() async {
+          await node.offlineSync.db.transactionForUser(testCrdtUserId, (tx) async {
+            await UniqueUuid.db.upsertRow(
+              node.offlineSync,
+              displayed,
+              conflictColumns: (t) => [t.id],
+              transaction: tx,
+            );
+          });
+          changes = await _export(node);
+          await pushChanges(node, target);
+        });
+
+        test(
+          'then its original claim survives and a fresh device reconstructs the same state.',
+          () async {
+            expect(displayed.value.version, 8);
+            expect(
+              changes.whereType<CrdtMergeInsert>().map(
+                (c) => (c.data as UniqueUuid).value,
+              ),
+              everyElement(ordinary),
+            );
+            expect(
+              changes.whereType<CrdtMergeUpdate>().map((c) => c.value),
+              everyElement(ordinary),
+            );
+            expect(await _domain(target), await _domain(node));
+            expect(await _facts(target), await _facts(node));
+          },
+        );
+      });
+    },
+  );
 
   group('Given a deleted UUID claim displayed as a generated hidden alternative, ', () {
     late SyncNode node;

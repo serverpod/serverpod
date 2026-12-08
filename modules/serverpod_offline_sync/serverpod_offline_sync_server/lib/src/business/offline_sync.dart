@@ -16,8 +16,10 @@ import 'postgres_commit_hints.dart' show PostgresSyncCommitHints;
 /// [session] is the session that runs the sync, and it stays open only while
 /// the callback runs. Work queued for later opens its own session and keeps the
 /// identifiers it needs from the event.
-typedef OfflineSyncServerOnMergeSuccess =
-    FutureOr<void> Function(Session session, OfflineSyncMergeEvent event);
+typedef OfflineSyncServerOnMergeSuccess = FutureOr<void> Function(
+  Session session,
+  OfflineSyncMergeEvent event,
+);
 
 /// The CRDT sync configured per [Serverpod] instance.
 ///

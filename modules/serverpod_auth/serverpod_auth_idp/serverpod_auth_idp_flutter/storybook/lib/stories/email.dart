@@ -57,8 +57,7 @@ final emailStories = [
     ),
   ),
   Story(
-    name:
-        'Email/Password Only/Forgot Password/Password Reset Verification Screen',
+    name: 'Email/Password Only/Forgot Password/Password Reset Verification Screen',
     description:
         'Password reset verification form with verification code field. The '
         'code is $storyVerificationCode.',

@@ -229,208 +229,229 @@ void main() {
         expect(record.output, isEmpty);
       });
 
-      test('when finding rows with lock behavior noWait, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.find(
-                session,
-                where: (t) => t.id.equals(insertedRow.id!),
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.noWait,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when finding rows with lock behavior noWait, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.find(
+                  session,
+                  where: (t) => t.id.equals(insertedRow.id!),
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.noWait,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when finding a row by id with lock behavior noWait, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.findById(
-                session,
-                insertedRow.id!,
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.noWait,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when finding a row by id with lock behavior noWait, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.findById(
+                  session,
+                  insertedRow.id!,
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.noWait,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when finding first row with lock behavior noWait, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.findFirstRow(
-                session,
-                where: (t) => t.num.equals(42),
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.noWait,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when finding first row with lock behavior noWait, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.findFirstRow(
+                  session,
+                  where: (t) => t.num.equals(42),
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.noWait,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.noWait" has no effect when finding rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when locking rows with lock behavior noWait, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.lockRows(
-                session,
-                where: (t) => t.id.equals(insertedRow.id!),
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.noWait,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when locking rows with lock behavior noWait, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.lockRows(
+                  session,
+                  where: (t) => t.id.equals(insertedRow.id!),
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.noWait,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.noWait" has no effect when locking rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.noWait" has no effect when locking rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when locking rows with lock behavior skipLocked, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.lockRows(
-                session,
-                where: (t) => t.id.equals(insertedRow.id!),
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.skipLocked,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when locking rows with lock behavior skipLocked, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.lockRows(
+                  session,
+                  where: (t) => t.id.equals(insertedRow.id!),
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.skipLocked,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.skipLocked" has no effect when locking rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.skipLocked" has no effect when locking rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when finding rows with lock behavior skipLocked, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.find(
-                session,
-                where: (t) => t.id.equals(insertedRow.id!),
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.skipLocked,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when finding rows with lock behavior skipLocked, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.find(
+                  session,
+                  where: (t) => t.id.equals(insertedRow.id!),
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.skipLocked,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.skipLocked" has no effect when finding rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.skipLocked" has no effect when finding rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
 
-      test('when finding a row by id with lock behavior skipLocked, '
-          'then a warning is logged that the lock behavior is ignored.', () async {
-        await IOOverrides.runZoned(
-          () async {
-            await session.db.transaction((transaction) async {
-              await SimpleData.db.findById(
-                session,
-                insertedRow.id!,
-                lockMode: LockMode.forUpdate,
-                lockBehavior: LockBehavior.skipLocked,
-                transaction: transaction,
-              );
-            });
-            await session.close();
-          },
-          stdout: () => record,
-        );
+      test(
+        'when finding a row by id with lock behavior skipLocked, '
+        'then a warning is logged that the lock behavior is ignored.',
+        () async {
+          await IOOverrides.runZoned(
+            () async {
+              await session.db.transaction((transaction) async {
+                await SimpleData.db.findById(
+                  session,
+                  insertedRow.id!,
+                  lockMode: LockMode.forUpdate,
+                  lockBehavior: LockBehavior.skipLocked,
+                  transaction: transaction,
+                );
+              });
+              await session.close();
+            },
+            stdout: () => record,
+          );
 
-        expect(
-          record.output,
-          contains(
-            'The lock behavior "LockBehavior.skipLocked" has no effect when finding rows '
-            'on SQLite because SQLite does not support concurrent writes and the '
-            'transaction will acquire a lock implicitly. To suppress this warning, '
-            'either skip locking or use "LockBehavior.wait".',
-          ),
-        );
-      });
+          expect(
+            record.output,
+            contains(
+              'The lock behavior "LockBehavior.skipLocked" has no effect when finding rows '
+              'on SQLite because SQLite does not support concurrent writes and the '
+              'transaction will acquire a lock implicitly. To suppress this warning, '
+              'either skip locking or use "LockBehavior.wait".',
+            ),
+          );
+        },
+      );
     },
   );
 
