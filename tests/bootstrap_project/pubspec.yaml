@@ -6,7 +6,7 @@ description: Bootstrapping test for Serverpod projects.
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 
