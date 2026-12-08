@@ -9,6 +9,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../client/exceptions.dart';
 import '../config/s3_endpoint_config.dart';
+import '../credentials/s3_credentials.dart';
 import 's3_upload_strategy.dart';
 
 /// Upload strategy using PUT with presigned URLs.
@@ -16,7 +17,7 @@ import 's3_upload_strategy.dart';
 /// This is used by providers like Cloudflare R2 that don't support
 /// POST with presigned policy. Instead, they use PUT requests with
 /// the signature in the URL query parameters.
-class PresignedPutUploadStrategy implements S3UploadStrategy {
+class PresignedPutUploadStrategy extends S3UploadStrategyV2 {
   @override
   String get uploadType => 'binary';
 
@@ -24,9 +25,8 @@ class PresignedPutUploadStrategy implements S3UploadStrategy {
   bool get supportsPreventOverwrite => true;
 
   @override
-  Future<void> uploadData({
-    required String accessKey,
-    required String secretKey,
+  Future<void> uploadDataWithCredentials({
+    required S3Credentials credentials,
     required String bucket,
     required String region,
     required ByteData data,
@@ -59,6 +59,9 @@ class PresignedPutUploadStrategy implements S3UploadStrategy {
     if (preventOverwrite) {
       signedHeaderMap['if-none-match'] = '*';
     }
+    if (credentials.sessionToken case final sessionToken?) {
+      signedHeaderMap['x-amz-security-token'] = sessionToken;
+    }
     signedHeaderMap.addAll(_metadataHeaders(metadata));
 
     final sortedHeaderNames = signedHeaderMap.keys.toList()..sort();
@@ -88,7 +91,7 @@ $payloadHash''';
     );
 
     final signingKey = SigV4.calculateSigningKey(
-      secretKey,
+      credentials.secretAccessKey,
       datetime,
       region,
       's3',
@@ -96,7 +99,7 @@ $payloadHash''';
     final signature = SigV4.calculateSignature(signingKey, stringToSign);
 
     final authorization =
-        'AWS4-HMAC-SHA256 Credential=$accessKey/$credentialScope, '
+        'AWS4-HMAC-SHA256 Credential=${credentials.accessKeyId}/$credentialScope, '
         'SignedHeaders=$signedHeaders, '
         'Signature=$signature';
 
@@ -135,9 +138,8 @@ $payloadHash''';
   }
 
   @override
-  Future<UploadDescription> createUploadDescription({
-    required String accessKey,
-    required String secretKey,
+  Future<UploadDescription> createUploadDescriptionWithCredentials({
+    required S3Credentials credentials,
     required String bucket,
     required String region,
     required String path,
@@ -167,8 +169,7 @@ $payloadHash''';
     }
 
     final presignedUrl = _createPresignedUrl(
-      accessKey: accessKey,
-      secretKey: secretKey,
+      credentials: credentials,
       bucket: bucket,
       region: region,
       path: path,
@@ -190,8 +191,7 @@ $payloadHash''';
   /// The [headers] map contains all headers that should be signed into the URL.
   /// The client must send exactly these headers when making the PUT request.
   String _createPresignedUrl({
-    required String accessKey,
-    required String secretKey,
+    required S3Credentials credentials,
     required String bucket,
     required String region,
     required String path,
@@ -222,10 +222,11 @@ $payloadHash''';
 
     final queryParams = <String, String>{
       'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
-      'X-Amz-Credential': '$accessKey/$credentialScope',
+      'X-Amz-Credential': '${credentials.accessKeyId}/$credentialScope',
       'X-Amz-Date': datetime,
       'X-Amz-Expires': expiration.inSeconds.toString(),
       'X-Amz-SignedHeaders': signedHeaders,
+      'X-Amz-Security-Token': ?credentials.sessionToken,
     };
 
     final canonicalQuery = SigV4.buildCanonicalQueryString(queryParams);
@@ -251,7 +252,7 @@ UNSIGNED-PAYLOAD''';
     );
 
     final signingKey = SigV4.calculateSigningKey(
-      secretKey,
+      credentials.secretAccessKey,
       datetime,
       region,
       's3',
