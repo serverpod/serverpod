@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import 'test_enum_enhanced.dart' as _it39smib;
 import 'test_enum_enhanced_by_name.dart' as _izw460bh;
 

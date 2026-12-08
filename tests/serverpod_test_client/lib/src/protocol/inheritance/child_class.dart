@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../protocol.dart' as _iv35mfmj;
 
 abstract class ChildClass extends _iv35mfmj.ParentClass

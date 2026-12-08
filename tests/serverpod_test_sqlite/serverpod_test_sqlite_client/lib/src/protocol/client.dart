@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -22,7 +23,9 @@ import 'package:serverpod_test_shared_module_client/serverpod_test_shared_module
     as _iyerxm0e;
 import 'package:serverpod_test_sqlite_client/src/protocol/simple_data.dart'
     as _ilnisupq;
+
 import 'protocol.dart' as _il2as5qe;
+
 import 'package:serverpod_test_sqlite_client/migrations/migration_registry.dart';
 
 /// {@category Endpoint}

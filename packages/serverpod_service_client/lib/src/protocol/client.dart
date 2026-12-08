@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
@@ -24,6 +25,7 @@ import 'package:serverpod_service_client/src/protocol/session_log_filter.dart'
     as _i215g5d9;
 import 'package:serverpod_service_client/src/protocol/session_log_result.dart'
     as _iizgo6ax;
+
 import 'protocol.dart' as _il2as5qe;
 
 /// The [InsightsEndpoint] provides a way to access real time information from

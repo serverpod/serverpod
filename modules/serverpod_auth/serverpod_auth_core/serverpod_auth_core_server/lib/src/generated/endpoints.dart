@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../common/endpoints/status_endpoint.dart' as _id66yt13;
 import '../profile/endpoints/user_profile_base_endpoint.dart' as _ijdx9s01;
 

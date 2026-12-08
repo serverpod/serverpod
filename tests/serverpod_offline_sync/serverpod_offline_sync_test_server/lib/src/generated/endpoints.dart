@@ -15,6 +15,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart'
     as _izehhkf5;
+
 import '../endpoints/demo_auth_endpoint.dart' as _il5og7ym;
 import '../endpoints/demo_debug_endpoint.dart' as _ikfteyi1;
 

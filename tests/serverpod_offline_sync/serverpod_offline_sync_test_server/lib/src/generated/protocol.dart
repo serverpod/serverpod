@@ -19,6 +19,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
     as _izehhkf5;
 import 'package:serverpod_offline_sync_test_shared/serverpod_offline_sync_test_shared.dart'
     as _i2ap9bqs;
+
 import 'address.dart' as _ilb4pipw;
 import 'city.dart' as _ior3absd;
 import 'company.dart' as _i6pnc270;

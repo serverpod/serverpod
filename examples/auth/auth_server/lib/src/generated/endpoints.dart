@@ -16,6 +16,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+
 import '../endpoints/anonymous_idp_endpoint.dart' as _i6e224xf;
 import '../endpoints/apple_idp_endpoint.dart' as _i3mgbwnw;
 import '../endpoints/email_idp_endpoint.dart' as _ilutrrxn;

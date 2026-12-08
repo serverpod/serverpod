@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../../changed_id_type/one_to_many/comment.dart' as _i7e4crca;
 import '../../changed_id_type/one_to_many/customer.dart' as _iwdajoe0;
 

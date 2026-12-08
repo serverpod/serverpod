@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'package:serverpod_serialization/serverpod_serialization.dart' as _iss;
+
 import 'bulk_data.dart' as _iix79rrm;
 import 'bulk_data_exception.dart' as _i6ksrbgg;
 import 'bulk_query_column_description.dart' as _i5qwhk8q;
@@ -534,9 +535,8 @@ class Protocol extends _iss.SerializationManager
     }
     if (t == Map<String, String>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+      ) as T;
     }
     if (t == _iss.getType<Map<String, String>?>()) {
       return (data != null

@@ -13,10 +13,12 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'package:serverpod_offline_sync_test_client/src/protocol/protocol.dart'
     as _imkb9kra;
+
 import 'sync_document.dart' as _ix6xayzv;
 import 'types.dart' as _iwxwszsz;
 import 'types_enum.dart' as _ire5m5mj;

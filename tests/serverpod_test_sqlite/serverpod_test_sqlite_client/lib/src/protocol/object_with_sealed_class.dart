@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import 'inheritance/sealed_parent.dart' as _ij7m744x;
 
 abstract class ObjectWithSealedClass

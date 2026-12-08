@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_client/src/protocol/apple_auth_info.dart'
     as _ixcvk3l9;
 import 'package:serverpod_auth_client/src/protocol/authentication_response.dart'

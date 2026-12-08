@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_service_client/src/protocol/protocol.dart'
     as _ian793c4;
+
 import 'log_settings.dart' as _illv0ea4;
 import 'log_settings_override.dart' as _i5sjxqb6;
 
