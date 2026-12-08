@@ -95,7 +95,7 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
   await writeYaml(File(p.join(output.path, 'pubspec.yaml')), {
     'name': 'offline_sync_benchmark_deployment',
     'publish_to': 'none',
-    'environment': {'sdk': '^3.12.2'},
+    'environment': {'sdk': '^3.13.3'},
     'workspace': packages.values.toList(),
     // scloud does not upload pubspec_overrides.yaml. Keep any SDK source
     // overrides in the normal manifest used by every build.

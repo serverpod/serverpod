@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        flutter-version: ["3.44.4"]
+        flutter-version: ["3.47.3"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
@@ -65,13 +65,13 @@ jobs:
       matrix:
         check:
           - name: strict, floor
-            flutter-version: "3.44.4"
+            flutter-version: "3.47.3"
             lint: lint_strict
           - name: latest
             flutter-version: "3.50.0"
             lint: lint
           - name: downgrade, floor
-            flutter-version: "3.44.4"
+            flutter-version: "3.47.3"
             downgrade: true
             lint: lint_loose
           - name: downgrade, latest
@@ -267,7 +267,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
@@ -628,7 +628,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         os: [windows-latest, ubuntu-latest]
         project:
           - packages/serverpod
@@ -682,7 +682,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         os: [windows-latest, ubuntu-latest]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
@@ -717,7 +717,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
         os: [ubuntu-latest, windows-latest]
         include:
           - compiler: dart2js
@@ -749,7 +749,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
         os: [windows-latest, ubuntu-latest]
         path: ["packages/serverpod_flutter"]
     steps:
@@ -769,7 +769,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -800,7 +800,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -835,7 +835,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
@@ -860,7 +860,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         path: ["packages/serverpod_shared"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -877,7 +877,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
         module:
           - server: tests/serverpod_auth_test/serverpod_auth_test_server
             client: tests/serverpod_auth_test/serverpod_auth_test_flutter
@@ -942,7 +942,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dart-version: ["3.12.2", "3.14.1"]
+        dart-version: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -971,7 +971,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dart-version: ["3.12.2", "3.14.1"]
+        dart-version: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -998,7 +998,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dart-version: ["3.12.2", "3.14.1"]
+        dart-version: ["3.13.3", "3.14.1"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-dart-only-workspace
@@ -1019,7 +1019,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
         os: [windows-latest, ubuntu-latest]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
@@ -1069,7 +1069,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -1098,7 +1098,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -1121,7 +1121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter-version: ["3.44.4", "3.50.0"]
+        flutter-version: ["3.47.3", "3.50.0"]
         os: [ubuntu-latest]
         shard: [0, 1, 2]
         path: ["tests/serverpod_cli_e2e_test"]
@@ -1169,7 +1169,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
         with:
-          flutter-version: "3.44.4"
+          flutter-version: "3.47.3"
           cache: false
       - name: Run version change test
         run: util/run_tests_version_change
@@ -1294,7 +1294,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
         with:
-          flutter-version: "3.44.4"
+          flutter-version: "3.47.3"
           cache: false
       - uses: ./.github/actions/use-dart-test-retry
       - name: Resolve dependencies
@@ -1312,7 +1312,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-dart-only-workspace
@@ -1344,7 +1344,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2", "3.14.1"]
+        sdk: ["3.13.3", "3.14.1"]
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -1386,7 +1386,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ["3.12.2"]
+        sdk: ["3.13.3"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-dart-only-workspace
@@ -1411,7 +1411,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-flutter
         with:
-          flutter-version: "3.44.4"
+          flutter-version: "3.47.3"
           cache: false
       - name: Run publish check
         continue-on-error: true

@@ -29,7 +29,7 @@ jobs:
       - uses: ./.github/actions/use-dart-only-workspace
       - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
         with:
-          sdk: "3.12.2"
+          sdk: "3.13.3"
       - name: Resolve dependencies
         uses: ./.github/actions/retry
         with:
