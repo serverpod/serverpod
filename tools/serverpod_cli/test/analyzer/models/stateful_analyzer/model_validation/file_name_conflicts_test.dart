@@ -8,59 +8,62 @@ import '../../../../test_util/builders/model_source_builder.dart';
 void main() {
   var config = GeneratorConfigBuilder().build();
 
-  group('Given two models with the same generated file path when analyzing', () {
-    var modelSources = [
-      ModelSourceBuilder()
-          .withFileName('example')
-          .withYamlSourcePathParts(['lib', 'src'])
-          .withFileExtension('.spy.yaml')
-          .withYaml(
-            '''
+  group(
+    'Given two models with the same generated file path when analyzing',
+    () {
+      var modelSources = [
+        ModelSourceBuilder()
+            .withFileName('example')
+            .withYamlSourcePathParts(['lib', 'src'])
+            .withFileExtension('.spy.yaml')
+            .withYaml(
+              '''
         class: MyFirstModel
         fields:
           name: String
         ''',
-          )
-          .build(),
-      ModelSourceBuilder()
-          .withFileName('example')
-          .withYamlSourcePathParts(['lib', 'src', 'protocol'])
-          .withYaml(
-            '''
+            )
+            .build(),
+        ModelSourceBuilder()
+            .withFileName('example')
+            .withYamlSourcePathParts(['lib', 'src', 'protocol'])
+            .withYaml(
+              '''
         class: MySecondModel
         fields:
           name: String
         ''',
-          )
-          .build(),
-    ];
+            )
+            .build(),
+      ];
 
-    var collector = CodeGenerationCollector();
-    StatefulAnalyzer(
-      config,
-      modelSources,
-      onErrorsCollector(collector),
-    ).validateAll();
+      var collector = CodeGenerationCollector();
+      StatefulAnalyzer(
+        config,
+        modelSources,
+        onErrorsCollector(collector),
+      ).validateAll();
 
-    test('then errors are collected for each file.', () {
-      expect(
-        collector.errors,
-        hasLength(2),
-        reason: 'Expected an error but none was generated.',
-      );
-    });
-
-    test(
-      'then error informs the user that there is a generated file collision.',
-      () {
-        var error = collector.errors.first;
+      test('then errors are collected for each file.', () {
         expect(
-          error.message,
-          'File path collision detected: This model and "module/protocol/lib/src/protocol/example.spy.yaml" would generate files at the same location. Please modify the path or filename to ensure each model generates to a unique location.',
+          collector.errors,
+          hasLength(2),
+          reason: 'Expected an error but none was generated.',
         );
-      },
-    );
-  });
+      });
+
+      test(
+        'then error informs the user that there is a generated file collision.',
+        () {
+          var error = collector.errors.first;
+          expect(
+            error.message,
+            'File path collision detected: This model and "module/protocol/lib/src/protocol/example.spy.yaml" would generate files at the same location. Please modify the path or filename to ensure each model generates to a unique location.',
+          );
+        },
+      );
+    },
+  );
 
   group(
     'Given a project model and a module model with the same generated file path when analyzing',

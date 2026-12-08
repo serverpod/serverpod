@@ -1,0 +1,29 @@
+# TEMPLATE
+
+name: serverpod_jaspr
+description: Renders Jaspr web apps inside a Serverpod server.
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+homepage: https://serverpod.dev
+issue_tracker: https://github.com/serverpod/serverpod/issues
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  # Builds against Jaspr's next branch with the changes listed in
+  # docs/design/jaspr_in_process.md, through a dependency override until
+  # they are published.
+  http: '>=1.1.0 <2.0.0'
+  jaspr: ^0.24.0-beta.2
+  meta: ^1.18.3
+  path: ^1.9.1
+  serverpod: SERVERPOD_VERSION
+  serverpod_shared: SERVERPOD_VERSION
+  stream_channel: ^2.1.4
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  test: ^1.25.5

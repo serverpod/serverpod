@@ -519,8 +519,7 @@ void main() async {
                 ),
               ).existsSync(),
               isTrue,
-              reason:
-                  'Server generated integration test tools file does not exist.',
+              reason: 'Server generated integration test tools file does not exist.',
             );
           });
 
@@ -613,8 +612,7 @@ void main() async {
               expect(
                 pubspec.readAsStringSync(),
                 contains('serverpod_auth_idp_client:'),
-                reason:
-                    'Client pubspec file does not have serverpod_auth_idp_client dependency.',
+                reason: 'Client pubspec file does not have serverpod_auth_idp_client dependency.',
               );
             },
           );

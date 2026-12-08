@@ -378,12 +378,15 @@ void main() {
                 name: 'copyWith',
               );
 
-          test('with the named params set where all variables are nullable.', () {
-            expect(
-              copyWithMethod?.parameters?.toSource(),
-              '({String? name, int? parentDefault, int? age, int? childDefault})',
-            );
-          });
+          test(
+            'with the named params set where all variables are nullable.',
+            () {
+              expect(
+                copyWithMethod?.parameters?.toSource(),
+                '({String? name, int? parentDefault, int? age, int? childDefault})',
+              );
+            },
+          );
         });
       });
 
@@ -519,8 +522,7 @@ void main() {
             name: 'getRelationTable',
           ),
           isFalse,
-          reason:
-              'Declaration for getRelationTable method should not be generated.',
+          reason: 'Declaration for getRelationTable method should not be generated.',
         );
       });
 

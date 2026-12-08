@@ -7,7 +7,7 @@ description: Shared integration test suite for S3-compatible cloud storage packa
 version: 0.0.1
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 

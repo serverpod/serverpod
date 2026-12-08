@@ -533,9 +533,9 @@ void main() {
             );
 
             expect(result.isError, isNull);
-            final lines =
-                jsonDecode((result.content.first as TextContent).text)
-                    as List<dynamic>;
+            final lines = jsonDecode(
+              (result.content.first as TextContent).text,
+            ) as List<dynamic>;
             expect(lines, ['line 2', 'line 3']);
           },
         );

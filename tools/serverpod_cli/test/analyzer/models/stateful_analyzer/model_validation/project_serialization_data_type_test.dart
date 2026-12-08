@@ -109,16 +109,12 @@ void main() {
 
       expect(collector.errors, isEmpty);
 
-      var withOverride =
-          definitions.firstWhere(
-                (m) => m.className == 'WithOverride',
-              )
-              as ModelClassDefinition;
-      var withoutOverride =
-          definitions.firstWhere(
-                (m) => m.className == 'WithoutOverride',
-              )
-              as ModelClassDefinition;
+      var withOverride = definitions.firstWhere(
+        (m) => m.className == 'WithOverride',
+      ) as ModelClassDefinition;
+      var withoutOverride = definitions.firstWhere(
+        (m) => m.className == 'WithoutOverride',
+      ) as ModelClassDefinition;
 
       expect(
         withOverride.fields.last.type.serializationDataType,

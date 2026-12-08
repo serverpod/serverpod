@@ -25,9 +25,9 @@ void main() {
 
       test('then the manifest name matches the plugin folder name', () {
         final manifestPath = ide.additionalFiles.keys.single;
-        final manifest =
-            jsonDecode(ide.additionalFiles[manifestPath]!)
-                as Map<String, dynamic>;
+        final manifest = jsonDecode(
+          ide.additionalFiles[manifestPath]!,
+        ) as Map<String, dynamic>;
 
         expect(manifest['name'], p.basename(p.dirname(manifestPath)));
       });

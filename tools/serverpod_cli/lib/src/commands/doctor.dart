@@ -20,10 +20,9 @@ const doctorSchemaVersion = 1;
 
 /// Runs the doctor checks, against [environment] instead of the process
 /// environment when given.
-typedef DoctorChecksRunner =
-    Future<List<DoctorCheckResult>> Function({
-      Map<String, String>? environment,
-    });
+typedef DoctorChecksRunner = Future<List<DoctorCheckResult>> Function({
+  Map<String, String>? environment,
+});
 
 enum DoctorOption<V> implements OptionDefinition<V> {
   json(

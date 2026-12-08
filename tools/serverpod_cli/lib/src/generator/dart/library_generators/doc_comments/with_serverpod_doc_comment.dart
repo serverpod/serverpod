@@ -1,8 +1,7 @@
 import 'package:serverpod_cli/src/generator/dart/library_generators/doc_comments/build_doc_comment.dart';
 
 const _withServerpodDocCommentsByParameter = {
-  'applyMigrations':
-      'Whether pending migrations should be applied when starting Serverpod. Defaults to `true`',
+  'applyMigrations': 'Whether pending migrations should be applied when starting Serverpod. Defaults to `true`',
   'enableSessionLogging':
       'Whether session logging should be enabled. Defaults to `false`',
   'ephemeralDatabase': '''
@@ -27,10 +26,8 @@ enum RollbackDatabase {
 ```''',
   'runMode':
       'The run mode that Serverpod should be running in. Defaults to `test`.',
-  'serverpodLoggingMode':
-      'The logging mode used when creating Serverpod. Defaults to `ServerpodLoggingMode.normal`',
-  'serverpodStartTimeout':
-      'The timeout to use when starting Serverpod, which connects to the database among other things. Defaults to `Duration(seconds: 120)`.',
+  'serverpodLoggingMode': 'The logging mode used when creating Serverpod. Defaults to `ServerpodLoggingMode.normal`',
+  'serverpodStartTimeout': 'The timeout to use when starting Serverpod, which connects to the database among other things. Defaults to `Duration(seconds: 120)`.',
   'testServerOutputMode': '''
 Options for controlling test server output during test execution. Defaults to `TestServerOutputMode.normal`.
 ```dart
@@ -61,8 +58,7 @@ See [Serverpod.databaseInterceptor] for more information.''',
 By default Serverpod test tools tags the `withServerpod` test group with `"integration"`.
 This is to provide a simple way to only run unit or integration tests.
 This property allows this tag to be overridden to something else. Defaults to `['integration']`.''',
-  'experimentalFeatures':
-      'Optionally specify experimental features. See [Serverpod] for more information.',
+  'experimentalFeatures': 'Optionally specify experimental features. See [Serverpod] for more information.',
   'serverDirectory': '''
 The server package directory `config/<runMode>.yaml`, `config/passwords.yaml`,
 and `migrations/<module>/...` are resolved against. Defaults to

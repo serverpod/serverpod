@@ -95,8 +95,7 @@ void main() {
           expect(
             await primaryClient.modules.auth.status.isSignedIn(),
             isFalse,
-            reason:
-                'Primary client should be signed out but is still signed in on the server.',
+            reason: 'Primary client should be signed out but is still signed in on the server.',
           );
         },
       );
@@ -128,8 +127,7 @@ void main() {
           expect(
             await primaryClient.modules.auth.status.isSignedIn(),
             isFalse,
-            reason:
-                'Primary client should be signed out but is still signed in on the server.',
+            reason: 'Primary client should be signed out but is still signed in on the server.',
           );
         },
       );
@@ -140,8 +138,7 @@ void main() {
           expect(
             await secondaryClient.modules.auth.status.isSignedIn(),
             isFalse,
-            reason:
-                'Secondary client should be signed out but is still signed in on the server.',
+            reason: 'Secondary client should be signed out but is still signed in on the server.',
           );
         },
       );

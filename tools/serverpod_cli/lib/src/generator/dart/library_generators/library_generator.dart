@@ -779,11 +779,13 @@ class LibraryGenerator {
         Method(
           (m) => m
             ..annotations.add(refer('override'))
-            ..docs.add('''
+            ..docs.add(
+              '''
   /// Wraps serialized data with its class name so that it can be deserialized
   /// with [deserializeByClassName].
   ///
-  /// Records and containers containing records will be return in their JSON representation in the returned map.''')
+  /// Records and containers containing records will be return in their JSON representation in the returned map.''',
+            )
             ..name = 'wrapWithClassName'
             ..returns = refer('Map<String, dynamic>')
             ..requiredParameters.add(

@@ -654,13 +654,12 @@ void main() {
             FakeTokenManagerBuilder(tokenStorage: FakeTokenStorage()),
           ],
           accountMergeConfig: AccountMergeConfig(
-            applicationMergeHandler:
-                (
-                  session, {
-                  required userToKeepId,
-                  required userToRemoveId,
-                  required transaction,
-                }) => throw StateError('Application merge failed.'),
+            applicationMergeHandler: (
+              session, {
+              required userToKeepId,
+              required userToRemoveId,
+              required transaction,
+            }) => throw StateError('Application merge failed.'),
           ),
         );
         accountMerger = AuthServices.instance.accountMerger;

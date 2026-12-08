@@ -11,7 +11,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../protocol.dart' as _iototaiw;
 
 abstract class ChildClassExplicitColumn extends _iototaiw.NonTableParentClass

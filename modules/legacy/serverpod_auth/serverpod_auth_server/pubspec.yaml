@@ -7,7 +7,7 @@ version: 4.2.0
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 
@@ -19,7 +19,7 @@ dependencies:
   http: '>=1.1.0 <2.0.0'
   image: ^4.0.15
   jose: ^0.3.5+2
-  meta: ^1.15.0
+  meta: ^1.18.3
   openid_client: ^0.4.8
   pointycastle: '>=3.7.4 <5.0.0'
   serverpod: 4.2.0

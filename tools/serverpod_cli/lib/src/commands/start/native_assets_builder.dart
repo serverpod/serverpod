@@ -247,7 +247,7 @@ class NativeAssetsBuilder implements NativeAssetsApplier {
         linkModePreference: LinkModePreference.dynamic,
         targetArchitecture: target.architecture,
         macOS: target.os == OS.macOS
-            ? MacOSCodeConfig(targetVersion: _minMacOSVersion)
+            ? MacOSCodeConfig(deploymentVersion: AppleVersion(_minMacOSVersion))
             : null,
       ),
       DataAssetsExtension(),

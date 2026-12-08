@@ -521,8 +521,7 @@ void main() {
         expect(
           (relation as ListRelationDefinition).foreignContainerField,
           isNull,
-          reason:
-              'Has the foreign container field set but there should be no container on the other side.',
+          reason: 'Has the foreign container field set but there should be no container on the other side.',
         );
       },
     );
@@ -595,8 +594,7 @@ void main() {
           expect(
             (relation as ListRelationDefinition).foreignContainerField,
             isNull,
-            reason:
-                'Has the foreign container field set but there should be no container on the other side.',
+            reason: 'Has the foreign container field set but there should be no container on the other side.',
           );
         },
       );
@@ -860,8 +858,7 @@ void main() {
         expect(
           (relation as ListRelationDefinition).foreignContainerField,
           isNull,
-          reason:
-              'Has the foreign container field set but there should be no container on the other side.',
+          reason: 'Has the foreign container field set but there should be no container on the other side.',
         );
       },
     );

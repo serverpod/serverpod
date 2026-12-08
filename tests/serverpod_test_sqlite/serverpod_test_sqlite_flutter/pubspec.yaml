@@ -9,8 +9,8 @@ description: Flutter web tests for Serverpod client-side databases.
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 resolution: workspace
 

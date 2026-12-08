@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+
 import 'auth_user/models/auth_user.dart' as _iwlenhk6;
 import 'auth_user/models/auth_user_blocked_exception.dart' as _idjlnenv;
 import 'auth_user/models/auth_user_model.dart' as _ievhec41;

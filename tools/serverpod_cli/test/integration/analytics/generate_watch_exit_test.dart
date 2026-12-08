@@ -72,9 +72,9 @@ fields:
   final events = <Map<String, dynamic>>[];
   final pendingDelivery = Completer<HttpRequest>();
   receiver.listen((request) async {
-    final body =
-        jsonDecode(await utf8.decoder.bind(request).join())
-            as Map<String, dynamic>;
+    final body = jsonDecode(
+      await utf8.decoder.bind(request).join(),
+    ) as Map<String, dynamic>;
     events.add(body);
     final properties = body['properties'] as Map<String, dynamic>;
     if (body['event'] == 'cli.generate' &&

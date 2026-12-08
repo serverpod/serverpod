@@ -638,8 +638,7 @@ void main() {
             expect(
               field,
               isNull,
-              reason:
-                  'The field detachRow was found but was expected to not exist.',
+              reason: 'The field detachRow was found but was expected to not exist.',
             );
           });
 

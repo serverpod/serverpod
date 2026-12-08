@@ -224,13 +224,11 @@ class SerializableModelLibraryGenerator {
         ]);
 
         if (_shouldGenerateTableCode(classDefinition)) {
-          var idTypeReference =
-              classDefinition.idField.type.reference(
-                    serverCode,
-                    subDirParts: classDefinition.subDirParts,
-                    config: config,
-                  )
-                  as TypeReference;
+          var idTypeReference = classDefinition.idField.type.reference(
+            serverCode,
+            subDirParts: classDefinition.subDirParts,
+            config: config,
+          ) as TypeReference;
 
           libraryBuilder.body.addAll([
             _buildModelUpdateTableClass(
@@ -486,13 +484,11 @@ class SerializableModelLibraryGenerator {
       }
 
       if (_shouldGenerateTableCode(classDefinition)) {
-        var idTypeReference =
-            classDefinition.idField.type.reference(
-                  serverCode,
-                  subDirParts: classDefinition.subDirParts,
-                  config: config,
-                )
-                as TypeReference;
+        var idTypeReference = classDefinition.idField.type.reference(
+          serverCode,
+          subDirParts: classDefinition.subDirParts,
+          config: config,
+        ) as TypeReference;
 
         classBuilder.implements.add(
           TypeReference(
@@ -2802,23 +2798,19 @@ class SerializableModelLibraryGenerator {
       String relationFieldName = '';
       String relationForeignFieldName = '';
       String fieldName = '';
-      TypeReference fieldType =
-          field.type.reference(
-                serverCode,
-                subDirParts: subDirParts,
-                config: config,
-                nullable: false,
-              )
-              as TypeReference;
-      TypeReference tableType =
-          field.type.reference(
-                serverCode,
-                subDirParts: subDirParts,
-                config: config,
-                nullable: false,
-                typeSuffix: 'Table',
-              )
-              as TypeReference;
+      TypeReference fieldType = field.type.reference(
+        serverCode,
+        subDirParts: subDirParts,
+        config: config,
+        nullable: false,
+      ) as TypeReference;
+      TypeReference tableType = field.type.reference(
+        serverCode,
+        subDirParts: subDirParts,
+        config: config,
+        nullable: false,
+        typeSuffix: 'Table',
+      ) as TypeReference;
 
       var relation = field.relation;
       if (relation is ObjectRelationDefinition) {
@@ -2829,23 +2821,19 @@ class SerializableModelLibraryGenerator {
         relationFieldName = relation.fieldName;
         relationForeignFieldName = createForeignFieldName(relation);
         fieldName = '__${field.name}';
-        fieldType =
-            field.type.generics.first.reference(
-                  serverCode,
-                  subDirParts: subDirParts,
-                  config: config,
-                  nullable: false,
-                )
-                as TypeReference;
-        tableType =
-            (field.type.generics.first).reference(
-                  serverCode,
-                  subDirParts: subDirParts,
-                  config: config,
-                  nullable: false,
-                  typeSuffix: 'Table',
-                )
-                as TypeReference;
+        fieldType = field.type.generics.first.reference(
+          serverCode,
+          subDirParts: subDirParts,
+          config: config,
+          nullable: false,
+        ) as TypeReference;
+        tableType = (field.type.generics.first).reference(
+          serverCode,
+          subDirParts: subDirParts,
+          config: config,
+          nullable: false,
+          typeSuffix: 'Table',
+        ) as TypeReference;
       }
 
       // Add getter method for relation table that creates the table
