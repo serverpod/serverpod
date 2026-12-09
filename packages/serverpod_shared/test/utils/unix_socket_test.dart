@@ -290,6 +290,9 @@ bool _isDestroyed(Socket socket) {
     return false;
   } on SocketException {
     return true;
+  } on OSError {
+    // The peer is gone but the socket is still open (ENOTCONN on Linux).
+    return false;
   }
 }
 
