@@ -59,6 +59,9 @@ class RunnerClient implements RunnerApi {
 
   json_rpc.Peer? _peer;
 
+  /// The peer still waiting on its snapshot, which [close] must also close.
+  json_rpc.Peer? _connecting;
+
   /// Whether this client takes snapshots and reconnects, until [gone].
   bool _attached = false;
 
@@ -120,11 +123,14 @@ class RunnerClient implements RunnerApi {
   @override
   Future<void> close() async {
     _closed = true;
-    final peer = _peer;
+    final peers = [?_peer, ?_connecting];
     _peer = null;
-    try {
-      await peer?.close();
-    } catch (_) {}
+    _connecting = null;
+    for (final peer in peers) {
+      try {
+        await peer.close();
+      } catch (_) {}
+    }
     await _events.close();
     await _connectionChanges.close();
   }
@@ -155,7 +161,9 @@ class RunnerClient implements RunnerApi {
     unawaited(_listenUntilClosed(peer));
 
     if (_attached) {
+      _connecting = peer;
       Future<bool> abandon() async {
+        if (identical(_connecting, peer)) _connecting = null;
         await peer.close();
         return false;
       }
@@ -175,6 +183,7 @@ class RunnerClient implements RunnerApi {
       }
       _heldEvents = null;
       if (_closed) return abandon();
+      _connecting = null;
       for (final event in held) {
         _apply(event);
       }
