@@ -158,17 +158,14 @@ class ArenaUuidUpdateTable extends _is.UpdateTable<ArenaUuidTable> {
 }
 
 class ArenaUuidTable extends _is.Table<_is.UuidValue> {
-  ArenaUuidTable({super.tableRelation}) : super(tableName: 'arena_uuid') {
-    updateTable = ArenaUuidUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  ArenaUuidTable({super.tableRelation}) : super(tableName: 'arena_uuid');
 
-  late final ArenaUuidUpdateTable updateTable;
+  late final ArenaUuidUpdateTable updateTable = ArenaUuidUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _i9bz1am4.TeamIntTable? _team;
 

@@ -207,37 +207,33 @@ class SharedTableRecordUpdateTable
 
 class SharedTableRecordTable extends _isd.Table<int?> {
   SharedTableRecordTable({super.tableRelation})
-    : super(tableName: 'shared_table_record') {
-    updateTable = SharedTableRecordUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    sharedEnum = _isd.ColumnEnum(
-      'sharedEnum',
-      this,
-      _isd.EnumSerialization.byName,
-    );
-    sharedSubclass = _isd.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
-      'sharedSubclass',
-      this,
-    );
-    itemCount = _isd.ColumnInt(
-      'itemCount',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'shared_table_record');
 
-  late final SharedTableRecordUpdateTable updateTable;
+  late final SharedTableRecordUpdateTable updateTable =
+      SharedTableRecordUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnum;
+  late final _isd.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnum = _isd.ColumnEnum(
+    'sharedEnum',
+    this,
+    _isd.EnumSerialization.byName,
+  );
 
-  late final _isd.ColumnSerializable<_ilwf0zl1.SharedSubclass> sharedSubclass;
+  late final _isd.ColumnSerializable<_ilwf0zl1.SharedSubclass> sharedSubclass =
+      _isd.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
+        'sharedSubclass',
+        this,
+      );
 
-  late final _isd.ColumnInt itemCount;
+  late final _isd.ColumnInt itemCount = _isd.ColumnInt(
+    'itemCount',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_isd.Column> get columns => [

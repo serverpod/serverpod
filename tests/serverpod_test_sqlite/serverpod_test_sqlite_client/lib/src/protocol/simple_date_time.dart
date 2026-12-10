@@ -140,18 +140,17 @@ class SimpleDateTimeUpdateTable extends _isd.UpdateTable<SimpleDateTimeTable> {
 
 class SimpleDateTimeTable extends _isd.Table<int?> {
   SimpleDateTimeTable({super.tableRelation})
-    : super(tableName: 'simple_date_time') {
-    updateTable = SimpleDateTimeUpdateTable(this);
-    dateTime = _isd.ColumnDateTime(
-      'dateTime',
-      this,
-    );
-  }
+    : super(tableName: 'simple_date_time');
 
-  late final SimpleDateTimeUpdateTable updateTable;
+  late final SimpleDateTimeUpdateTable updateTable = SimpleDateTimeUpdateTable(
+    this,
+  );
 
   /// The only field of [SimpleDateTime]
-  late final _isd.ColumnDateTime dateTime;
+  late final _isd.ColumnDateTime dateTime = _isd.ColumnDateTime(
+    'dateTime',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

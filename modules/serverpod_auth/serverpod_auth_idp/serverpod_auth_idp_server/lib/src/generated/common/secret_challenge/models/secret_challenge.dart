@@ -136,20 +136,18 @@ class SecretChallengeUpdateTable extends _is.UpdateTable<SecretChallengeTable> {
 
 class SecretChallengeTable extends _is.Table<_is.UuidValue?> {
   SecretChallengeTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_secret_challenge') {
-    updateTable = SecretChallengeUpdateTable(this);
-    challengeCodeHash = _is.ColumnString(
-      'challengeCodeHash',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_secret_challenge');
 
-  late final SecretChallengeUpdateTable updateTable;
+  late final SecretChallengeUpdateTable updateTable =
+      SecretChallengeUpdateTable(this);
 
   /// The hash of the challenge code sent to the user.
   ///
   /// Stored in PHC format: $argon2id$v=19$m={memory},t={iterations},p={lanes}${base64Salt}${base64Hash}
-  late final _is.ColumnString challengeCodeHash;
+  late final _is.ColumnString challengeCodeHash = _is.ColumnString(
+    'challengeCodeHash',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

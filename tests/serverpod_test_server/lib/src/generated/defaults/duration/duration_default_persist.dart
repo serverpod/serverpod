@@ -147,18 +147,16 @@ class DurationDefaultPersistUpdateTable
 
 class DurationDefaultPersistTable extends _is.Table<int?> {
   DurationDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'duration_default_persist') {
-    updateTable = DurationDefaultPersistUpdateTable(this);
-    durationDefaultPersist = _is.ColumnDuration(
-      'durationDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'duration_default_persist');
 
-  late final DurationDefaultPersistUpdateTable updateTable;
+  late final DurationDefaultPersistUpdateTable updateTable =
+      DurationDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnDuration durationDefaultPersist;
+  late final _is.ColumnDuration durationDefaultPersist = _is.ColumnDuration(
+    'durationDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -285,70 +285,62 @@ class FutureCallEntryUpdateTable extends _is.UpdateTable<FutureCallEntryTable> {
 
 class FutureCallEntryTable extends _is.Table<int?> {
   FutureCallEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_future_call') {
-    updateTable = FutureCallEntryUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    time = _is.ColumnDateTime(
-      'time',
-      this,
-    );
-    serializedObject = _is.ColumnString(
-      'serializedObject',
-      this,
-    );
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    identifier = _is.ColumnString(
-      'identifier',
-      this,
-    );
-    scheduling = _is.ColumnSerializable<_is8pd350.FutureCallScheduling>(
-      'scheduling',
-      this,
-    );
-    serializedRetryPolicy = _is.ColumnString(
-      'serializedRetryPolicy',
-      this,
-    );
-    failedAttempts = _is.ColumnInt(
-      'failedAttempts',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'serverpod_future_call');
 
-  late final FutureCallEntryUpdateTable updateTable;
+  late final FutureCallEntryUpdateTable updateTable =
+      FutureCallEntryUpdateTable(this);
 
   /// Name of the future call. Used to find the correct method to call.
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   /// Time to execute the call.
-  late final _is.ColumnDateTime time;
+  late final _is.ColumnDateTime time = _is.ColumnDateTime(
+    'time',
+    this,
+  );
 
   /// The serialized object, used as a parameter to the call.
-  late final _is.ColumnString serializedObject;
+  late final _is.ColumnString serializedObject = _is.ColumnString(
+    'serializedObject',
+    this,
+  );
 
   /// The id of the server where the call was created.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// An optional identifier which can be used to cancel the call.
-  late final _is.ColumnString identifier;
+  late final _is.ColumnString identifier = _is.ColumnString(
+    'identifier',
+    this,
+  );
 
   /// Specifies how recurring calls should be scheduled.
   /// This field is null for one-off future calls.
-  late final _is.ColumnSerializable<_is8pd350.FutureCallScheduling> scheduling;
+  late final _is.ColumnSerializable<_is8pd350.FutureCallScheduling> scheduling =
+      _is.ColumnSerializable<_is8pd350.FutureCallScheduling>(
+        'scheduling',
+        this,
+      );
 
   /// The retry policy and its current state, serialized with its class name.
   /// Null means the call is not retried.
-  late final _is.ColumnString serializedRetryPolicy;
+  late final _is.ColumnString serializedRetryPolicy = _is.ColumnString(
+    'serializedRetryPolicy',
+    this,
+  );
 
   /// Number of attempts of this entry that have already failed.
-  late final _is.ColumnInt failedAttempts;
+  late final _is.ColumnInt failedAttempts = _is.ColumnInt(
+    'failedAttempts',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

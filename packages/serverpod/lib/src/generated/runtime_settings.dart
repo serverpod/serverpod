@@ -215,41 +215,37 @@ class RuntimeSettingsUpdateTable extends _is.UpdateTable<RuntimeSettingsTable> {
 
 class RuntimeSettingsTable extends _is.Table<int?> {
   RuntimeSettingsTable({super.tableRelation})
-    : super(tableName: 'serverpod_runtime_settings') {
-    updateTable = RuntimeSettingsUpdateTable(this);
-    logSettings = _is.ColumnSerializable<_illv0ea4.LogSettings>(
-      'logSettings',
-      this,
-    );
-    logSettingsOverrides =
-        _is.ColumnSerializable<List<_i5sjxqb6.LogSettingsOverride>>(
-          'logSettingsOverrides',
-          this,
-        );
-    logServiceCalls = _is.ColumnBool(
-      'logServiceCalls',
-      this,
-    );
-    logMalformedCalls = _is.ColumnBool(
-      'logMalformedCalls',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_runtime_settings');
 
-  late final RuntimeSettingsUpdateTable updateTable;
+  late final RuntimeSettingsUpdateTable updateTable =
+      RuntimeSettingsUpdateTable(this);
 
   /// Log settings.
-  late final _is.ColumnSerializable<_illv0ea4.LogSettings> logSettings;
+  late final _is.ColumnSerializable<_illv0ea4.LogSettings> logSettings =
+      _is.ColumnSerializable<_illv0ea4.LogSettings>(
+        'logSettings',
+        this,
+      );
 
   /// List of log setting overrides.
   late final _is.ColumnSerializable<List<_i5sjxqb6.LogSettingsOverride>>
-  logSettingsOverrides;
+  logSettingsOverrides =
+      _is.ColumnSerializable<List<_i5sjxqb6.LogSettingsOverride>>(
+        'logSettingsOverrides',
+        this,
+      );
 
   /// True if service calls to Serverpod Insights should be logged.
-  late final _is.ColumnBool logServiceCalls;
+  late final _is.ColumnBool logServiceCalls = _is.ColumnBool(
+    'logServiceCalls',
+    this,
+  );
 
   /// True if malformed calls should be logged.
-  late final _is.ColumnBool logMalformedCalls;
+  late final _is.ColumnBool logMalformedCalls = _is.ColumnBool(
+    'logMalformedCalls',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -156,25 +156,23 @@ class StringDefaultUpdateTable extends _is.UpdateTable<StringDefaultTable> {
 
 class StringDefaultTable extends _is.Table<int?> {
   StringDefaultTable({super.tableRelation})
-    : super(tableName: 'string_default') {
-    updateTable = StringDefaultUpdateTable(this);
-    stringDefault = _is.ColumnString(
-      'stringDefault',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultNull = _is.ColumnString(
-      'stringDefaultNull',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'string_default');
 
-  late final StringDefaultUpdateTable updateTable;
+  late final StringDefaultUpdateTable updateTable = StringDefaultUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnString stringDefault;
+  late final _is.ColumnString stringDefault = _is.ColumnString(
+    'stringDefault',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultNull;
+  late final _is.ColumnString stringDefaultNull = _is.ColumnString(
+    'stringDefaultNull',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -137,17 +137,15 @@ class DeferrableRelationParentUpdateTable
 
 class DeferrableRelationParentTable extends _is.Table<int?> {
   DeferrableRelationParentTable({super.tableRelation})
-    : super(tableName: 'deferrable_relation_parent') {
-    updateTable = DeferrableRelationParentUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'deferrable_relation_parent');
 
-  late final DeferrableRelationParentUpdateTable updateTable;
+  late final DeferrableRelationParentUpdateTable updateTable =
+      DeferrableRelationParentUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -151,23 +151,19 @@ class UniqueDataUpdateTable extends _isd.UpdateTable<UniqueDataTable> {
 }
 
 class UniqueDataTable extends _isd.Table<int?> {
-  UniqueDataTable({super.tableRelation}) : super(tableName: 'unique_data') {
-    updateTable = UniqueDataUpdateTable(this);
-    number = _isd.ColumnInt(
-      'number',
-      this,
-    );
-    email = _isd.ColumnString(
-      'email',
-      this,
-    );
-  }
+  UniqueDataTable({super.tableRelation}) : super(tableName: 'unique_data');
 
-  late final UniqueDataUpdateTable updateTable;
+  late final UniqueDataUpdateTable updateTable = UniqueDataUpdateTable(this);
 
-  late final _isd.ColumnInt number;
+  late final _isd.ColumnInt number = _isd.ColumnInt(
+    'number',
+    this,
+  );
 
-  late final _isd.ColumnString email;
+  late final _isd.ColumnString email = _isd.ColumnString(
+    'email',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

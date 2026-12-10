@@ -202,23 +202,19 @@ class CatUpdateTable extends _is.UpdateTable<CatTable> {
 }
 
 class CatTable extends _is.Table<int?> {
-  CatTable({super.tableRelation}) : super(tableName: 'cat') {
-    updateTable = CatUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    motherId = _is.ColumnInt(
-      'motherId',
-      this,
-    );
-  }
+  CatTable({super.tableRelation}) : super(tableName: 'cat');
 
-  late final CatUpdateTable updateTable;
+  late final CatUpdateTable updateTable = CatUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt motherId;
+  late final _is.ColumnInt motherId = _is.ColumnInt(
+    'motherId',
+    this,
+  );
 
   _iayhscrz.CatTable? _mother;
 

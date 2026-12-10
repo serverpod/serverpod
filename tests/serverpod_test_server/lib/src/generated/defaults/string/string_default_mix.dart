@@ -189,32 +189,29 @@ class StringDefaultMixUpdateTable
 
 class StringDefaultMixTable extends _is.Table<int?> {
   StringDefaultMixTable({super.tableRelation})
-    : super(tableName: 'string_default_mix') {
-    updateTable = StringDefaultMixUpdateTable(this);
-    stringDefaultAndDefaultModel = _is.ColumnString(
-      'stringDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultAndDefaultPersist = _is.ColumnString(
-      'stringDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultModelAndDefaultPersist = _is.ColumnString(
-      'stringDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'string_default_mix');
 
-  late final StringDefaultMixUpdateTable updateTable;
+  late final StringDefaultMixUpdateTable updateTable =
+      StringDefaultMixUpdateTable(this);
 
-  late final _is.ColumnString stringDefaultAndDefaultModel;
+  late final _is.ColumnString stringDefaultAndDefaultModel = _is.ColumnString(
+    'stringDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultAndDefaultPersist;
+  late final _is.ColumnString stringDefaultAndDefaultPersist = _is.ColumnString(
+    'stringDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultModelAndDefaultPersist;
+  late final _is.ColumnString stringDefaultModelAndDefaultPersist =
+      _is.ColumnString(
+        'stringDefaultModelAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

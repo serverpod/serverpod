@@ -190,17 +190,14 @@ class CityUpdateTable extends _isd.UpdateTable<CityTable> {
 }
 
 class CityTable extends _isd.Table<int?> {
-  CityTable({super.tableRelation}) : super(tableName: 'city') {
-    updateTable = CityUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+  CityTable({super.tableRelation}) : super(tableName: 'city');
 
-  late final CityUpdateTable updateTable;
+  late final CityUpdateTable updateTable = CityUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   _ijqkgw0m.PersonTable? ___citizens;
 

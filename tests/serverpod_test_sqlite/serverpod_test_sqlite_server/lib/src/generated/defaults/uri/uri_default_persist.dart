@@ -143,18 +143,16 @@ class UriDefaultPersistUpdateTable
 
 class UriDefaultPersistTable extends _is.Table<int?> {
   UriDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'uri_default_persist') {
-    updateTable = UriDefaultPersistUpdateTable(this);
-    uriDefaultPersist = _is.ColumnUri(
-      'uriDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'uri_default_persist');
 
-  late final UriDefaultPersistUpdateTable updateTable;
+  late final UriDefaultPersistUpdateTable updateTable =
+      UriDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnUri uriDefaultPersist;
+  late final _is.ColumnUri uriDefaultPersist = _is.ColumnUri(
+    'uriDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

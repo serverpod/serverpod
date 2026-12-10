@@ -163,23 +163,20 @@ class ObjectFieldScopesUpdateTable
 
 class ObjectFieldScopesTable extends _is.Table<int?> {
   ObjectFieldScopesTable({super.tableRelation})
-    : super(tableName: 'object_field_scopes') {
-    updateTable = ObjectFieldScopesUpdateTable(this);
-    normal = _is.ColumnString(
-      'normal',
-      this,
-    );
-    database = _is.ColumnString(
-      'database',
-      this,
-    );
-  }
+    : super(tableName: 'object_field_scopes');
 
-  late final ObjectFieldScopesUpdateTable updateTable;
+  late final ObjectFieldScopesUpdateTable updateTable =
+      ObjectFieldScopesUpdateTable(this);
 
-  late final _is.ColumnString normal;
+  late final _is.ColumnString normal = _is.ColumnString(
+    'normal',
+    this,
+  );
 
-  late final _is.ColumnString database;
+  late final _is.ColumnString database = _is.ColumnString(
+    'database',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

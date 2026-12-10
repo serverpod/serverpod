@@ -165,23 +165,20 @@ class UriDefaultModelUpdateTable extends _is.UpdateTable<UriDefaultModelTable> {
 
 class UriDefaultModelTable extends _is.Table<int?> {
   UriDefaultModelTable({super.tableRelation})
-    : super(tableName: 'uri_default_model') {
-    updateTable = UriDefaultModelUpdateTable(this);
-    uriDefaultModel = _is.ColumnUri(
-      'uriDefaultModel',
-      this,
-    );
-    uriDefaultModelNull = _is.ColumnUri(
-      'uriDefaultModelNull',
-      this,
-    );
-  }
+    : super(tableName: 'uri_default_model');
 
-  late final UriDefaultModelUpdateTable updateTable;
+  late final UriDefaultModelUpdateTable updateTable =
+      UriDefaultModelUpdateTable(this);
 
-  late final _is.ColumnUri uriDefaultModel;
+  late final _is.ColumnUri uriDefaultModel = _is.ColumnUri(
+    'uriDefaultModel',
+    this,
+  );
 
-  late final _is.ColumnUri uriDefaultModelNull;
+  late final _is.ColumnUri uriDefaultModelNull = _is.ColumnUri(
+    'uriDefaultModelNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -171,29 +171,25 @@ class NullsDistinctDataUpdateTable
 
 class NullsDistinctDataTable extends _isd.Table<int?> {
   NullsDistinctDataTable({super.tableRelation})
-    : super(tableName: 'nulls_distinct_data') {
-    updateTable = NullsDistinctDataUpdateTable(this);
-    tenantId = _isd.ColumnInt(
-      'tenantId',
-      this,
-    );
-    category = _isd.ColumnString(
-      'category',
-      this,
-    );
-    archivedAt = _isd.ColumnString(
-      'archivedAt',
-      this,
-    );
-  }
+    : super(tableName: 'nulls_distinct_data');
 
-  late final NullsDistinctDataUpdateTable updateTable;
+  late final NullsDistinctDataUpdateTable updateTable =
+      NullsDistinctDataUpdateTable(this);
 
-  late final _isd.ColumnInt tenantId;
+  late final _isd.ColumnInt tenantId = _isd.ColumnInt(
+    'tenantId',
+    this,
+  );
 
-  late final _isd.ColumnString category;
+  late final _isd.ColumnString category = _isd.ColumnString(
+    'category',
+    this,
+  );
 
-  late final _isd.ColumnString archivedAt;
+  late final _isd.ColumnString archivedAt = _isd.ColumnString(
+    'archivedAt',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

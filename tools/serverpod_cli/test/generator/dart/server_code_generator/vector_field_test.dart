@@ -59,25 +59,25 @@ void main() {
       test(
         'has a vector field declaration with correct dimension parameter',
         () {
-          final constructorDeclaration =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
+          final fieldDeclaration =
+              CompilationUnitHelpers.tryFindFieldDeclaration(
                 maybeClassNamedExampleWithVectorTable!,
-                name: null,
+                name: 'vector',
               );
 
           expect(
-            constructorDeclaration,
+            fieldDeclaration,
             isNotNull,
-            reason: 'Missing constructor declaration in ${testClassName}Table',
+            reason: 'Missing vector field declaration in ${testClassName}Table',
           );
 
-          final constructorSource = constructorDeclaration!.toSource();
+          final fieldSource = fieldDeclaration!.toSource();
           expect(
-            constructorSource.contains(
+            fieldSource.contains(
               "ColumnVector('vector', this, dimension: 512)",
             ),
             isTrue,
-            reason: 'Constructor should initialize vector with dimension: 512',
+            reason: 'Should initialize vector with dimension: 512',
           );
         },
       );
@@ -125,26 +125,26 @@ void main() {
       test(
         'has a half vector field declaration with correct dimension parameter',
         () {
-          final constructorDeclaration =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
+          final fieldDeclaration =
+              CompilationUnitHelpers.tryFindFieldDeclaration(
                 maybeClassNamedExampleWithHalfVectorTable!,
-                name: null,
+                name: 'embedding',
               );
 
           expect(
-            constructorDeclaration,
+            fieldDeclaration,
             isNotNull,
-            reason: 'Missing constructor declaration in ${testClassName}Table',
+            reason:
+                'Missing embedding field declaration in ${testClassName}Table',
           );
 
-          final constructorSource = constructorDeclaration!.toSource();
+          final fieldSource = fieldDeclaration!.toSource();
           expect(
-            constructorSource.contains(
+            fieldSource.contains(
               "ColumnHalfVector('embedding', this, dimension: 768)",
             ),
             isTrue,
-            reason:
-                'Constructor should initialize half vector with dimension: 768',
+            reason: 'Should initialize half vector with dimension: 768',
           );
         },
       );
@@ -192,26 +192,26 @@ void main() {
       test(
         'has a sparse vector field declaration with correct dimension parameter',
         () {
-          final constructorDeclaration =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
+          final fieldDeclaration =
+              CompilationUnitHelpers.tryFindFieldDeclaration(
                 maybeClassNamedExampleWithSparseVectorTable!,
-                name: null,
+                name: 'sparse_data',
               );
 
           expect(
-            constructorDeclaration,
+            fieldDeclaration,
             isNotNull,
-            reason: 'Missing constructor declaration in ${testClassName}Table',
+            reason:
+                'Missing sparse_data field declaration in ${testClassName}Table',
           );
 
-          final constructorSource = constructorDeclaration!.toSource();
+          final fieldSource = fieldDeclaration!.toSource();
           expect(
-            constructorSource.contains(
+            fieldSource.contains(
               "ColumnSparseVector('sparse_data', this, dimension: 1024)",
             ),
             isTrue,
-            reason:
-                'Constructor should initialize sparse vector with dimension: 1024',
+            reason: 'Should initialize sparse vector with dimension: 1024',
           );
         },
       );
@@ -255,25 +255,26 @@ void main() {
       test(
         'has a bit vector field declaration with correct dimension parameter',
         () {
-          final constructorDeclaration =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
+          final fieldDeclaration =
+              CompilationUnitHelpers.tryFindFieldDeclaration(
                 maybeClassNamedExampleWithBitTable!,
-                name: null,
+                name: 'signature',
               );
 
           expect(
-            constructorDeclaration,
+            fieldDeclaration,
             isNotNull,
-            reason: 'Missing constructor declaration in ${testClassName}Table',
+            reason:
+                'Missing signature field declaration in ${testClassName}Table',
           );
 
-          final constructorSource = constructorDeclaration!.toSource();
+          final fieldSource = fieldDeclaration!.toSource();
           expect(
-            constructorSource.contains(
+            fieldSource.contains(
               "ColumnBit('signature', this, dimension: 64)",
             ),
             isTrue,
-            reason: 'Constructor should initialize bit with dimension: 64',
+            reason: 'Should initialize bit with dimension: 64',
           );
         },
       );

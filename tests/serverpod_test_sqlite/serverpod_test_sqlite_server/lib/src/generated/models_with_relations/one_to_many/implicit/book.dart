@@ -159,17 +159,14 @@ class BookUpdateTable extends _is.UpdateTable<BookTable> {
 }
 
 class BookTable extends _is.Table<int?> {
-  BookTable({super.tableRelation}) : super(tableName: 'book') {
-    updateTable = BookUpdateTable(this);
-    title = _is.ColumnString(
-      'title',
-      this,
-    );
-  }
+  BookTable({super.tableRelation}) : super(tableName: 'book');
 
-  late final BookUpdateTable updateTable;
+  late final BookUpdateTable updateTable = BookUpdateTable(this);
 
-  late final _is.ColumnString title;
+  late final _is.ColumnString title = _is.ColumnString(
+    'title',
+    this,
+  );
 
   _ithd8abs.ChapterTable? ___chapters;
 

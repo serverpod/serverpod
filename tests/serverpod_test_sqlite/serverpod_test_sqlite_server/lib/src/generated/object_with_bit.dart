@@ -240,53 +240,47 @@ class ObjectWithBitUpdateTable extends _is.UpdateTable<ObjectWithBitTable> {
 
 class ObjectWithBitTable extends _is.Table<int?> {
   ObjectWithBitTable({super.tableRelation})
-    : super(tableName: 'object_with_bit') {
-    updateTable = ObjectWithBitUpdateTable(this);
-    bit = _is.ColumnBit(
-      'bit',
-      this,
-      dimension: 512,
-    );
-    bitNullable = _is.ColumnBit(
-      'bitNullable',
-      this,
-      dimension: 512,
-    );
-    bitIndexedHnsw = _is.ColumnBit(
-      'bitIndexedHnsw',
-      this,
-      dimension: 512,
-    );
-    bitIndexedHnswWithParams = _is.ColumnBit(
-      'bitIndexedHnswWithParams',
-      this,
-      dimension: 512,
-    );
-    bitIndexedIvfflat = _is.ColumnBit(
-      'bitIndexedIvfflat',
-      this,
-      dimension: 512,
-    );
-    bitIndexedIvfflatWithParams = _is.ColumnBit(
-      'bitIndexedIvfflatWithParams',
-      this,
-      dimension: 512,
-    );
-  }
+    : super(tableName: 'object_with_bit');
 
-  late final ObjectWithBitUpdateTable updateTable;
+  late final ObjectWithBitUpdateTable updateTable = ObjectWithBitUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnBit bit;
+  late final _is.ColumnBit bit = _is.ColumnBit(
+    'bit',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnBit bitNullable;
+  late final _is.ColumnBit bitNullable = _is.ColumnBit(
+    'bitNullable',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnBit bitIndexedHnsw;
+  late final _is.ColumnBit bitIndexedHnsw = _is.ColumnBit(
+    'bitIndexedHnsw',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnBit bitIndexedHnswWithParams;
+  late final _is.ColumnBit bitIndexedHnswWithParams = _is.ColumnBit(
+    'bitIndexedHnswWithParams',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnBit bitIndexedIvfflat;
+  late final _is.ColumnBit bitIndexedIvfflat = _is.ColumnBit(
+    'bitIndexedIvfflat',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnBit bitIndexedIvfflatWithParams;
+  late final _is.ColumnBit bitIndexedIvfflatWithParams = _is.ColumnBit(
+    'bitIndexedIvfflatWithParams',
+    this,
+    dimension: 512,
+  );
 
   @override
   List<_is.Column> get columns => [

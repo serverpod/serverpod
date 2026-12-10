@@ -176,27 +176,26 @@ class EnumDefaultPersistUpdateTable
 
 class EnumDefaultPersistTable extends _is.Table<int?> {
   EnumDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'enum_default_persist') {
-    updateTable = EnumDefaultPersistUpdateTable(this);
-    byNameEnumDefaultPersist = _is.ColumnEnum(
-      'byNameEnumDefaultPersist',
-      this,
-      _is.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    byIndexEnumDefaultPersist = _is.ColumnEnum(
-      'byIndexEnumDefaultPersist',
-      this,
-      _is.EnumSerialization.byIndex,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'enum_default_persist');
 
-  late final EnumDefaultPersistUpdateTable updateTable;
+  late final EnumDefaultPersistUpdateTable updateTable =
+      EnumDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefaultPersist;
+  late final _is.ColumnEnum<_iwklobdz.ByNameEnum> byNameEnumDefaultPersist =
+      _is.ColumnEnum(
+        'byNameEnumDefaultPersist',
+        this,
+        _is.EnumSerialization.byName,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefaultPersist;
+  late final _is.ColumnEnum<_ido5z594.ByIndexEnum> byIndexEnumDefaultPersist =
+      _is.ColumnEnum(
+        'byIndexEnumDefaultPersist',
+        this,
+        _is.EnumSerialization.byIndex,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

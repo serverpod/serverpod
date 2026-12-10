@@ -178,23 +178,19 @@ class CommentIntUpdateTable extends _is.UpdateTable<CommentIntTable> {
 }
 
 class CommentIntTable extends _is.Table<int?> {
-  CommentIntTable({super.tableRelation}) : super(tableName: 'comment_int') {
-    updateTable = CommentIntUpdateTable(this);
-    description = _is.ColumnString(
-      'description',
-      this,
-    );
-    orderId = _is.ColumnUuid(
-      'orderId',
-      this,
-    );
-  }
+  CommentIntTable({super.tableRelation}) : super(tableName: 'comment_int');
 
-  late final CommentIntUpdateTable updateTable;
+  late final CommentIntUpdateTable updateTable = CommentIntUpdateTable(this);
 
-  late final _is.ColumnString description;
+  late final _is.ColumnString description = _is.ColumnString(
+    'description',
+    this,
+  );
 
-  late final _is.ColumnUuid orderId;
+  late final _is.ColumnUuid orderId = _is.ColumnUuid(
+    'orderId',
+    this,
+  );
 
   _ivss21qh.OrderUuidTable? _order;
 

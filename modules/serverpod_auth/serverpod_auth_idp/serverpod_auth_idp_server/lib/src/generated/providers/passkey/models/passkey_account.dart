@@ -282,62 +282,55 @@ class PasskeyAccountUpdateTable extends _is.UpdateTable<PasskeyAccountTable> {
 
 class PasskeyAccountTable extends _is.Table<_is.UuidValue?> {
   PasskeyAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_passkey_account') {
-    updateTable = PasskeyAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    keyId = _is.ColumnByteData(
-      'keyId',
-      this,
-    );
-    keyIdBase64 = _is.ColumnString(
-      'keyIdBase64',
-      this,
-    );
-    clientDataJSON = _is.ColumnByteData(
-      'clientDataJSON',
-      this,
-    );
-    attestationObject = _is.ColumnByteData(
-      'attestationObject',
-      this,
-    );
-    originalChallenge = _is.ColumnByteData(
-      'originalChallenge',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_passkey_account');
 
-  late final PasskeyAccountUpdateTable updateTable;
+  late final PasskeyAccountUpdateTable updateTable = PasskeyAccountUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// The ID of the [publicKey].
-  late final _is.ColumnByteData keyId;
+  late final _is.ColumnByteData keyId = _is.ColumnByteData(
+    'keyId',
+    this,
+  );
 
   /// Base64 variant of the key ID (to enable DB lookups).
-  late final _is.ColumnString keyIdBase64;
+  late final _is.ColumnString keyIdBase64 = _is.ColumnString(
+    'keyIdBase64',
+    this,
+  );
 
   /// The authenticator's JSON client data sent during the registration.
-  late final _is.ColumnByteData clientDataJSON;
+  late final _is.ColumnByteData clientDataJSON = _is.ColumnByteData(
+    'clientDataJSON',
+    this,
+  );
 
   /// The attestation object used during the registration.
-  late final _is.ColumnByteData attestationObject;
+  late final _is.ColumnByteData attestationObject = _is.ColumnByteData(
+    'attestationObject',
+    this,
+  );
 
   /// The challenge used during registration.
-  late final _is.ColumnByteData originalChallenge;
+  late final _is.ColumnByteData originalChallenge = _is.ColumnByteData(
+    'originalChallenge',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

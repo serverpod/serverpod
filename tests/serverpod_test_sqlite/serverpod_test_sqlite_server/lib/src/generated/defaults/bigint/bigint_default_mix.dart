@@ -203,32 +203,29 @@ class BigIntDefaultMixUpdateTable
 
 class BigIntDefaultMixTable extends _is.Table<int?> {
   BigIntDefaultMixTable({super.tableRelation})
-    : super(tableName: 'bigint_default_mix') {
-    updateTable = BigIntDefaultMixUpdateTable(this);
-    bigIntDefaultAndDefaultModel = _is.ColumnBigInt(
-      'bigIntDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    bigIntDefaultAndDefaultPersist = _is.ColumnBigInt(
-      'bigIntDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    bigIntDefaultModelAndDefaultPersist = _is.ColumnBigInt(
-      'bigIntDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'bigint_default_mix');
 
-  late final BigIntDefaultMixUpdateTable updateTable;
+  late final BigIntDefaultMixUpdateTable updateTable =
+      BigIntDefaultMixUpdateTable(this);
 
-  late final _is.ColumnBigInt bigIntDefaultAndDefaultModel;
+  late final _is.ColumnBigInt bigIntDefaultAndDefaultModel = _is.ColumnBigInt(
+    'bigIntDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBigInt bigIntDefaultAndDefaultPersist;
+  late final _is.ColumnBigInt bigIntDefaultAndDefaultPersist = _is.ColumnBigInt(
+    'bigIntDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBigInt bigIntDefaultModelAndDefaultPersist;
+  late final _is.ColumnBigInt bigIntDefaultModelAndDefaultPersist =
+      _is.ColumnBigInt(
+        'bigIntDefaultModelAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

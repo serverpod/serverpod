@@ -242,44 +242,41 @@ class ObjectWithEnumUpdateTable extends _is.UpdateTable<ObjectWithEnumTable> {
 
 class ObjectWithEnumTable extends _is.Table<int?> {
   ObjectWithEnumTable({super.tableRelation})
-    : super(tableName: 'object_with_enum') {
-    updateTable = ObjectWithEnumUpdateTable(this);
-    testEnum = _is.ColumnEnum(
-      'testEnum',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    nullableEnum = _is.ColumnEnum(
-      'nullableEnum',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    enumList = _is.ColumnSerializable<List<_ionapfu9.TestEnum>>(
-      'enumList',
-      this,
-    );
-    nullableEnumList = _is.ColumnSerializable<List<_ionapfu9.TestEnum?>>(
-      'nullableEnumList',
-      this,
-    );
-    enumListList = _is.ColumnSerializable<List<List<_ionapfu9.TestEnum>>>(
-      'enumListList',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_enum');
 
-  late final ObjectWithEnumUpdateTable updateTable;
+  late final ObjectWithEnumUpdateTable updateTable = ObjectWithEnumUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnEnum<_ionapfu9.TestEnum> testEnum;
+  late final _is.ColumnEnum<_ionapfu9.TestEnum> testEnum = _is.ColumnEnum(
+    'testEnum',
+    this,
+    _is.EnumSerialization.byIndex,
+  );
 
-  late final _is.ColumnEnum<_ionapfu9.TestEnum> nullableEnum;
+  late final _is.ColumnEnum<_ionapfu9.TestEnum> nullableEnum = _is.ColumnEnum(
+    'nullableEnum',
+    this,
+    _is.EnumSerialization.byIndex,
+  );
 
-  late final _is.ColumnSerializable<List<_ionapfu9.TestEnum>> enumList;
+  late final _is.ColumnSerializable<List<_ionapfu9.TestEnum>> enumList =
+      _is.ColumnSerializable<List<_ionapfu9.TestEnum>>(
+        'enumList',
+        this,
+      );
 
-  late final _is.ColumnSerializable<List<_ionapfu9.TestEnum?>> nullableEnumList;
+  late final _is.ColumnSerializable<List<_ionapfu9.TestEnum?>>
+  nullableEnumList = _is.ColumnSerializable<List<_ionapfu9.TestEnum?>>(
+    'nullableEnumList',
+    this,
+  );
 
   late final _is.ColumnSerializable<List<List<_ionapfu9.TestEnum>>>
-  enumListList;
+  enumListList = _is.ColumnSerializable<List<List<_ionapfu9.TestEnum>>>(
+    'enumListList',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

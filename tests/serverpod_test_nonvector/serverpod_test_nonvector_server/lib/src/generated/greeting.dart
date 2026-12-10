@@ -174,32 +174,27 @@ class GreetingUpdateTable extends _is.UpdateTable<GreetingTable> {
 }
 
 class GreetingTable extends _is.Table<int?> {
-  GreetingTable({super.tableRelation}) : super(tableName: 'greeting') {
-    updateTable = GreetingUpdateTable(this);
-    message = _is.ColumnString(
-      'message',
-      this,
-    );
-    author = _is.ColumnString(
-      'author',
-      this,
-    );
-    timestamp = _is.ColumnDateTime(
-      'timestamp',
-      this,
-    );
-  }
+  GreetingTable({super.tableRelation}) : super(tableName: 'greeting');
 
-  late final GreetingUpdateTable updateTable;
+  late final GreetingUpdateTable updateTable = GreetingUpdateTable(this);
 
   /// The greeting message.
-  late final _is.ColumnString message;
+  late final _is.ColumnString message = _is.ColumnString(
+    'message',
+    this,
+  );
 
   /// The author of the greeting message.
-  late final _is.ColumnString author;
+  late final _is.ColumnString author = _is.ColumnString(
+    'author',
+    this,
+  );
 
   /// The time when the message was created.
-  late final _is.ColumnDateTime timestamp;
+  late final _is.ColumnDateTime timestamp = _is.ColumnDateTime(
+    'timestamp',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

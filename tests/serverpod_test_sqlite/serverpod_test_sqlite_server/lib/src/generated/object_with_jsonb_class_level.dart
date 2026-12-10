@@ -186,29 +186,28 @@ class ObjectWithJsonbClassLevelUpdateTable
 
 class ObjectWithJsonbClassLevelTable extends _is.Table<int?> {
   ObjectWithJsonbClassLevelTable({super.tableRelation})
-    : super(tableName: 'object_with_jsonb_class_level') {
-    updateTable = ObjectWithJsonbClassLevelUpdateTable(this);
-    implicitJsonb = _is.ColumnStructured<List<String>>(
-      'implicitJsonb',
-      this,
-    );
-    explicitJsonb = _is.ColumnStructured<List<String>>(
-      'explicitJsonb',
-      this,
-    );
-    json = _is.ColumnSerializable<List<String>>(
-      'json',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_jsonb_class_level');
 
-  late final ObjectWithJsonbClassLevelUpdateTable updateTable;
+  late final ObjectWithJsonbClassLevelUpdateTable updateTable =
+      ObjectWithJsonbClassLevelUpdateTable(this);
 
-  late final _is.ColumnStructured<List<String>> implicitJsonb;
+  late final _is.ColumnStructured<List<String>> implicitJsonb =
+      _is.ColumnStructured<List<String>>(
+        'implicitJsonb',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> explicitJsonb;
+  late final _is.ColumnStructured<List<String>> explicitJsonb =
+      _is.ColumnStructured<List<String>>(
+        'explicitJsonb',
+        this,
+      );
 
-  late final _is.ColumnSerializable<List<String>> json;
+  late final _is.ColumnSerializable<List<String>> json =
+      _is.ColumnSerializable<List<String>>(
+        'json',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

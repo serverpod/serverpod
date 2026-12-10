@@ -135,17 +135,15 @@ class ObjectWithParentUpdateTable
 
 class ObjectWithParentTable extends _is.Table<int?> {
   ObjectWithParentTable({super.tableRelation})
-    : super(tableName: 'object_with_parent') {
-    updateTable = ObjectWithParentUpdateTable(this);
-    other = _is.ColumnInt(
-      'other',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_parent');
 
-  late final ObjectWithParentUpdateTable updateTable;
+  late final ObjectWithParentUpdateTable updateTable =
+      ObjectWithParentUpdateTable(this);
 
-  late final _is.ColumnInt other;
+  late final _is.ColumnInt other = _is.ColumnInt(
+    'other',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

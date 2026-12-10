@@ -197,17 +197,15 @@ class FkRelationCompanyUpdateTable
 
 class FkRelationCompanyTable extends _is.Table<int?> {
   FkRelationCompanyTable({super.tableRelation})
-    : super(tableName: 'fk_relation_company') {
-    updateTable = FkRelationCompanyUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'fk_relation_company');
 
-  late final FkRelationCompanyUpdateTable updateTable;
+  late final FkRelationCompanyUpdateTable updateTable =
+      FkRelationCompanyUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iiacif8a.FkRelationOfficeTable? _office;
 

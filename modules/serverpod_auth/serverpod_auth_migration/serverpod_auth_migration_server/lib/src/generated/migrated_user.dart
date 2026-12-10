@@ -208,26 +208,24 @@ class MigratedUserUpdateTable extends _is.UpdateTable<MigratedUserTable> {
 
 class MigratedUserTable extends _is.Table<int?> {
   MigratedUserTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_migration_migrated_user') {
-    updateTable = MigratedUserUpdateTable(this);
-    oldUserId = _is.ColumnInt(
-      'oldUserId',
-      this,
-    );
-    newAuthUserId = _is.ColumnUuid(
-      'newAuthUserId',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_migration_migrated_user');
 
-  late final MigratedUserUpdateTable updateTable;
+  late final MigratedUserUpdateTable updateTable = MigratedUserUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnInt oldUserId;
+  late final _is.ColumnInt oldUserId = _is.ColumnInt(
+    'oldUserId',
+    this,
+  );
 
   /// The [UserInfo] object which was migrated to the new user.
   _i1n3uhu0.UserInfoTable? _oldUser;
 
-  late final _is.ColumnUuid newAuthUserId;
+  late final _is.ColumnUuid newAuthUserId = _is.ColumnUuid(
+    'newAuthUserId',
+    this,
+  );
 
   /// The [AuthUser] the old user was migrated to.
   _iacs.AuthUserTable? _newAuthUser;

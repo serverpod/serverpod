@@ -176,23 +176,19 @@ class CompanyUpdateTable extends _isd.UpdateTable<CompanyTable> {
 }
 
 class CompanyTable extends _isd.Table<int?> {
-  CompanyTable({super.tableRelation}) : super(tableName: 'company') {
-    updateTable = CompanyUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    townId = _isd.ColumnInt(
-      'townId',
-      this,
-    );
-  }
+  CompanyTable({super.tableRelation}) : super(tableName: 'company');
 
-  late final CompanyUpdateTable updateTable;
+  late final CompanyUpdateTable updateTable = CompanyUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnInt townId;
+  late final _isd.ColumnInt townId = _isd.ColumnInt(
+    'townId',
+    this,
+  );
 
   _i59ly1gg.TownTable? _town;
 

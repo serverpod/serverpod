@@ -166,17 +166,15 @@ class UserNoteCollectionWithALongNameUpdateTable
 
 class UserNoteCollectionWithALongNameTable extends _is.Table<int?> {
   UserNoteCollectionWithALongNameTable({super.tableRelation})
-    : super(tableName: 'user_note_collection_with_a_long_name') {
-    updateTable = UserNoteCollectionWithALongNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'user_note_collection_with_a_long_name');
 
-  late final UserNoteCollectionWithALongNameUpdateTable updateTable;
+  late final UserNoteCollectionWithALongNameUpdateTable updateTable =
+      UserNoteCollectionWithALongNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iegdvue1.UserNoteWithALongNameTable? ___notes;
 
