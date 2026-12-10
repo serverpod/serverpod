@@ -232,9 +232,10 @@ class EmbeddedPostgresImpl extends EmbeddedPostgres {
     var cluster = ClusterStore(installDir: installDir, dataDir: pgDataDir);
     var hadCluster = cluster.isInitialized;
 
+    var storedPassword = _readIfExists(passwordFile);
     var resolvedTransport = await _resolveTransport(
       options.transport,
-      generatedPassword: _readIfExists(passwordFile),
+      generatedPassword: storedPassword,
     );
 
     if (hadCluster) {
@@ -291,10 +292,12 @@ class EmbeddedPostgresImpl extends EmbeddedPostgres {
     var generated = options.transport.password == null
         ? resolvedTransport.password
         : null;
-    if (generated != null) {
-      passwordFile.writeAsStringSync(generated);
-    } else {
+    if (generated == null) {
       _deleteIfExists(passwordFile);
+    } else if (generated != storedPassword) {
+      // Rewriting an unchanged file would replace it with a new one and drop
+      // any permissions the user set on it.
+      passwordFile.writeAsStringAtomicallySync(generated);
     }
 
     // Our postmaster is gone by now, so a held pinned port is someone else's.
