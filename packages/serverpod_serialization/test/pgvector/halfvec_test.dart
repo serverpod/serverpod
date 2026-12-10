@@ -225,6 +225,26 @@ void main() {
   );
 
   test(
+    'Given HalfVector with values that round up to a power of two when converted to binary then they decode as that power of two.',
+    () {
+      const original = HalfVector([0.99995, 1.9999, -3.9999, 1023.9]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([1.0, 2.0, -4.0, 1024.0]));
+    },
+  );
+
+  test(
+    'Given HalfVector with a subnormal value that rounds up to the smallest normal value when converted to binary then it decodes as that value.',
+    () {
+      const original = HalfVector([6.1032e-5]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([6.103515625e-5]));
+    },
+  );
+
+  test(
     'Given two equal HalfVectors backed by different lists when getting their hashCodes then they match.',
     () {
       const a = HalfVector([1.0, 2.0, 3.0]);
