@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -119,4 +120,36 @@ Future<Socket> connectUnixSocket(String path, {Duration? timeout}) async {
     0,
     timeout: timeout,
   );
+}
+
+/// Closes [socket] without crashing Windows.
+///
+/// Windows blue-screens when a process exits after fully closing a Unix
+/// socket whose peer is still open (dart-lang/sdk#65205). So on Windows this
+/// closes the write side, keeps reading, and destroys the socket only once
+/// the peer has closed. Elsewhere the socket is destroyed at once.
+///
+/// Pass the [subscription] of a [socket] that is already listened to. Its
+/// handlers are replaced. [waitForPeer] overrides the platform default.
+void closeUnixSocket(
+  Socket socket, {
+  StreamSubscription<List<int>>? subscription,
+  bool? waitForPeer,
+}) {
+  if (!(waitForPeer ?? Platform.isWindows)) {
+    unawaited(subscription?.cancel());
+    socket.destroy();
+    return;
+  }
+
+  void discard(Object? _) {}
+  if (subscription == null) {
+    socket.listen(discard, onError: discard, onDone: socket.destroy);
+  } else {
+    subscription
+      ..onData(discard)
+      ..onError(discard)
+      ..onDone(socket.destroy);
+  }
+  unawaited(socket.close().then<void>(discard, onError: discard));
 }
