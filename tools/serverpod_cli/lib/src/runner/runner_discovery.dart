@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:serverpod_cli/src/config_info/config_info.dart';
 import 'package:serverpod_cli/src/generated/version.dart';
+import 'package:serverpod_cli/src/migrations/cli_migration_runner.dart'
+    show runModeFromServerArgs;
 import 'package:serverpod_cli/src/runner/runner_api.dart';
 import 'package:serverpod_cli/src/runner/runner_lock.dart';
 import 'package:serverpod_cli/src/runner/runner_manifest.dart';
@@ -112,9 +115,10 @@ Future<RunnerResolution> resolveRunner(
 /// no runner serves it, as for a pod started by hand.
 ///
 /// Throws [RunnerStartingException] naming [command] before the runner
-/// publishes its addresses, [IncompatibleRunnerException] when it speaks
-/// another protocol, and [SocketException] when no socket path fits the
-/// address limit.
+/// publishes its addresses, [InsightsServerUnavailableException] when its pod
+/// runs without the Insights server, [IncompatibleRunnerException] when it
+/// speaks another protocol, and [SocketException] when no socket path fits
+/// the address limit.
 Future<String?> reportedInsightsAddress(
   String serverDir, {
   required String command,
@@ -124,10 +128,17 @@ Future<String?> reportedInsightsAddress(
     IncompatibleRunner(:final message) => throw IncompatibleRunnerException(
       message,
     ),
-    LiveRunner(manifest: RunnerManifest(:final servers?)) => servers.insights,
+    LiveRunner(manifest: RunnerManifest(:final servers?, :final config)) =>
+      servers.insights ?? _insightsUnavailable(command, config),
     LiveRunner() => throw RunnerStartingException(command),
   };
 }
+
+Never _insightsUnavailable(String command, RunnerConfig config) =>
+    throw InsightsServerUnavailableException(
+      command,
+      runMode: runModeFromServerArgs(config.serverArgs),
+    );
 
 /// Thrown when the runner serving a package speaks another protocol.
 class IncompatibleRunnerException implements Exception {
