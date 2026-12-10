@@ -2836,9 +2836,9 @@ class EndpointNamedParameters extends _isc.EndpointRef {
 
   _ida.Future<bool> namedParametersMethod({
     required int namedInt,
-    required int intWithDefaultValue,
+    int intWithDefaultValue = 42,
     int? nullableInt,
-    int? nullableIntWithDefaultValue,
+    int? nullableIntWithDefaultValue = 42,
   }) => caller.callServerEndpoint<bool>(
     'namedParameters',
     'namedParametersMethod',
@@ -2861,6 +2861,20 @@ class EndpointNamedParameters extends _isc.EndpointRef {
       'nullableInt': nullableInt,
     },
   );
+
+  _ida.Future<int> echoIntWithDefaultValue({int value = 42}) =>
+      caller.callServerEndpoint<int>(
+        'namedParameters',
+        'echoIntWithDefaultValue',
+        {'value': value},
+      );
+
+  _ida.Future<int?> echoNullableIntWithDefaultValue({int? value = 42}) =>
+      caller.callServerEndpoint<int?>(
+        'namedParameters',
+        'echoNullableIntWithDefaultValue',
+        {'value': value},
+      );
 }
 
 /// {@category Endpoint}

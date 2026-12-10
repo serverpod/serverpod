@@ -336,6 +336,9 @@ class ServerTestToolsGenerator {
                     ..name = parameter.name
                     ..type = parameter.type.reference(true, config: config)
                     ..named = false
+                    ..defaultTo = parameter.defaultValue != null
+                        ? Code(parameter.defaultValue!)
+                        : null
                     ..annotations.addAll(
                       buildParameterAnnotations(parameter),
                     ),
@@ -347,6 +350,9 @@ class ServerTestToolsGenerator {
                     ..type = parameter.type.reference(true, config: config)
                     ..named = true
                     ..required = parameter.required
+                    ..defaultTo = parameter.defaultValue != null
+                        ? Code(parameter.defaultValue!)
+                        : null
                     ..annotations.addAll(
                       buildParameterAnnotations(parameter),
                     ),
