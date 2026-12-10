@@ -339,10 +339,12 @@ class _CommandDocumentationGenerator {
     // subcommands, so there is nothing to document beyond the maintained intro.
     // Every other command keeps a usage block. Help is no longer an option, so
     // that block is what still documents a command such as `version`.
+    // The page is a lone newline rather than empty, because the docs build
+    // rewrites an empty Markdown file to a newline and leaves it modified.
     if (!hasOptions &&
         subcommands.isEmpty &&
         command.ignoreUnexpectedPositionalArgs) {
-      return markdown;
+      return markdown..writeln();
     }
 
     markdown.writeln('## Usage\n');
