@@ -691,6 +691,34 @@ void main() {
           expect(simpleDatas.length, 0);
         });
 
+        test(
+          'when calling database operation delete with a missing row '
+          'then no rows should be deleted and later operations should work',
+          () async {
+            var missing = SimpleData(
+              id: insertedSimpleDatas.last.id! + 1000,
+              num: 3,
+            );
+
+            await expectLater(
+              SimpleData.db.delete(
+                session,
+                [...insertedSimpleDatas, missing],
+              ),
+              throwsA(isA<DatabaseUnexpectedResultException>()),
+            );
+
+            var simpleDatas = await SimpleData.db.find(session);
+            expect(simpleDatas.length, 2);
+
+            var inserted = await SimpleData.db.insertRow(
+              session,
+              SimpleData(num: 123),
+            );
+            expect(inserted.num, 123);
+          },
+        );
+
         test('when calling database operation count'
             'then rows should be counted', () async {
           var count = await SimpleData.db.count(session);

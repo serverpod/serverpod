@@ -36,11 +36,15 @@ void main() {
             session,
             [SimpleData(id: 1, num: 1)],
           ),
-          throwsA(isA<DatabaseException>()),
+          throwsA(
+            isA<DatabaseUnexpectedResultException>().having(
+              (e) => e.message,
+              'message',
+              contains('Failed to delete rows'),
+            ),
+          ),
         );
       },
-      skip:
-          'This call is not atomic but should be, reenable this test when bug is fixed.',
     );
 
     test(
