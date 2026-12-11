@@ -1151,6 +1151,30 @@ jobs:
 
         working-directory: ${{ matrix.path }}
 
+  cli_upgrade_e2e_tests:
+    name: CLI upgrade e2e test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: build_cli
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/use-dart-only-workspace
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          sdk: "3.13.0"
+      - uses: ./.github/actions/use-dart-test-retry
+      - uses: ./.github/actions/retry
+        with:
+          command: dart pub get
+      - uses: ./.github/actions/use-cli-bundle
+      - name: Upgrade a dart install-managed CLI
+        shell: bash
+        working-directory: tests/serverpod_cli_e2e_test
+        run: dart test --run-skipped --tags=upgrade --reporter=failures-only
+
   integration_test_flutter:
     name: Serverpod integration tests (flutter)
     runs-on: ubuntu-latest
