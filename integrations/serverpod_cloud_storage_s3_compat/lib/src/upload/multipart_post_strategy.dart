@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:amazon_cognito_identity_dart_2/sig_v4.dart';
 import 'package:http/http.dart' as http;
+import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 import 'package:serverpod/serverpod.dart';
 
@@ -53,7 +54,7 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     );
 
     final supportsAcl = endpoints.supportsObjectAcl;
-    final metadataFields = _metadataFields(metadata);
+    final metadataFields = _metadataFields(metadata, path);
     final policy = Policy.fromS3PresignedPost(
       path,
       bucket,
@@ -121,7 +122,7 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     }
     final uploadUri = endpoints.buildBucketUri(bucket, region);
     final supportsAcl = endpoints.supportsObjectAcl;
-    final metadataFields = _metadataFields(metadata);
+    final metadataFields = _metadataFields(metadata, path);
 
     final policy = Policy.fromS3PresignedPost(
       path,
@@ -162,8 +163,18 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     );
   }
 
-  static Map<String, String> _metadataFields(FileMetadata metadata) => {
-    if (metadata.contentType != null) 'Content-Type': metadata.contentType!,
+  /// The metadata as form fields. Content-Type falls back to the type of the
+  /// file name (as in [PresignedPutUploadStrategy]): without it, S3 stores
+  /// `binary/octet-stream` and some S3-compatible services
+  /// `application/octet-stream`, whatever the file is.
+  static Map<String, String> _metadataFields(
+    FileMetadata metadata,
+    String path,
+  ) => {
+    'Content-Type':
+        metadata.contentType ??
+        lookupMimeType(p.basename(path)) ??
+        'application/octet-stream',
     if (metadata.cacheControl != null) 'Cache-Control': metadata.cacheControl!,
     if (metadata.contentDisposition != null)
       'Content-Disposition': metadata.contentDisposition!,
