@@ -305,4 +305,55 @@ void main() {
       });
     });
   });
+
+  group('Given a MultipartPostUploadStrategy and temporary credentials,', () {
+    const credentials = S3Credentials(
+      accessKeyId: 'ASIAEXAMPLE',
+      secretAccessKey: 'secret',
+      sessionToken: 'the-token',
+    );
+    late Map<String, dynamic> fields;
+
+    setUp(() async {
+      final description = await MultipartPostUploadStrategy()
+          .createUploadDescriptionWithCredentials(
+            credentials: credentials,
+            bucket: 'my-bucket',
+            region: 'us-east-1',
+            path: 'uploads/file.txt',
+            expiration: const Duration(minutes: 10),
+            maxFileSize: 1024,
+            public: false,
+            endpoints: CustomEndpointConfig(
+              baseUri: Uri.https('s3.us-east-1.amazonaws.com', '/'),
+            ),
+          );
+      final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+      fields = data['request-fields'] as Map<String, dynamic>;
+    });
+
+    test(
+      'when creating an upload description, '
+      'then the request fields include the session token',
+      () {
+        expect(fields['x-amz-security-token'], 'the-token');
+        expect(fields['X-Amz-Credential'], startsWith('ASIAEXAMPLE/'));
+      },
+    );
+
+    test(
+      'when creating an upload description, '
+      'then the policy requires the session token',
+      () {
+        final policy =
+            jsonDecode(utf8.decode(base64.decode(fields['Policy'] as String)))
+                as Map<String, dynamic>;
+
+        expect(
+          policy['conditions'],
+          contains(equals({'x-amz-security-token': 'the-token'})),
+        );
+      },
+    );
+  });
 }

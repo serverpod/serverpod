@@ -455,4 +455,77 @@ void main() {
       expect(await host, 'localhost:$port');
     },
   );
+
+  group('Given a PresignedPutUploadStrategy and temporary credentials', () {
+    const credentials = S3Credentials(
+      accessKeyId: 'ASIAEXAMPLE',
+      secretAccessKey: 'secret',
+      sessionToken: 'token/with+special=chars',
+    );
+
+    test(
+      'when creating an upload description, '
+      'then the presigned URL includes the session token',
+      () async {
+        final description = await PresignedPutUploadStrategy()
+            .createUploadDescriptionWithCredentials(
+              credentials: credentials,
+              bucket: 'my-bucket',
+              region: 'us-east-1',
+              path: 'uploads/file.txt',
+              expiration: const Duration(minutes: 10),
+              maxFileSize: 1024,
+              public: false,
+              endpoints: CustomEndpointConfig(
+                baseUri: Uri.https('s3.us-east-1.amazonaws.com', '/'),
+              ),
+            );
+        final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+        final url = Uri.parse(data['url'] as String);
+
+        expect(
+          url.queryParameters['X-Amz-Security-Token'],
+          'token/with+special=chars',
+        );
+      },
+    );
+
+    test(
+      'when uploading data, '
+      'then the session token header is sent and signed',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+
+        final headers = server.first.then((request) async {
+          await request.drain<void>();
+          request.response.statusCode = 200;
+          await request.response.close();
+          return request.headers;
+        });
+
+        await PresignedPutUploadStrategy().uploadDataWithCredentials(
+          credentials: credentials,
+          bucket: 'test-bucket',
+          region: 'us-east-1',
+          data: ByteData(1),
+          path: 'uploads/test-file.txt',
+          public: false,
+          endpoints: CustomEndpointConfig(
+            baseUri: Uri.http('localhost:${server.port}', '/'),
+          ),
+        );
+
+        final received = await headers;
+        expect(
+          received.value('x-amz-security-token'),
+          'token/with+special=chars',
+        );
+        final signedHeaders = RegExp(
+          r'SignedHeaders=([^,]+)',
+        ).firstMatch(received.value('authorization')!)!.group(1);
+        expect(signedHeaders, contains('x-amz-security-token'));
+      },
+    );
+  });
 }

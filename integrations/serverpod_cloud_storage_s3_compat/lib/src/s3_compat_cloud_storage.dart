@@ -7,6 +7,8 @@ import 'package:serverpod/serverpod.dart';
 import 'client/exceptions.dart';
 import 'client/s3_client.dart';
 import 'config/s3_endpoint_config.dart';
+import 'credentials/s3_credentials.dart';
+import 'credentials/s3_credentials_provider.dart';
 import 'upload/s3_upload_strategy.dart';
 
 /// Base class for S3-compatible cloud storage implementations.
@@ -31,12 +33,25 @@ import 'upload/s3_upload_strategy.dart';
 ///       );
 /// }
 /// ```
+///
+/// To sign with credentials that change over time, such as the temporary
+/// credentials of an AWS IAM role, use
+/// [S3CompatCloudStorage.withCredentialsProvider].
 class S3CompatCloudStorage extends CloudStorage {
   /// The access key for S3 authentication.
-  final String accessKey;
+  ///
+  /// Throws a [StateError] if this storage was created with a credentials
+  /// provider other than a [StaticCredentialsProvider].
+  String get accessKey => _requireStaticCredentials().accessKeyId;
 
   /// The secret key for S3 authentication.
-  final String secretKey;
+  ///
+  /// Throws a [StateError] if this storage was created with a credentials
+  /// provider other than a [StaticCredentialsProvider].
+  String get secretKey => _requireStaticCredentials().secretAccessKey;
+
+  /// The provider of the credentials used to sign requests.
+  final S3CredentialsProvider credentialsProvider;
 
   /// The bucket name.
   final String bucket;
@@ -67,8 +82,37 @@ class S3CompatCloudStorage extends CloudStorage {
   /// [client] can be provided for testing or custom HTTP handling.
   S3CompatCloudStorage({
     required String storageId,
-    required this.accessKey,
-    required this.secretKey,
+    required String accessKey,
+    required String secretKey,
+    required String bucket,
+    required String region,
+    required bool public,
+    required S3EndpointConfig endpoints,
+    required S3UploadStrategy uploadStrategy,
+    S3Client? client,
+  }) : this.withCredentialsProvider(
+         storageId: storageId,
+         credentialsProvider: StaticCredentialsProvider(
+           S3Credentials(accessKeyId: accessKey, secretAccessKey: secretKey),
+         ),
+         bucket: bucket,
+         region: region,
+         public: public,
+         endpoints: endpoints,
+         uploadStrategy: uploadStrategy,
+         client: client,
+       );
+
+  /// Creates a new S3-compatible cloud storage that signs requests with the
+  /// credentials returned by [credentialsProvider].
+  ///
+  /// If the credentials include a session token, [uploadStrategy] must be an
+  /// [S3UploadStrategyV2].
+  ///
+  /// The other parameters are the same as for the default constructor.
+  S3CompatCloudStorage.withCredentialsProvider({
+    required String storageId,
+    required this.credentialsProvider,
     required this.bucket,
     required this.region,
     required this.public,
@@ -78,9 +122,8 @@ class S3CompatCloudStorage extends CloudStorage {
   }) : super(storageId) {
     _client =
         client ??
-        S3Client(
-          accessKey: accessKey,
-          secretKey: secretKey,
+        S3Client.withCredentialsProvider(
+          credentialsProvider: credentialsProvider,
           bucket: bucket,
           region: region,
           endpoints: endpoints,
@@ -111,19 +154,34 @@ class S3CompatCloudStorage extends CloudStorage {
     }
     _checkPreventOverwrite(options.preventOverwrite);
 
+    final credentials = await credentialsProvider.resolve();
     try {
-      await uploadStrategy.uploadData(
-        accessKey: accessKey,
-        secretKey: secretKey,
-        bucket: bucket,
-        region: region,
-        data: byteData,
-        path: path,
-        public: public,
-        endpoints: endpoints,
-        metadata: options.metadata,
-        preventOverwrite: options.preventOverwrite,
-      );
+      if (credentials.sessionToken == null) {
+        await uploadStrategy.uploadData(
+          accessKey: credentials.accessKeyId,
+          secretKey: credentials.secretAccessKey,
+          bucket: bucket,
+          region: region,
+          data: byteData,
+          path: path,
+          public: public,
+          endpoints: endpoints,
+          metadata: options.metadata,
+          preventOverwrite: options.preventOverwrite,
+        );
+      } else {
+        await _requireStrategyV2().uploadDataWithCredentials(
+          credentials: credentials,
+          bucket: bucket,
+          region: region,
+          data: byteData,
+          path: path,
+          public: public,
+          endpoints: endpoints,
+          metadata: options.metadata,
+          preventOverwrite: options.preventOverwrite,
+        );
+      }
     } on S3Exception catch (error) {
       if (options.preventOverwrite && error.response.statusCode == 412) {
         throw CloudStorageFileAlreadyExistsException(
@@ -234,7 +292,15 @@ class S3CompatCloudStorage extends CloudStorage {
         'response-content-disposition':
             "attachment; filename*=UTF-8''${Uri.encodeComponent(options.downloadFileName!)}",
     };
-    return _client.buildPresignedUri(
+    final credentials = await credentialsProvider.resolve();
+    _warnIfCredentialsExpireFirst(
+      session,
+      credentials,
+      options.expirationDuration,
+      'temporary download URL',
+    );
+    return _client.buildPresignedUriWithCredentials(
+      credentials: credentials,
       key: path,
       method: 'GET',
       expiration: options.expirationDuration,
@@ -261,9 +327,32 @@ class S3CompatCloudStorage extends CloudStorage {
   }) async {
     options.validate();
     _checkPreventOverwrite(options.preventOverwrite);
-    return uploadStrategy.createUploadDescription(
-      accessKey: accessKey,
-      secretKey: secretKey,
+    final credentials = await credentialsProvider.resolve();
+    if (credentials.sessionToken == null) {
+      return uploadStrategy.createUploadDescription(
+        accessKey: credentials.accessKeyId,
+        secretKey: credentials.secretAccessKey,
+        bucket: bucket,
+        region: region,
+        path: path,
+        expiration: options.expirationDuration,
+        maxFileSize: options.maxFileSize,
+        public: public,
+        endpoints: endpoints,
+        metadata: options.metadata,
+        contentLength: options.contentLength,
+        preventOverwrite: options.preventOverwrite,
+      );
+    }
+
+    _warnIfCredentialsExpireFirst(
+      session,
+      credentials,
+      options.expirationDuration,
+      'upload description',
+    );
+    return _requireStrategyV2().createUploadDescriptionWithCredentials(
+      credentials: credentials,
       bucket: bucket,
       region: region,
       path: path,
@@ -288,6 +377,39 @@ class S3CompatCloudStorage extends CloudStorage {
     } on CloudStorageFileNotFoundException {
       return false;
     }
+  }
+
+  S3Credentials _requireStaticCredentials() {
+    final provider = credentialsProvider;
+    if (provider is StaticCredentialsProvider) return provider.credentials;
+    throw StateError(
+      'accessKey and secretKey are not available when credentials come from '
+      '${provider.runtimeType}. Use credentialsProvider instead.',
+    );
+  }
+
+  S3UploadStrategyV2 _requireStrategyV2() {
+    final strategy = uploadStrategy;
+    if (strategy is S3UploadStrategyV2) return strategy;
+    throw CloudStorageException(
+      'The upload strategy ${strategy.runtimeType} of storage "$storageId" '
+      'cannot sign with temporary credentials. Use an S3UploadStrategyV2.',
+    );
+  }
+
+  void _warnIfCredentialsExpireFirst(
+    Session session,
+    S3Credentials credentials,
+    Duration validFor,
+    String what,
+  ) {
+    if (!credentials.expiresWithin(validFor)) return;
+    session.log(
+      'The $what for storage "$storageId" was requested to be valid for '
+      '$validFor, but the credentials that signed it expire at '
+      '${credentials.expiration}. It stops working when they expire.',
+      level: LogLevel.warning,
+    );
   }
 
   void _checkPreventOverwrite(bool preventOverwrite) {
