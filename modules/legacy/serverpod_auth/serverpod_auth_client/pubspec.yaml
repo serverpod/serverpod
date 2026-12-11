@@ -1,0 +1,18 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
+name: serverpod_auth_client
+description: Serverpod legacy authentication client, kept for existing apps.
+version: 4.2.0
+repository: https://github.com/serverpod/serverpod
+homepage: https://serverpod.dev
+issue_tracker: https://github.com/serverpod/serverpod/issues
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_client: 4.2.0

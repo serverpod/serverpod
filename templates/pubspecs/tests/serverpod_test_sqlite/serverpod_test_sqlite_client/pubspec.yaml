@@ -1,0 +1,28 @@
+# TEMPLATE
+
+publish_to: none
+
+name: serverpod_test_sqlite_client
+version: 1.0.0
+description: SQLite project test client for Serverpod.
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod_auth_core_client: SERVERPOD_VERSION
+  serverpod_auth_idp_client: SERVERPOD_VERSION
+  serverpod_client: SERVERPOD_VERSION
+  serverpod_service_client: SERVERPOD_VERSION
+  serverpod_test_shared_module_client:
+    path: ../../serverpod_test_shared_module/serverpod_test_shared_module_client
+  serverpod_test_sqlite_shared:
+    path: ../serverpod_test_sqlite_shared
+
+dev_dependencies:
+  path: ^1.8.3
+  serverpod_database: SERVERPOD_VERSION
+  test: ^1.25.5

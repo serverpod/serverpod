@@ -1,0 +1,38 @@
+### A serialized future call with bindings to the database.
+class: FutureCallEntry
+table: serverpod_future_call
+
+fields:
+  ### Name of the future call. Used to find the correct method to call.
+  name: String
+
+  ### Time to execute the call.
+  time: DateTime
+
+  ### The serialized object, used as a parameter to the call.
+  serializedObject: String?
+
+  ### The id of the server where the call was created.
+  serverId: String
+
+  ### An optional identifier which can be used to cancel the call.
+  identifier: String?
+
+  ### Specifies how recurring calls should be scheduled.
+  ### This field is null for one-off future calls.
+  scheduling: FutureCallScheduling?
+
+  ### The retry policy and its current state, serialized with its class name.
+  ### Null means the call is not retried.
+  serializedRetryPolicy: String?
+
+  ### Number of attempts of this entry that have already failed.
+  failedAttempts: int, default=0
+
+indexes:
+  serverpod_future_call_time_idx:
+    fields: time
+  serverpod_future_call_serverId_idx:
+    fields: serverId
+  serverpod_future_call_identifier_idx:
+    fields: identifier

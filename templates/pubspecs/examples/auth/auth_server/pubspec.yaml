@@ -1,0 +1,20 @@
+# TEMPLATE
+
+name: auth_server
+description: Starting point for a Serverpod server.
+# version: 1.0.0
+# homepage: https://www.example.com
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod: SERVERPOD_VERSION
+  serverpod_auth_idp_server: SERVERPOD_VERSION
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_test: SERVERPOD_VERSION
+  test: ^1.25.5

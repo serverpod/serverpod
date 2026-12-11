@@ -1,0 +1,745 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:meta/meta.dart';
+import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/server/features.dart';
+import 'package:serverpod/src/server/log_manager/session_log_manager.dart';
+import 'package:serverpod/src/server/serverpod.dart';
+import 'package:serverpod_shared/log.dart' as shared show log, LogConvenience;
+
+import '../cache/caches.dart';
+
+/// A listener that will be called when the session is about to close.
+typedef WillCloseListener = FutureOr<void> Function(Session session);
+
+/// When a call is made to the [Server] a [Session] object is created. It
+/// contains all data associated with the current connection and provides
+/// easy access to the database.
+abstract class Session implements DatabaseSession {
+  final LinkedHashSet<WillCloseListener> _willCloseListeners = LinkedHashSet();
+
+  /// Adds a listener that will be called when the session is about to close.
+  /// The listener should return a [FutureOr] that completes when the listener
+  /// is done.
+  ///
+  /// The listener will be called in the order they were added.
+  void addWillCloseListener(WillCloseListener listener) {
+    _willCloseListeners.add(listener);
+  }
+
+  /// Removes a listener that will be called when the session is about to close.
+  void removeWillCloseListener(WillCloseListener listener) {
+    _willCloseListeners.remove(listener);
+  }
+
+  // Lazily allocated: most sessions never set response output, so the common
+  // path (every method call, every streaming message) allocates nothing.
+  List<SetCookie>? _responseCookies;
+  Map<String, String>? _responseHeaders;
+
+  /// Sets the HTTP response header [name] to [value] for this call.
+  ///
+  /// Applied to the response of method calls (HTTP); other session types (e.g.
+  /// streaming) have no per-call response and ignore it. A header set here
+  /// takes precedence over the server's default response headers.
+  void setResponseHeader(String name, String value) {
+    (_responseHeaders ??= {})[name] = value;
+  }
+
+  /// Adds a `Set-Cookie` to this call's HTTP response. See [setResponseHeader]
+  /// for which calls this applies to. To remove a cookie on the client, set one
+  /// with the same name and `maxAge: 0`.
+  void setResponseCookie(SetCookie cookie) {
+    (_responseCookies ??= []).add(cookie);
+  }
+
+  /// The id of the session.
+  final UuidValue sessionId;
+
+  /// The [Server] that created the session.
+  final Server server;
+
+  /// The [Serverpod] this session is running on.
+  Serverpod get serverpod => server.serverpod;
+
+  late DateTime _startTime;
+
+  /// The time the session object was created.
+  DateTime get startTime => _startTime;
+
+  /// Measures [duration] with a monotonic clock, so it is not affected by
+  /// changes to the system clock.
+  final Stopwatch _stopwatch = Stopwatch();
+
+  AuthenticationInfo? _authenticated;
+
+  /// Updates the authentication information for the session.
+  /// This is typically done by the [Server] when the user is authenticated.
+  /// Using this method modifies the authenticated user for this session.
+  void updateAuthenticated(AuthenticationInfo? info) {
+    _authenticated = info;
+  }
+
+  /// The authentication information for the session.
+  /// This will be null if the session is not authenticated.
+  AuthenticationInfo? get authenticated => _authenticated;
+
+  /// Returns true if the user is signed in.
+  bool get isUserSignedIn => _authenticated != null;
+
+  final String? _authenticationKey;
+
+  /// The authentication key used to authenticate the session.
+  String? get authenticationKey => _authenticationKey;
+
+  /// A custom object associated with this [Session].
+  dynamic userObject;
+
+  /// Access to the database.
+  Database? _db;
+
+  /// Optional transaction to use for all database queries.
+  /// Only exists to support the serverpod_test package.
+  @override
+  @visibleForTesting
+  Transaction? get transaction => null;
+
+  /// Access to the database.
+  @override
+  Database get db {
+    var database = _db;
+    if (database == null) {
+      throw StateError('Database is not available in this session.');
+    }
+    return database;
+  }
+
+  /// Provides access to all caches used by the server.
+  Caches get caches => server.caches;
+
+  /// Map of passwords loaded from config/passwords.yaml
+  Map<String, String> get passwords => server.passwords;
+
+  /// Provides access to the cloud storages used by this [Serverpod].
+  late final StorageAccess storage;
+
+  /// Access to the [MessageCentral] for passing real time messages between
+  /// web socket streams and other listeners.
+  late MessageCentralAccess messages;
+
+  bool _closed = false;
+
+  /// True if logging is enabled for this session. Normally, logging should be
+  /// enabled but it will be disabled for internal sessions used by Serverpod.
+  final bool enableLogging;
+
+  late final SessionLogManager? _logManager;
+
+  @override
+  LogQueryFunction? get logQuery => _logManager?.logQuery;
+
+  @override
+  LogWarningFunction? get logWarning => (message) async {
+    log(message, level: LogLevel.warning);
+  };
+
+  /// Endpoint that triggered this session.
+  final String endpoint;
+
+  /// Method that triggered this session, if any.
+  final String? method;
+
+  /// The [Request] associated with the call, if any.
+  /// This is null for [InternalSession] and [FutureCallSession].
+  final Request? request;
+
+  /// Creates a new session. This is typically done internally by the [Server].
+  Session({
+    UuidValue? sessionId,
+    required this.server,
+    String? authenticationKey,
+    required this.enableLogging,
+    required this.endpoint,
+    this.method,
+    this.request,
+  }) : _authenticationKey = authenticationKey,
+       sessionId = sessionId ?? const Uuid().v4obj() {
+    _startTime = DateTime.now();
+    _stopwatch.start();
+
+    storage = StorageAccess._(this);
+    messages = MessageCentralAccess._(this);
+
+    if (Features.enableDatabase) {
+      _db = server.createDatabase(this);
+    }
+
+    if (enableLogging) {
+      _logManager = SessionLogManager(
+        session: this,
+        settingsForSession: (Session session) => server
+            .serverpod
+            .logSettingsManager
+            .getLogSettingsForSession(session),
+        disableSlowSessionLogging: _isLongLived(this),
+        serverId: server.serverId,
+      );
+    } else {
+      _logManager = null;
+    }
+  }
+
+  /// Returns the duration this session has been open.
+  Duration get duration => _stopwatch.elapsed;
+
+  /// Closes the session. This method should only be called if you have
+  /// manually created a the [Session] e.g. by calling [createSession] on
+  /// [Serverpod]. Closing the session finalizes and writes logs to the
+  /// database. After a session has been closed, you should not call any
+  /// more methods on it. Optionally pass in an [error]/exception and
+  /// [stackTrace] if the session ended with an error and it should be written
+  /// to the logs.
+  Future<void> close({
+    dynamic error,
+    StackTrace? stackTrace,
+  }) async {
+    if (_closed) return;
+    _closed = true;
+
+    var willCloseListeners = _willCloseListeners.toList();
+    _willCloseListeners.clear();
+
+    for (var listener in willCloseListeners) {
+      await listener(this);
+    }
+
+    try {
+      if (_logManager == null && error != null) {
+        serverpod.logVerbose(error.toString());
+        if (stackTrace != null) {
+          serverpod.logVerbose(stackTrace.toString());
+        }
+      }
+
+      server.messageCentral.removeListenersForSession(this);
+      await _logManager?.finalizeLog(
+        this,
+        exception: error?.toString(),
+        stackTrace: stackTrace,
+        authenticatedUserId: _authenticated?.userIdentifier,
+      );
+    } catch (e, stackTrace) {
+      shared.log.error(
+        'Failed to close session',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  /// Logs a message. Default [LogLevel] is [LogLevel.info]. The log is written
+  /// to the database when the session is closed.
+  ///
+  /// [metadata] is forwarded to the CLI over the VM service stream but not
+  /// persisted to the database.
+  void log(
+    String message, {
+    LogLevel? level,
+    dynamic exception,
+    StackTrace? stackTrace,
+    Map<String, Object?>? metadata,
+  }) {
+    _logManager?.logEntry(
+      message: message,
+      level: level ?? LogLevel.info,
+      error: exception?.toString(),
+      stackTrace: stackTrace,
+      metadata: metadata,
+    );
+  }
+
+  /// Logs [message] as an alert. Works like [log], but the `serverpod` CLI
+  /// shows it as a copyable alert in its terminal UI. Wrap a copyable segment
+  /// in angle brackets, e.g. `'Code: <123456>'`. Other log destinations treat
+  /// it as a regular log message.
+  void alert(String message, {LogLevel? level}) {
+    log(message, level: level, metadata: {'alert': true});
+  }
+}
+
+/// A Session used internally in the [ServerPod]. Typically used to access
+/// the database and do logging for events that are not triggered from a call,
+/// or a stream.
+class InternalSession extends Session {
+  /// Creates a new [InternalSession]. Consider using the createSession
+  /// method of [ServerPod] to create a new session.
+  InternalSession({
+    required super.server,
+    super.enableLogging = true,
+  }) : super(endpoint: 'InternalSession');
+}
+
+/// When a call is made to the [Server] a [MethodCallSession] object is created.
+/// It contains all data associated with the current connection and provides
+/// easy access to the database.
+class MethodCallSession extends Session {
+  /// The uri that was used to call the server.
+  final Uri uri;
+
+  final Uint8List _bodyBytes;
+
+  /// The body of the server call.
+  @Deprecated(
+    'Use queryParameters for the decoded arguments, or request for the raw '
+    'request. Will be removed in a future release.',
+  )
+  late final String body = utf8.decode(_bodyBytes);
+
+  /// Query parameters of the server call.
+  final Map<String, dynamic> queryParameters;
+
+  final String _method;
+
+  /// The name of the method that is being called.
+  @override
+  String get method => _method;
+
+  final Request _request;
+
+  /// The [Request] associated with the call.
+  @override
+  Request get request => _request;
+
+  /// Creates a new [Session] for a method call to an endpoint.
+  MethodCallSession._({
+    required super.server,
+    required this.uri,
+    required Uint8List bodyBytes,
+    required String path,
+    required Request request,
+    required super.endpoint,
+    required String method,
+    required this.queryParameters,
+    required super.authenticationKey,
+    super.enableLogging = true,
+  }) : _bodyBytes = bodyBytes,
+       _method = method,
+       _request = request,
+       super(method: method, request: request);
+}
+
+/// When a request is made to the web server a [WebCallSession] object is
+/// created. It contains all data associated with the current connection and
+/// provides easy access to the database.
+class WebCallSession extends Session {
+  /// Creates a new [Session] for a method call to an endpoint.
+  WebCallSession._({
+    required super.server,
+    required super.endpoint,
+    required super.authenticationKey,
+    super.enableLogging = true,
+  });
+}
+
+/// When a connection is made to the [Server] to an endpoint method that uses a
+/// stream [MethodStreamSession] object is created. It contains all data
+/// associated with the current connection and provides easy access to the
+/// database.
+class MethodStreamSession extends Session {
+  /// The connection id that uniquely identifies the stream.
+  final UuidValue connectionId;
+
+  final String _method;
+
+  @override
+  String get method => _method;
+
+  final Request _request;
+
+  /// The [Request] associated with the call.
+  @override
+  Request get request => _request;
+
+  /// Creates a new [MethodStreamSession].
+  MethodStreamSession._({
+    required super.server,
+    required super.enableLogging,
+    required super.authenticationKey,
+    required super.endpoint,
+    required String method,
+    required this.connectionId,
+    required Request request,
+  }) : _method = method,
+       _request = request,
+       super(method: method, request: request);
+}
+
+/// Created when a [FutureCall] is being made. It contains all data associated
+/// with the current call and provides easy access to the database.
+class FutureCallSession extends Session {
+  /// Name of the [FutureCall].
+  final String futureCallName;
+
+  /// How many retries of the [FutureCall] have already run. It is 0 for the
+  /// first run, 1 for the first retry, and so on.
+  final int retryAttempt;
+
+  /// Creates a new [Session] for a [FutureCall].
+  FutureCallSession({
+    required super.server,
+    required this.futureCallName,
+    this.retryAttempt = 0,
+    super.enableLogging = true,
+  }) : super(endpoint: 'FutureCall', method: futureCallName);
+}
+
+/// Collects methods for accessing cloud storage.
+final class StorageAccess {
+  final Session _session;
+
+  StorageAccess._(this._session);
+
+  CloudStorage _storage(String storageId) {
+    final storage = _session.server.serverpod.storage[storageId];
+    if (storage == null) {
+      throw CloudStorageException('Storage $storageId is not registered');
+    }
+    return storage;
+  }
+
+  /// Store a file in the cloud storage. [storageId] is typically 'public' or
+  /// 'private'. The public storage can be accessed through a public URL. The
+  /// file is stored at the [path] relative to the cloud storage root directory,
+  /// if a file already exists it will be replaced.
+  ///
+  /// Set [StoreFileOptions.preventOverwrite] to true to prevent overwriting
+  /// existing files.
+  Future<void> storeFile({
+    required String storageId,
+    required String path,
+    required ByteData byteData,
+    StoreFileOptions options = const StoreFileOptions(),
+  }) => _storage(storageId).storeFile(
+    session: _session,
+    path: path,
+    byteData: byteData,
+    options: options,
+  );
+
+  /// Retrieve a file from cloud storage.
+  Future<ByteData> retrieveFile({
+    required String storageId,
+    required String path,
+  }) => _storage(
+    storageId,
+  ).retrieveFile(session: _session, path: path);
+
+  /// Returns metadata and properties for a file in cloud storage.
+  Future<FileStat> statFile({
+    required String storageId,
+    required String path,
+  }) => _storage(storageId).statFile(session: _session, path: path);
+
+  /// Checks if a file exists in cloud storage.
+  Future<bool> fileExists({
+    required String storageId,
+    required String path,
+  }) => _storage(storageId).fileExists(session: _session, path: path);
+
+  /// Deletes a file from cloud storage.
+  Future<void> deleteFile({
+    required String storageId,
+    required String path,
+  }) => _storage(storageId).deleteFile(session: _session, path: path);
+
+  /// Gets the public URL for a file, if the [storageId] is a public storage.
+  Future<Uri> publicDownloadUrl({
+    required String storageId,
+    required String path,
+  }) => _storage(
+    storageId,
+  ).publicDownloadUrl(session: _session, path: path);
+
+  /// Bulk lookup of a list of public links to files given a list of paths in
+  /// the storage. If any given file isn't public or if no such file exists,
+  /// null is stored at the corresponding position in the output list. Saves
+  /// on server roundtrips if a large number of public URLs must be fetched,
+  /// relative to calling [publicDownloadUrl] via an endpoint for each one.
+  Future<List<Uri?>> publicDownloadUrls({
+    required String storageId,
+    required List<String> paths,
+  }) {
+    final storage = _storage(storageId);
+    return Future.wait(
+      paths.map((path) async {
+        try {
+          return await storage.publicDownloadUrl(
+            session: _session,
+            path: path,
+          );
+        } on CloudStorageException {
+          return null;
+        }
+      }),
+    );
+  }
+
+  /// Creates a temporary download URL for a file in cloud storage.
+  Future<Uri> temporaryDownloadUrl({
+    required String storageId,
+    required String path,
+    TemporaryDownloadUrlOptions options = const TemporaryDownloadUrlOptions(),
+  }) {
+    options.validate();
+    return _storage(storageId).temporaryDownloadUrl(
+      session: _session,
+      path: path,
+      options: options,
+    );
+  }
+
+  /// Creates a new file upload description, that can be passed to the client's
+  /// [FileUploader]. After the file has been uploaded, the
+  /// [verifyUpload] method should be called, or the file may be
+  /// deleted.
+  ///
+  /// [UploadOptions.contentLength] hints the exact upload size to the storage
+  /// provider. [UploadOptions.preventOverwrite] prevents overwriting an
+  /// existing file.
+  Future<String> createUploadDescription({
+    required String storageId,
+    required String path,
+    UploadOptions options = const UploadOptions(),
+  }) async {
+    options.validate();
+    final description = await _storage(storageId).createUploadDescription(
+      session: _session,
+      path: path,
+      options: options,
+    );
+    return description.encode();
+  }
+
+  /// Call this method after a file has been uploaded. It will return true
+  /// if the file was successfully uploaded.
+  Future<bool> verifyUpload({
+    required String storageId,
+    required String path,
+  }) => _storage(storageId).verifyUpload(session: _session, path: path);
+}
+
+/// Provides access to the Serverpod's [MessageCentral].
+class MessageCentralAccess {
+  final Session _session;
+
+  MessageCentralAccess._(this._session);
+
+  /// Adds a listener to a named channel. Whenever a message is posted using
+  /// [postMessage], the [listener] will be notified.
+  void addListener(
+    String channelName,
+    MessageCentralListenerCallback listener,
+  ) {
+    _session.server.messageCentral.addListener(
+      _session,
+      channelName,
+      listener,
+    );
+  }
+
+  /// Removes a listener from a named channel.
+  void removeListener(
+    String channelName,
+    MessageCentralListenerCallback listener,
+  ) {
+    _session.server.messageCentral.removeListener(
+      _session,
+      channelName,
+      listener,
+    );
+  }
+
+  /// Posts a [message] to a named channel. The [scope] determines whether the
+  /// message is delivered locally on the current server, globally to all
+  /// servers in the cluster, or globally with a local fallback if Redis is
+  /// not enabled (the default).
+  ///
+  /// Returns true if the message was successfully posted.
+  ///
+  /// Throws a [StateError] if Redis is not enabled and [scope] is
+  /// [MessageScope.global].
+  Future<bool> postMessage(
+    String channelName,
+    SerializableModel message, {
+    MessageScope scope = MessageScope.auto,
+  }) => _session.server.messageCentral.postMessage(
+    channelName,
+    message,
+    scope: scope,
+  );
+
+  /// Creates a stream that listens to a specified channel.
+  ///
+  /// This stream emits messages of type [T] whenever a message is received on
+  /// the specified channel.
+  ///
+  /// If messages on the channel does not match the type [T], the stream will
+  /// emit an error.
+  Stream<T> createStream<T>(String channelName) =>
+      _session.server.messageCentral.createStream<T>(_session, channelName);
+
+  /// Broadcasts revoked authentication events to the Serverpod framework.
+  /// This message ensures authenticated connections to the user are closed.
+  ///
+  /// The [userIdentifier] should be the [AuthenticationInfo.userIdentifier] for the concerned
+  /// user.
+  ///
+  /// The [message] must be of type [RevokedAuthenticationUser],
+  /// [RevokedAuthenticationAuthId], or [RevokedAuthenticationScope].
+  ///
+  /// [RevokedAuthenticationUser] is used to communicate that all the user's
+  /// authentication is revoked.
+  ///
+  /// [RevokedAuthenticationAuthId] is used to communicate that a specific
+  /// authentication id has been revoked for a user.
+  ///
+  /// [RevokedAuthenticationScope] is used to communicate that a specific
+  /// scope or scopes have been revoked for the user.
+  Future<bool> authenticationRevoked(
+    String userIdentifier,
+    SerializableModel message,
+  ) async {
+    if (message is! RevokedAuthenticationUser &&
+        message is! RevokedAuthenticationAuthId &&
+        message is! RevokedAuthenticationScope) {
+      throw ArgumentError(
+        'Message must be of type RevokedAuthenticationUser, '
+        'RevokedAuthenticationAuthId, or RevokedAuthenticationScope',
+      );
+    }
+
+    return _session.server.messageCentral.postMessage(
+      MessageCentralServerpodChannels.revokedAuthentication(userIdentifier),
+      message,
+    );
+  }
+}
+
+/// Internal methods for [Session].
+/// This is used to provide access to internal methods that should not be
+/// accessed from outside the library.
+extension SessionInternalMethods on Session {
+  /// The cookies queued via [Session.setResponseCookie], applied when building
+  /// the response.
+  List<SetCookie> get responseCookies =>
+      _responseCookies ?? const <SetCookie>[];
+
+  /// The headers queued via [Session.setResponseHeader], applied when building
+  /// the response.
+  Map<String, String> get responseHeaders =>
+      _responseHeaders ?? const <String, String>{};
+
+  /// Creates a new [MethodCallSession].
+  static Future<MethodCallSession> createMethodCallSession({
+    required Server server,
+    required Uri uri,
+    required Uint8List bodyBytes,
+    required String path,
+    required Request request,
+    required String method,
+    required String endpoint,
+    required Map<String, dynamic> queryParameters,
+    required String? authenticationKey,
+    bool enableLogging = true,
+  }) async {
+    final session = MethodCallSession._(
+      server: server,
+      uri: uri,
+      bodyBytes: bodyBytes,
+      path: path,
+      request: request,
+      method: method,
+      endpoint: endpoint,
+      queryParameters: queryParameters,
+      authenticationKey: authenticationKey,
+      enableLogging: enableLogging,
+    );
+    await session.initializeAuthentication();
+    return session;
+  }
+
+  /// Creates a new [WebCallSession].
+  static Future<WebCallSession> createWebCallSession({
+    required Server server,
+    required String endpoint,
+    required String? authenticationKey,
+    bool enableLogging = true,
+  }) async {
+    final session = WebCallSession._(
+      server: server,
+      endpoint: endpoint,
+      authenticationKey: authenticationKey,
+      enableLogging: enableLogging,
+    );
+    await session.initializeAuthentication();
+    return session;
+  }
+
+  /// Creates a new [MethodStreamSession].
+  static Future<MethodStreamSession> createMethodStreamSession({
+    required Server server,
+    required bool enableLogging,
+    required String? authenticationKey,
+    required String endpoint,
+    required String method,
+    required UuidValue connectionId,
+    required Request request,
+  }) async {
+    final session = MethodStreamSession._(
+      server: server,
+      enableLogging: enableLogging,
+      authenticationKey: authenticationKey,
+      endpoint: endpoint,
+      method: method,
+      connectionId: connectionId,
+      request: request,
+    );
+    await session.initializeAuthentication();
+    return session;
+  }
+
+  /// Returns the [LogManager] for the session.
+  SessionLogManager? get logManager => _logManager;
+
+  /// The authentication information for the session, if set.
+  /// This will be null if the session is not authenticated or not initialized.
+  AuthenticationInfo? get authInfoOrNull {
+    return _authenticated;
+  }
+
+  /// Initializes authentication for this session.
+  ///
+  /// This method resolves the authentication information for the current session
+  /// by calling the server's authentication handler with the session's authentication key.
+  /// The authentication information is cached in the session, making subsequent accesses
+  /// to [Session.authenticated] synchronous and efficient.
+  ///
+  /// This method is idempotent - calling it multiple times will only initialize
+  /// authentication once. Subsequent calls will return immediately without performing
+  /// any work.
+  Future<void> initializeAuthentication() async {
+    var authKey = authenticationKey;
+    if (authKey != null) {
+      _authenticated = await server.authenticationHandler(this, authKey);
+    } else {
+      _authenticated = null;
+    }
+  }
+}
+
+/// Returns true if the session is expected to be alive for an extended
+/// period of time.
+bool _isLongLived(Session session) => session is MethodStreamSession;

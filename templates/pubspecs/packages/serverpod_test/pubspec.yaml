@@ -1,0 +1,24 @@
+# TEMPLATE
+
+name: serverpod_test
+version: SERVERPOD_VERSION
+description: Serverpod test tools to simplify testing of endpoints.
+repository: https://github.com/serverpod/serverpod
+homepage: https://serverpod.dev
+issue_tracker: https://github.com/serverpod/serverpod/issues
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  meta: ^1.15.0
+  path: ^1.8.3
+  postgres: ^3.5.16
+  serverpod: SERVERPOD_VERSION
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_lints: SERVERPOD_VERSION
+  serverpod_shared: SERVERPOD_VERSION
+  synchronized: ^3.1.0
+  test: ^1.25.5

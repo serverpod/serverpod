@@ -1,0 +1,15 @@
+# TEMPLATE
+
+name: serverpod_auth_idp_client
+description: Client version of the next Serverpod authentication module.
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod_auth_core_client: SERVERPOD_VERSION
+  serverpod_client: SERVERPOD_VERSION

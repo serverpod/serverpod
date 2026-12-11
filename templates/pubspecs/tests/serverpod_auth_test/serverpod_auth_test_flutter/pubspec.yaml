@@ -1,0 +1,30 @@
+publish_to: none
+
+name: serverpod_auth_test_flutter
+description: Auth module client-side tests.
+version: 0.0.1
+
+environment:
+  sdk: DART_VERSION
+  flutter: FLUTTER_VERSION
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  serverpod_auth_bridge_flutter: SERVERPOD_VERSION
+  serverpod_auth_client: SERVERPOD_VERSION
+  serverpod_auth_core_flutter: SERVERPOD_VERSION
+  serverpod_auth_idp_client: SERVERPOD_VERSION
+  serverpod_auth_shared_flutter: SERVERPOD_VERSION
+  serverpod_auth_test_client:
+    path: ../serverpod_auth_test_client
+
+dev_dependencies:
+  flutter_lints: '>=3.0.0 <7.0.0'
+  flutter_test:
+    sdk: flutter
+  http: '>=1.1.0 <2.0.0'
+  integration_test:
+    sdk: flutter

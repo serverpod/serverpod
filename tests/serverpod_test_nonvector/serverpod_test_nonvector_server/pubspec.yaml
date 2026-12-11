@@ -1,0 +1,25 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
+publish_to: none
+
+name: serverpod_test_nonvector_server
+version: 1.0.0
+description: Non-vector project test server for Serverpod.
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  serverpod: 4.2.0
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_service_client: 4.2.0
+  serverpod_test: 4.2.0
+  serverpod_test_server:
+    path: ../../serverpod_test_server
+  test: ^1.25.5
