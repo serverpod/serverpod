@@ -14,9 +14,14 @@ Future<void> main(List<String> args) async {
   if (args.length != 1) {
     throw ArgumentError('Usage: append_cloud_migration.dart <prepared-workspace>');
   }
-  final root = p.normalize(p.join(File.fromUri(Platform.script).parent.path, '../..'));
+  final root = p.normalize(
+    p.join(File.fromUri(Platform.script).parent.path, '../../..'),
+  );
   final source = Directory(
-    p.join(root, 'test/serverpod_offline_sync_test_server/migrations'),
+    p.join(
+      root,
+      'tests/serverpod_offline_sync/serverpod_offline_sync_test_server/migrations',
+    ),
   );
   final target = Directory(p.join(p.absolute(args.single), 'benchmark/migrations'));
   final sourceVersions = await _versions(source);
@@ -58,13 +63,13 @@ Future<void> main(List<String> args) async {
   await for (final file in Directory(p.join(source.path, version)).list()) {
     if (file is File) await file.copy(p.join(destination.path, p.basename(file.path)));
   }
-  await File(p.join(destination.path, 'definition.sql')).writeAsString(
-    definition.toPgSql(installedModules: definition.installedModules),
-  );
+  await File(
+    p.join(destination.path, 'definition.sql'),
+  ).writeAsString(definition.toPgSql(installedModules: definition.installedModules));
   await File(p.join(destination.path, 'migration.sql')).writeAsString(sql);
-  await File(p.join(target.path, 'migration_registry.txt')).writeAsString(
-    '${[...targetVersions, version].join('\n')}\n',
-  );
+  await File(
+    p.join(target.path, 'migration_registry.txt'),
+  ).writeAsString('${[...targetVersions, version].join('\n')}\n');
   stdout.writeln(
     jsonEncode({
       'previous': previous,

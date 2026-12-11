@@ -412,19 +412,19 @@ restrict / cascade / set-null / set-default / unique-conflict cases.
 Run it by starting the test server — the app launches alongside it:
 
 ```sh
-cd test/serverpod_offline_sync_test_server
+cd tests/serverpod_offline_sync/serverpod_offline_sync_test_server
 serverpod start
 ```
 
-See [`example/offline_sync_demo`](example/offline_sync_demo) for details; the
+See [`examples/offline_sync/offline_sync_demo`](../../examples/offline_sync/offline_sync_demo) for details; the
 entire integration lives in ~60 lines in
-[`lib/src/offline_replica.dart`](example/offline_sync_demo/lib/src/offline_replica.dart).
+[`lib/src/offline_replica.dart`](../../examples/offline_sync/offline_sync_demo/lib/src/offline_replica.dart).
 
 ## Additional information
 
 The package is tested extensively following Serverpod's testing principles. The
 vast majority of the tests live in the `serverpod_offline_sync_test_server`
-package, whose server is shared with the `example/offline_sync_demo` project.
+package, whose server is shared with the `examples/offline_sync/offline_sync_demo` project.
 
 ## License
 

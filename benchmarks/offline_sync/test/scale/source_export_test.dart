@@ -37,7 +37,7 @@ void main() {
         'lib/scale/client_only.dart': '// not reachable from the server\n',
       };
       for (final entry in sources.entries) {
-        final file = File(p.join(source.path, 'benchmark', entry.key));
+        final file = File(p.join(source.path, 'benchmarks/offline_sync', entry.key));
         await file.parent.create(recursive: true);
         await file.writeAsString(entry.value);
       }
@@ -53,9 +53,7 @@ void main() {
           await for (final entity in output.list(recursive: true))
             if (entity is File) p.relative(entity.path, from: output.path),
         };
-        entrypoint = await File(
-          p.join(output.path, 'bin/main.dart'),
-        ).readAsString();
+        entrypoint = await File(p.join(output.path, 'bin/main.dart')).readAsString();
       });
 
       test('then every reachable source is included once.', () {

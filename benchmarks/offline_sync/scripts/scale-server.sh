@@ -2,11 +2,13 @@
 set -euo pipefail
 
 # Stage only benchmark runtime files; existing test configs and DBs are untouched.
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+benchmark_dir="$(cd "$script_dir/.." && pwd)"
+repo_root="$(cd "$benchmark_dir/../.." && pwd)"
 server_dir="${BENCHMARK_SERVER_DIR:-$repo_root/.scale-benchmark/server}"
 mkdir -p "$server_dir/config"
-cp "$repo_root/benchmark/scale_server/config/"*.yaml "$server_dir/config/"
-cp -R "$repo_root/test/serverpod_offline_sync_test_server/migrations" "$server_dir/"
+cp "$benchmark_dir/scale_server/config/"*.yaml "$server_dir/config/"
+cp -R "$repo_root/tests/serverpod_offline_sync/serverpod_offline_sync_test_server/migrations" "$server_dir/"
 
 # Non-secret provenance the server reports; this runs source from the checkout.
 revision="$(git -C "$repo_root" rev-parse HEAD 2>/dev/null || true)"
@@ -21,4 +23,4 @@ printf '{"sourceRevision":%s,"sourceDirty":%s,"preparedAt":"%s","mode":"scale-se
   > "$server_dir/config/benchmark_build.json"
 
 cd "$server_dir"
-exec "${DART:-dart}" run "$repo_root/benchmark/bin/scale_server.dart" --apply-migrations "$@"
+exec "${DART:-dart}" run "$benchmark_dir/bin/scale_server.dart" --apply-migrations "$@"

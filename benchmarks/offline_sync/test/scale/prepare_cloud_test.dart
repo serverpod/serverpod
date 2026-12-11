@@ -20,7 +20,7 @@ void main() {
     final library = await Isolate.resolvePackageUri(
       Uri.parse('package:serverpod_offline_sync_benchmark/scale/common.dart'),
     );
-    root = p.normalize(p.join(File.fromUri(library!).parent.path, '../../..'));
+    root = p.normalize(p.join(File.fromUri(library!).parent.path, '../../../..'));
     scratch = await Directory.systemTemp.createTemp('benchmark-cloud-test-');
     environment = {
       'CI': 'true',
@@ -68,7 +68,12 @@ void main() {
         setUpAll(() async {
           output = p.join(scratch.path, 'prepared');
           prepared = await runDart(
-            ['run', 'benchmark/tool/prepare_cloud.dart', '--output', output],
+            [
+              'run',
+              'benchmarks/offline_sync/tool/prepare_cloud.dart',
+              '--output',
+              output,
+            ],
             root,
             cliEnvironment,
           );
@@ -103,27 +108,19 @@ void main() {
                     ).readAsString(),
                   )
                   as Map;
-          metadataText = await File(
-            p.join(output, 'PREPARED.json'),
-          ).readAsString();
+          metadataText = await File(p.join(output, 'PREPARED.json')).readAsString();
           metadata = jsonDecode(metadataText) as Map<String, dynamic>;
-          resolvedPasswordName = benchmarkPasswordName(
-            p.join(output, 'benchmark'),
-          );
+          resolvedPasswordName = benchmarkPasswordName(p.join(output, 'benchmark'));
           sourceLockedPackages =
               (loadYaml(await File(p.join(root, 'pubspec.lock')).readAsString())
                       as Map)['packages']
                   as Map;
           lockedPackages =
-              (loadYaml(
-                        await File(
-                          p.join(output, 'pubspec.lock'),
-                        ).readAsString(),
-                      )
+              (loadYaml(await File(p.join(output, 'pubspec.lock')).readAsString())
                       as Map)['packages']
                   as Map;
           runtimeDiagnosticsSource = await File(
-            p.join(root, 'benchmark/lib/scale/runtime_diagnostics.dart'),
+            p.join(root, 'benchmarks/offline_sync/lib/scale/runtime_diagnostics.dart'),
           ).readAsString();
           exportedRuntimeDiagnostics = await File(
             p.join(output, 'benchmark/lib/scale/runtime_diagnostics.dart'),
@@ -146,24 +143,21 @@ void main() {
           );
         });
 
-        test(
-          'then dependencies and regeneratable application models are ready.',
-          () {
-            expect(dependenciesResolved, isTrue);
-            expect(
-              generated.exitCode,
-              0,
-              reason: '${generated.stdout}\n${generated.stderr}',
-            );
-            expect(
-              analyzed.exitCode,
-              0,
-              reason: '${analyzed.stdout}\n${analyzed.stderr}',
-            );
-            expect(protocol, contains('City'));
-            expect(endpoints, contains('BenchmarkEndpoint'));
-          },
-        );
+        test('then dependencies and regeneratable application models are ready.', () {
+          expect(dependenciesResolved, isTrue);
+          expect(
+            generated.exitCode,
+            0,
+            reason: '${generated.stdout}\n${generated.stderr}',
+          );
+          expect(
+            analyzed.exitCode,
+            0,
+            reason: '${analyzed.stdout}\n${analyzed.stderr}',
+          );
+          expect(protocol, contains('City'));
+          expect(endpoints, contains('BenchmarkEndpoint'));
+        });
 
         test(
           'then the export locks the same Serverpod packages as the source workspace.',
@@ -179,30 +173,20 @@ void main() {
               final source = sourceLockedPackages[name] as Map?;
 
               expect(exported['version'], source?['version'], reason: name);
-              expect(
-                exported['description'],
-                source?['description'],
-                reason: name,
-              );
+              expect(exported['description'], source?['description'], reason: name);
             }
           },
         );
 
-        test(
-          'then the server includes sources it only imports transitively.',
-          () {
-            expect(exportedRuntimeDiagnostics, runtimeDiagnosticsSource);
-          },
-        );
+        test('then the server includes sources it only imports transitively.', () {
+          expect(exportedRuntimeDiagnostics, runtimeDiagnosticsSource);
+        });
 
-        test(
-          'then the generated endpoints are only the benchmark control method.',
-          () {
-            expect(endpointList, 'benchmark:\n  - control:\n');
-            expect(endpoints, isNot(contains('DemoAuthEndpoint')));
-            expect(endpoints, isNot(contains('DemoDebugEndpoint')));
-          },
-        );
+        test('then the generated endpoints are only the benchmark control method.', () {
+          expect(endpointList, 'benchmark:\n  - control:\n');
+          expect(endpoints, isNot(contains('DemoAuthEndpoint')));
+          expect(endpoints, isNot(contains('DemoDebugEndpoint')));
+        });
 
         test(
           'then a private launch password is kept out of status and provenance.',
@@ -211,10 +195,7 @@ void main() {
                 (passwords['production'] as Map)[metadata['passwordName']] as String;
 
             expect(base64Url.decode(secret), hasLength(32));
-            expect(
-              '${prepared.stdout}${prepared.stderr}',
-              isNot(contains(secret)),
-            );
+            expect('${prepared.stdout}${prepared.stderr}', isNot(contains(secret)));
             expect(metadataText, isNot(contains(secret)));
           },
         );
@@ -224,10 +205,7 @@ void main() {
           () {
             final passwordName = metadata['passwordName'] as String;
 
-            expect(
-              passwordName,
-              matches(RegExp(r'^benchmarkSecret_[0-9a-f]{32}$')),
-            );
+            expect(passwordName, matches(RegExp(r'^benchmarkSecret_[0-9a-f]{32}$')));
             expect((passwords['production'] as Map).keys, [passwordName]);
             expect(resolvedPasswordName, passwordName);
           },
@@ -255,9 +233,7 @@ void main() {
     late Map<String, String> cliEnvironment;
 
     setUpAll(() async {
-      final lock = loadYaml(
-        await File(p.join(root, 'pubspec.lock')).readAsString(),
-      );
+      final lock = loadYaml(await File(p.join(root, 'pubspec.lock')).readAsString());
       resolved =
           (((lock as Map)['packages'] as Map)['serverpod_cli'] as Map)['version']
               as String;
@@ -275,26 +251,28 @@ void main() {
       setUpAll(() async {
         output = p.join(scratch.path, 'other-cli-output');
         prepared = await runDart(
-          ['run', 'benchmark/tool/prepare_cloud.dart', '--output', output],
+          [
+            'run',
+            'benchmarks/offline_sync/tool/prepare_cloud.dart',
+            '--output',
+            output,
+          ],
           root,
           cliEnvironment,
         );
       });
 
-      test(
-        'then it fails with the command that installs the resolved version.',
-        () {
-          expect(prepared.exitCode, isNot(0));
-          expect(
-            prepared.stderr,
-            contains(
-              'scloud launch runs `serverpod generate` with the Serverpod CLI on PATH, '
-              'which is 0.0.1. This export requires $resolved: '
-              'dart pub global activate serverpod_cli $resolved',
-            ),
-          );
-        },
-      );
+      test('then it fails with the command that installs the resolved version.', () {
+        expect(prepared.exitCode, isNot(0));
+        expect(
+          prepared.stderr,
+          contains(
+            'scloud launch runs `serverpod generate` with the Serverpod CLI on PATH, '
+            'which is 0.0.1. This export requires $resolved: '
+            'dart pub global activate serverpod_cli $resolved',
+          ),
+        );
+      });
 
       test('then its incomplete output is removed.', () {
         expect(Directory(output).existsSync(), isFalse);
@@ -310,7 +288,7 @@ void main() {
       output = p.join(scratch.path, 'interrupted');
       preparation = await Process.start(
         Platform.resolvedExecutable,
-        ['run', 'benchmark/tool/prepare_cloud.dart', '--output', output],
+        ['run', 'benchmarks/offline_sync/tool/prepare_cloud.dart', '--output', output],
         workingDirectory: root,
         environment: environment,
       );
@@ -329,9 +307,7 @@ void main() {
 
       setUpAll(() async {
         preparation.kill(ProcessSignal.sigint);
-        exitCode = await preparation.exitCode.timeout(
-          const Duration(minutes: 1),
-        );
+        exitCode = await preparation.exitCode.timeout(const Duration(minutes: 1));
       });
 
       test('then it fails.', () {
@@ -350,9 +326,7 @@ void main() {
     setUpAll(() async {
       output = p.join(scratch.path, 'existing');
       await Directory(output).create();
-      await File(
-        p.join(output, 'PREPARED.json'),
-      ).writeAsString('earlier export');
+      await File(p.join(output, 'PREPARED.json')).writeAsString('earlier export');
     });
 
     group('when preparation targets it,', () {
@@ -360,7 +334,12 @@ void main() {
 
       setUpAll(() async {
         prepared = await runDart(
-          ['run', 'benchmark/tool/prepare_cloud.dart', '--output', output],
+          [
+            'run',
+            'benchmarks/offline_sync/tool/prepare_cloud.dart',
+            '--output',
+            output,
+          ],
           root,
           environment,
         );
@@ -395,7 +374,12 @@ void main() {
 
       setUpAll(() async {
         prepared = await runDart(
-          ['run', 'benchmark/tool/prepare_cloud.dart', '--output', output],
+          [
+            'run',
+            'benchmarks/offline_sync/tool/prepare_cloud.dart',
+            '--output',
+            output,
+          ],
           root,
           environment,
         );
@@ -408,10 +392,7 @@ void main() {
 
       test('then the link and its missing target are left as they were.', () {
         expect(Link(output).targetSync(), target);
-        expect(
-          FileSystemEntity.typeSync(target),
-          FileSystemEntityType.notFound,
-        );
+        expect(FileSystemEntity.typeSync(target), FileSystemEntityType.notFound);
       });
     });
   });
@@ -436,10 +417,7 @@ Future<void> stopProcess(Process process) async {
   final exited = process.exitCode.then((_) => true);
   if (await exited.timeout(Duration.zero, onTimeout: () => false)) return;
   process.kill(ProcessSignal.sigint);
-  if (await exited.timeout(
-    const Duration(seconds: 30),
-    onTimeout: () => false,
-  )) {
+  if (await exited.timeout(const Duration(seconds: 30), onTimeout: () => false)) {
     return;
   }
   process.kill(ProcessSignal.sigkill);
@@ -474,10 +452,7 @@ Future<Map<String, bool>> cloudUploadIgnores(
   required List<String> paths,
 }) async {
   await Directory(directory).create();
-  final rules = [
-    '.**',
-    for (final file in ignoreFiles) await file.readAsString(),
-  ];
+  final rules = ['.**', for (final file in ignoreFiles) await file.readAsString()];
   await File(p.join(directory, '.gitignore')).writeAsString(rules.join('\n'));
   final init = await Process.run('git', ['init', '-q', directory]);
   if (init.exitCode != 0) fail('git init failed: ${init.stderr}');

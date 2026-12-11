@@ -20,7 +20,7 @@ void main() {
     final library = await Isolate.resolvePackageUri(
       Uri.parse('package:serverpod_offline_sync_benchmark/scale/runner.dart'),
     );
-    root = p.normalize(p.join(File.fromUri(library!).parent.path, '../../..'));
+    root = p.normalize(p.join(File.fromUri(library!).parent.path, '../../../..'));
 
     // One native build serves every scenario, and the coordinator starts its
     // worker from the same executable, so each scenario's minute is spent on
@@ -29,7 +29,7 @@ void main() {
     final compiled = await Process.run(Platform.resolvedExecutable, [
       'compile',
       'exe',
-      'benchmark/test/scale/fixtures/scale_cleanup_driver.dart',
+      'benchmarks/offline_sync/test/scale/fixtures/scale_cleanup_driver.dart',
       '--output',
       driver,
     ], workingDirectory: root);
@@ -49,9 +49,7 @@ void main() {
     late Map<String, dynamic> Function(int) metrics;
 
     setUpAll(() {
-      metrics = (sample) => {
-        'open': sample == 1 ? 0 : 1,
-      };
+      metrics = (sample) => {'open': sample == 1 ? 0 : 1};
     });
 
     group('when the scale coordinator reaches its cleanup deadline,', () {
@@ -115,9 +113,7 @@ void main() {
     late Map<String, dynamic> Function(int) metrics;
 
     setUpAll(() {
-      metrics = (sample) => {
-        'open': sample == 7 ? 1 : 0,
-      };
+      metrics = (sample) => {'open': sample == 7 ? 1 : 0};
     });
 
     group('when the scale coordinator observes the later clean sample,', () {
@@ -153,10 +149,7 @@ void main() {
     late Map<String, dynamic> Function(int) metrics;
 
     setUpAll(() {
-      metrics = (sample) => {
-        'open': 0,
-        'unavailable': sample >= 7,
-      };
+      metrics = (sample) => {'open': 0, 'unavailable': sample >= 7};
     });
 
     group('when the scale coordinator cannot verify server cleanup,', () {
@@ -183,9 +176,7 @@ void main() {
     late Map<String, dynamic> Function(int) metrics;
 
     setUpAll(() {
-      metrics = (_) => {
-        'open': 1,
-      };
+      metrics = (_) => {'open': 1};
     });
 
     group('when the scale coordinator performs preflight,', () {

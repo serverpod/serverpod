@@ -95,6 +95,6 @@ panel, with a global toolbar on top and a status line at the bottom.
 Simply run the serverpod server and the app will be started together:
 
 ```sh
-cd test/serverpod_offline_sync_test_server
+cd tests/serverpod_offline_sync/serverpod_offline_sync_test_server
 serverpod start
 ```

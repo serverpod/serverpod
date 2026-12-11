@@ -10,7 +10,7 @@ resolution: workspace
 dependencies:
   serverpod_database: ^4.2.0
   serverpod_offline_sync:
-    path: ../../packages/serverpod_offline_sync
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync
   serverpod_serialization: ^4.2.0
 
 dev_dependencies:

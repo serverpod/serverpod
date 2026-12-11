@@ -1,7 +1,7 @@
 /// Times two continuous devices only after proving distinct server processes.
 ///
 /// ```sh
-/// dart run benchmark/tool/cross_process_rounds.dart \
+/// dart run benchmarks/offline_sync/tool/cross_process_rounds.dart \
 ///     --target URL --peer-target URL --client CLIENT --output DIRECTORY \
 ///     --label LABEL --deliver on|off --server-sha SHA256 --quota CORES
 /// ```
@@ -124,10 +124,10 @@ Future<void> main(List<String> arguments) async {
   }
 
   Future<Map<String, _Json>> metrics() async {
-    final found = await allInstances(
-      {'action': 'metrics', 'exact': true},
-      identity: (r) => r['server']['diagnosticInstanceId'] as String,
-    );
+    final found = await allInstances({
+      'action': 'metrics',
+      'exact': true,
+    }, identity: (r) => r['server']['diagnosticInstanceId'] as String);
     for (final row in found.values) {
       _require(
         row['server']['executable']['executableSha256'] == serverSha,

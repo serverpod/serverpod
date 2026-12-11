@@ -11,9 +11,9 @@ dependencies:
   serverpod: ^4.2.0
   serverpod_auth_core_server: ^4.2.0
   serverpod_offline_sync:
-    path: ../../packages/serverpod_offline_sync
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync
   serverpod_offline_sync_server:
-    path: ../../packages/serverpod_offline_sync_server
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_server
   serverpod_offline_sync_test_shared:
     path: ../serverpod_offline_sync_test_shared
 
@@ -25,7 +25,7 @@ dev_dependencies:
   serverpod_database: ^4.2.0
   serverpod_shared: ^4.2.0
   serverpod_offline_sync_client:
-    path: ../../packages/serverpod_offline_sync_client
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_client
   serverpod_offline_sync_test_client:
     path: ../serverpod_offline_sync_test_client
   serverpod_test: ^4.2.0
@@ -35,6 +35,6 @@ dev_dependencies:
 serverpod:
   flutter_apps:
     Example:
-      path: ../../example/offline_sync_demo
+      path: ../../../examples/offline_sync/offline_sync_demo
       auto_launch: true
       device: linux

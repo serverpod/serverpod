@@ -5,7 +5,7 @@ Run against the dedicated benchmark server with Dart 3.12.2 or newer:
 ```sh
 dart pub get
 export BENCHMARK_SECRET='<same random secret configured on the benchmark server, at least 24 characters>'
-dart run benchmark/bin/scale.dart --target https://YOUR-API/
+dart run benchmarks/offline_sync/bin/scale.dart --target https://YOUR-API/
 ```
 
 Defaults are deliberately small: two users, two devices each, one worker process,
@@ -224,7 +224,7 @@ resolves (for this release, `dart pub global activate serverpod_cli 4.2.0`).
 Deployment then takes two steps:
 
 ```sh
-dart run benchmark/tool/prepare_cloud.dart --output /tmp/offline-sync-cloud
+dart run benchmarks/offline_sync/tool/prepare_cloud.dart --output /tmp/offline-sync-cloud
 (cd /tmp/offline-sync-cloud/benchmark && scloud launch)
 ```
 
@@ -274,7 +274,7 @@ For native bundles, including the SQLite native libraries, build with the
 stamping wrapper around `dart build cli`:
 
 ```sh
-dart run benchmark/tool/build_native.dart --output .scale-benchmark/client-build
+dart run benchmarks/offline_sync/tool/build_native.dart --output .scale-benchmark/client-build
 .scale-benchmark/client-build/bundle/bin/scale --target https://YOUR-API/ \
   --users 200 --devices 2:4 --workers 8 --duration 300 --ramp-ms 50 \
   --sample-seconds 15 --timeout-seconds 600
@@ -315,7 +315,7 @@ The original local artifacts are not included in this repository:
   missed samples, and raised limits passed it.
 - Invalid credentials failed at preflight before workers started; SIGTERM
   during the workload stopped both workers and still wrote a failed summary. Run the harness tests from the repository root with
-`dart test benchmark/test/scale --concurrency=1` or `melos test-benchmark`;
+`dart test benchmarks/offline_sync/test/scale --concurrency=1` or `melos test-benchmark`;
 `melos test` skips them, and CI runs them in a job of their own. They cover topology and churn scheduling, token classification,
 the verification oracle (including compensating and stale-value errors), worker
 lifecycle with real processes, telemetry races, stream metrics, payloads, and
@@ -451,7 +451,7 @@ startup or idle time and must not be used as per-change latency measurements.
 Build the new client with:
 
 ```sh
-dart run benchmark/tool/build_native.dart --target bin/rounds.dart --output /tmp/rounds-client
+dart run benchmarks/offline_sync/tool/build_native.dart --target bin/rounds.dart --output /tmp/rounds-client
 ```
 
 Both modes keep one SQLite database per device and use only the public client,

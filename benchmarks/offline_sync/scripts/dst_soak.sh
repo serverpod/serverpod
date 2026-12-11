@@ -22,8 +22,9 @@
 
 set -uo pipefail
 
-REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-PACKAGE="$REPO_ROOT/test/serverpod_offline_sync_test_server"
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../.." && pwd)
+PACKAGE="$REPO_ROOT/tests/serverpod_offline_sync/serverpod_offline_sync_test_server"
 OUT="${DST_SOAK_OUT:-$REPO_ROOT/.dst-soak}"
 UNTIL="${DST_SOAK_UNTIL:-$(date -d 'tomorrow 09:00' +%s)}"
 # One run may not eat the whole night: a 200-round sweep takes minutes, so an
@@ -169,7 +170,7 @@ while [ "$(date +%s)" -lt "$UNTIL" ]; do
       echo "- log: .dst-soak/runs/$id.log"
       echo
       echo '```'
-      echo "cd test/serverpod_offline_sync_test_server"
+      echo "cd tests/serverpod_offline_sync/serverpod_offline_sync_test_server"
       echo "$replay"
       echo '```'
       echo

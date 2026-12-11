@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Run from the repository root after dart pub get. The browser test runner
 # serves assets relative to the test file, matching sqlite_async's defaults.
-test_directory=test/serverpod_offline_sync_test_server/test/browser
+test_directory=tests/serverpod_offline_sync/serverpod_offline_sync_test_server/test/browser
 
 resolved_version() {
   awk -v dependency="  $1:" '

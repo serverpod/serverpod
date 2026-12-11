@@ -19,15 +19,15 @@ dependencies:
   serverpod_client: ^4.2.0
   serverpod_database: ^4.2.0
   serverpod_offline_sync:
-    path: ../packages/serverpod_offline_sync
+    path: ../../modules/serverpod_offline_sync/serverpod_offline_sync
   serverpod_offline_sync_client:
-    path: ../packages/serverpod_offline_sync_client
+    path: ../../modules/serverpod_offline_sync/serverpod_offline_sync_client
   serverpod_offline_sync_server:
-    path: ../packages/serverpod_offline_sync_server
+    path: ../../modules/serverpod_offline_sync/serverpod_offline_sync_server
   serverpod_offline_sync_test_client:
-    path: ../test/serverpod_offline_sync_test_client
+    path: ../../tests/serverpod_offline_sync/serverpod_offline_sync_test_client
   serverpod_offline_sync_test_server:
-    path: ../test/serverpod_offline_sync_test_server
+    path: ../../tests/serverpod_offline_sync/serverpod_offline_sync_test_server
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'

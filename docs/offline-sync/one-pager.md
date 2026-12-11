@@ -144,7 +144,7 @@ A report similar to the one above is generated per pull request as a comment on 
 
 ## Testing
 
-The package is tested extensively following the Serverpod testing principles. The vast majority of the tests live in the `serverpod_offline_sync_test_server` package, which is a Serverpod project that is used to test the package. Its server is also shared with the `example/offline_sync_demo` project, which is a real-world application that uses the package.
+The package is tested extensively following the Serverpod testing principles. The vast majority of the tests live in the `serverpod_offline_sync_test_server` package, which is a Serverpod project that is used to test the package. Its server is also shared with the `examples/offline_sync/offline_sync_demo` project, which is a real-world application that uses the package.
 
 ## Roadmap
 

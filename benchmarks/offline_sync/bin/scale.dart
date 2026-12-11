@@ -11,7 +11,7 @@ Future<void> main(List<String> args) async {
   }
   if (args.contains('--help') || args.contains('-h')) {
     stdout.writeln(
-      'dart run benchmark/bin/scale.dart --target https://YOUR-API/ [options]\n${scaleParser.usage}',
+      'dart run benchmarks/offline_sync/bin/scale.dart --target https://YOUR-API/ [options]\n${scaleParser.usage}',
     );
     return;
   }

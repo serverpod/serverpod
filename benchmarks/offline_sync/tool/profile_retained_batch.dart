@@ -1,7 +1,7 @@
 /// Collects post-GC live heap at real sync frame and acknowledgement barriers.
 ///
 /// ```sh
-/// dart run benchmark/tool/profile_retained_batch.dart \
+/// dart run benchmarks/offline_sync/tool/profile_retained_batch.dart \
 ///     OUTPUT_DIRECTORY LABEL [ROWS] [PAYLOAD_BYTES]
 /// ```
 ///
@@ -19,11 +19,11 @@ import 'package:path/path.dart' as p;
 
 typedef _Json = Map<String, dynamic>;
 
-const _probe = 'benchmark/tool/retained_batch_probe.dart';
+const _probe = 'benchmarks/offline_sync/tool/retained_batch_probe.dart';
 
 const _sources = [
-  'packages/serverpod_offline_sync/lib/src/sync/session.dart',
-  'packages/serverpod_offline_sync/lib/src/sync/space_state.dart',
+  'modules/serverpod_offline_sync/serverpod_offline_sync/lib/src/sync/session.dart',
+  'modules/serverpod_offline_sync/serverpod_offline_sync/lib/src/sync/space_state.dart',
   _probe,
 ];
 
@@ -50,7 +50,9 @@ Future<void> main(List<String> arguments) async {
       'Usage: profile_retained_batch.dart OUTPUT_DIRECTORY LABEL [ROWS] [PAYLOAD_BYTES]',
     );
   }
-  final repository = p.dirname(p.dirname(p.dirname(p.fromUri(Platform.script))));
+  final repository = p.dirname(
+    p.dirname(p.dirname(p.dirname(p.fromUri(Platform.script)))),
+  );
   final root = p.absolute(arguments[0]);
   await Directory(root).create(recursive: true);
   final label = arguments[1];
@@ -189,15 +191,7 @@ Future<void> main(List<String> arguments) async {
     http.close(force: true);
     await log.close();
     await receipt.writeAsString(
-      '${json.convert({
-        'label': label,
-        'rows': rows,
-        'payloadBytesPerRow': payload,
-        'command': command,
-        'sourceFiles': sourceFiles,
-        'stages': stages,
-        'exitCode': probeExit,
-      })}\n',
+      '${json.convert({'label': label, 'rows': rows, 'payloadBytesPerRow': payload, 'command': command, 'sourceFiles': sourceFiles, 'stages': stages, 'exitCode': probeExit})}\n',
     );
   }
 }

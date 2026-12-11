@@ -12,6 +12,6 @@ dependencies:
   serverpod_client: ^4.2.0
   serverpod_database: ^4.2.0
   serverpod_offline_sync_client:
-    path: ../../packages/serverpod_offline_sync_client
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_client
   serverpod_offline_sync_test_shared:
     path: ../serverpod_offline_sync_test_shared

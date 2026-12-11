@@ -18,11 +18,11 @@ dependencies:
   path_provider: ^2.1.5
   serverpod_database: ^4.2.0
   serverpod_offline_sync_client:
-    path: ../../packages/serverpod_offline_sync_client
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_client
   serverpod_offline_sync_test_client:
-    path: ../../test/serverpod_offline_sync_test_client
+    path: ../../../tests/serverpod_offline_sync/serverpod_offline_sync_test_client
   serverpod_offline_sync_test_shared:
-    path: ../../test/serverpod_offline_sync_test_shared
+    path: ../../../tests/serverpod_offline_sync/serverpod_offline_sync_test_shared
   shadcn_flutter: 0.0.52
   uuid: ^4.5.3
 
@@ -31,7 +31,7 @@ dev_dependencies:
 
 dependency_overrides:
   serverpod_offline_sync:
-    path: ../../packages/serverpod_offline_sync
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync
 
 # dependency_overrides:
 #   meta: 1.18.2
@@ -51,7 +51,7 @@ dependency_overrides:
 #       path: packages/serverpod_database
 #       ref: 062691764e38c53b0db05f24a4d07780c11bf0ba
 #   serverpod_offline_sync:
-#     path: ../../packages/serverpod_offline_sync
+#     path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync
 #   serverpod_serialization:
 #     git:
 #       url: https://github.com/serverpod/serverpod.git

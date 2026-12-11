@@ -1,6 +1,6 @@
 /// Pairs sampled server frames with benchmark rounds on one monotonic timeline.
 ///
-/// Usage: dart run benchmark/tool/profile_rounds.dart EVIDENCE_DIRECTORY LABEL
+/// Usage: dart run benchmarks/offline_sync/tool/profile_rounds.dart EVIDENCE_DIRECTORY LABEL
 ///
 /// The runner receipt points to the immutable client and server event files.
 library;

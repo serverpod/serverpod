@@ -25,7 +25,7 @@ Future<void> main(List<String> args) async {
   final options = parser.parse(args);
   if (options['help'] as bool || options['output'] == null) {
     stdout.writeln(
-      'dart run benchmark/tool/build_native.dart --output DIR\n${parser.usage}',
+      'dart run benchmarks/offline_sync/tool/build_native.dart --output DIR\n${parser.usage}',
     );
     return;
   }

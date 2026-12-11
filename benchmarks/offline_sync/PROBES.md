@@ -17,10 +17,10 @@ Credentials come from `BENCHMARK_SECRET` and must stay out of shared artifacts.
 Build the cross-process client with the same native provenance wrapper:
 
 ```sh
-dart run benchmark/tool/build_native.dart --target bin/cross_rounds.dart \
+dart run benchmarks/offline_sync/tool/build_native.dart --target bin/cross_rounds.dart \
   --output .scale-benchmark/cross-client
 
-dart run benchmark/tool/cross_process_rounds.dart \
+dart run benchmarks/offline_sync/tool/cross_process_rounds.dart \
   --target https://PRIMARY-API/ --peer-target https://PEER-API/ \
   --client .scale-benchmark/cross-client/bundle/bin/cross_rounds \
   --output .scale-benchmark/cross-runs --label delivered-a \

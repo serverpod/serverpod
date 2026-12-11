@@ -26,7 +26,7 @@ Future<void> main(List<String> args) async {
   }
   if (options.rest.isNotEmpty) throw ArgumentError('Unexpected arguments.');
   final root = p.normalize(
-    p.join(File.fromUri(Platform.script).parent.path, '../..'),
+    p.join(File.fromUri(Platform.script).parent.path, '../../..'),
   );
   final output = Directory(p.absolute(options['output'] as String));
   if (FileSystemEntity.typeSync(output.path, followLinks: false) !=
@@ -54,11 +54,7 @@ Future<void> main(List<String> args) async {
   }
 }
 
-Future<void> prepare(
-  String root,
-  Directory output,
-  Subprocesses processes,
-) async {
+Future<void> prepare(String root, Directory output, Subprocesses processes) async {
   if (!Platform.isWindows) {
     final permissions = await Process.run('chmod', ['700', output.path]);
     if (permissions.exitCode != 0) {
@@ -69,13 +65,16 @@ Future<void> prepare(
   // Keep package identities so model serialization and the existing load
   // generator remain compatible. The deployed server lives at benchmark/.
   const packages = {
-    'test/serverpod_offline_sync_test_server': 'benchmark',
-    'packages/serverpod_offline_sync': 'packages/serverpod_offline_sync',
-    'packages/serverpod_offline_sync_client': 'packages/serverpod_offline_sync_client',
-    'packages/serverpod_offline_sync_server': 'packages/serverpod_offline_sync_server',
-    'test/serverpod_offline_sync_test_client':
+    'tests/serverpod_offline_sync/serverpod_offline_sync_test_server': 'benchmark',
+    'modules/serverpod_offline_sync/serverpod_offline_sync':
+        'packages/serverpod_offline_sync',
+    'modules/serverpod_offline_sync/serverpod_offline_sync_client':
+        'packages/serverpod_offline_sync_client',
+    'modules/serverpod_offline_sync/serverpod_offline_sync_server':
+        'packages/serverpod_offline_sync_server',
+    'tests/serverpod_offline_sync/serverpod_offline_sync_test_client':
         'test/serverpod_offline_sync_test_client',
-    'test/serverpod_offline_sync_test_shared':
+    'tests/serverpod_offline_sync/serverpod_offline_sync_test_shared':
         'test/serverpod_offline_sync_test_shared',
   };
   final rootSpec =
@@ -86,15 +85,11 @@ Future<void> prepare(
   for (final entry in overrides.entries) {
     final dependency = entry.value;
     if (dependency is! Map || dependency['git'] is! Map) {
-      throw StateError(
-        'Deployment override ${entry.key} must be a Git dependency.',
-      );
+      throw StateError('Deployment override ${entry.key} must be a Git dependency.');
     }
     final git = dependency['git'] as Map;
     if (git['url'] is! String || git['ref'] is! String || git['path'] is! String) {
-      throw StateError(
-        'Deployment override ${entry.key} needs a URL, ref and path.',
-      );
+      throw StateError('Deployment override ${entry.key} needs a URL, ref and path.');
     }
   }
   await writeYaml(File(p.join(output.path, 'pubspec.yaml')), {
@@ -108,7 +103,9 @@ Future<void> prepare(
   });
   final benchmarkSpec =
       loadYaml(
-            await File(p.join(root, 'benchmark/pubspec.yaml')).readAsString(),
+            await File(
+              p.join(root, 'benchmarks/offline_sync/pubspec.yaml'),
+            ).readAsString(),
           )
           as Map;
   for (final entry in packages.entries) {
@@ -118,9 +115,7 @@ Future<void> prepare(
         jsonDecode(
               jsonEncode(
                 loadYaml(
-                  await File(
-                    p.join(root, entry.key, 'pubspec.yaml'),
-                  ).readAsString(),
+                  await File(p.join(root, entry.key, 'pubspec.yaml')).readAsString(),
                 ),
               ),
             )
@@ -130,9 +125,7 @@ Future<void> prepare(
       if (dependencies == null) continue;
       for (final dependency in dependencies.values) {
         if (dependency is! Map || dependency['path'] is! String) continue;
-        final sourcePath = p.normalize(
-          p.join(entry.key, dependency['path'] as String),
-        );
+        final sourcePath = p.normalize(p.join(entry.key, dependency['path'] as String));
         final targetPath = packages[sourcePath];
         if (targetPath == null) {
           throw StateError('Dependency outside the deployment: $sourcePath');
@@ -158,9 +151,7 @@ Future<void> prepare(
         );
       }
       // Regenerate dispatch without the test project's demo endpoints.
-      await File(
-        p.join(destination.path, 'lib/src/generated/endpoints.dart'),
-      ).delete();
+      await File(p.join(destination.path, 'lib/src/generated/endpoints.dart')).delete();
     } else {
       await copyDirectory(
         Directory(p.join(root, entry.key, 'lib')),
@@ -168,9 +159,7 @@ Future<void> prepare(
       );
     }
     await writeYaml(File(p.join(destination.path, 'pubspec.yaml')), spec);
-    final generatorFile = File(
-      p.join(root, entry.key, 'config/generator.yaml'),
-    );
+    final generatorFile = File(p.join(root, entry.key, 'config/generator.yaml'));
     if (generatorFile.existsSync()) {
       final generator =
           jsonDecode(jsonEncode(loadYaml(await generatorFile.readAsString())))
@@ -199,7 +188,7 @@ Future<void> prepare(
   // Serverpod requires one dialect across all run modes. This export is a
   // PostgreSQL project; the local benchmark's SQLite config stays in the repo.
   final production = File(
-    p.join(root, 'benchmark/scale_server/config/production.yaml'),
+    p.join(root, 'benchmarks/offline_sync/scale_server/config/production.yaml'),
   );
   await production.copy(p.join(server.path, 'config/production.yaml'));
   await production.copy(p.join(server.path, 'config/development.yaml'));
@@ -243,7 +232,7 @@ Future<void> prepare(
 
   final sourceMigrations = p.join(
     root,
-    'test/serverpod_offline_sync_test_server/migrations',
+    'tests/serverpod_offline_sync/serverpod_offline_sync_test_server/migrations',
   );
   final versions = await File(
     p.join(sourceMigrations, 'migration_registry.txt'),
@@ -273,9 +262,7 @@ Future<void> prepare(
     'sourceRevision': checkout['revision'],
     'sourceDirty': checkout['dirty'],
   };
-  await File(
-    p.join(output.path, 'PREPARED.json'),
-  ).writeAsString(jsonEncode(prepared));
+  await File(p.join(output.path, 'PREPARED.json')).writeAsString(jsonEncode(prepared));
   // The server reports this from its working directory as non-secret
   // provenance, because Cloud builds the executable itself. It also names the
   // password the server reads.
@@ -301,9 +288,7 @@ Future<void> requireServerpodCli(
   String workspace,
   String server,
 ) async {
-  final lock = loadYaml(
-    await File(p.join(workspace, 'pubspec.lock')).readAsString(),
-  );
+  final lock = loadYaml(await File(p.join(workspace, 'pubspec.lock')).readAsString());
   final required =
       (((lock as Map)['packages'] as Map)['serverpod_cli'] as Map)['version'] as String;
   String? found;
@@ -316,9 +301,7 @@ Future<void> requireServerpodCli(
       shell: Platform.isWindows,
     );
     if (result.exitCode == 0) {
-      found = RegExp(
-        r'Serverpod version: (\S+)',
-      ).firstMatch(result.output)?.group(1);
+      found = RegExp(r'Serverpod version: (\S+)').firstMatch(result.output)?.group(1);
     }
   } on ProcessException {
     // Not installed.
@@ -410,18 +393,13 @@ Future<void> removeIncomplete(Directory output) async {
 /// JSON is also YAML, and preserves arbitrary package/config values faithfully.
 Future<void> writeYaml(File file, Map<String, dynamic> value) async {
   await file.parent.create(recursive: true);
-  await file.writeAsString(
-    '${const JsonEncoder.withIndent('  ').convert(value)}\n',
-  );
+  await file.writeAsString('${const JsonEncoder.withIndent('  ').convert(value)}\n');
 }
 
 Future<void> copyDirectory(Directory source, Directory destination) async {
   await destination.create(recursive: true);
   await for (final entity in source.list(recursive: true, followLinks: false)) {
-    final target = p.join(
-      destination.path,
-      p.relative(entity.path, from: source.path),
-    );
+    final target = p.join(destination.path, p.relative(entity.path, from: source.path));
     if (entity is Directory) {
       await Directory(target).create(recursive: true);
     } else if (entity is File) {
@@ -434,7 +412,7 @@ Future<void> copyDirectory(Directory source, Directory destination) async {
 /// Copies the benchmark entrypoint and its transitive local Dart sources.
 /// External package dependencies are supplied by the exported manifests.
 Future<void> copyServerSources(Directory root, Directory server) async {
-  final benchmark = Directory(p.join(root.path, 'benchmark'));
+  final benchmark = Directory(p.join(root.path, 'benchmarks/offline_sync'));
   final library = p.normalize(p.join(benchmark.path, 'lib'));
   final entrypoint = p.join(benchmark.path, 'bin/scale_server.dart');
   final pending = <String>[entrypoint];
@@ -449,7 +427,7 @@ Future<void> copyServerSources(Directory root, Directory server) async {
     final source = p.normalize(pending.removeLast());
     if (!copied.add(source)) continue;
     if (source != entrypoint && !p.isWithin(library, source)) {
-      throw StateError('Runtime source outside benchmark/lib: $source');
+      throw StateError('Runtime source outside benchmarks/offline_sync/lib: $source');
     }
     final contents = await File(source).readAsString();
     final relative = source == entrypoint
