@@ -105,9 +105,9 @@ class HalfVector extends IterableBase<double> {
 
     // Handle values too small for half float
     if (value < 6.103515625e-5) {
-      // Return subnormal value
+      // Return subnormal value. A mantissa rounded up to 1024 (0x0400) is
+      // the smallest normal value.
       var mantissa = (value / 5.960464477539063e-8).round();
-      if (mantissa > 1023) mantissa = 1023; // Cap at max subnormal value
       return (sign << 15) | mantissa;
     }
 
@@ -137,9 +137,9 @@ class HalfVector extends IterableBase<double> {
     final halfExponent = exponent + 15;
     final halfMantissa = (mantissa * 1024.0 + 0.5).floor();
 
-    return (sign << 15) |
-        ((halfExponent & 0x1F) << 10) |
-        (halfMantissa & 0x3FF);
+    // Adding instead of masking lets a mantissa rounded up to 1024 carry into
+    // the exponent, e.g. 1.9999 becomes 2.0 instead of 1.0.
+    return (sign << 15) | ((halfExponent << 10) + halfMantissa);
   }
 
   /// Returns the half-precision vector as a list of double values.
