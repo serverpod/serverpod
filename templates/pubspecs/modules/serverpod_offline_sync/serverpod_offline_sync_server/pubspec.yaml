@@ -1,0 +1,25 @@
+# TEMPLATE
+
+name: serverpod_offline_sync_server
+description: Server module for the Serverpod Offline Sync project.
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  meta: ^1.15.0
+  postgres: ^3.5.16
+  serverpod: SERVERPOD_VERSION
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync: SERVERPOD_VERSION
+  serverpod_shared: SERVERPOD_VERSION
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_cli: SERVERPOD_VERSION
+  serverpod_test: SERVERPOD_VERSION
+  test: ^1.25.5

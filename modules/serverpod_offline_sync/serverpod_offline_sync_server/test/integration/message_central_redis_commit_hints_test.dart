@@ -7,9 +7,11 @@ import 'package:test/test.dart';
 
 /// Runs against the Redis server at `OFFLINE_SYNC_TEST_REDIS_PORT` (and
 /// `OFFLINE_SYNC_TEST_REDIS_HOST`, default localhost); skipped without one.
+/// `OFFLINE_SYNC_TEST_REDIS_PASSWORD` is sent when the server requires one.
 void main() {
   final port = int.tryParse(Platform.environment['OFFLINE_SYNC_TEST_REDIS_PORT'] ?? '');
   final host = Platform.environment['OFFLINE_SYNC_TEST_REDIS_HOST'] ?? 'localhost';
+  final password = Platform.environment['OFFLINE_SYNC_TEST_REDIS_PASSWORD'];
 
   group(
     'Given two servers sharing Redis, each with a message central transport,',
@@ -34,7 +36,12 @@ void main() {
               publicPort: 0,
               publicScheme: 'http',
             ),
-            redis: RedisConfig(enabled: true, host: host, port: port!),
+            redis: RedisConfig(
+              enabled: true,
+              host: host,
+              port: port!,
+              password: (password == null || password.isEmpty) ? null : password,
+            ),
           ),
         );
         // Two processes of one deployment, reduced to their Redis connections.

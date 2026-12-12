@@ -8,7 +8,7 @@ import 'package:serverpod_offline_sync_test_server/src/generated/protocol.dart'
     as server;
 import 'package:test/test.dart';
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 import '../test_tools/crdt_probes.dart';
 import '../test_tools/postgres_migrations.dart';
 import '../test_tools/serverpod_test_tools.dart';

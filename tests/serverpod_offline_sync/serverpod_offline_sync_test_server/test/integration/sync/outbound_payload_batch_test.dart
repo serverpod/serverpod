@@ -4,7 +4,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 import 'package:test/test.dart';
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 import '../test_tools/client_session.dart';
 import '../test_tools/sync_topology.dart';
 

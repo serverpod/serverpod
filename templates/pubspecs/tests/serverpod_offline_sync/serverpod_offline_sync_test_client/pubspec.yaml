@@ -1,0 +1,18 @@
+# TEMPLATE
+
+name: serverpod_offline_sync_test_client
+description: Starting point for a Serverpod client.
+publish_to: none
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod_auth_core_client: SERVERPOD_VERSION
+  serverpod_client: SERVERPOD_VERSION
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync_client: SERVERPOD_VERSION
+  serverpod_offline_sync_test_shared:
+    path: ../serverpod_offline_sync_test_shared

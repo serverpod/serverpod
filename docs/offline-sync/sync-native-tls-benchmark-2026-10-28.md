@@ -2,11 +2,10 @@
 
 The report below records the original experiment. Offline Sync needs no change
 to use native TLS: adopting it is a Serverpod decision, so the benchmark
-integration in PR #202 was closed without merging. Its
-[native TLS integration notes](https://github.com/marcelomendoncasoares/serverpod_offline_sync/blob/442c5ed7a0447ff1429f450acf034cd443f3afde/benchmark/NATIVE_TLS.md) package the exact
-matched driver runtime as a pinned Git dependency, and its
-[Small-instance campaign](https://github.com/marcelomendoncasoares/serverpod_offline_sync/blob/442c5ed7a0447ff1429f450acf034cd443f3afde/docs/sync-small-native-tls-benchmark-2026-10-29.md)
-records four-stream and repeated eight-stream results separately.
+integration was closed without merging. Its native TLS integration notes
+packaged the exact matched driver runtime as a pinned Git dependency, and its
+small-instance campaign recorded four-stream and repeated eight-stream results
+separately. Those notes are not part of this repository.
 
 ## Results
 

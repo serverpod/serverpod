@@ -1,0 +1,1 @@
+- feat: Adds the offline sync module.

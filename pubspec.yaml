@@ -5,6 +5,7 @@ environment:
   sdk: '^3.12.2'
 
 workspace:
+  - benchmarks/offline_sync
   - examples/auth/*
   # `auth_example_flutter` is intentionally excluded, see
   # util/non_workspace_packages.
@@ -21,6 +22,7 @@ workspace:
   - modules/legacy/serverpod_auth/serverpod_auth_server
   - modules/legacy/serverpod_auth/serverpod_auth_shared_flutter
   - modules/serverpod_auth/*/*
+  - modules/serverpod_offline_sync/*
   - packages/*
   - tests/*
   - tests/*/*
@@ -85,7 +87,7 @@ melos:
         - test_non_workspace
     test_unit:
       description: Unit tests across all Dart-only packages.
-      run: dart run melos exec --concurrency 1 --no-flutter --dir-exists=test --ignore="serverpod_cli_e2e_test" --ignore="bootstrap_project" --ignore="serverpod_templates" --ignore="modulename*" --ignore="projectname*" -- dart test -x integration --reporter=failures-only
+      run: dart run melos exec --concurrency 1 --no-flutter --dir-exists=test --ignore="serverpod_cli_e2e_test" --ignore="bootstrap_project" --ignore="serverpod_templates" --ignore="modulename*" --ignore="projectname*" --ignore="serverpod_offline_sync_server" --ignore="serverpod_offline_sync_test_server" --ignore="serverpod_offline_sync_benchmark" -- dart test -x integration --reporter=failures-only
       env:
         SERVERPOD_SILENCE_LIFECYCLE_MESSAGES: "1"
     test_bootstrap:
