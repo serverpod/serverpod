@@ -1,0 +1,8 @@
+include: ../../../modules/serverpod_offline_sync/analysis_options.yaml
+
+# analyzer:
+#   exclude:
+#     - lib/src/generated/**
+
+formatter:
+  trailing_commas: preserve

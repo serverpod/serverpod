@@ -1,0 +1,7 @@
+class: City
+table: city
+database: sync
+fields:
+  name: String
+  citizens: List<Person>?, relation(name=city_citizens)
+  organizations: List<Organization>?, relation(name=city_org)

@@ -1,0 +1,7 @@
+class: Town
+table: town
+database: sync
+fields:
+  name: String
+  city: City?, relation(optional, onDelete=Cascade, deferred)
+  mayor: Person?, relation(optional, onDelete=SetNull, deferred)

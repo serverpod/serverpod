@@ -1,0 +1,9 @@
+### Committed space revisions one server process announces to the others.
+### Hints carry no row data and grant no access or checkpoint progress.
+class: OfflineSyncCommitHint
+serverOnly: true
+fields:
+  ### Identifies the publishing transport, which drops its own messages.
+  origin: String
+  ### The committed revision of each changed space, keyed by space UUID.
+  revisions: Map<UuidValue, int>

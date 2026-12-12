@@ -1,0 +1,38 @@
+# TEMPLATE
+
+name: serverpod_offline_sync_test_server
+description: Starting point for a Serverpod server.
+publish_to: none
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod: SERVERPOD_VERSION
+  serverpod_auth_core_server: SERVERPOD_VERSION
+  serverpod_offline_sync: SERVERPOD_VERSION
+  serverpod_offline_sync_server: SERVERPOD_VERSION
+  serverpod_offline_sync_test_shared:
+    path: ../serverpod_offline_sync_test_shared
+
+dev_dependencies:
+  clock: ^1.1.1
+  lints: '>=3.0.0 <7.0.0'
+  path: ^1.8.3
+  serverpod_cli: SERVERPOD_VERSION
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync_client: SERVERPOD_VERSION
+  serverpod_offline_sync_test_client:
+    path: ../serverpod_offline_sync_test_client
+  serverpod_shared: SERVERPOD_VERSION
+  serverpod_test: SERVERPOD_VERSION
+  test: ^1.25.5
+  uuid: ^4.5.3
+
+serverpod:
+  flutter_apps:
+    Example:
+      path: ../../../examples/offline_sync/offline_sync_demo
+      auto_launch: true

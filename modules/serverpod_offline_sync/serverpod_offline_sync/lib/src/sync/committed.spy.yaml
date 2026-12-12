@@ -1,0 +1,8 @@
+### Confirms that every accepted space in the batch committed durably.
+class: OfflineSyncCommitted
+extends: OfflineSyncStreamEvent
+fields:
+  batchId: int
+  ### Spaces of the batch the receiver no longer accepts and did not commit.
+  ### Null when it committed every space.
+  skippedSpaces: List<UuidValue>?

@@ -1,0 +1,35 @@
+# TEMPLATE
+
+name: serverpod_offline_sync_benchmark
+description: Local CRDT vs baseline performance impact measurement.
+publish_to: none
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  args: ^2.7.0
+  benchmark_harness: ^2.4.0
+  crypto: ^3.0.2
+  ffi: ^2.1.4
+  intl: '>=0.19.0 <0.21.0'
+  path: ^1.8.3
+  serverpod: SERVERPOD_VERSION
+  serverpod_auth_core_server: SERVERPOD_VERSION
+  serverpod_client: SERVERPOD_VERSION
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync: SERVERPOD_VERSION
+  serverpod_offline_sync_client: SERVERPOD_VERSION
+  serverpod_offline_sync_server: SERVERPOD_VERSION
+  serverpod_offline_sync_test_client:
+    path: ../../tests/serverpod_offline_sync/serverpod_offline_sync_test_client
+  serverpod_offline_sync_test_server:
+    path: ../../tests/serverpod_offline_sync/serverpod_offline_sync_test_server
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_cli: SERVERPOD_VERSION
+  test: ^1.25.5
+  yaml: ^3.1.2

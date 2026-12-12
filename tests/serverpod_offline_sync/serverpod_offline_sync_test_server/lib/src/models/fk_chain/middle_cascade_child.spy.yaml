@@ -1,0 +1,6 @@
+class: FkChainMiddleCascadeChild
+table: fk_chain_middle_cascade_child
+database: sync
+fields:
+  name: String
+  restrictBlocker: FkChainRestrictBlocker?, relation(fk, optional, onDelete=Cascade, deferred)

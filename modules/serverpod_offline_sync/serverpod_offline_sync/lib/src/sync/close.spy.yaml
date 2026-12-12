@@ -1,0 +1,3 @@
+### Requests cancellation of a continuous stream, discarding partial input.
+class: OfflineSyncClose
+extends: OfflineSyncStreamEvent
