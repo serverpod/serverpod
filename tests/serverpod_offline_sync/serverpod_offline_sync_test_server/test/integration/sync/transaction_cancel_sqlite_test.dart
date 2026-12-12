@@ -6,7 +6,7 @@ import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_c
     as client;
 import 'package:test/test.dart';
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 import '../test_tools/client_session.dart';
 
 void main() {

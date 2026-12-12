@@ -29,7 +29,7 @@ dart run benchmarks/offline_sync/tool/cross_process_rounds.dart \
 
 The two targets may be distinct ports or one load-balancer address. Configure
 the benchmark servers with `BENCHMARK_COMMIT_HINTS=on` and suitable PostgreSQL
-listener connections; see [commit-hint setup](../docs/commit-hints.md). The
+listener connections; see [commit-hint setup](../../docs/offline-sync/commit-hints.md). The
 controller rejects placement before timed exercise if both devices land on the
 same process (exit 2). Repeat with fresh labels in a balanced comparison order.
 The default is one user, two devices, 20 rounds and a 1700 ms period.

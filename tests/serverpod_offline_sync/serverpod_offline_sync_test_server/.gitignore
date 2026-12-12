@@ -18,3 +18,7 @@ sp_test_*.db*
 
 # Development database file
 **/development.db*
+
+# SQLite web assets provisioned for the browser suite
+test/**/sqlite3.wasm
+test/**/db_worker.js

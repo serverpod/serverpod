@@ -5,7 +5,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 import 'package:test/test.dart';
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 import '../test_tools/client_session.dart';
 
 void main() {
@@ -467,7 +467,6 @@ class _ClockStorageBarrier extends QueryCountingDatabase {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     bool noReturn = false,
   }) async {
@@ -482,7 +481,6 @@ class _ClockStorageBarrier extends QueryCountingDatabase {
       offset: offset,
       orderBy: orderBy,
       orderByList: orderByList,
-      orderDescending: orderDescending,
       transaction: transaction,
       noReturn: noReturn,
     );

@@ -1,7 +1,10 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
 name: serverpod_offline_sync_server
-version: 4.2.0
 description: Server module for the Serverpod Offline Sync project.
-homepage: https://github.com/marcelomendoncasoares/serverpod_offline_sync
+version: 4.2.0
+repository: https://github.com/serverpod/serverpod
 
 environment:
   sdk: '^3.12.2'
@@ -9,15 +12,15 @@ environment:
 resolution: workspace
 
 dependencies:
-  meta: ^1.16.0
-  postgres: ^3.5.20
-  serverpod: ^4.2.0
-  serverpod_database: ^4.2.0
+  meta: ^1.15.0
+  postgres: ^3.5.16
+  serverpod: 4.2.0
+  serverpod_database: 4.2.0
   serverpod_offline_sync: 4.2.0
-  serverpod_shared: ^4.2.0
+  serverpod_shared: 4.2.0
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'
-  serverpod_cli: ^4.2.0
-  serverpod_test: ^4.2.0
+  serverpod_cli: 4.2.0
+  serverpod_test: 4.2.0
   test: ^1.25.5

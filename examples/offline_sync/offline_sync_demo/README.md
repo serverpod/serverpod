@@ -1,6 +1,6 @@
 # Offline Sync Demo
 
-Desktop Flutter demo for `serverpod_offline_sync`. It runs two independent local
+Flutter demo for `serverpod_offline_sync`. It runs two independent local
 replicas of one user's data side by side, plus a view of the server's merged
 truth, so you can drive `A → server` and `B → server` independently and watch
 them converge.

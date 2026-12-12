@@ -93,7 +93,6 @@ class QueryCountingDatabase implements Database {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     Include? include,
     LockMode? lockMode,
@@ -141,7 +140,6 @@ class QueryCountingDatabase implements Database {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     Include? include,
     LockMode? lockMode,
@@ -273,7 +271,6 @@ class QueryCountingDatabase implements Database {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     bool noReturn = false,
   }) async {
@@ -295,7 +292,6 @@ class QueryCountingDatabase implements Database {
     List<T> rows, {
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     bool noReturn = false,
   }) async {
@@ -323,7 +319,6 @@ class QueryCountingDatabase implements Database {
     required Expression where,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     bool noReturn = false,
   }) async {

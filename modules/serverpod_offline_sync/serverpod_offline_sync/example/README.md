@@ -4,7 +4,7 @@ The [Offline Sync Demo](../../../../examples/offline_sync/offline_sync_demo)
 is the shared example app for `serverpod_offline_sync`,
 `serverpod_offline_sync_client`, and `serverpod_offline_sync_server`.
 
-The desktop Flutter app shows two independent local replicas alongside the
+The Flutter app shows two independent local replicas alongside the
 server's merged data, so you can edit offline, sync each replica, and watch them
 converge. See the demo's README for setup and running instructions.
 

@@ -13,7 +13,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 import 'package:serverpod_offline_sync_test_server/src/generated/protocol.dart'
     as server;
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 
 /// Opens the same migrated database in an independent OS process. A checkpoint
 /// pauses at a transaction boundary until the parent terminates the process.
@@ -105,7 +105,6 @@ class _CheckpointDatabase extends QueryCountingDatabase {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     bool noReturn = false,
   }) async {

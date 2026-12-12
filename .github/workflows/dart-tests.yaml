@@ -189,6 +189,8 @@ jobs:
           - tests/serverpod_test_server
           - tests/serverpod_test_shared_module/serverpod_test_shared_module_server
           - tests/serverpod_test_sqlite/serverpod_test_sqlite_server
+          - modules/serverpod_offline_sync/serverpod_offline_sync_server
+          - tests/serverpod_offline_sync/serverpod_offline_sync_test_server
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-dart-only-workspace
@@ -642,6 +644,7 @@ jobs:
           - modules/serverpod_auth/serverpod_auth_core/serverpod_auth_core_server
           - modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_server
           - modules/serverpod_auth/serverpod_auth_migration/serverpod_auth_migration_server
+          - modules/serverpod_offline_sync/serverpod_offline_sync
           - integrations/serverpod_cloud_storage_gcp
           - integrations/serverpod_cloud_storage_r2
           - integrations/serverpod_cloud_storage_s3
@@ -1301,6 +1304,105 @@ jobs:
       - name: Run transactional email integration tests
         run: dart test test/integration/serverpod_cloud_email_integration_test.dart --reporter=failures-only
         working-directory: modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_server
+
+  offline_sync_server_integration_tests:
+    name: Offline sync server integration tests (Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    needs: seed_embedded_pg
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["3.12.2", "3.14.1"]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/use-dart-only-workspace
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - uses: ./.github/actions/use-dart-test-retry
+      - uses: ./.github/actions/use-embedded-pg
+      - name: Resolve dependencies
+        uses: ./.github/actions/retry
+        with:
+          command: dart pub get
+      - name: Start Redis
+        uses: ./.github/actions/use-redis
+        with:
+          password: password
+      - name: Run server module integration tests
+        working-directory: modules/serverpod_offline_sync/serverpod_offline_sync_server
+        env:
+          OFFLINE_SYNC_TEST_REDIS_PORT: "6379"
+          OFFLINE_SYNC_TEST_REDIS_PASSWORD: password
+        run: dart test --concurrency=1 --reporter=failures-only
+        timeout-minutes: 20
+
+  offline_sync_test_server_integration_tests:
+    name: Offline sync test server (shard ${{ matrix.shard }}, Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    needs: seed_embedded_pg
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["3.12.2", "3.14.1"]
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/use-dart-only-workspace
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - uses: ./.github/actions/use-dart-test-retry
+      - uses: ./.github/actions/use-embedded-pg
+      - name: Resolve dependencies
+        uses: ./.github/actions/retry
+        with:
+          command: dart pub get
+      - name: Run test server integration tests
+        shell: bash
+        working-directory: tests/serverpod_offline_sync/serverpod_offline_sync_test_server
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          # Browser tests need a browser and wasm assets. The dst suite is a
+          # timed simulation and stays behind `dart test -P dst`.
+          mapfile -t files < <(find test -name '*_test.dart' ! -path 'test/browser/*' ! -path 'test/dst/*' | sort)
+          shard_files=()
+          i=0
+          for f in "${files[@]}"; do
+            if [ $(( i % 4 )) -eq "$SHARD" ]; then
+              shard_files+=("$f")
+            fi
+            i=$(( i + 1 ))
+          done
+          [ ${#shard_files[@]} -eq 0 ] && exit 0
+          dart test --concurrency=1 --reporter=failures-only "${shard_files[@]}"
+        timeout-minutes: 30
+
+  offline_sync_benchmark_tests:
+    name: Offline sync benchmark harness (Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    needs: seed_embedded_pg
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["3.12.2"]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/use-dart-only-workspace
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - uses: ./.github/actions/use-dart-test-retry
+      - uses: ./.github/actions/use-embedded-pg
+      - name: Resolve dependencies
+        uses: ./.github/actions/retry
+        with:
+          command: dart pub get
+      - name: Run benchmark harness tests
+        working-directory: benchmarks/offline_sync
+        run: dart test test/scale --concurrency=1 --reporter=failures-only
+        timeout-minutes: 30
 
   publish_check:
     name: Publish check

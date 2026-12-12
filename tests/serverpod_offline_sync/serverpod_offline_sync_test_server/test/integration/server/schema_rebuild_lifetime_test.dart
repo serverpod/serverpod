@@ -6,7 +6,7 @@ import 'package:serverpod_offline_sync_test_server/src/generated/protocol.dart'
     as server;
 import 'package:test/test.dart';
 
-import '../../../../../benchmark/utils/query_counter.dart';
+import '../../../../../../benchmarks/offline_sync/utils/query_counter.dart';
 import '../test_tools/postgres_migrations.dart';
 import '../test_tools/serverpod_test_tools.dart';
 
@@ -235,7 +235,6 @@ class _FailingProjectionDatabase extends QueryCountingDatabase {
     int? offset,
     Column? orderBy,
     List<Column>? orderByList,
-    bool orderDescending = false,
     Transaction? transaction,
     Include? include,
     LockMode? lockMode,
@@ -252,7 +251,6 @@ class _FailingProjectionDatabase extends QueryCountingDatabase {
       offset: offset,
       orderBy: orderBy,
       orderByList: orderByList,
-      orderDescending: orderDescending,
       transaction: transaction,
       include: include,
       lockMode: lockMode,

@@ -294,9 +294,7 @@ For a rename with field metadata, the migration updates the existing
 explicitly removes the old schema column and cascading field metadata. An
 ambiguous drop/add with metadata fails before reconciliation mutates anything.
 
-The future migration hook tracked by
-[issue #87](https://github.com/marcelomendoncasoares/serverpod_offline_sync/issues/87)
-can abstract the conversion and final attestation from application developers,
+A future migration hook can abstract the conversion and final attestation from application developers,
 but it follows the same protocol and does not make startup scan existing rows.
 New invalid peer input, external SQL after initialization, a live schema change,
 or a falsely attested manual migration can still fail at runtime as an atomic
