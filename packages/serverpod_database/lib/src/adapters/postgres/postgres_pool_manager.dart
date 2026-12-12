@@ -70,6 +70,7 @@ class PostgresPoolManager implements DatabasePoolManager {
     this.config,
   ) : _poolSettings = pg.PoolSettings(
         maxConnectionCount: config.maxConnectionCount,
+        idleCheckAfter: config.idleCheckAfter,
         queryTimeout: const Duration(minutes: 1),
         sslMode: config.requireSsl ? pg.SslMode.require : pg.SslMode.disable,
         typeRegistry: pg.TypeRegistry(encoders: [pgvectorEncoder]),

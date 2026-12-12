@@ -1252,6 +1252,83 @@ database:
     );
   });
 
+  group('Given a Postgres database config with idleCheckAfter', () {
+    PostgresDatabaseConfig load(
+      String? idleCheckAfter, {
+      Map<String, String> environment = const {},
+    }) =>
+        ServerpodConfig.loadFromMap(
+              runMode,
+              serverId,
+              {...passwords, 'database': 'password'},
+              loadYaml('''
+apiServer:
+  port: 8080
+  publicHost: localhost
+  publicPort: 8080
+  publicScheme: http
+database:
+  host: localhost
+  port: 5432
+  name: testDb
+  user: test
+  ${idleCheckAfter == null ? '' : 'idleCheckAfter: $idleCheckAfter'}
+'''),
+              environment: environment,
+            ).database!
+            as PostgresDatabaseConfig;
+
+    test('when it is omitted then it is null.', () {
+      expect(load(null).idleCheckAfter, isNull);
+    });
+
+    test('when it is a duration then it is parsed.', () {
+      expect(load('1min 30s').idleCheckAfter, const Duration(seconds: 90));
+    });
+
+    test(
+      'when the environment variable is set then it overrides the file.',
+      () {
+        final config = load(
+          '5min',
+          environment: {'SERVERPOD_DATABASE_IDLE_CHECK_AFTER': '30s'},
+        );
+
+        expect(config.idleCheckAfter, const Duration(seconds: 30));
+      },
+    );
+
+    test('when it is not a duration then ArgumentError is thrown.', () {
+      expect(() => load('soon'), throwsArgumentError);
+    });
+
+    test('when the config is copied then the copies keep it.', () {
+      final config = PostgresDatabaseConfig(
+        host: 'localhost',
+        port: 5432,
+        user: 'test',
+        password: 'password',
+        name: 'testDb',
+        dataPath: 'pgdata',
+        idleCheckAfter: const Duration(minutes: 5),
+      );
+
+      expect(config.withName('other').idleCheckAfter, config.idleCheckAfter);
+      expect(config.withPort(5433).idleCheckAfter, config.idleCheckAfter);
+      expect(
+        config.withResolvedLocalPath('/srv').idleCheckAfter,
+        config.idleCheckAfter,
+      );
+    });
+
+    test('when converting to string then it is included.', () {
+      expect(
+        load('5min').toString(),
+        contains('database idle check after: 0:05:00.000000'),
+      );
+    });
+  });
+
   test('Given a SQLite database config '
       'when converting to string '
       'then toString does not mention postgres data path.', () {

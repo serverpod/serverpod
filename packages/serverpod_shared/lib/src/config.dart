@@ -744,6 +744,14 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   /// server boundary before the pool starts.
   final String? dataPath;
 
+  /// How long a pooled connection may be idle before it is checked with a
+  /// round trip to the database when it is next used. A connection that was
+  /// dropped in the meantime, for example by a proxy, a NAT or a database
+  /// restart, is then replaced instead of failing the query.
+  ///
+  /// If `null` or [Duration.zero], connections are not checked.
+  final Duration? idleCheckAfter;
+
   /// Creates a new [PostgresDatabaseConfig].
   PostgresDatabaseConfig({
     required super.host,
@@ -756,6 +764,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     super.searchPaths,
     super.maxConnectionCount,
     this.dataPath,
+    this.idleCheckAfter,
   }) : super._(dialect: DatabaseDialect.postgres);
 
   /// Creates a config for an embedded PostgreSQL launched in [dataPath].
@@ -791,6 +800,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     searchPaths: searchPaths,
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
+    idleCheckAfter: idleCheckAfter,
   );
 
   /// A copy of this config with [port].
@@ -805,6 +815,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     searchPaths: searchPaths,
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
+    idleCheckAfter: idleCheckAfter,
   );
 
   /// Returns this config with a relative [dataPath] resolved against
@@ -828,6 +839,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       searchPaths: searchPaths,
       maxConnectionCount: maxConnectionCount,
       dataPath: path.normalize(path.join(baseDirectory, dataPath)),
+      idleCheckAfter: idleCheckAfter,
     );
   }
 
@@ -888,6 +900,9 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       ),
       maxConnectionCount: maxConnectionCount,
       dataPath: dataPath,
+      idleCheckAfter: _parseDurationWithValidation(
+        dbSetup[ServerpodEnv.databaseIdleCheckAfter.configKey],
+      ),
     );
   }
 
@@ -895,6 +910,9 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   String toString() {
     var str = super.toString();
     if (dataPath != null) str += 'database data path: $dataPath\n';
+    if (idleCheckAfter != null) {
+      str += 'database idle check after: $idleCheckAfter\n';
+    }
     return str;
   }
 }
@@ -1540,6 +1558,7 @@ Map? _databaseConfigMap(Map configMap, Map<String, String> environment) {
     (ServerpodEnv.databaseSearchPaths, null),
     (ServerpodEnv.databaseMaxConnectionCount, int.parse),
     (ServerpodEnv.databaseDataPath, null),
+    (ServerpodEnv.databaseIdleCheckAfter, _parseDurationWithValidation),
   ]);
 }
 
