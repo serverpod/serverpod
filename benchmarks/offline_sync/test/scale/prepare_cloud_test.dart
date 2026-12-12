@@ -15,6 +15,7 @@ void main() {
   late String root;
   late Directory scratch;
   late Map<String, String> environment;
+  late Map<String, String> workspaceVersions;
 
   setUpAll(() async {
     final library = await Isolate.resolvePackageUri(
@@ -27,6 +28,7 @@ void main() {
       'PATH':
           '${p.dirname(Platform.resolvedExecutable)}:${Platform.environment['PATH']}',
     };
+    workspaceVersions = await serverpodWorkspaceVersions(root);
   });
 
   tearDownAll(() async {
@@ -60,7 +62,6 @@ void main() {
         late String metadataText;
         late String resolvedPasswordName;
         late Map<String, bool> uploadIgnored;
-        late Map<dynamic, dynamic> sourceLockedPackages;
         late Map<dynamic, dynamic> lockedPackages;
         late String runtimeDiagnosticsSource;
         late String exportedRuntimeDiagnostics;
@@ -111,10 +112,6 @@ void main() {
           metadataText = await File(p.join(output, 'PREPARED.json')).readAsString();
           metadata = jsonDecode(metadataText) as Map<String, dynamic>;
           resolvedPasswordName = benchmarkPasswordName(p.join(output, 'benchmark'));
-          sourceLockedPackages =
-              (loadYaml(await File(p.join(root, 'pubspec.lock')).readAsString())
-                      as Map)['packages']
-                  as Map;
           lockedPackages =
               (loadYaml(await File(p.join(output, 'pubspec.lock')).readAsString())
                       as Map)['packages']
@@ -160,7 +157,7 @@ void main() {
         });
 
         test(
-          'then the export locks the same Serverpod packages as the source workspace.',
+          "then the export locks this repo's Serverpod packages at their published version.",
           () {
             final serverpodPackages = lockedPackages.keys
                 .cast<String>()
@@ -169,11 +166,16 @@ void main() {
 
             expect(serverpodPackages, contains('serverpod'));
             for (final name in serverpodPackages) {
+              final published = workspaceVersions[name];
+              if (published == null) continue;
               final exported = lockedPackages[name] as Map;
-              final source = sourceLockedPackages[name] as Map?;
 
-              expect(exported['version'], source?['version'], reason: name);
-              expect(exported['description'], source?['description'], reason: name);
+              // The workspace lock omits this repo's own packages, and its
+              // unpublished dependency constraints can be ahead of the
+              // published release. The deployment cannot see those paths, so
+              // it locks the published version instead.
+              expect(exported['source'], 'hosted', reason: name);
+              expect(exported['version'], published, reason: name);
             }
           },
         );
@@ -234,9 +236,10 @@ void main() {
 
     setUpAll(() async {
       final lock = loadYaml(await File(p.join(root, 'pubspec.lock')).readAsString());
-      resolved =
-          (((lock as Map)['packages'] as Map)['serverpod_cli'] as Map)['version']
-              as String;
+      final lockedCli = ((lock as Map)['packages'] as Map)['serverpod_cli'];
+      resolved = lockedCli is Map && lockedCli['version'] is String
+          ? lockedCli['version'] as String
+          : workspaceVersions['serverpod_cli']!;
       cliEnvironment = await serverpodOnPath(
         scratch,
         'other-cli',
@@ -396,6 +399,42 @@ void main() {
       });
     });
   });
+}
+
+/// Versions of Serverpod packages in this repo. The workspace lockfile does
+/// not record them, because they are the workspace itself.
+Future<Map<String, String>> serverpodWorkspaceVersions(String root) async {
+  final versions = <String, String>{};
+  await for (final entity in Directory(
+    root,
+  ).list(recursive: true, followLinks: false)) {
+    if (entity is! File || p.basename(entity.path) != 'pubspec.yaml') continue;
+    final relative = p.relative(entity.path, from: root);
+    if (p
+        .split(relative)
+        .any(
+          (part) =>
+              part == '.dart_tool' ||
+              part == 'build' ||
+              part == 'templates' ||
+              part == 'test_assets',
+        )) {
+      continue;
+    }
+    final spec = loadYaml(await entity.readAsString());
+    if (spec is! Map) continue;
+    final name = spec['name'];
+    final version = spec['version'];
+    if (name is! String || !name.startsWith('serverpod') || version is! String) {
+      continue;
+    }
+    final previous = versions[name];
+    if (previous != null && previous != version) {
+      fail('$name has versions $previous and $version');
+    }
+    versions[name] = version;
+  }
+  return versions;
 }
 
 Future<ProcessResult> runDart(
