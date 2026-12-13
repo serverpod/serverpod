@@ -443,6 +443,57 @@ development:
   );
 
   test(
+    'Given a user-defined environment password in upper case when loading passwords then the key keeps the casing from the config',
+    () {
+      final passwords = PasswordManager(runMode: 'development')
+          .loadPasswordsFromMap(
+            loadYaml(_defaultPasswordConfig),
+            environment: {
+              'SERVERPOD_PASSWORD_DATABASE': 'env_value',
+            },
+          );
+
+      expect(passwords['database'], 'env_value');
+      expect(passwords['DATABASE'], isNull);
+    },
+  );
+
+  test(
+    'Given a built-in password as an upper-case environment password when loading passwords then the built-in key is used',
+    () {
+      final passwords = PasswordManager(runMode: 'development')
+          .loadPasswordsFromMap(
+            {},
+            environment: {
+              'SERVERPOD_PASSWORD_DATABASE': 'env_value',
+              'SERVERPOD_PASSWORD_SERVICESECRET': 'secret_value',
+            },
+          );
+
+      expect(passwords['database'], 'env_value');
+      expect(passwords['serviceSecret'], 'secret_value');
+    },
+  );
+
+  test(
+    'Given a config password with a mixed-case key and an upper-case environment variable when loading passwords then the config key is used',
+    () {
+      final passwords = PasswordManager(runMode: 'development')
+          .loadPasswordsFromMap(
+            loadYaml('''
+development:
+  stripeApiKey: 'config_value'
+'''),
+            environment: {
+              'SERVERPOD_PASSWORD_STRIPEAPIKEY': 'env_value',
+            },
+          );
+
+      expect(passwords['stripeApiKey'], 'env_value');
+    },
+  );
+
+  test(
     'Given user-defined environment passwords when loading passwords then environment variables with empty suffix are ignored',
     () {
       final passwords = PasswordManager(runMode: 'development')
