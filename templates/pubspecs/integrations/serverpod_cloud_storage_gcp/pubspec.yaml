@@ -1,0 +1,32 @@
+# TEMPLATE
+
+name: serverpod_cloud_storage_gcp
+description: Serverpod integration for Google Cloud Storage (GCS).
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+homepage: https://serverpod.dev
+issue_tracker: https://github.com/serverpod/serverpod/issues
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  crypto: ^3.0.2
+  googleapis: ">=11.0.0 <18.0.0"
+  googleapis_auth: ">=1.6.0 <3.0.0"
+  http: '>=1.1.0 <2.0.0'
+  mime: ^2.0.0
+  path: ^1.8.3
+  pointycastle: ">=3.7.4 <5.0.0"
+  serverpod: SERVERPOD_VERSION
+  serverpod_cloud_storage_s3_compat: SERVERPOD_VERSION
+
+dev_dependencies:
+  cloud_storage_integration_test_support:
+    path: ../cloud_storage_integration_test_support
+  lints: ">=3.0.0 <7.0.0"
+  mocktail: ^1.0.0
+  serverpod_client: SERVERPOD_VERSION
+  test: ^1.25.5

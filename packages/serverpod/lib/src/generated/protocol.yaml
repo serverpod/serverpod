@@ -1,0 +1,17 @@
+insights:
+  - getRuntimeSettings:
+  - setRuntimeSettings:
+  - clearAllLogs:
+  - getSessionLog:
+  - getCachesInfo:
+  - checkHealth:
+  - getHealthData:
+  - getTargetTableDefinition:
+  - getLiveDatabaseDefinition:
+  - applyMigrations:
+  - getDatabaseDefinitions:
+  - fetchDatabaseBulkData:
+  - runQueries:
+  - getDatabaseRowCount:
+  - executeSql:
+  - fetchFile:

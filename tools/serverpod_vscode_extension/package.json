@@ -1,0 +1,130 @@
+{
+  "name": "serverpod",
+  "displayName": "Serverpod",
+  "publisher": "Serverpod",
+  "description": "Serverpod for VS code, manage your projects and get code feedback in real time.",
+  "icon": "assets/icons/icon.png",
+  "galleryBanner": {
+    "color": "#020E24",
+    "theme": "dark"
+  },
+  "version": "1.6.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onLanguage:serverpod",
+    "onDebugResolve:dart",
+    "workspaceContains:**/config/generator.yaml"
+  ],
+  "pricing": "Free",
+  "homepage": "https://serverpod.dev",
+  "bugs": {
+    "url": "https://github.com/serverpod/serverpod/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/serverpod/serverpod.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "serverpod",
+        "aliases": [
+          "Serverpod yaml",
+          "Spy"
+        ],
+        "extensions": [
+          ".spy.yaml",
+          ".spy.yml",
+          ".spy"
+        ],
+        "configuration": "./syntaxes/language-configuration.json",
+        "icon": {
+          "light": "./assets/icons/icon.png",
+          "dark": "./assets/icons/icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "serverpod",
+        "scopeName": "source.serverpod",
+        "path": "./syntaxes/serverpod.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "serverpod.goToModelDefinition",
+        "title": "Go to Model Definition",
+        "category": "Serverpod"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "serverpod.goToModelDefinition",
+          "when": "serverpod.modelNavigationEnabled"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "serverpod.goToModelDefinition",
+          "when": "serverpod.modelNavigationEnabled && editorLangId == dart",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "serverpod.goToModelDefinition",
+        "key": "ctrl+alt+f12",
+        "mac": "cmd+alt+f12",
+        "when": "serverpod.modelNavigationEnabled && editorTextFocus && editorLangId == dart"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "lint": "eslint src --ext ts",
+    "test": "vscode-test",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "publish-vscode": "vsce publish",
+    "publish-openvsx": "osvx publish",
+    "build": "vsce package"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/glob": "^9.0.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "26.6.6",
+    "@types/semver": "^7.7.1",
+    "@types/sinon": "^22.0.0",
+    "@types/vscode": "^1.75.1",
+    "@typescript-eslint/eslint-plugin": "^8.45.0",
+    "@typescript-eslint/parser": "^8.45.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.27.0",
+    "eslint": "^10.16.0",
+    "glob": "^13.0.0",
+    "mocha": "^11.7.2",
+    "ovsx": "^0.10.5",
+    "sinon": "^22.1.0",
+    "typescript": "~5.9.3"
+  }
+}

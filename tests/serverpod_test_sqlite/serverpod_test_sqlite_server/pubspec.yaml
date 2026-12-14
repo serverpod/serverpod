@@ -1,0 +1,39 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
+publish_to: none
+
+name: serverpod_test_sqlite_server
+version: 1.0.0
+description: SQLite project test server for Serverpod.
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  serverpod: 4.2.0
+  serverpod_auth_core_server: 4.2.0
+  serverpod_auth_idp_server: 4.2.0
+  serverpod_service_client: 4.2.0
+  serverpod_test_shared_module_server:
+    path: ../../serverpod_test_shared_module/serverpod_test_shared_module_server
+  serverpod_test_sqlite_shared:
+    path: ../serverpod_test_sqlite_shared
+
+dev_dependencies:
+  serverpod_cli: 4.2.0
+  serverpod_lints: 4.2.0
+  serverpod_test: 4.2.0
+  serverpod_test_client:
+    path: ../../serverpod_test_client
+  serverpod_test_server:
+    path: ../../serverpod_test_server
+  serverpod_test_shared_module_client:
+    path: ../../serverpod_test_shared_module/serverpod_test_shared_module_client
+  serverpod_test_sqlite_client:
+    path: ../serverpod_test_sqlite_client
+  test: ^1.25.5
+  test_descriptor: ^2.0.2

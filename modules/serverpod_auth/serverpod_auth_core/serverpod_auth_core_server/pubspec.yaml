@@ -1,0 +1,34 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
+name: serverpod_auth_core_server
+description: Serverpod core authentication server module, used by serverpod_auth_idp.
+version: 4.2.0
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  clock: ^1.1.1
+  crypto: ^3.0.2
+  dart_jsonwebtoken: ^3.1.0
+  http: ">=1.1.0 <2.0.0"
+  image: ^4.0.15
+  meta: ^1.15.0
+  serverpod: 4.2.0
+  serverpod_argon2: ^0.1.0
+  serverpod_serialization: 4.2.0
+  serverpod_shared: 4.2.0
+  uuid: ^4.5.3
+
+dev_dependencies:
+  serverpod_lints: 4.2.0
+  serverpod_test: 4.2.0
+  test: ^1.25.5
+  test_descriptor: ^2.0.2
+
+false_secrets:
+  - test/jwt/jwt_util_test.dart

@@ -1,0 +1,24 @@
+# This file is generated. Do not modify, instead edit the files in the templates/pubspecs directory.
+# Mode: development
+
+name: serverpod_serialization
+version: 4.2.0
+description: Serialization package for Serverpod's server and client.
+repository: https://github.com/serverpod/serverpod
+homepage: https://serverpod.dev
+issue_tracker: https://github.com/serverpod/serverpod/issues
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  collection: ^1.18.0
+  meta: ^1.15.0
+  uuid: ^4.5.3
+  yaml: ^3.1.2
+
+dev_dependencies:
+  serverpod_lints: 4.2.0
+  test: ^1.25.5

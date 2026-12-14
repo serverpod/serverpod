@@ -1,0 +1,15 @@
+# TEMPLATE
+
+name: serverpod_lints
+description: Lints used by internal Serverpod framework packages.
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  flutter_lints: '>=3.0.0 <7.0.0'
+  lints: '>=3.0.0 <7.0.0'

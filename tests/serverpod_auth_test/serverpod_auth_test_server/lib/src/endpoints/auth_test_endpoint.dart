@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_auth_idp_server/core.dart';
+
+import 'jwt_refresh_endpoint.dart';
+
+/// Endpoint for testing authentication.
+class AuthTestEndpoint extends Endpoint {
+  late final ServerSideSessionsTokenManager _serverSideSessions =
+      AuthServices.getTokenManager<ServerSideSessionsTokenManager>();
+
+  late final JwtTokenManager _jwt =
+      AuthServices.getTokenManager<JwtTokenManager>();
+
+  /// Creates a new test user.
+  Future<UuidValue> createTestUser(Session session) async {
+    const authUsers = AuthUsers();
+    final authUser = await authUsers.create(session);
+    return authUser.id;
+  }
+
+  /// Creates a new session authentication for the test user.
+  Future<AuthSuccess> createSasToken(
+    Session session,
+    UuidValue authUserId,
+  ) async {
+    return _serverSideSessions.issueToken(
+      session,
+      authUserId: authUserId,
+      method: 'test',
+      scopes: {},
+    );
+  }
+
+  Future<void> deleteSasTokens(
+    Session session,
+    UuidValue authUserId,
+  ) async {
+    await _serverSideSessions.serverSideSessions.revokeAllSessions(
+      session,
+      authUserId: authUserId,
+    );
+  }
+
+  /// Creates a new JWT token for the test user.
+  Future<AuthSuccess> createJwtToken(
+    Session session,
+    UuidValue authUserId,
+  ) async {
+    return _jwt.issueToken(
+      session,
+      authUserId: authUserId,
+      method: 'test',
+      scopes: {},
+    );
+  }
+
+  /// Deletes all refresh tokens for the test user.
+  Future<void> deleteJwtRefreshTokens(
+    Session session,
+    UuidValue authUserId,
+  ) async {
+    await _jwt.jwt.revokeAllRefreshTokens(
+      session,
+      authUserId: authUserId,
+    );
+  }
+
+  /// Destroys a specific refresh token by ID.
+  Future<bool> destroySpecificRefreshToken(
+    Session session,
+    String token,
+  ) async {
+    final authInfo = await AuthServices.instance.authenticationHandler(
+      session,
+      token,
+    );
+    if (authInfo == null) {
+      throw StateError(
+        'Expected caller to be authenticated with a valid refresh token',
+      );
+    }
+
+    return _jwt.jwt.revokeRefreshToken(
+      session,
+      refreshTokenId: authInfo.serverSideSessionId,
+    );
+  }
+
+  /// Checks if the session is authenticated for the test user.
+  Future<bool> checkSession(
+    Session session,
+    UuidValue authUserId,
+  ) async {
+    final userId = session.authenticated;
+    return userId?.authUserId == authUserId;
+  }
+
+  @unauthenticatedClientCall
+  Future<bool> checkSessionUnauthenticated(Session session) async {
+    return session.isUserSignedIn;
+  }
+
+  @unauthenticatedClientCall
+  Stream<bool> checkSessionUnauthenticatedStream(
+    Session session,
+  ) async* {
+    yield session.isUserSignedIn;
+  }
+
+  Stream<String?> openPublicUserStream(Session session) async* {
+    yield session.authenticated?.userIdentifier;
+    await Completer<void>().future;
+  }
+
+  Future<void> resetJwtRefreshConcurrency(Session session) async {
+    JwtRefreshEndpoint.resetConcurrencyTracking();
+  }
+
+  Future<int> getMaxConcurrentJwtRefreshes(Session session) async {
+    return JwtRefreshEndpoint.maxConcurrentRefreshes;
+  }
+
+  Future<int> getJwtRefreshCallCount(Session session) async {
+    return JwtRefreshEndpoint.refreshCallCount;
+  }
+
+  /// Returns the auth-mode marker and whether an authorization header was
+  /// received, as seen by the server on this authenticated call.
+  Future<List<String?>> getReceivedAuthHeaders(Session session) async {
+    return _receivedAuthHeaders(session);
+  }
+
+  /// Like [getReceivedAuthHeaders], for an unauthenticated call.
+  @unauthenticatedClientCall
+  Future<List<String?>> getReceivedAuthHeadersUnauthenticated(
+    Session session,
+  ) async {
+    return _receivedAuthHeaders(session);
+  }
+
+  static List<String?> _receivedAuthHeaders(Session session) {
+    final headers = session.request?.headers;
+    return [
+      headers?[webAuthModeHeaderName]?.firstOrNull,
+      headers?['authorization'] == null ? null : 'present',
+    ];
+  }
+}
+
+class UnauthenticatedRequireLoginAuthTestEndpoint extends Endpoint {
+  @override
+  bool get requireLogin => true;
+
+  @unauthenticatedClientCall
+  Future<void> call(Session session) async {}
+}

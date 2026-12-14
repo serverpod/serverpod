@@ -1,0 +1,24 @@
+# TEMPLATE
+
+publish_to: none
+
+name: serverpod_test_nonvector_server
+version: 1.0.0
+description: Non-vector project test server for Serverpod.
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod: SERVERPOD_VERSION
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_service_client: SERVERPOD_VERSION
+  serverpod_test: SERVERPOD_VERSION
+  serverpod_test_server:
+    path: ../../serverpod_test_server
+  test: ^1.25.5

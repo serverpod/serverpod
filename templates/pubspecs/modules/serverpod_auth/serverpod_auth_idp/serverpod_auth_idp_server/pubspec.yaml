@@ -1,0 +1,33 @@
+# TEMPLATE
+
+name: serverpod_auth_idp_server
+description: Next version of the Serverpod authentication module.
+version: SERVERPOD_VERSION
+repository: https://github.com/serverpod/serverpod
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  clock: ^1.1.1
+  dart_jsonwebtoken: ^3.1.0
+  email_validator: '>=2.1.17 <4.0.0'
+  http: '>=1.1.0 <2.0.0'
+  meta: ^1.15.0
+  passkeys_server: ^1.0.0
+  serverpod: SERVERPOD_VERSION
+  serverpod_auth_core_server: SERVERPOD_VERSION
+  serverpod_shared: SERVERPOD_VERSION
+  sign_in_with_apple_server: ^1.0.0
+
+dev_dependencies:
+  serverpod_lints: SERVERPOD_VERSION
+  serverpod_test: SERVERPOD_VERSION
+  test: ^1.25.5
+  test_descriptor: ^2.0.2
+
+false_secrets:
+  - test/config/from_passwords_config_test.dart
+  - test/test_utils/profile_image_idp_test_utils.dart

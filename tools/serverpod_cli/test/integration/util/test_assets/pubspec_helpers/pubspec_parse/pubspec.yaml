@@ -1,0 +1,7 @@
+name: pubspec_parse_test_asset
+version: '1.0.0'
+description: Templates for Serverpod.
+repository: https://github.com/serverpod/serverpod
+
+environment:
+ sdk: '>=3.12.2 <4.0.0'
