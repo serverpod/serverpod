@@ -479,6 +479,28 @@ void main() {
     );
 
     test(
+      'when the client closes while a peer has not answered the snapshot, '
+      'then attaching ends without waiting for the reply timeout',
+      () async {
+        final silent = await _silentPeer(tempDir);
+        final client = RunnerClient(
+          socketPath: silent,
+          replyTimeout: const Duration(seconds: 30),
+        );
+        final attaching = expectLater(
+          client.attach().timeout(const Duration(seconds: 5)),
+          throwsA(isA<RunnerUnreachableException>()),
+        );
+        // Long enough to connect and send the snapshot request.
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+
+        await client.close();
+
+        await attaching;
+      },
+    );
+
+    test(
       'when a peer accepts the connection but never acknowledges a stop, '
       'then the stop fails rather than waiting forever',
       () async {
