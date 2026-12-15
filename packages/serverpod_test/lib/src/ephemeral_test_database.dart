@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:serverpod/serverpod.dart';
@@ -10,7 +11,8 @@ import 'package:serverpod_test/src/test_database_manager.dart';
 ///
 /// Backends differ: PostgreSQL is created empty on the project postmaster;
 /// SQLite records a per-group file path (the file appears when the server
-/// migrates). Callers apply schema and decide whether to [drop].
+/// migrates, or starts as a copy of a migrated template). Callers apply
+/// schema and decide whether to [drop].
 abstract interface class EphemeralTestDatabase {
   /// Identifier for this instance (PostgreSQL database name, or the token
   /// embedded in the SQLite file name).
@@ -24,7 +26,9 @@ abstract interface class EphemeralTestDatabase {
   ///
   /// - PostgreSQL: creates an empty database on the (embedded) postmaster.
   /// - SQLite: returns a handle for the per-group file path used later by
-  ///   [drop] (nothing is created here).
+  ///   [drop]. Nothing is created here unless [migratedWith] is given, in
+  ///   which case the file starts as a copy of a template migrated once per
+  ///   isolate.
   /// - No database / unsupported config: `null`.
   ///
   /// The embedded postmaster, when used, is left running for other suites in
@@ -34,11 +38,16 @@ abstract interface class EphemeralTestDatabase {
   /// config/passwords and to resolve relative paths. [configOverride] matches
   /// [Serverpod]'s override hook and is applied before reading the database
   /// config (still without any per-test name swap).
+  ///
+  /// [migratedWith] is the project's serialization manager. When given, a
+  /// SQLite file starts as a copy of a file migrated once per isolate, so the
+  /// server's start finds the latest migration applied and only verifies it.
   static Future<EphemeralTestDatabase?> create({
     required String runMode,
     required String databaseName,
     required Directory serverDirectory,
     ServerpodConfig Function(ServerpodConfig)? configOverride,
+    DatabaseSerializationManager? migratedWith,
   }) async {
     final database = resolveProjectDatabaseConfig(
       runMode: runMode,
@@ -55,6 +64,8 @@ abstract interface class EphemeralTestDatabase {
         database: database,
         databaseName: databaseName,
         serverDirectory: serverDirectory,
+        runMode: runMode,
+        migratedWith: migratedWith,
       ),
       _ => null,
     };
@@ -175,11 +186,16 @@ final class _SqliteEphemeralTestDatabase implements EphemeralTestDatabase {
 
   /// Returns a drop-handle for the per-group file. The file itself is created
   /// later when the server migrates.
-  static _SqliteEphemeralTestDatabase create({
+  ///
+  /// When [migratedWith] is given, the file is created here instead, as a
+  /// copy of the isolate's migrated template.
+  static Future<_SqliteEphemeralTestDatabase> create({
     required SqliteDatabaseConfig database,
     required String databaseName,
     required Directory serverDirectory,
-  }) {
+    required String runMode,
+    DatabaseSerializationManager? migratedWith,
+  }) async {
     final path = EphemeralTestDatabase.sqliteFilePath(
       database.filePath,
       databaseName,
@@ -187,10 +203,68 @@ final class _SqliteEphemeralTestDatabase implements EphemeralTestDatabase {
     final absolute = p.isAbsolute(path)
         ? path
         : p.join(serverDirectory.path, path);
+    if (migratedWith != null) {
+      final template = await _template(
+        serverDirectory: serverDirectory,
+        runMode: runMode,
+        serializationManager: migratedWith,
+      );
+      await File(absolute).writeAsBytes(template);
+    }
     return _SqliteEphemeralTestDatabase(
       name: databaseName,
       filePath: absolute,
     );
+  }
+
+  /// Migrated templates, keyed by server package root and run mode. Each is
+  /// held as bytes for the isolate's lifetime, so no template file outlives
+  /// the test run. A migration that throws fails every start that copies it.
+  static final Map<String, Future<Uint8List>> _templates = {};
+
+  static Future<Uint8List> _template({
+    required Directory serverDirectory,
+    required String runMode,
+    required DatabaseSerializationManager serializationManager,
+  }) => _templates['${p.canonicalize(serverDirectory.path)}\n$runMode'] ??=
+      _migratedTemplate(
+        serverDirectory: serverDirectory,
+        runMode: runMode,
+        serializationManager: serializationManager,
+      );
+
+  /// Migrates a new file with [applyMigrationsAndVerify], as the server's
+  /// start does with `--apply-migrations`, in a temporary directory that is
+  /// deleted once the file is read. Closing the last connection checkpoints
+  /// the WAL into the file.
+  static Future<Uint8List> _migratedTemplate({
+    required Directory serverDirectory,
+    required String runMode,
+    required DatabaseSerializationManager serializationManager,
+  }) async {
+    final folder = await Directory.systemTemp.createTemp('sp_test_template_');
+    try {
+      final file = p.join(folder.path, 'template.db');
+      final session = await ClientDatabaseSession.open(
+        file,
+        serializationManager,
+        runMigrations: false,
+      );
+      try {
+        await applyMigrationsAndVerify(
+          session: session,
+          projectDirectory: serverDirectory,
+          runMode: runMode,
+          applyRepairMigration: false,
+          applyMigrations: true,
+        );
+      } finally {
+        await session.close();
+      }
+      return await File(file).readAsBytes();
+    } finally {
+      await folder.delete(recursive: true);
+    }
   }
 
   @override
