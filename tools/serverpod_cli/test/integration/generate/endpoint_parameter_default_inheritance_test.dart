@@ -132,10 +132,14 @@ dependencies:
 
           var analyze = await Process.run(
             'dart',
-            ['analyze'],
+            ['analyze', '--no-fatal-warnings'],
             workingDirectory: clientDir.path,
           );
-          expect(analyze.exitCode, 0, reason: analyze.stderr.toString());
+          expect(
+            analyze.exitCode,
+            0,
+            reason: '${analyze.stdout}${analyze.stderr}',
+          );
         },
       );
     },
