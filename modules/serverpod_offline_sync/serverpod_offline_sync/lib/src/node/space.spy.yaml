@@ -1,0 +1,26 @@
+### CRDT spaces table.
+###
+### Normalized storage for space IDs. The normalized data table references this
+### by integer id instead of storing the space id string.
+class: OfflineSyncSpace
+table: offline_sync_spaces
+database: all
+fields:
+  ### Space identifier string.
+  uuidSpaceId: UuidValue, default=random_v7, unique
+
+  ### Greatest HLC a local clock has written or merged into this space.
+  ###
+  ### Writes observe it under the space lock, so they follow facts committed by
+  ### other users' clocks.
+  lastHlc: Hlc?
+
+  ### Local committed delivery revision, allocated while holding this space's lock.
+  syncRevision: int, default=0
+
+  ### Synchronized schema used to materialize this space's local domain rows.
+  ### A missing hash requires projection before this database can sync.
+  projectionSchemaHash: String?
+
+  ### The authors associated with the space and their observed causal clocks.
+  nodes: List<OfflineSyncSpaceNode>?, relation(name=space_nodes)

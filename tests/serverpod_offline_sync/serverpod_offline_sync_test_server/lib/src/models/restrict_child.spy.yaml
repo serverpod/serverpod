@@ -1,0 +1,6 @@
+class: RestrictChild
+table: restrict_child
+database: sync
+fields:
+  name: String
+  parent: Person?, relation(fk, optional, onDelete=NoAction, deferred)
