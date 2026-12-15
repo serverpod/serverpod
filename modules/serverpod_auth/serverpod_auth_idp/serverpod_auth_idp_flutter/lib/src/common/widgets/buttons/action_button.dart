@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 import '../loading_indicator.dart';
 

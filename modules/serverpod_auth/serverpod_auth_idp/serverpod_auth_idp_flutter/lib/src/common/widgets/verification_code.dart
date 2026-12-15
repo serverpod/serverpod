@@ -8,6 +8,7 @@ import 'package:pinput/pinput.dart';
 
 import '../../theme.dart';
 import '../text_formatters.dart';
+import 'material_localizations_scope.dart';
 import 'one_time_code_input_style.dart'
     if (dart.library.js_interop) 'one_time_code_input_style_web.dart';
 
@@ -91,8 +92,12 @@ class _VerificationCodeInputState extends State<VerificationCodeInput> {
     BuildContext context,
     EditableTextState editableTextState,
   ) {
-    return AdaptiveTextSelectionToolbar.editableText(
-      editableTextState: editableTextState,
+    // The menu is shown in the app's [Overlay], outside of any localizations
+    // added around the sign-in widgets.
+    return MaterialLocalizationsScope(
+      child: AdaptiveTextSelectionToolbar.editableText(
+        editableTextState: editableTextState,
+      ),
     );
   }
 

@@ -226,6 +226,7 @@ void main() {
             content,
             matches(
               r"import \'dart:io\';\n"
+              r'\n'
               r"import \'postgres.dart\';\n"
               r"import \'web.dart\';\n"
               r'\n'
@@ -248,6 +249,7 @@ void main() {
             content,
             matches(
               r"import \'dart:io\';\n"
+              r'\n'
               r"import \'postgres.dart\';\n"
               r'\n'
               r'void main\(\) \{\n'

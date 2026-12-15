@@ -61,7 +61,7 @@ final authUser = await authUsers.get(
 
 ## Flutter app
 
-Use `SignInWidget` to sign the user in. It provides its own Material surface, so it also renders correctly when mixed with non-Material design systems:
+Use `SignInWidget` to sign the user in. It provides its own Material surface and localizations, so it also renders correctly when mixed with non-Material design systems. Its colors and fonts come from the `Theme` of `package:material_ui`, so wrap it in one if the app's root is not a `MaterialApp` from that package:
 
 ```dart
 SignInWidget(

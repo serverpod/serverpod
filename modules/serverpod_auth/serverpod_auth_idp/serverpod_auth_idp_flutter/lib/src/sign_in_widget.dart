@@ -13,6 +13,7 @@ import 'common/widgets/column.dart';
 import 'common/sign_in_flow_coordinator.dart';
 import 'common/widgets/divider.dart';
 import 'common/widgets/gaps.dart';
+import 'common/widgets/material_localizations_scope.dart';
 import 'email/email_otp_sign_in_widget.dart';
 import 'email/email_sign_in_widget.dart';
 import 'github/github_sign_in_widget.dart';
@@ -294,7 +295,7 @@ class _SignInWidgetState extends State<SignInWidget> {
     // appearance; [buttonStyle] customizes it when given.
     return SignInButtonStyleProvider(
       style: widget.buttonStyle ?? const SignInButtonStyle(),
-      child: child,
+      child: MaterialLocalizationsScope(child: child),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'context_menu.dart';
+
 /// A standard text field used across authentication forms.
 ///
 /// Wraps a [TextField] with consistent styling and an optional loading
@@ -42,6 +44,7 @@ class CustomTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextField(
+      contextMenuBuilder: buildTextContextMenu,
       controller: controller,
       decoration: InputDecoration(
         labelText: labelText,
