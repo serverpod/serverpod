@@ -22,7 +22,6 @@ dependencies:
     sdk: flutter
   flutter_svg: ^2.2.1
   flutter_web_auth_2: ^5.0.2
-  google_fonts: ^8.1.0
   google_sign_in: ^7.2.0
   material_ui: ^1.4.0
   pinput: ^7.0.0

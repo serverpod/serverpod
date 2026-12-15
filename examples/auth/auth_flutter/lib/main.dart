@@ -1,6 +1,4 @@
 import 'package:auth_client/auth_client.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    as flutter_localizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
@@ -56,15 +54,11 @@ class ExampleApp extends StatelessWidget {
         ),
       ),
       debugShowCheckedModeBanner: false,
-      // The `firebase_ui_auth` widgets still build on
-      // `package:flutter/material.dart`, whose localizations are not provided
-      // by the `MaterialApp` from `package:material_ui`.
-      localizationsDelegates: const [
-        // ignore: deprecated_member_use
-        flutter_localizations.GlobalMaterialLocalizations.delegate,
-        // ignore: deprecated_member_use
-        flutter_localizations.GlobalCupertinoLocalizations.delegate,
-      ],
+      // The `firebase_ui_auth` widgets still build on the deprecated Material
+      // library of the Flutter SDK.
+      builder: (context, child) =>
+          // ignore: deprecated_member_use
+          MaterialUiCompatibilityBridge(child: child!),
       home: const MainPage(),
     );
   }
