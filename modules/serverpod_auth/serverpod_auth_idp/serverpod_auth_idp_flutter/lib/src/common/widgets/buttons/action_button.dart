@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
+import 'package:material_ui/material_ui.dart';
 
-import '../loading_indicator.dart';
+import '../loading_indicator.dart' as common;
 
 /// A primary action button used in forms (e.g., Sign in / Register).
 class ActionButton extends StatelessWidget {
@@ -34,7 +34,7 @@ class ActionButton extends StatelessWidget {
       ),
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? const LoadingIndicator()
+          ? const common.LoadingIndicator()
           : AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
               child: Text(label, key: ValueKey(label)),
