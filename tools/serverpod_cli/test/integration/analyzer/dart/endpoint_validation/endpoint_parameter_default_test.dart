@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/analyzer.dart';
+import 'package:serverpod_cli/src/analyzer/code_analysis_collector.dart';
 import 'package:serverpod_cli/src/analyzer/dart/definitions.dart';
 import 'package:serverpod_cli/src/generator/code_generation_collector.dart';
 import 'package:serverpod_serialization/serverpod_serialization.dart';
@@ -35,6 +36,9 @@ void main() {
         File(path.join(testDirectory.path, 'endpoint.dart'))
           ..createSync(recursive: true)
           ..writeAsStringSync('''
+import 'dart:core';
+import 'dart:core' as core;
+
 import 'package:serverpod/serverpod.dart';
 
 class ExampleEndpoint extends Endpoint {
@@ -67,11 +71,21 @@ class ExampleEndpoint extends Endpoint {
   }) async {
     return duration;
   }
+
+  Future<Duration> prefixedDurationParameterMethod(
+    Session session, {
+    Duration duration = const core.Duration(seconds: 1),
+  }) async {
+    return duration;
+  }
 }
 ''');
 
         var analyzer = EndpointsAnalyzer(testDirectory);
-        endpointDefinitions = await analyzer.analyze(collector: collector);
+        endpointDefinitions = await analyzer.analyze(
+          collector: collector,
+          models: [],
+        );
       });
 
       test('then no validation errors are reported.', () {
@@ -88,7 +102,7 @@ class ExampleEndpoint extends Endpoint {
       });
 
       test(
-        'then non-nullable named parameter default is preserved and not required.',
+        'then non-nullable named parameter default is preserved.',
         () {
           var parameter = _methodNamed(
             endpointDefinitions,
@@ -96,6 +110,17 @@ class ExampleEndpoint extends Endpoint {
           ).parametersNamed.firstWhere((p) => p.name == 'intWithDefaultValue');
 
           expect(parameter.defaultValue, '42');
+        },
+      );
+
+      test(
+        'then non-nullable named parameter with a default is not required.',
+        () {
+          var parameter = _methodNamed(
+            endpointDefinitions,
+            'namedParametersMethod',
+          ).parametersNamed.firstWhere((p) => p.name == 'intWithDefaultValue');
+
           expect(parameter.required, isFalse);
         },
       );
@@ -141,6 +166,16 @@ class ExampleEndpoint extends Endpoint {
 
         expect(parameter.defaultValue, 'const Duration(seconds: 1)');
       });
+
+      test('then import-prefixed dart core default is not propagated.', () {
+        var parameter = _methodNamed(
+          endpointDefinitions,
+          'prefixedDurationParameterMethod',
+        ).parametersNamed.single;
+
+        expect(parameter.defaultValue, isNull);
+        expect(parameter.required, isTrue);
+      });
     },
   );
 
@@ -169,11 +204,21 @@ class ExampleEndpoint extends Endpoint {
   }) async {
     return string;
   }
+
+  Future<String?> nullableServerDefault(
+    Session session, {
+    String? string = serverDefaultValue,
+  }) async {
+    return string;
+  }
 }
 ''');
 
         var analyzer = EndpointsAnalyzer(testDirectory);
-        endpointDefinitions = await analyzer.analyze(collector: collector);
+        endpointDefinitions = await analyzer.analyze(
+          collector: collector,
+          models: [],
+        );
       });
 
       test('then the default value is not propagated to the definition.', () {
@@ -183,8 +228,177 @@ class ExampleEndpoint extends Endpoint {
         ).parametersNamed.single;
 
         expect(parameter.defaultValue, isNull);
+      });
+
+      test('then the non-nullable parameter remains required.', () {
+        var parameter = _methodNamed(
+          endpointDefinitions,
+          'serverDefault',
+        ).parametersNamed.single;
+
         expect(parameter.required, isTrue);
       });
+
+      test('then a nullable unsupported default is not propagated.', () {
+        var parameter = _methodNamed(
+          endpointDefinitions,
+          'nullableServerDefault',
+        ).parametersNamed.single;
+
+        expect(parameter.defaultValue, isNull);
+      });
+
+      test(
+        'then a nullable parameter with an unsupported default is optional.',
+        () {
+          var parameter = _methodNamed(
+            endpointDefinitions,
+            'nullableServerDefault',
+          ).parametersNamed.single;
+
+          expect(parameter.required, isFalse);
+        },
+      );
+
+      test(
+        'then the omitted-null behavior is reported without failing analysis.',
+        () {
+          var diagnostic = collector.errors
+              .whereType<SourceSpanSeverityException>()
+              .singleWhere(
+                (error) => error.message.contains('the client sends null'),
+              );
+
+          expect(diagnostic.severity, SourceSpanSeverity.info);
+          expect(collector.hasSevereErrors, isFalse);
+        },
+      );
+    },
+  );
+
+  group(
+    'Given an endpoint override with a copied parent default and unsupported child default when analyzed',
+    () {
+      var collector = CodeGenerationCollector();
+      var testDirectory = Directory(
+        path.join(testProjectDirectory.path, const Uuid().v4()),
+      );
+
+      late List<EndpointDefinition> endpointDefinitions;
+
+      setUpAll(() async {
+        File(path.join(testDirectory.path, 'endpoint.dart'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('''
+import 'package:serverpod/serverpod.dart';
+
+const serverDefaultValue = 100;
+
+class GrandparentEndpoint extends Endpoint {
+  Future<int> method(Session session, {int value = 21}) async {
+    return value;
+  }
+}
+
+class BaseEndpoint extends GrandparentEndpoint {
+  @override
+  Future<int> method(Session session, {int value = 42}) async {
+    return value;
+  }
+}
+
+class ChildEndpoint extends BaseEndpoint {
+  @override
+  Future<int> method(
+    Session session, {
+    int value = serverDefaultValue,
+  }) async {
+    return value;
+  }
+}
+''');
+
+        var analyzer = EndpointsAnalyzer(testDirectory);
+        endpointDefinitions = await analyzer.analyze(
+          collector: collector,
+          models: [],
+        );
+      });
+
+      test('then the parent copied default is suppressed.', () {
+        var parameter = _parameterInEndpoint(
+          endpointDefinitions,
+          endpointClassName: 'BaseEndpoint',
+          methodName: 'method',
+          parameterName: 'value',
+        );
+
+        expect(parameter.defaultValue, isNull);
+      });
+
+      test(
+        'then the parent parameter remains required for a valid override.',
+        () {
+          var parameter = _parameterInEndpoint(
+            endpointDefinitions,
+            endpointClassName: 'BaseEndpoint',
+            methodName: 'method',
+            parameterName: 'value',
+          );
+
+          expect(parameter.required, isTrue);
+        },
+      );
+
+      test('then the grandparent copied default is suppressed.', () {
+        var parameter = _parameterInEndpoint(
+          endpointDefinitions,
+          endpointClassName: 'GrandparentEndpoint',
+          methodName: 'method',
+          parameterName: 'value',
+        );
+
+        expect(parameter.defaultValue, isNull);
+      });
+
+      test(
+        'then the grandparent parameter remains required for a valid override.',
+        () {
+          var parameter = _parameterInEndpoint(
+            endpointDefinitions,
+            endpointClassName: 'GrandparentEndpoint',
+            methodName: 'method',
+            parameterName: 'value',
+          );
+
+          expect(parameter.required, isTrue);
+        },
+      );
+
+      test('then the child unsupported default is not propagated.', () {
+        var parameter = _parameterInEndpoint(
+          endpointDefinitions,
+          endpointClassName: 'ChildEndpoint',
+          methodName: 'method',
+          parameterName: 'value',
+        );
+
+        expect(parameter.defaultValue, isNull);
+      });
+
+      test(
+        'then the child parameter remains required for a valid override.',
+        () {
+          var parameter = _parameterInEndpoint(
+            endpointDefinitions,
+            endpointClassName: 'ChildEndpoint',
+            methodName: 'method',
+            parameterName: 'value',
+          );
+
+          expect(parameter.required, isTrue);
+        },
+      );
     },
   );
 }
@@ -194,4 +408,18 @@ MethodDefinition _methodNamed(
   String name,
 ) {
   return endpointDefinitions.single.methods.firstWhere((m) => m.name == name);
+}
+
+ParameterDefinition _parameterInEndpoint(
+  List<EndpointDefinition> endpointDefinitions, {
+  required String endpointClassName,
+  required String methodName,
+  required String parameterName,
+}) {
+  return endpointDefinitions
+      .firstWhere((endpoint) => endpoint.className == endpointClassName)
+      .methods
+      .firstWhere((method) => method.name == methodName)
+      .parametersNamed
+      .firstWhere((parameter) => parameter.name == parameterName);
 }

@@ -161,11 +161,27 @@ abstract class EndpointParameterAnalyzer {
           );
         }
 
+        if (_hasUncopiedNullableDefault(parameter)) {
+          return SourceSpanSeverityException(
+            'The default value for parameter "${parameter.name}" cannot be '
+            'copied to the generated client. When the argument is omitted, '
+            'the client sends null instead of using the server default.',
+            parameter.span,
+            severity: SourceSpanSeverity.info,
+          );
+        }
+
         return null;
       }).whereType<SourceSpanSeverityException>(),
     );
 
     return exceptions;
+  }
+
+  static bool _hasUncopiedNullableDefault(FormalParameterElement parameter) {
+    return parameter.defaultValueCode != null &&
+        parameter.type.nullabilitySuffix == NullabilitySuffix.question &&
+        _clientCompatibleDefaultValue(parameter) == null;
   }
 
   static bool _isRequired(
@@ -211,6 +227,12 @@ abstract class EndpointParameterAnalyzer {
 
 class _ClientCompatibleDefaultValueVisitor extends RecursiveAstVisitor<void> {
   bool referencesNonCoreSymbol = false;
+
+  @override
+  void visitImportPrefixReference(ImportPrefixReference node) {
+    referencesNonCoreSymbol = true;
+    super.visitImportPrefixReference(node);
+  }
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
