@@ -161,13 +161,19 @@ abstract class EndpointParameterAnalyzer {
           );
         }
 
-        if (_hasUncopiedNullableDefault(parameter)) {
+        if (_hasUncopiedDefault(parameter)) {
+          var nullableExplanation =
+              parameter.type.nullabilitySuffix == NullabilitySuffix.question
+              ? ' When the argument is omitted, the client sends null instead '
+                    'of using the server default.'
+              : '';
           return SourceSpanSeverityException(
             'The default value for parameter "${parameter.name}" cannot be '
-            'copied to the generated client. When the argument is omitted, '
-            'the client sends null instead of using the server default.',
+            'copied to the generated client, so the generated client cannot '
+            'apply the server default.$nullableExplanation',
             parameter.span,
-            severity: SourceSpanSeverity.info,
+            severity: SourceSpanSeverity.warning,
+            isFatal: false,
           );
         }
 
@@ -178,9 +184,8 @@ abstract class EndpointParameterAnalyzer {
     return exceptions;
   }
 
-  static bool _hasUncopiedNullableDefault(FormalParameterElement parameter) {
+  static bool _hasUncopiedDefault(FormalParameterElement parameter) {
     return parameter.defaultValueCode != null &&
-        parameter.type.nullabilitySuffix == NullabilitySuffix.question &&
         _clientCompatibleDefaultValue(parameter) == null;
   }
 

@@ -7,9 +7,7 @@ abstract class CodeAnalysisCollector {
   static bool containsSevereErrors(List<SourceSpanException> errors) {
     return errors.where(
       (error) {
-        return error is! SourceSpanSeverityException ||
-            error.severity == SourceSpanSeverity.error ||
-            error.severity == SourceSpanSeverity.warning;
+        return error is! SourceSpanSeverityException || error.isFatal;
       },
     ).isNotEmpty;
   }
@@ -41,12 +39,23 @@ class SourceSpanSeverityException extends SourceSpanException {
   final SourceSpanSeverity severity;
   final List<SourceSpanTag>? tags;
 
+  /// Whether this diagnostic prevents analysis or generation from succeeding.
+  ///
+  /// Errors and warnings are fatal by default. A warning can explicitly be
+  /// marked non-fatal when it should be surfaced without suppressing the
+  /// affected definition or failing generation.
+  final bool isFatal;
+
   SourceSpanSeverityException(
     super.message,
     super.span, {
     this.severity = SourceSpanSeverity.error,
     this.tags,
-  });
+    bool? isFatal,
+  }) : isFatal =
+           isFatal ??
+           (severity == SourceSpanSeverity.error ||
+               severity == SourceSpanSeverity.warning);
 
   @override
   String toString({Object? color}) {

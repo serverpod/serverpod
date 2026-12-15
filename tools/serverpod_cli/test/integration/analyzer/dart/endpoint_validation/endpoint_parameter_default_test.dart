@@ -36,9 +36,6 @@ void main() {
         File(path.join(testDirectory.path, 'endpoint.dart'))
           ..createSync(recursive: true)
           ..writeAsStringSync('''
-import 'dart:core';
-import 'dart:core' as core;
-
 import 'package:serverpod/serverpod.dart';
 
 class ExampleEndpoint extends Endpoint {
@@ -68,13 +65,6 @@ class ExampleEndpoint extends Endpoint {
   Future<Duration> durationParameterMethod(
     Session session, {
     Duration duration = const Duration(seconds: 1),
-  }) async {
-    return duration;
-  }
-
-  Future<Duration> prefixedDurationParameterMethod(
-    Session session, {
-    Duration duration = const core.Duration(seconds: 1),
   }) async {
     return duration;
   }
@@ -166,16 +156,6 @@ class ExampleEndpoint extends Endpoint {
 
         expect(parameter.defaultValue, 'const Duration(seconds: 1)');
       });
-
-      test('then import-prefixed dart core default is not propagated.', () {
-        var parameter = _methodNamed(
-          endpointDefinitions,
-          'prefixedDurationParameterMethod',
-        ).parametersNamed.single;
-
-        expect(parameter.defaultValue, isNull);
-        expect(parameter.required, isTrue);
-      });
     },
   );
 
@@ -193,6 +173,9 @@ class ExampleEndpoint extends Endpoint {
         File(path.join(testDirectory.path, 'endpoint.dart'))
           ..createSync(recursive: true)
           ..writeAsStringSync('''
+import 'dart:core';
+import 'dart:core' as core;
+
 import 'package:serverpod/serverpod.dart';
 
 const serverDefaultValue = 'server-default';
@@ -210,6 +193,13 @@ class ExampleEndpoint extends Endpoint {
     String? string = serverDefaultValue,
   }) async {
     return string;
+  }
+
+  Future<Duration> prefixedDurationParameterMethod(
+    Session session, {
+    Duration duration = const core.Duration(seconds: 1),
+  }) async {
+    return duration;
   }
 }
 ''');
@@ -260,8 +250,37 @@ class ExampleEndpoint extends Endpoint {
         },
       );
 
+      test('then import-prefixed dart core default is not propagated.', () {
+        var parameter = _methodNamed(
+          endpointDefinitions,
+          'prefixedDurationParameterMethod',
+        ).parametersNamed.single;
+
+        expect(parameter.defaultValue, isNull);
+        expect(parameter.required, isTrue);
+      });
+
       test(
-        'then the omitted-null behavior is reported without failing analysis.',
+        'then uncopyable defaults are reported without failing analysis.',
+        () {
+          var diagnostics = collector.errors
+              .whereType<SourceSpanSeverityException>()
+              .where(
+                (error) => error.message.contains('cannot be copied'),
+              )
+              .toList();
+
+          expect(diagnostics, hasLength(3));
+          for (var diagnostic in diagnostics) {
+            expect(diagnostic.severity, SourceSpanSeverity.warning);
+            expect(diagnostic.isFatal, isFalse);
+          }
+          expect(collector.hasSevereErrors, isFalse);
+        },
+      );
+
+      test(
+        'then the omitted-null behavior is reported.',
         () {
           var diagnostic = collector.errors
               .whereType<SourceSpanSeverityException>()
@@ -269,8 +288,8 @@ class ExampleEndpoint extends Endpoint {
                 (error) => error.message.contains('the client sends null'),
               );
 
-          expect(diagnostic.severity, SourceSpanSeverity.info);
-          expect(collector.hasSevereErrors, isFalse);
+          expect(diagnostic.severity, SourceSpanSeverity.warning);
+          expect(diagnostic.isFatal, isFalse);
         },
       );
     },

@@ -659,11 +659,9 @@ class FutureCallsAnalyzer {
   Map<String, List<SourceSpanSeverityException>> _filterNoFailExceptions(
     Map<String, List<SourceSpanSeverityException>> validationErrors,
   ) {
-    var noFailSeverities = [SourceSpanSeverity.hint, SourceSpanSeverity.info];
-
     var failingErrors = validationErrors.map((key, exceptions) {
       var failingExceptions = exceptions
-          .where((exception) => !noFailSeverities.contains(exception.severity))
+          .where((exception) => exception.isFatal)
           .toList();
 
       return MapEntry(key, failingExceptions);
