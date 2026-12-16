@@ -80,6 +80,11 @@ cp CHANGELOG.md modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_brid
 cp CHANGELOG.md modules/serverpod_auth/serverpod_auth_migration/serverpod_auth_migration_client/CHANGELOG.md
 cp CHANGELOG.md modules/serverpod_auth/serverpod_auth_migration/serverpod_auth_migration_server/CHANGELOG.md
 
+# Offline sync keeps its own changelog. Do not replace it with the root one.
+cp docs/offline-sync/CHANGELOG.md modules/serverpod_offline_sync/serverpod_offline_sync/CHANGELOG.md
+cp docs/offline-sync/CHANGELOG.md modules/serverpod_offline_sync/serverpod_offline_sync_client/CHANGELOG.md
+cp docs/offline-sync/CHANGELOG.md modules/serverpod_offline_sync/serverpod_offline_sync_server/CHANGELOG.md
+
 cp CHANGELOG.md integrations/serverpod_cloud_storage_s3_compat/CHANGELOG.md
 cp CHANGELOG.md integrations/serverpod_cloud_storage_s3/CHANGELOG.md
 cp CHANGELOG.md integrations/serverpod_cloud_storage_gcp/CHANGELOG.md
@@ -132,6 +137,9 @@ cp README_subpackage.md modules/serverpod_auth/serverpod_auth_idp/serverpod_auth
 cp README_subpackage.md modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_flutter/README.md
 cp README_subpackage.md modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_flutter_facebook/README.md
 cp README_subpackage.md modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_flutter_firebase/README.md
+# Offline sync keeps its module README, the way serverpod_database does.
+cp modules/serverpod_offline_sync/serverpod_offline_sync/README.md modules/serverpod_offline_sync/serverpod_offline_sync_client/README.md
+cp modules/serverpod_offline_sync/serverpod_offline_sync/README.md modules/serverpod_offline_sync/serverpod_offline_sync_server/README.md
 # cp README_subpackage.md modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_client/README.md
 # cp README_subpackage.md modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_flutter/README.md
 # cp README_subpackage.md modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_server/README.md

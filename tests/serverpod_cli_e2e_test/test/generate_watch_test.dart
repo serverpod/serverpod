@@ -38,7 +38,6 @@ void main() async {
     });
 
     tearDown(() async {
-      generateWatch?.kill();
       generateStreamSearch.cancel();
     });
 
@@ -47,6 +46,7 @@ void main() async {
         ['generate', '--watch', '--verbose'],
         workingDirectory: path.join(d.sandbox, serverDir),
       );
+      killBeforeSandboxCleanup(generateWatch!);
 
       generateStreamSearch = KeywordSearchInStream(
         keywords: generateWatchCompletionKeywords,
@@ -189,7 +189,6 @@ fields:
       });
 
       tearDown(() async {
-        generateWatch?.kill();
         generateStreamSearch.cancel();
       });
 
@@ -198,6 +197,7 @@ fields:
           ['generate', '--watch', '--verbose'],
           workingDirectory: path.join(d.sandbox, serverDir),
         );
+        killBeforeSandboxCleanup(generateWatch!);
 
         generateStreamSearch = KeywordSearchInStream(
           keywords: generateWatchCompletionKeywords,
@@ -339,7 +339,6 @@ fields:
     });
 
     tearDown(() async {
-      generateWatch?.kill();
       generateStreamSearch.cancel();
     });
     test('then endpoint dispatcher is generated and updated as expected.', () async {
@@ -347,6 +346,7 @@ fields:
         ['generate', '--watch', '--verbose'],
         workingDirectory: path.join(d.sandbox, serverDir),
       );
+      killBeforeSandboxCleanup(generateWatch!);
 
       generateWatch!.stdout
           .transform(const Utf8Decoder())
@@ -496,7 +496,6 @@ class TestEndpoint extends Endpoint {
       });
 
       tearDown(() async {
-        generateWatch?.kill();
         generateStreamSearch.cancel();
       });
 
@@ -505,6 +504,7 @@ class TestEndpoint extends Endpoint {
           ['generate', '--watch', '--verbose'],
           workingDirectory: path.join(d.sandbox, serverDir),
         );
+        killBeforeSandboxCleanup(generateWatch!);
 
         generateWatch!.stdout
             .transform(const Utf8Decoder())
@@ -655,7 +655,6 @@ class TestEndpoint extends Endpoint {
       });
 
       tearDown(() async {
-        generateWatch?.kill();
         generateStreamSearch.cancel();
       });
       test('then client endpoint dispatcher is updated as expected.', () async {
@@ -698,6 +697,7 @@ fields:
           ['generate', '--watch', '--verbose'],
           workingDirectory: path.join(d.sandbox, serverDir),
         );
+        killBeforeSandboxCleanup(generateWatch!);
 
         generateWatch!.stdout
             .transform(const Utf8Decoder())
@@ -810,7 +810,6 @@ fields:
     });
 
     tearDown(() async {
-      generateWatch?.kill();
       generateStreamSearch.cancel();
     });
 
@@ -819,6 +818,7 @@ fields:
         ['generate', '--watch', '--verbose'],
         workingDirectory: path.join(d.sandbox, serverDir),
       );
+      killBeforeSandboxCleanup(generateWatch!);
 
       generateStreamSearch = KeywordSearchInStream(
         keywords: generateWatchCompletionKeywords,
@@ -915,6 +915,14 @@ String createRandomProjectName() {
   var clientDir = path.join(projectName, '${projectName}_client');
 
   return (serverDir, flutterDir, clientDir);
+}
+
+/// Kills [process] before the sandbox is deleted; a group tearDown runs after.
+void killBeforeSandboxCleanup(Process process) {
+  addTearDown(() async {
+    process.kill(ProcessSignal.sigkill);
+    await process.exitCode;
+  });
 }
 
 Future<void> waitForFileDeletion(

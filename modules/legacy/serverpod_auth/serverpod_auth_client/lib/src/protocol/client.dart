@@ -117,15 +117,22 @@ class EndpointEmail extends _isc.EndpointRef {
       );
 
   /// Resets a users password using the reset code.
+  ///
+  /// With [email], the code must be the one issued to that user. A blank
+  /// [email] counts as none, and a server that sets
+  /// `AuthConfig.requireEmailForPasswordReset` rejects a reset without one.
+  /// Wrong codes for an [email] count against the limit on failed sign-ins.
   _ida.Future<bool> resetPassword(
     String verificationCode,
-    String password,
-  ) => caller.callServerEndpoint<bool>(
+    String password, {
+    String? email,
+  }) => caller.callServerEndpoint<bool>(
     'serverpod_auth.email',
     'resetPassword',
     {
       'verificationCode': verificationCode,
       'password': password,
+      'email': email,
     },
   );
 
@@ -296,29 +303,21 @@ class EndpointUser extends _isc.EndpointRef {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    admin = EndpointAdmin(this);
-    apple = EndpointApple(this);
-    email = EndpointEmail(this);
-    firebase = EndpointFirebase(this);
-    google = EndpointGoogle(this);
-    status = EndpointStatus(this);
-    user = EndpointUser(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointAdmin admin;
+  late final EndpointAdmin admin = EndpointAdmin(this);
 
-  late final EndpointApple apple;
+  late final EndpointApple apple = EndpointApple(this);
 
-  late final EndpointEmail email;
+  late final EndpointEmail email = EndpointEmail(this);
 
-  late final EndpointFirebase firebase;
+  late final EndpointFirebase firebase = EndpointFirebase(this);
 
-  late final EndpointGoogle google;
+  late final EndpointGoogle google = EndpointGoogle(this);
 
-  late final EndpointStatus status;
+  late final EndpointStatus status = EndpointStatus(this);
 
-  late final EndpointUser user;
+  late final EndpointUser user = EndpointUser(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

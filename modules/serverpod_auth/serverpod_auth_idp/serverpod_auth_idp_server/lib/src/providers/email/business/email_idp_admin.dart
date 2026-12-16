@@ -67,6 +67,25 @@ class EmailIdpAdmin {
     );
   }
 
+  /// {@macro email_idp_account_creation_util.delete_registration_attempts}
+  Future<void> deleteRegistrationAttempts(
+    Session session, {
+    Duration? olderThan,
+    String? email,
+    Transaction? transaction,
+  }) async {
+    return DatabaseUtil.runInTransactionOrSavepoint(
+      session.db,
+      transaction,
+      (transaction) => _utils.accountCreation.deleteRegistrationAttempts(
+        session,
+        olderThan: olderThan,
+        email: email,
+        transaction: transaction,
+      ),
+    );
+  }
+
   /// Deletes all password reset request attempts for an email.
   ///
   /// This is useful when you want to allow a user to request a new password

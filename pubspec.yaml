@@ -5,6 +5,7 @@ environment:
   sdk: '^3.12.2'
 
 workspace:
+  - benchmarks/offline_sync
   - examples/auth/*
   # `auth_example_flutter` is intentionally excluded, see
   # util/non_workspace_packages.
@@ -21,13 +22,20 @@ workspace:
   - modules/legacy/serverpod_auth/serverpod_auth_server
   - modules/legacy/serverpod_auth/serverpod_auth_shared_flutter
   - modules/serverpod_auth/*/*
+  - modules/serverpod_offline_sync/*
   - packages/*
   - tests/*
   - tests/*/*
   - tools/*
 
 dev_dependencies:
+  # Direct floor for melos' launcher: older versions fail to find the
+  # workspace melos install on Dart 3.14.
+  cli_launcher: ^0.3.4+1
+  cli_tools: ^0.15.0
+  config: ^1.0.0
   melos: ^8.0.0
+  path: ^1.8.3
   sort_pubspec_dependencies: ^0.0.2
 
 melos:
@@ -39,6 +47,12 @@ melos:
         # util/template_packages.
         post: cd "$MELOS_ROOT_PATH" && util/pub_get_non_workspace && util/pub_get_templates
   scripts:
+    skills_get:
+      description: >-
+        Install optional dependency skills with interactive selection. Pass
+        `-- -p <package>` to select a package or `-- --all` to install all skills.
+      run: dart run skills@ get
+      stdio: inherit
     # The lint scripts analyze the workspace and, via
     # util/analyze_non_workspace, the packages that are not workspace members.
     # Melos is a dev_dependency rather than a global install, so it is not on
@@ -73,7 +87,7 @@ melos:
         - test_non_workspace
     test_unit:
       description: Unit tests across all Dart-only packages.
-      run: dart run melos exec --concurrency 1 --no-flutter --dir-exists=test --ignore="serverpod_cli_e2e_test" --ignore="bootstrap_project" --ignore="serverpod_templates" --ignore="modulename*" --ignore="projectname*" -- dart test -x integration --reporter=failures-only
+      run: dart run melos exec --concurrency 1 --no-flutter --dir-exists=test --ignore="serverpod_cli_e2e_test" --ignore="bootstrap_project" --ignore="serverpod_templates" --ignore="modulename*" --ignore="projectname*" --ignore="serverpod_offline_sync_server" --ignore="serverpod_offline_sync_test_server" --ignore="serverpod_offline_sync_benchmark" -- dart test -x integration --reporter=failures-only
       env:
         SERVERPOD_SILENCE_LIFECYCLE_MESSAGES: "1"
     test_bootstrap:
@@ -135,6 +149,27 @@ melos:
       run: dart run melos downgrade_flutter && dart run melos downgrade_dart
     sort_pubspec_dependencies:
       run: util/sort_pubspec_dependencies
+    # Changelog entries live in changelog.d until a release collects them, see
+    # changelog.d/README.md. Melos joins extra arguments into a shell command
+    # without quoting, so pass `--entry` values to the Dart script directly.
+    changelog_add:
+      description: >-
+        Add changelog entries for the current pull request to changelog.d. The
+        PR number and author are detected with the GitHub CLI and the entries
+        are prompted for. Accepts `--pr <number>` and `--author <login>`.
+      run: dart run util/changelog.dart add
+      stdio: inherit
+    changelog_check:
+      description: Validate the names and contents of the changelog.d entries.
+      run: dart run util/changelog.dart check
+    changelog_preview:
+      description: Print the pending changelog.d entries as they would be collected.
+      run: dart run util/changelog.dart preview
+    changelog_collect:
+      description: >-
+        Release step. Move the changelog.d entries into CHANGELOG.md under the
+        version in SERVERPOD_VERSION (or `--version <v>`) and delete them.
+      run: dart run util/changelog.dart collect
 
 serverpod_cli:
   analyze_pubspecs:

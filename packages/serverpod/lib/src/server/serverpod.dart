@@ -10,7 +10,6 @@ import 'package:serverpod_shared/log.dart';
 import 'package:serverpod_shared/serverpod_shared.dart';
 import 'package:serverpod/src/server/log_manager/session_log.dart';
 import 'package:serverpod/src/server/log_manager/serverpod_logging.dart';
-import 'package:serverpod/src/config/version.dart';
 import 'package:serverpod/src/server/command_line_args.dart';
 import 'package:serverpod/src/server/diagnostic_events/diagnostic_events.dart';
 import 'package:serverpod/src/server/features.dart';
@@ -435,6 +434,11 @@ class Serverpod {
   ///     params.vectorIndexQuery(enableSeqScan: false),
   ///   ],
   /// ```
+  ///
+  /// If [DatabaseConfig.searchPaths] is set and the returned list contains no
+  /// [SearchPathsConfig], the configured search paths are applied first, so
+  /// the returned parameters resolve unqualified names against them. The
+  /// returned list is never modified.
   final RuntimeParametersListBuilder? runtimeParametersBuilder;
 
   /// Optional interceptor that replaces the default [Database] for each session.
@@ -696,6 +700,7 @@ class Serverpod {
       httpResponseHeaders: httpResponseHeaders,
       httpOptionsResponseHeaders: httpOptionsResponseHeaders,
       securityContext: _securityContextConfig?.apiServer,
+      certificate: _securityContextConfig?.apiServerCertificate,
     );
 
     endpoints.initializeEndpoints(server);
@@ -719,10 +724,12 @@ class Serverpod {
         diagnosticsService: ServerpodFutureCallDiagnosticsService(server),
         internalSession: internalSession,
         logSession: _internalLoggingSession,
-        sessionProvider: (String futureCallName) => FutureCallSession(
-          server: server,
-          futureCallName: futureCallName,
-        ),
+        sessionProvider: (String futureCallName, int retryAttempt) =>
+            FutureCallSession(
+              server: server,
+              futureCallName: futureCallName,
+              retryAttempt: retryAttempt,
+            ),
         initializeFutureCall: (FutureCall futureCall, String name) {
           futureCall.initialize(
             server,
@@ -744,17 +751,25 @@ class Serverpod {
       _webServer = WebServer(
         serverpod: this,
         securityContext: _securityContextConfig?.webServer,
+        certificate: _securityContextConfig?.webServerCertificate,
       );
     }
 
     if (Features.enableInsights) {
-      if (_isValidSecret(config.serviceSecret)) {
+      if (isValidServiceSecret(config.serviceSecret)) {
         _insightsServer = _configureInsightsServer();
       } else {
         log.warning(
           'Invalid serviceSecret in password file, Insights server disabled.',
         );
       }
+    }
+
+    if (!config.healthCheckSecrets.every(isValidServiceSecret)) {
+      log.warning(
+        'Invalid secret in healthCheckSecrets in password file, it will not '
+        'unlock health check details.',
+      );
     }
   }
 
@@ -1170,6 +1185,7 @@ class Serverpod {
       httpResponseHeaders: httpResponseHeaders,
       httpOptionsResponseHeaders: httpOptionsResponseHeaders,
       securityContext: _securityContextConfig?.insightsServer,
+      certificate: _securityContextConfig?.insightsServerCertificate,
     );
     endpoints.initializeEndpoints(insightsServer);
 
@@ -1540,10 +1556,6 @@ class Serverpod {
         await Future.delayed(const Duration(seconds: 10));
       }
     }
-  }
-
-  bool _isValidSecret(String? secret) {
-    return secret != null && secret.isNotEmpty && secret.length > 20;
   }
 
   String _getCommandLineArgsString() {

@@ -1,0 +1,51 @@
+### CRDT data rows table.
+###
+### This table stores the data for all tables that are registered for CRDT
+### synchronization. It is used to interact with the CRDT data.
+###
+### The row is also the HLC timestamp for when it was inserted. This is used to
+### avoid creating one entry per field until a field is updated.
+class: CrdtDataRow
+extends: BaseHlc
+table: crdt_data_rows
+database: all
+fields:
+  ### Local revision of this authored insertion fact, independent of its HLC.
+  syncRevision: int, default=0
+
+  ### Authenticated immediate peer that supplied this fact.
+  sourcePeer: OfflineSyncPeer?, relation(optional)
+
+  ### Identifier for the space that owns the data.
+  space: OfflineSyncSpace?, relation(onDelete=Cascade)
+
+  ### Reference to the table this row belongs to.
+  tbl: CrdtSchemaTable?, relation(onDelete=Cascade)
+
+  ### Row identifier.
+  uuidRowId: UuidValue
+
+  ### The node that inserted the row with the HLC timestamp.
+  node: CrdtNode?, relation
+
+  ### Materialized visibility state for domain queries.
+  ###
+  ### Updated by user tombstone writes and foreign key projection. Visible
+  ### states are listed before hidden states in CrdtDataRowVisibility.
+  visibility: CrdtDataRowVisibility, default=userInsert
+
+  ### The synced user tombstone for this row.
+  ###
+  ### Only present after the first user visibility change event has been recorded.
+  ### Projection may keep a visible [visibility] while a user delete tombstone exists.
+  deleted: CrdtDataDeleted?, relation(name=row_deleted, optional)
+
+  ### The fields for this row.
+  fields: List<CrdtDataField>?, relation(name=row_fields)
+
+indexes:
+  crdt_data_rows_space_tbl_row_idx:
+    fields: spaceId, tblId, uuidRowId
+    unique: true
+  crdt_data_rows_space_revision_idx:
+    fields: spaceId, syncRevision

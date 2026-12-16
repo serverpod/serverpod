@@ -8,6 +8,8 @@ export 'src/server/future_call_dispatch.dart';
 export 'src/server/future_call_manager/cron.dart';
 export 'src/server/future_call_manager/future_call.dart';
 export 'src/server/future_call_manager/future_call_manager.dart';
+export 'src/server/future_call_manager/future_call_retry_policies.dart';
+export 'src/server/future_call_manager/future_call_retry_policy.dart';
 export 'src/server/message_central.dart' hide MessageCentralInternalMethods;
 export 'src/generated/protocol.dart'
     show
@@ -22,8 +24,10 @@ export 'src/server/serverpod.dart' hide ServerpodInternalMethods;
 export 'src/server/session.dart' hide SessionInternalMethods;
 export 'src/server/auth_cookie.dart'
     show WebAuthCookieBuilder, WebAuthCookieSession;
-export 'src/config/security_context_config.dart' show SecurityContextConfig;
+export 'src/config/version.dart';
+export 'src/config/security_context_config.dart'
+    show PemCertificate, SecurityContextConfig;
 export 'src/redis/controller.dart';
 
 export 'package:serverpod_shared/serverpod_shared.dart'
-    show ServerpodLoggingMode;
+    show ServerpodHttpAdapter, ServerpodLoggingMode;

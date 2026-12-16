@@ -29,7 +29,8 @@ sealed class EmailAccountRequestServerException extends EmailServerException {}
 final class EmailAccountRequestVerificationExpiredException
     extends EmailAccountRequestServerException {}
 
-/// Exception thrown when trying to verify an email account too many times.
+/// Exception thrown when trying to start or complete an email account request
+/// too many times.
 final class EmailAccountRequestVerificationTooManyAttemptsException
     extends EmailAccountRequestServerException {}
 

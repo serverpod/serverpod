@@ -16,7 +16,6 @@ class McpSocketServer {
 
   ServerSocket? _serverSocket;
   final Set<ServerpodMcpServer> _mcpServers = {};
-  final Set<Socket> _clientSockets = {};
   InProcessRunnerApi? _runner;
   bool _closing = false;
 
@@ -47,10 +46,6 @@ class McpSocketServer {
       for (final server in _mcpServers.toList()) server.shutdown(),
     ]);
     _mcpServers.clear();
-    for (final socket in _clientSockets.toList()) {
-      socket.destroy();
-    }
-    _clientSockets.clear();
     await _serverSocket?.close();
     try {
       File(socketPath).deleteSync();
@@ -62,11 +57,9 @@ class McpSocketServer {
   void _handleConnection(Socket socket) {
     // Reject connections that arrive after close() has started.
     if (_closing) {
-      socket.destroy();
+      closeUnixSocket(socket);
       return;
     }
-
-    _clientSockets.add(socket);
 
     final server = ServerpodMcpServer(socketChannel(socket))..runner = _runner;
     _mcpServers.add(server);
@@ -75,7 +68,6 @@ class McpSocketServer {
     unawaited(
       server.done.then((_) {
         _mcpServers.remove(server);
-        _clientSockets.remove(socket);
       }),
     );
   }

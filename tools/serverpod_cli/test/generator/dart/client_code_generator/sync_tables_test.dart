@@ -1,7 +1,6 @@
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/analyzer.dart';
 import 'package:serverpod_cli/src/analyzer/models/definitions.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/dart/client_code_generator.dart';
 import 'package:test/test.dart';
 
@@ -34,11 +33,9 @@ void main() {
     'offline_sync',
   ).build();
 
-  var syncConfig = GeneratorConfigBuilder()
-      .withName(projectName)
-      .withEnabledExperimentalFeatures([ExperimentalFeature.databaseSync])
-      .withModules([syncModule])
-      .build();
+  var syncConfig = GeneratorConfigBuilder().withName(projectName).withModules([
+    syncModule,
+  ]).build();
 
   ModelClassDefinition syncModel(String className, String tableName) =>
       ModelClassDefinitionBuilder()
@@ -49,7 +46,7 @@ void main() {
           .build();
 
   group(
-    'Given the databaseSync experimental feature enabled, the sync module and two sync tables, '
+    'Given the sync module and two sync tables, '
     'when generating the protocol files,',
     () {
       late var codeMap = generator.generateProtocolCode(
@@ -88,7 +85,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled, the sync module and a shared package sync table, '
+    'Given the sync module and a shared package sync table, '
     'when generating the protocol files,',
     () {
       late var codeMap = generator.generateProtocolCode(
@@ -108,7 +105,6 @@ void main() {
         ),
         config: GeneratorConfigBuilder()
             .withName(projectName)
-            .withEnabledExperimentalFeatures([ExperimentalFeature.databaseSync])
             .withSharedModelsSourcePathsParts({
               'shared_pkg': ['packages', 'shared'],
             })
@@ -140,7 +136,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled and a module dependency with sync tables, '
+    'Given a module dependency with sync tables, '
     'when generating the protocol files,',
     () {
       late var codeMap = generator.generateProtocolCode(
@@ -149,17 +145,13 @@ void main() {
           models: [syncModel('Person', 'person')],
           futureCalls: [],
         ),
-        config: GeneratorConfigBuilder()
-            .withName(projectName)
-            .withEnabledExperimentalFeatures([ExperimentalFeature.databaseSync])
-            .withModules([
-              syncModule,
-              ModuleConfigBuilder(
-                'serverpod_auth',
-                'auth',
-              ).withHasSyncTables(true).build(),
-            ])
-            .build(),
+        config: GeneratorConfigBuilder().withName(projectName).withModules([
+          syncModule,
+          ModuleConfigBuilder(
+            'serverpod_auth',
+            'auth',
+          ).withHasSyncTables(true).build(),
+        ]).build(),
       );
 
       test('then sync_tables.dart spreads the module sync tables.', () {
@@ -179,7 +171,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled without the sync module, '
+    'Given a sync table without the sync module, '
     'when generating the protocol files,',
     () {
       late var codeMap = generator.generateProtocolCode(
@@ -188,32 +180,7 @@ void main() {
           models: [syncModel('Person', 'person')],
           futureCalls: [],
         ),
-        config: GeneratorConfigBuilder()
-            .withName(projectName)
-            .withEnabledExperimentalFeatures([ExperimentalFeature.databaseSync])
-            .build(),
-      );
-
-      test('then no sync_tables.dart is generated.', () {
-        expect(codeMap[expectedFileName], isNull);
-        expect(codeMap[protocolFileName], isNot(contains('sync_tables')));
-      });
-    },
-  );
-
-  group(
-    'Given the databaseSync experimental feature disabled with the sync module, '
-    'when generating the protocol files,',
-    () {
-      late var codeMap = generator.generateProtocolCode(
-        protocolDefinition: ProtocolDefinition(
-          endpoints: [],
-          models: [syncModel('Person', 'person')],
-          futureCalls: [],
-        ),
-        config: GeneratorConfigBuilder().withName(projectName).withModules([
-          syncModule,
-        ]).build(),
+        config: GeneratorConfigBuilder().withName(projectName).build(),
       );
 
       test('then no sync_tables.dart is generated.', () {

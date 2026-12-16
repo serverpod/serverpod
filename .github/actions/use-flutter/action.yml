@@ -22,7 +22,7 @@ runs:
     - name: Set up Flutter (attempt 1/3)
       id: flutter_1
       continue-on-error: true
-      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      uses: subosito/flutter-action@dce6fd18e4e2f1f9160041ef1d1949010143672a # v2.23.0
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: ${{ inputs.channel }}
@@ -39,7 +39,7 @@ runs:
       id: flutter_2
       if: steps.flutter_1.outcome == 'failure'
       continue-on-error: true
-      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      uses: subosito/flutter-action@dce6fd18e4e2f1f9160041ef1d1949010143672a # v2.23.0
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: ${{ inputs.channel }}
@@ -56,7 +56,7 @@ runs:
       id: flutter_3
       if: steps.flutter_2.outcome == 'failure'
       continue-on-error: true
-      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      uses: subosito/flutter-action@dce6fd18e4e2f1f9160041ef1d1949010143672a # v2.23.0
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: ${{ inputs.channel }}

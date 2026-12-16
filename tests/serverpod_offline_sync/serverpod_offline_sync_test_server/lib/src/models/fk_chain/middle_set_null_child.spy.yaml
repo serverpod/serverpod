@@ -1,0 +1,6 @@
+class: FkChainMiddleSetNullChild
+table: fk_chain_middle_set_null_child
+database: sync
+fields:
+  name: String
+  restrictBlocker: FkChainRestrictBlocker?, relation(fk, optional, onDelete=SetNull, deferred)

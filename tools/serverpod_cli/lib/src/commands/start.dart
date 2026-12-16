@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:args/args.dart';
 import 'package:cli_tools/cli_tools.dart';
+import 'package:config/command.dart';
 import 'package:config/config.dart';
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
@@ -16,6 +16,7 @@ import 'package:serverpod_cli/src/commands/messages.dart';
 import 'package:serverpod_cli/src/commands/runner_options.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
+import 'package:serverpod_cli/src/commands/start/development_notifications.dart';
 import 'package:serverpod_cli/src/commands/start/file_watcher.dart';
 import 'package:serverpod_cli/src/commands/start/flutter_app_manager.dart';
 import 'package:serverpod_cli/src/commands/start/kernel_compiler.dart';
@@ -31,6 +32,7 @@ import 'package:serverpod_cli/src/commands/status.dart'
 import 'package:serverpod_cli/src/commands/stop.dart' show awaitRunnerShutdown;
 import 'package:serverpod_cli/src/commands/watcher.dart';
 import 'package:serverpod_cli/src/config/config.dart';
+import 'package:serverpod_cli/src/config/development_notifications_config.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
 import 'package:serverpod_cli/src/config_info/config_info.dart';
 import 'package:serverpod_cli/src/generator/generation_staleness.dart';
@@ -112,40 +114,31 @@ class StartCommand extends ServerpodCommand<StartOption> {
       'interactive terminal UI.';
 
   @override
-  String get invocation => 'serverpod start [-- <server-args>]';
+  String get invocation => 'start [-- <server-args>]';
+
+  @override
+  bool get ignoreUnexpectedPositionalArgs => true;
 
   StartCommand() : super(options: StartOption.values);
 
   @override
-  Configuration<StartOption> resolveConfiguration(ArgResults? argResults) {
-    return Configuration.resolveNoExcept(
-      options: options,
-      argResults: argResults,
-      env: envVariables,
-      ignoreUnexpectedPositionalArgs: true,
-    );
-  }
-
-  @override
-  Future<void> runWithConfig(
-    Configuration<StartOption> commandConfig,
-  ) async {
-    final attaching = commandConfig.value(StartOption.attach);
-    final useTui = commandConfig.value(StartOption.tui) && terminalSupportsTui;
+  Future<void> run(CommandContext<StartOption, void> context) async {
+    final attaching = context.config.value(StartOption.attach);
+    final useTui = context.config.value(StartOption.tui) && terminalSupportsTui;
     // A signal while a spawned runner comes up is held until it can be
     // stopped, since leaving at once would orphan it.
     final shutdown = ShutdownSignal(listenForSignals: attaching);
     final (:serverDir, :manifest, :spawned) = await bringUpRunner(
-      directory: commandConfig.value(StartOption.directory),
+      directory: context.config.value(StartOption.directory),
       asked: RunnerConfig(
-        watch: commandConfig.value(StartOption.watch),
-        flutter: commandConfig.value(StartOption.flutter),
-        docker: commandConfig.optionalValue(StartOption.docker),
-        target: commandConfig.value(StartOption.target),
-        serverArgs: argResults?.rest ?? const [],
+        watch: context.config.value(StartOption.watch),
+        flutter: context.config.value(StartOption.flutter),
+        docker: context.config.optionalValue(StartOption.docker),
+        target: context.config.value(StartOption.target),
+        serverArgs: context.config.remainingPosArgs,
       ),
       useTui: useTui,
-      global: serverpodRunner.globalConfiguration,
+      global: context.globalConfiguration,
     ).whenComplete(shutdown.dispose);
 
     if (!attaching) {
@@ -1317,6 +1310,13 @@ Future<WatchLoopSetupResult> setupWatchLoop({
     late final WatchSession session;
     VmServiceProxy? proxy;
     Future<ServerProcess> serverProcessFactory(String? dillPath) async {
+      final notifications = DevelopmentNotifications(
+        runMode: runModeFromServerArgs(serverArgs.value),
+        projectName: config.name,
+        enableDevelopmentNotifications: loadDevelopmentNotificationsEnabled(
+          serverPubspecFile,
+        ),
+      );
       final serverProcess = ServerProcess(
         serverDir: serverDir,
         target: target,
@@ -1326,10 +1326,11 @@ Future<WatchLoopSetupResult> setupWatchLoop({
         vmServiceInfoFile: podInfoFile,
         stdoutSink: serverStdoutSink,
         stderrSink: serverStderrSink,
-        onDispose: logHistory.discardActiveServerScopes,
-        environment: portOverrides.isEmpty
-            ? null
-            : portOverrideEnvironment(portOverrides),
+        onDispose: () {
+          notifications.close();
+          logHistory.discardActiveServerScopes();
+        },
+        environment: portOverrideEnvironment(portOverrides),
       );
       await serverProcess.start(dillPath: dillPath);
       await serverProcess.connectToVmService();
@@ -1337,6 +1338,7 @@ Future<WatchLoopSetupResult> setupWatchLoop({
         event,
       ) {
         logHistory.recordServerLogEvent(event);
+        notifications.handleEvent(event);
         if (event.extensionKind == serverpodAddressesEvent) {
           reportServerAddresses(
             ServerpodAddresses.fromJson(event.extensionData?.data ?? const {}),

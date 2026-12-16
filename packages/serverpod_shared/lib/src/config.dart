@@ -72,6 +72,11 @@ class ServerpodConfig {
   /// Authentication key for service protocol.
   late final String? serviceSecret;
 
+  /// Secrets that unlock the body of the health check endpoints (`/livez`,
+  /// `/readyz`, `/startupz`) without granting access to the service protocol.
+  /// Several can be valid at once, so a secret can be rotated without a gap.
+  final List<String> healthCheckSecrets;
+
   /// Configuration for Session logs.
   final SessionLogConfig sessionLogs;
 
@@ -95,6 +100,11 @@ class ServerpodConfig {
   /// required formatting (e.g., unwrapped tokens in Authorization header).
   /// Defaults to true.
   final bool validateHeaders;
+
+  /// The HTTP server implementation the servers run on.
+  ///
+  /// Defaults to [ServerpodHttpAdapter.native].
+  final ServerpodHttpAdapter httpAdapter;
 
   /// The interval between websocket ping messages.
   /// Default is 30 seconds.
@@ -143,12 +153,14 @@ class ServerpodConfig {
     this.database,
     this.redis,
     this.serviceSecret,
+    this.healthCheckSecrets = const [],
     SessionLogConfig? sessionLogs,
     this.healthCheckInterval = const Duration(minutes: 1),
     this.experimentalDiagnosticHandlerTimeout = const Duration(seconds: 30),
     this.futureCall = const FutureCallConfig(),
     this.futureCallExecutionEnabled = true,
     this.validateHeaders = true,
+    this.httpAdapter = ServerpodHttpAdapter.native,
     this.websocketPingInterval = const Duration(seconds: 30),
     this.allowedOrigins,
     this.authCookie,
@@ -258,6 +270,12 @@ class ServerpodConfig {
     var maxRequestSize = _readMaxRequestSize(configMap, environment);
 
     var serviceSecret = passwords[ServerpodPassword.serviceSecret.configKey];
+    var healthCheckSecrets =
+        (passwords[ServerpodPassword.healthCheckSecrets.configKey] ?? '')
+            .split(',')
+            .map((secret) => secret.trim())
+            .where((secret) => secret.isNotEmpty)
+            .toList();
 
     var databaseConfig = _databaseConfigMap(configMap, environment);
     var database = databaseConfig != null
@@ -311,6 +329,8 @@ class ServerpodConfig {
 
     var validateHeaders = _readValidateHeaders(configMap, environment);
 
+    var httpAdapter = _readHttpAdapter(configMap, environment);
+
     var websocketPingInterval = _readWebsocketPingInterval(
       configMap,
       environment,
@@ -344,10 +364,12 @@ class ServerpodConfig {
       database: database,
       redis: redis,
       serviceSecret: serviceSecret,
+      healthCheckSecrets: healthCheckSecrets,
       sessionLogs: sessionLogsConfig,
       futureCall: futureCallConfig,
       futureCallExecutionEnabled: futureCallExecutionEnabled,
       validateHeaders: validateHeaders,
+      httpAdapter: httpAdapter,
       websocketPingInterval: websocketPingInterval,
       allowedOrigins: allowedOrigins,
       authCookie: authCookie,
@@ -405,12 +427,14 @@ class ServerpodConfig {
     DatabaseConfig? database,
     RedisConfig? redis,
     String? serviceSecret,
+    List<String>? healthCheckSecrets,
     SessionLogConfig? sessionLogs,
     Duration? healthCheckInterval,
     Duration? experimentalDiagnosticHandlerTimeout,
     FutureCallConfig? futureCall,
     bool? futureCallExecutionEnabled,
     bool? validateHeaders,
+    ServerpodHttpAdapter? httpAdapter,
     Duration? websocketPingInterval,
     List<String>? allowedOrigins,
     WebAuthCookieConfig? authCookie,
@@ -431,6 +455,7 @@ class ServerpodConfig {
       database: database ?? this.database,
       redis: redis ?? this.redis,
       serviceSecret: serviceSecret ?? this.serviceSecret,
+      healthCheckSecrets: healthCheckSecrets ?? this.healthCheckSecrets,
       sessionLogs: sessionLogs ?? this.sessionLogs,
       healthCheckInterval: healthCheckInterval ?? this.healthCheckInterval,
       experimentalDiagnosticHandlerTimeout:
@@ -440,6 +465,7 @@ class ServerpodConfig {
       futureCallExecutionEnabled:
           futureCallExecutionEnabled ?? this.futureCallExecutionEnabled,
       validateHeaders: validateHeaders ?? this.validateHeaders,
+      httpAdapter: httpAdapter ?? this.httpAdapter,
       websocketPingInterval:
           websocketPingInterval ?? this.websocketPingInterval,
       allowedOrigins: allowedOrigins ?? this.allowedOrigins,
@@ -1928,6 +1954,27 @@ bool _readValidateHeaders(
 
   validateHeaders ??= true;
   return validateHeaders;
+}
+
+ServerpodHttpAdapter _readHttpAdapter(
+  Map<dynamic, dynamic> configMap,
+  Map<String, String> environment,
+) {
+  final envVariable = ServerpodEnv.httpAdapter.envVariable;
+  final configKey = ServerpodEnv.httpAdapter.configKey;
+  final (value, source) = switch (environment[envVariable]) {
+    final String fromEnv => (fromEnv, 'environment variable $envVariable'),
+    null => (configMap[configKey], 'configuration key $configKey'),
+  };
+  if (value == null) return ServerpodHttpAdapter.native;
+
+  return ServerpodHttpAdapter.values.firstWhere(
+    (e) => e.name == value,
+    orElse: () => throw ArgumentError(
+      'Invalid $source: $value. Valid values are: '
+      '${ServerpodHttpAdapter.values.map((e) => e.name).join(', ')}',
+    ),
+  );
 }
 
 Duration _readWebsocketPingInterval(

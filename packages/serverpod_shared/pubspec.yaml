@@ -2,7 +2,7 @@
 # Mode: development
 
 name: serverpod_shared
-version: 4.1.2
+version: 4.2.0
 description: Serverpod code that is shared between serverpod and tooling.
 repository: https://github.com/serverpod/serverpod
 homepage: https://serverpod.dev
@@ -19,11 +19,11 @@ dependencies:
   ffi_leak_tracker: ^0.1.2
   meta: ^1.15.0
   path: ^1.8.3
-  serverpod_logging: ^0.1.0
+  serverpod_logging: ^0.2.0
   win32: ^6.0.1
   yaml: ^3.1.2
 
 dev_dependencies:
-  serverpod_lints: 4.1.2
+  serverpod_lints: 4.2.0
   test: ^1.25.5
   uuid: ^4.5.3

@@ -13,7 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {}
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {};

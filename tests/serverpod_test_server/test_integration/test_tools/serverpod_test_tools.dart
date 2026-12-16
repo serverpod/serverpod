@@ -30,6 +30,8 @@ import 'package:serverpod_test_server/src/generated/future_calls_generated_model
     as _irznr7ew;
 import 'package:serverpod_test_server/src/generated/future_calls_generated_models/test_generated_call_invoke_model.dart'
     as _i8808sn4;
+import 'package:serverpod_test_server/src/generated/future_calls_generated_models/test_retry_call_fail_model.dart'
+    as _ieka17p9;
 import 'package:serverpod_test_server/src/generated/inheritance/polymorphism/container.dart'
     as _ioyh3y7j;
 import 'package:serverpod_test_server/src/generated/inheritance/polymorphism/container_module.dart'
@@ -605,6 +607,8 @@ class _FutureCalls {
   late final testExceptionCall = _TestExceptionCallFutureCall();
 
   late final testGeneratedCall = _TestGeneratedCallFutureCall();
+
+  late final testRetryCall = _TestRetryCallFutureCall();
 }
 
 class _AsyncTasksEndpoint {
@@ -8126,6 +8130,39 @@ class _MethodStreaming {
           _localCallContext,
           _localUniqueSession,
           {},
+        );
+      },
+      _localTestStreamManager.outputStreamController,
+    );
+    return _localTestStreamManager.outputStreamController.stream;
+  }
+
+  _ida.Stream<int> streamWithPausedInput(
+    _ist.TestSessionBuilder sessionBuilder,
+    String name,
+    _ida.Stream<int> input,
+  ) {
+    var _localTestStreamManager = _ist.TestStreamManager<int>();
+    _ist.callStreamFunctionAndHandleExceptions(
+      () async {
+        var _localUniqueSession =
+            (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+              endpoint: 'methodStreaming',
+              method: 'streamWithPausedInput',
+            );
+        var _localCallContext = await _endpointDispatch
+            .getMethodStreamCallContext(
+              createSessionCallback: (_) => _localUniqueSession,
+              endpointPath: 'methodStreaming',
+              methodName: 'streamWithPausedInput',
+              arguments: {'name': name},
+              requestedInputStreams: ['input'],
+              serializationManager: _serializationManager,
+            );
+        await _localTestStreamManager.callStreamMethod(
+          _localCallContext,
+          _localUniqueSession,
+          {'input': input},
         );
       },
       _localTestStreamManager.outputStreamController,
@@ -16307,6 +16344,25 @@ class _TestGeneratedCallFutureCall {
         (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
     try {
       await _i3an2vcw.TestGeneratedCallExecuteWithTriggerFutureCall().invoke(
+        _localUniqueSession,
+        object,
+      );
+    } finally {
+      await _localUniqueSession.close();
+    }
+  }
+}
+
+class _TestRetryCallFutureCall {
+  Future<void> fail(
+    _ist.TestSessionBuilder sessionBuilder,
+    String reason,
+  ) async {
+    var object = _ieka17p9.TestRetryCallFailModel(reason: reason);
+    var _localUniqueSession =
+        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
+    try {
+      await _i3an2vcw.TestRetryCallFailFutureCall().invoke(
         _localUniqueSession,
         object,
       );

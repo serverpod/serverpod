@@ -18,8 +18,6 @@
 #     on purpose: upgrading it would push legacy users through the v7 migration
 #     (Android Credential Manager, minSdk 24, iOS 13).
 #   * `auth_example_flutter` depends on `serverpod_auth_google_flutter`.
-#   * The `serverpod_chat` packages and the `chat` example are frozen at
-#     4.0.0-beta.0 on the legacy streaming API, see issue #5443.
 #   * The `serverpod_auth_idp_flutter` storybook is a standalone app.
 #
 # This file is meant to be sourced, not executed.
@@ -27,14 +25,6 @@
 declare -a NON_WORKSPACE_PACKAGE_PATHS=(
     "modules/legacy/serverpod_auth/serverpod_auth_google_flutter"
     "examples/legacy/auth_example/auth_example_flutter"
-
-    "modules/legacy/serverpod_chat/serverpod_chat_server"
-    "modules/legacy/serverpod_chat/serverpod_chat_client"
-    "modules/legacy/serverpod_chat/serverpod_chat_flutter"
-
-    "examples/legacy/chat/chat_server"
-    "examples/legacy/chat/chat_client"
-    "examples/legacy/chat/chat_flutter"
 
     "modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_flutter/storybook"
 )
