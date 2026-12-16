@@ -15,7 +15,7 @@ dependencies:
   clock: ^1.1.1
   crypto: ^3.0.2
   dart_jsonwebtoken: ^3.1.0
-  http: ">=1.1.0 <2.0.0"
+  http: ^1.1.0
   image: ^4.0.15
   meta: ^1.15.0
   serverpod: 4.2.0

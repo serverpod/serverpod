@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   flutter_driver:
     sdk: flutter
-  http: '>=1.1.0 <2.0.0'
+  http: ^1.1.0
   path: ^1.8.3
   path_provider: ^2.1.5
   serverpod_database: SERVERPOD_VERSION

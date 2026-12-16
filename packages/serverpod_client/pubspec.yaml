@@ -15,7 +15,7 @@ resolution: workspace
 
 dependencies:
   collection: ^1.18.0
-  http: '>=1.1.0 <2.0.0'
+  http: ^1.1.0
   meta: ^1.15.0
   serverpod_serialization: 4.2.0
   web: '>=0.3.0 <2.0.0'
