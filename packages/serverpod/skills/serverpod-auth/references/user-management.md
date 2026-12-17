@@ -59,3 +59,7 @@ import 'package:serverpod_auth_idp_server/core.dart';
 
 class UserProfileEditEndpoint extends UserProfileEditBaseEndpoint {}
 ```
+
+## Linking accounts and merging user data
+
+See the [Serverpod Accounts](../../serverpod-accounts/SKILL.md) skill for inspecting connected IDPs (`client.auth.idp.getConnectedIdps()`), linking new sign-in methods (`AccountLinkingController`), and configuring account merging (`AccountMergeConfig`).

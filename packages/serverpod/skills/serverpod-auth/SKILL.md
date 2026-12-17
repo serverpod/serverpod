@@ -1,6 +1,6 @@
 ---
 name: serverpod-auth
-description: Serverpod authentication — signing in users, checking whether they are authenticated, assigning scopes (e.g. admin). Use when adding features that require the user to be signed in.
+description: Serverpod authentication — signing in users, checking whether they are authenticated, assigning scopes (e.g. admin). Use when adding features that require the user to be signed in. For managing connected IDPs, linking sign-in methods, or merging accounts, use serverpod-accounts.
 ---
 
 # Serverpod Authentication
@@ -77,5 +77,6 @@ SignInWidget(
 
 ## More
 
-- [`references/setup.md`](references/setup.md) — adding the auth packages to a project created without auth, initializing the services in `server.dart`, wiring the Flutter client, configuring social sign-ins, migrating off the legacy `serverpod_auth` module.
-- [`references/user-management.md`](references/user-management.md) — attaching your own data to a user, editing scopes, letting the client edit its profile.
+- [`references/setup.md`](references/setup.md) — adding the auth packages to a project created without auth, initializing the services in `server.dart`, wiring the Flutter client, anonymous authentication, passwordless email, configuring social sign-ins, migrating off the legacy `serverpod_auth` module.
+- [`references/user-management.md`](references/user-management.md) — attaching your own data to a user, managing scopes, editing profiles.
+- [`../serverpod-accounts/SKILL.md`](../serverpod-accounts/SKILL.md) — managing connected IDPs, linking new sign-in methods, and merging accounts with `AccountMergeConfig`.
