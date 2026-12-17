@@ -111,8 +111,8 @@ class HalfVector extends IterableBase<double> {
       return (sign << 15) | mantissa;
     }
 
-    // Handle values that are greater than the maximum representable value
-    if (value > 65504.0) {
+    // 65520 lies halfway from 65504, the largest finite half, to 2^16.
+    if (value >= 65520.0) {
       return (sign << 15) | 0x7C00;
     }
 
@@ -139,7 +139,12 @@ class HalfVector extends IterableBase<double> {
 
     // Adding instead of masking lets a mantissa rounded up to 1024 carry into
     // the exponent, e.g. 1.9999 becomes 2.0 instead of 1.0.
-    return (sign << 15) | ((halfExponent << 10) + halfMantissa);
+    final magnitude = (halfExponent << 10) + halfMantissa;
+    assert(
+      magnitude >= 0x0400 && magnitude < 0x7C00,
+      'The guards above keep $value in [2^-14, 65520), a finite normal half',
+    );
+    return (sign << 15) | magnitude;
   }
 
   /// Returns the half-precision vector as a list of double values.

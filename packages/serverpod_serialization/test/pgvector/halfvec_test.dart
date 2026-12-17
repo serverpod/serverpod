@@ -245,6 +245,33 @@ void main() {
   );
 
   test(
+    'Given HalfVector values from 65504 up to 65520, '
+    'when converted to binary and back, '
+    'then they decode as 65504',
+    () {
+      const original = HalfVector([65504.0, 65510.0, 65519.99, -65510.0]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([65504.0, 65504.0, 65504.0, -65504.0]));
+    },
+  );
+
+  test(
+    'Given HalfVector values of 65520 and above, '
+    'when converted to binary and back, '
+    'then they decode as infinity',
+    () {
+      const original = HalfVector([65520.0, 70000.0, -65520.0]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(
+        decoded.toList(),
+        equals([double.infinity, double.infinity, double.negativeInfinity]),
+      );
+    },
+  );
+
+  test(
     'Given two equal HalfVectors backed by different lists when getting their hashCodes then they match.',
     () {
       const a = HalfVector([1.0, 2.0, 3.0]);
