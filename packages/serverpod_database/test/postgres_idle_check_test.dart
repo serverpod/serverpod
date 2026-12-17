@@ -103,8 +103,9 @@ void main() {
   });
 }
 
-/// Forwards TCP connections to PostgreSQL, and can drop the open ones the way
-/// a proxy or NAT does: the client only notices when it next sends something.
+/// Forwards TCP connections to PostgreSQL, and can close the open ones, as a
+/// proxy or a database restart does: the client only notices when it next
+/// sends something.
 class _DroppingProxy {
   _DroppingProxy._(this._server, this._host, this._port) {
     _server.listen(_forward);
