@@ -105,7 +105,7 @@ The scheduler is a normal Serverpod application that stores each project's next 
 - **Database**: the scheduler's own database is always on, is written on every registration, and is on the time-critical path: a trigger cannot fire while it is down.
 - **Load**: every Cloud project's registrations land on one service and one database, so both need sizing and scaling.
 - **Moving a time**: each project has one future call, rescheduled by identifier.
-- **Considered and not chosen**: Cloud Tasks (or similar), which fires on its own with no database of ours, at the cost of a new paid dependency.
+- **Considered and not chosen**: Cloud Tasks (or similar), which keeps firing through our own outages, at the cost of a new paid dependency. See "Comparison: native future calls and Cloud Tasks".
 
 ### What the scheduler needs from Serverpod
 
@@ -170,3 +170,56 @@ One plan, switched on per project by the Cloud environment flag. A server versio
 3. Load-test the scheduler at Cloud's expected peak.
 4. Inject the flag for scale-to-zero projects that run a supporting server version; document the 100 s limit and idempotency for Cloud future calls.
 5. Turn on database sleep for those projects.
+
+## Comparison: native future calls and Cloud Tasks
+
+Both options share the scheduler logic: registration, the report after a run, the lease, the ordering rules and the per-project secrets. So both need a scheduler service and a small database of ours. What differs is what fires the trigger at the due time: a future call on the scheduler's own database, or a Cloud Tasks task. The comparison assumes the design above, where the trigger is handed off without waiting for the pod.
+
+### Reliability
+
+| | Native future calls | Cloud Tasks |
+| --- | --- | --- |
+| Firing precision | Up to one scan interval late, about 1 s with the scheduler's scan interval. | Close to the scheduled time in practice, with no documented guarantee. |
+| Bursts (cron on the hour) | Each call lasts only the hand-off, so a concurrency limit in the tens sends thousands of triggers a second. | 500 dispatches a second per queue; past that, queues must be sharded or the quota raised. |
+| Retries | Our retry policy on the trigger future call, with backoff we choose. | Managed retries. Backoff must be set on purpose: Google's sample configs go up to a 1 h maximum backoff. |
+| Scheduler pod crashes before the hand-off | The claim goes stale after 3 missed heartbeats, so the trigger goes out about 3 min late. Rare, because a call is only in flight for the hand-off. | Not affected: delivery does not depend on our pods. |
+| Moving a due time | Reschedule the project's future call by identifier, in a transaction we control. | No update: delete the task and create a new one. A deleted task's name stays blocked for up to 24 h, so names must include the due time. Each wake-up is two tasks, the trigger and its lease. |
+| Horizon | Unlimited. | At most 30 days ahead. Later times are parked in our database and moved into Cloud Tasks as they get closer. |
+
+### Availability
+
+This is the main difference.
+
+- **Native:** the scheduler pods and their database must both be up when a call is due. During an outage or a database failover nothing fires, and calls are late by as long as it lasts.
+- **Cloud Tasks:** during an outage of ours, each project's trigger and lease that are already enqueued still fire. Re-arming after them needs our service back, so Cloud Tasks covers one due time per project through the outage.
+- **Same in both:** registrations and reports go through our service, so an outage there is handled the same way, by the scanner fallback on pods that are up. A regional outage of the cloud provider stops either option in that region.
+
+### Maintenance
+
+- **Native:** no new dependency, and no Serverpod changes, only configuration. We own scan tuning, the database, its high availability and its upgrades, with on-call for a stateful service on the time-critical path. It runs locally and in integration tests like any Serverpod app.
+- **Cloud Tasks:** less to operate on the firing path, but we add IAM, queue configuration, quotas, task naming and a Cloud Tasks client. There is no official emulator, so tests rely on fakes. The scheduler's own service and database still need running, though off the time-critical path.
+
+### Other areas
+
+| Area | Native future calls | Cloud Tasks |
+| --- | --- | --- |
+| Trigger signature | Signed when sent, so the 60 s replay window works. | Signed when enqueued and delivered later, so the 60 s window breaks. Either Serverpod verifies Google OIDC tokens, which ties it to GCP, or the signature covers the due time with a looser window. A replayed trigger can only start a scan of calls already due. |
+| Portability | Runs wherever Serverpod runs. | Ties the scheduler to GCP, behind our own service. |
+| Dogfooding | Cloud runs on Serverpod's own future calls, so bugs surface at Cloud scale and fixes reach every Serverpod user. In return, Cloud's firing path depends on how mature they are. | Cloud is shielded from bugs in our future calls, and we learn nothing about them. |
+| Flexibility of the logic | Ordering rules, coalescing, catch-up after an outage and per-project limits are plain transactional code. | Only create and delete; listing tasks is billed per task. Most of the logic lives in our database anyway. |
+| Observability | Pending wake-ups are rows we can query, with the same logs and Insights as any Serverpod app. | Delivery data lives in Cloud Logging and Monitoring, and tracing a call goes across two systems. |
+| Reversibility | Projects only see the registration API and the trigger endpoint, so the backend can be swapped later without touching Serverpod or user projects. | The same, unless the trigger signature moves to Google OIDC, which changes Serverpod. |
+
+### Summary
+
+#### Native future calls
+
+- Pros: no new dependency, dogfooding, no Serverpod changes, full control over the scheduler logic, easy local testing, and portable.
+- Cons: the scheduler and its database are on the time-critical path, so an outage of ours delays every trigger due during it. We run a highly available Postgres and on-call for it.
+
+#### Cloud Tasks
+
+- Pros: triggers already enqueued fire through our own outages, with managed retries and less to operate on the firing path.
+- Cons: still needs our service and database for the shared logic; adds a paid GCP dependency, IAM and quotas; two tasks per wake-up with delete-and-recreate moves; a 30-day horizon; a looser replay window or Google OIDC in Serverpod; and no official emulator.
+
+We chose native for the dogfooding and the simpler stack. Cloud Tasks would be the better fit if the scheduler's own outages turn out frequent enough for the time it keeps firing to matter.
