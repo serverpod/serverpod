@@ -745,9 +745,13 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   final String? dataPath;
 
   /// How long a pooled connection may be idle before it is checked with a
-  /// round trip to the database when it is next used. A connection that was
-  /// dropped in the meantime, for example by a proxy, a NAT or a database
+  /// round trip to the database when it is next used. A connection that the
+  /// server or a proxy closed in the meantime, for example during a database
   /// restart, is then replaced instead of failing the query.
+  ///
+  /// A connection that is dropped without a close, such as by a NAT whose
+  /// mapping has expired, is not recovered: the check gets no reply and the
+  /// query fails. Keeping such connections alive needs TCP keep-alive.
   ///
   /// If `null` or [Duration.zero], connections are not checked.
   final Duration? idleCheckAfter;
