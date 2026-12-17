@@ -44,6 +44,7 @@ database:
   user: postgres
   requireSsl: true
   #isUnixSocket: true # defaults to false
+  #idleCheckAfter: 5min # Checks connections idle this long before reuse, defaults to no check
   # {{/postgres}}
   # {{#sqlite}}
   filePath: projectname_staging.db

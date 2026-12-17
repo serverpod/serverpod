@@ -96,6 +96,10 @@ enum ServerpodEnv {
   /// postmaster before connecting. Postgres-only; ignored for SQLite.
   databaseDataPath,
 
+  /// How long a pooled PostgreSQL connection may be idle before it is checked
+  /// when it is next used. Postgres-only; ignored for SQLite.
+  databaseIdleCheckAfter,
+
   /// The address to the redis broker.
   redisHost,
 
@@ -256,6 +260,7 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseDialect) => 'dialect',
       (ServerpodEnv.databaseFilePath) => 'filePath',
       (ServerpodEnv.databaseDataPath) => 'dataPath',
+      (ServerpodEnv.databaseIdleCheckAfter) => 'idleCheckAfter',
       (ServerpodEnv.redisHost) => 'host',
       (ServerpodEnv.redisPort) => 'port',
       (ServerpodEnv.redisUser) => 'user',
@@ -327,6 +332,8 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseDialect) => 'SERVERPOD_DATABASE_DIALECT',
       (ServerpodEnv.databaseFilePath) => 'SERVERPOD_DATABASE_FILE_PATH',
       (ServerpodEnv.databaseDataPath) => 'SERVERPOD_DATABASE_DATA_PATH',
+      (ServerpodEnv.databaseIdleCheckAfter) =>
+        'SERVERPOD_DATABASE_IDLE_CHECK_AFTER',
       (ServerpodEnv.redisHost) => 'SERVERPOD_REDIS_HOST',
       (ServerpodEnv.redisPort) => 'SERVERPOD_REDIS_PORT',
       (ServerpodEnv.redisUser) => 'SERVERPOD_REDIS_USER',
