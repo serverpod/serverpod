@@ -3,6 +3,9 @@ import 'package:test/test.dart';
 import 'dart:typed_data';
 import 'dart:math' as math;
 
+/// 2^-24, the smallest positive half-precision value.
+const smallestHalfSubnormal = 5.9604644775390625e-8;
+
 void main() {
   test(
     'Given HalfVector with values when created then toString and toList work correctly.',
@@ -267,6 +270,35 @@ void main() {
       expect(
         decoded.toList(),
         equals([double.infinity, double.infinity, double.negativeInfinity]),
+      );
+    },
+  );
+
+  test(
+    'Given HalfVector values halfway between two half-precision values, '
+    'when converted to binary and back, '
+    'then they decode as the one with an even mantissa',
+    () {
+      const original = HalfVector([
+        1 + 1 / 2048,
+        1 + 3 / 2048,
+        -(1 + 1 / 2048),
+        0.5 * smallestHalfSubnormal,
+        2.5 * smallestHalfSubnormal,
+        3.5 * smallestHalfSubnormal,
+      ]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(
+        decoded.toList(),
+        equals([
+          1.0,
+          1 + 4 / 2048,
+          -1.0,
+          0.0,
+          2 * smallestHalfSubnormal,
+          4 * smallestHalfSubnormal,
+        ]),
       );
     },
   );
