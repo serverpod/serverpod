@@ -93,25 +93,29 @@ void main() {
   );
 
   test(
-    'Given HalfVector with extreme float16 range values when converted to binary then values are within expected precision.',
+    'Given HalfVector with extreme float16 range values when converted to binary then they decode as the nearest half-precision values.',
     () {
       const limits = HalfVector([
         65504.0, // max representable value
         -65504.0, // min representable value
-        6.1e-5, // min positive normal
-        -6.1e-5, // max negative normal
-        1.0e-7, // subnormal (will be close to zero)
+        6.1e-5, // subnormal, just below the min positive normal 2^-14
+        -6.1e-5,
+        1.0e-7,
       ]);
 
       final binary = limits.toBinary();
       final decoded = HalfVector.fromBinary(binary);
-      const tolerance = 1.0e-5;
 
-      expect(decoded.toList()[0], closeTo(65504.0, tolerance));
-      expect(decoded.toList()[1], closeTo(-65504.0, tolerance));
-      expect(decoded.toList()[2], closeTo(6.1e-5, tolerance));
-      expect(decoded.toList()[3], closeTo(-6.1e-5, tolerance));
-      expect(decoded.toList()[4].abs() < 6.1e-5, isTrue);
+      expect(
+        decoded.toList(),
+        equals([
+          65504.0,
+          -65504.0,
+          1023 * smallestHalfSubnormal,
+          -1023 * smallestHalfSubnormal,
+          2 * smallestHalfSubnormal,
+        ]),
+      );
     },
   );
 
@@ -244,6 +248,18 @@ void main() {
       final decoded = HalfVector.fromBinary(original.toBinary());
 
       expect(decoded.toList(), equals([6.103515625e-5]));
+    },
+  );
+
+  test(
+    'Given HalfVector values that round up into the largest exponent, '
+    'when converted to binary and back, '
+    'then they decode as 32768',
+    () {
+      const original = HalfVector([32767.9, -32767.9]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([32768.0, -32768.0]));
     },
   );
 
