@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'client.dart';
 import 'screens/greetings_screen.dart';
+import 'widgets/demo_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,11 +26,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Serverpod Demo',
+      title: 'projectname',
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: ThemeMode.system,
-      home: const MyHomePage(title: 'Serverpod Example'),
+      home: const MyHomePage(title: 'projectname'),
     );
   }
 }
@@ -42,19 +43,29 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const GreetingsScreen(),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+            const SizedBox(width: 12),
+            const DemoBadge(),
+          ],
+        ),
+      ),
+      body: const DemoFrame(child: GreetingsScreen()),
       // {{#auth}}
       // To test authentication in this example app, uncomment the line below
       // and comment out the line above. This wraps the GreetingsScreen with a
       // SignInScreen, which automatically shows a sign-in UI when the user is
       // not authenticated and displays the GreetingsScreen once they sign in.
       //
-      // body: SignInScreen(
-      //   child: GreetingsScreen(
-      //     onSignOut: () async {
-      //       await client.auth.signOutDevice();
-      //     },
+      // body: DemoFrame(
+      //   child: SignInScreen(
+      //     child: GreetingsScreen(
+      //       onSignOut: () async {
+      //         await client.auth.signOutDevice();
+      //       },
+      //     ),
       //   ),
       // ),
       // {{/auth}}

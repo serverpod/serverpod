@@ -35,29 +35,46 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    if (_isSignedIn) return widget.child;
 
-    return _isSignedIn
-        ? widget.child
-        : Center(
-            child: SignInWidget(
-              client: client,
-              onAuthenticated: () {
-                context.showSnackBar(
-                  message: 'User authenticated.',
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                );
-              },
-              onError: (error) {
-                context.showSnackBar(
-                  message: 'Authentication failed: $error',
-                  backgroundColor: colors.errorContainer,
-                  foregroundColor: colors.onErrorContainer,
-                );
-              },
-            ),
-          );
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Try signing in', style: textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(
+          "This creates an account in your own app's database, not with "
+          'Serverpod.',
+          style: textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card.outlined(
+          margin: EdgeInsets.zero,
+          child: SignInWidget(
+            client: client,
+            onAuthenticated: () {
+              context.showSnackBar(
+                message: 'User authenticated.',
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+              );
+            },
+            onError: (error) {
+              context.showSnackBar(
+                message: 'Authentication failed: $error',
+                backgroundColor: colors.errorContainer,
+                foregroundColor: colors.onErrorContainer,
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 }
 

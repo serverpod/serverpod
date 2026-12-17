@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../client.dart';
 
+const _borderRadius = BorderRadius.all(Radius.circular(12));
+
 class GreetingsScreen extends StatefulWidget {
   final Future<void> Function()? onSignOut;
   const GreetingsScreen({super.key, this.onSignOut});
@@ -18,58 +20,100 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
   /// if no error exists yet.
   String? _errorMessage;
 
+  bool _isLoading = false;
+
   final _textEditingController = TextEditingController();
+
+  @override
+  void dispose() {
+    _textEditingController.dispose();
+    super.dispose();
+  }
 
   /// Calls the `hello` method of the `greeting` endpoint. Will set either the
   /// `_resultMessage` or `_errorMessage` field, depending on if the call
   /// is successful.
   void _callHello() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+
+    String? resultMessage;
+    String? errorMessage;
     try {
       final result = await client.greeting.hello(_textEditingController.text);
-      setState(() {
-        _errorMessage = null;
-        _resultMessage = result.message;
-      });
+      resultMessage = result.message;
     } catch (e) {
-      setState(() {
-        _errorMessage = '$e';
-      });
+      errorMessage = '$e';
     }
+
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _resultMessage = resultMessage;
+      _errorMessage = errorMessage;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          if (widget.onSignOut != null) ...[
-            const Text('You are connected'),
-            ElevatedButton(
-              onPressed: widget.onSignOut,
-              child: const Text('Sign out'),
-            ),
-          ],
-          const SizedBox(height: 32),
-          TextField(
-            controller: _textEditingController,
-            onSubmitted: (_) => _callHello(),
-            decoration: InputDecoration(
-              hintText: 'Enter your name',
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(
-                onPressed: _callHello,
-                icon: const Icon(Icons.send),
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Try your server', style: textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(
+          'Type any name and your server will reply with a greeting.',
+          style: textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _textEditingController,
+                onSubmitted: (_) => _callHello(),
+                decoration: const InputDecoration(
+                  hintText: 'Any name',
+                  border: OutlineInputBorder(borderRadius: _borderRadius),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          ResultDisplay(
-            resultMessage: _resultMessage,
-            errorMessage: _errorMessage,
+            const SizedBox(width: 12),
+            FilledButton(
+              onPressed: _isLoading ? null : _callHello,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 56),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: _borderRadius,
+                ),
+              ),
+              child: const Text('Say hello'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ResultDisplay(
+          resultMessage: _resultMessage,
+          errorMessage: _errorMessage,
+        ),
+        if (widget.onSignOut != null) ...[
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              const Expanded(child: Text('You are signed in.')),
+              TextButton(
+                onPressed: widget.onSignOut,
+                child: const Text('Sign out'),
+              ),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -92,31 +136,26 @@ class ResultDisplay extends StatelessWidget {
     if (errorMessage != null) {
       backgroundColor = colors.errorContainer;
       foregroundColor = colors.onErrorContainer;
-      text = errorMessage!;
+      text =
+          'The call to your server failed. Check that the server is running, '
+          'then try again.\n\n$errorMessage';
     } else if (resultMessage != null) {
       backgroundColor = colors.primaryContainer;
       foregroundColor = colors.onPrimaryContainer;
       text = resultMessage!;
     } else {
-      backgroundColor = colors.surfaceContainerHighest;
+      backgroundColor = colors.surfaceContainer;
       foregroundColor = colors.onSurfaceVariant;
-      text = 'No server response yet.';
+      text = "Your server's reply will appear here.";
     }
 
     return Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      width: double.infinity,
       padding: const EdgeInsets.all(16),
-      // Reuses the text field's border so the shape and width always match.
-      decoration: ShapeDecoration(
+      decoration: BoxDecoration(
         color: backgroundColor,
-        shape: OutlineInputBorder(
-          borderSide: BorderSide(color: foregroundColor),
-        ),
+        borderRadius: _borderRadius,
       ),
-      child: Center(
-        child: Text(text, style: TextStyle(color: foregroundColor)),
-      ),
+      child: Text(text, style: TextStyle(color: foregroundColor)),
     );
   }
 }
