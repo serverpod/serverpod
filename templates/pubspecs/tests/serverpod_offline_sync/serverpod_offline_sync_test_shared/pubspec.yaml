@@ -1,0 +1,18 @@
+# TEMPLATE
+
+name: serverpod_offline_sync_test_shared
+description: Shared models for Serverpod offline sync integration tests.
+publish_to: none
+
+environment:
+  sdk: DART_VERSION
+
+resolution: workspace
+
+dependencies:
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync: SERVERPOD_VERSION
+  serverpod_serialization: SERVERPOD_VERSION
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'

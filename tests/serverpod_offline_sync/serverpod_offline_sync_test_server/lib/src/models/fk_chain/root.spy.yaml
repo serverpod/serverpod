@@ -1,0 +1,5 @@
+class: FkChainRoot
+table: fk_chain_root
+database: sync
+fields:
+  name: String

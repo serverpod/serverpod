@@ -38,7 +38,7 @@ class RunnerSocketServer {
   bool _hadClient = false;
   StreamSubscription<void>? _eventSub;
   final Set<json_rpc.Peer> _peers = {};
-  final Set<Socket> _sockets = {};
+  final Map<Socket, StreamSubscription<List<int>>> _sockets = {};
   bool _closing = false;
 
   Future<void> start() async {
@@ -76,11 +76,12 @@ class RunnerSocketServer {
       for (final peer in _peers.toList()) peer.close().catchError((_) {}),
     ]).wait;
     _peers.clear();
-    for (final socket in _sockets.toList()) {
+    for (final MapEntry(key: socket, value: subscription)
+        in _sockets.entries.toList()) {
       try {
         await socket.close();
       } catch (_) {}
-      socket.destroy();
+      closeUnixSocket(socket, subscription: subscription);
     }
     _sockets.clear();
     await _serverSocket?.close();
@@ -89,17 +90,15 @@ class RunnerSocketServer {
 
   void _handleConnection(Socket socket) {
     if (_closing) {
-      socket.destroy();
+      closeUnixSocket(socket);
       return;
     }
-
-    _sockets.add(socket);
 
     // Most connections are silent liveness probes, so peers are built lazily.
     json_rpc.Peer? peer;
     final input = StreamController<List<int>>();
     unawaited(socket.done.catchError((_) {}));
-    socket.listen(
+    _sockets[socket] = socket.listen(
       (chunk) {
         if (peer == null) {
           final served = json_rpc.Peer(

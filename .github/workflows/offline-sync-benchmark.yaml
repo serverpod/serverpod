@@ -1,0 +1,46 @@
+name: Offline sync benchmark
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+      - stable-*
+    paths:
+      # The module, and the database package it measures against.
+      - "modules/serverpod_offline_sync/**"
+      - "packages/serverpod_database/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  benchmark:
+    name: Run benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/use-dart-only-workspace
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          sdk: "3.12.2"
+      - name: Resolve dependencies
+        uses: ./.github/actions/retry
+        with:
+          command: dart pub get
+      - name: Run benchmarks
+        working-directory: benchmarks/offline_sync
+        run: dart run --verbosity=error run.dart --ci > "$GITHUB_WORKSPACE/benchmark-results.txt"
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offline-sync-benchmark-results
+          path: benchmark-results.txt
+          retention-days: 1
+          if-no-files-found: error

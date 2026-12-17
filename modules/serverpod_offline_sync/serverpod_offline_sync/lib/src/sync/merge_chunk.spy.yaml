@@ -1,0 +1,6 @@
+### Changes belonging to one numbered batch. Chunks do not imply commit.
+class: OfflineSyncMergeChunk
+extends: OfflineSyncStreamEvent
+fields:
+  batchId: int
+  changes: List<CrdtMergeChange>

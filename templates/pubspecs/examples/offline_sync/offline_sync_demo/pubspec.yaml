@@ -1,0 +1,44 @@
+# TEMPLATE
+
+name: offline_sync_demo
+description: Demo app for Serverpod Offline Sync.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: DART_VERSION
+  flutter: FLUTTER_VERSION
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
+  http: '>=1.1.0 <2.0.0'
+  path: ^1.8.3
+  path_provider: ^2.1.5
+  serverpod_database: SERVERPOD_VERSION
+  serverpod_offline_sync_client:
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_client
+  serverpod_offline_sync_test_client:
+    path: ../../../tests/serverpod_offline_sync/serverpod_offline_sync_test_client
+  serverpod_offline_sync_test_shared:
+    path: ../../../tests/serverpod_offline_sync/serverpod_offline_sync_test_shared
+  shadcn_flutter: 0.0.52
+  uuid: ^4.5.3
+
+dev_dependencies:
+  flutter_lints: '>=3.0.0 <7.0.0'
+
+# shadcn_flutter requires email_validator 3, and the auth example requires
+# email_validator 2, so this app cannot join the workspace. The overrides keep
+# the offline sync packages on the copies in this repo.
+dependency_overrides:
+  serverpod_offline_sync:
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync
+  serverpod_offline_sync_client:
+    path: ../../../modules/serverpod_offline_sync/serverpod_offline_sync_client
+
+flutter:
+  uses-material-design: true
