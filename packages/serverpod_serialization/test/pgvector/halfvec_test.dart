@@ -3,6 +3,9 @@ import 'package:test/test.dart';
 import 'dart:typed_data';
 import 'dart:math' as math;
 
+/// 2^-24, the smallest positive half-precision value.
+const smallestHalfSubnormal = 5.9604644775390625e-8;
+
 void main() {
   test(
     'Given HalfVector with values when created then toString and toList work correctly.',
@@ -90,25 +93,29 @@ void main() {
   );
 
   test(
-    'Given HalfVector with extreme float16 range values when converted to binary then values are within expected precision.',
+    'Given HalfVector with extreme float16 range values when converted to binary then they decode as the nearest half-precision values.',
     () {
       const limits = HalfVector([
         65504.0, // max representable value
         -65504.0, // min representable value
-        6.1e-5, // min positive normal
-        -6.1e-5, // max negative normal
-        1.0e-7, // subnormal (will be close to zero)
+        6.1e-5, // subnormal, just below the min positive normal 2^-14
+        -6.1e-5,
+        1.0e-7,
       ]);
 
       final binary = limits.toBinary();
       final decoded = HalfVector.fromBinary(binary);
-      const tolerance = 1.0e-5;
 
-      expect(decoded.toList()[0], closeTo(65504.0, tolerance));
-      expect(decoded.toList()[1], closeTo(-65504.0, tolerance));
-      expect(decoded.toList()[2], closeTo(6.1e-5, tolerance));
-      expect(decoded.toList()[3], closeTo(-6.1e-5, tolerance));
-      expect(decoded.toList()[4].abs() < 6.1e-5, isTrue);
+      expect(
+        decoded.toList(),
+        equals([
+          65504.0,
+          -65504.0,
+          1023 * smallestHalfSubnormal,
+          -1023 * smallestHalfSubnormal,
+          2 * smallestHalfSubnormal,
+        ]),
+      );
     },
   );
 
@@ -221,6 +228,94 @@ void main() {
       for (var i = 0; i < values.length; i++) {
         expect(decodedValues[i], closeTo(values[i], 0.001));
       }
+    },
+  );
+
+  test(
+    'Given HalfVector with values that round up to a power of two when converted to binary then they decode as that power of two.',
+    () {
+      const original = HalfVector([0.99995, 1.9999, -3.9999, 1023.9]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([1.0, 2.0, -4.0, 1024.0]));
+    },
+  );
+
+  test(
+    'Given HalfVector with a subnormal value that rounds up to the smallest normal value when converted to binary then it decodes as that value.',
+    () {
+      const original = HalfVector([6.1032e-5]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([6.103515625e-5]));
+    },
+  );
+
+  test(
+    'Given HalfVector values that round up into the largest exponent, '
+    'when converted to binary and back, '
+    'then they decode as 32768',
+    () {
+      const original = HalfVector([32767.9, -32767.9]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([32768.0, -32768.0]));
+    },
+  );
+
+  test(
+    'Given HalfVector values from 65504 up to 65520, '
+    'when converted to binary and back, '
+    'then they decode as 65504',
+    () {
+      const original = HalfVector([65504.0, 65510.0, 65519.99, -65510.0]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(decoded.toList(), equals([65504.0, 65504.0, 65504.0, -65504.0]));
+    },
+  );
+
+  test(
+    'Given HalfVector values of 65520 and above, '
+    'when converted to binary and back, '
+    'then they decode as infinity',
+    () {
+      const original = HalfVector([65520.0, 70000.0, -65520.0]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(
+        decoded.toList(),
+        equals([double.infinity, double.infinity, double.negativeInfinity]),
+      );
+    },
+  );
+
+  test(
+    'Given HalfVector values halfway between two half-precision values, '
+    'when converted to binary and back, '
+    'then they decode as the one with an even mantissa',
+    () {
+      const original = HalfVector([
+        1 + 1 / 2048,
+        1 + 3 / 2048,
+        -(1 + 1 / 2048),
+        0.5 * smallestHalfSubnormal,
+        2.5 * smallestHalfSubnormal,
+        3.5 * smallestHalfSubnormal,
+      ]);
+      final decoded = HalfVector.fromBinary(original.toBinary());
+
+      expect(
+        decoded.toList(),
+        equals([
+          1.0,
+          1 + 4 / 2048,
+          -1.0,
+          0.0,
+          2 * smallestHalfSubnormal,
+          4 * smallestHalfSubnormal,
+        ]),
+      );
     },
   );
 

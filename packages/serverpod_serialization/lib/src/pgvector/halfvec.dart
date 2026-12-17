@@ -105,14 +105,14 @@ class HalfVector extends IterableBase<double> {
 
     // Handle values too small for half float
     if (value < 6.103515625e-5) {
-      // Return subnormal value
-      var mantissa = (value / 5.960464477539063e-8).round();
-      if (mantissa > 1023) mantissa = 1023; // Cap at max subnormal value
+      // Return subnormal value. A mantissa rounded up to 1024 (0x0400) is
+      // the smallest normal value.
+      var mantissa = _roundHalfToEven(value / 5.960464477539063e-8);
       return (sign << 15) | mantissa;
     }
 
-    // Handle values that are greater than the maximum representable value
-    if (value > 65504.0) {
+    // 65520 lies halfway from 65504, the largest finite half, to 2^16.
+    if (value >= 65520.0) {
       return (sign << 15) | 0x7C00;
     }
 
@@ -135,11 +135,24 @@ class HalfVector extends IterableBase<double> {
     }
 
     final halfExponent = exponent + 15;
-    final halfMantissa = (mantissa * 1024.0 + 0.5).floor();
+    final halfMantissa = _roundHalfToEven(mantissa * 1024.0);
 
-    return (sign << 15) |
-        ((halfExponent & 0x1F) << 10) |
-        (halfMantissa & 0x3FF);
+    // Adding instead of masking lets a mantissa rounded up to 1024 carry into
+    // the exponent, e.g. 1.9999 becomes 2.0 instead of 1.0.
+    final magnitude = (halfExponent << 10) + halfMantissa;
+    assert(
+      magnitude >= 0x0400 && magnitude < 0x7C00,
+      'The guards above keep $value in [2^-14, 65520), a finite normal half',
+    );
+    return (sign << 15) | magnitude;
+  }
+
+  /// Rounds [x] to the nearest integer and a tie to the even one, as IEEE 754
+  /// and pgvector's float to half conversion do.
+  static int _roundHalfToEven(double x) {
+    final floor = x.floor();
+    final rest = x - floor;
+    return rest > 0.5 || (rest == 0.5 && floor.isOdd) ? floor + 1 : floor;
   }
 
   /// Returns the half-precision vector as a list of double values.
