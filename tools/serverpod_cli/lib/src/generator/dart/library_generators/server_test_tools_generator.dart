@@ -720,6 +720,19 @@ class ServerTestToolsGenerator {
       ),
       Parameter(
         (p) => p
+          ..name = 'beforeServerpodStart'
+          ..named = true
+          ..type = FunctionType(
+            (f) => f
+              ..isNullable = true
+              ..returnType = refer('void')
+              ..requiredParameters.add(
+                refer('Serverpod', serverpodUrl(true)),
+              ),
+          ),
+      ),
+      Parameter(
+        (p) => p
           ..name = 'testGroupTagsOverride'
           ..named = true
           ..type = refer('List<String>?'),
@@ -837,6 +850,9 @@ class ServerTestToolsGenerator {
                         'serverDirectory': refer('serverDirectory'),
                         'experimentalFeatures': refer('experimentalFeatures'),
                         'configOverride': refer('configOverride'),
+                        'beforeServerpodStart': refer(
+                          'beforeServerpodStart',
+                        ),
                         if (config.isDatabaseEnabled)
                           'runtimeParametersBuilder': refer(
                             'runtimeParametersBuilder',
