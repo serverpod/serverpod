@@ -27,8 +27,8 @@ typedef _Report = ({OfflineSyncMergeEvent event, List<String> names});
 /// and real merges.
 ///
 /// Each [withServerpod] group owns its own [Serverpod] and configures its own
-/// callback while the file is loaded, before the pod starts, so a callback
-/// shared by every pod would report one group's sessions to the other group.
+/// callback in `beforeServerpodStart`, so a callback shared by every pod
+/// would report one group's sessions to the other group.
 /// A test replaces what the callback does through a variable it calls.
 void main() {
   initTestClientSession(withPersistentUser: true);
@@ -41,16 +41,14 @@ void main() {
     reports.add((event: event, names: [for (final person in people) person.name]));
   }
 
+  OfflineSyncServerOnMergeSuccess configured = record;
   withServerpod(
     '[Offline sync merge events]',
     rollbackDatabase: RollbackDatabase.disabled,
     // As in the generated Serverpod, so callbacks read the projected rows.
     databaseInterceptor: offlineSyncDatabaseInterceptor,
-    (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
-      OfflineSyncServerOnMergeSuccess configured = record;
-      final pod = rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
+    beforeServerpodStart: (pod) {
+      pod
         ..configureOfflineSync(
           onMergeSuccess: (session, event) => configured(session, event),
         )
@@ -59,6 +57,17 @@ void main() {
           <Scope>{},
           authId: const Uuid().v4(),
         );
+    },
+    (sessionBuilder, _) {
+      late Session rawServerSession;
+      setUpAll(() {
+        // Built before initializing, so the interceptor leaves its database
+        // raw for the test to wrap.
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(
+          syncTables: server.syncTables,
+        );
+      });
 
       late client.Client testClient;
       late OfflineSyncDatabaseSession clientSession;
@@ -154,7 +163,7 @@ void main() {
             setUp(() async {
               replacement = [];
               try {
-                pod.configureOfflineSync(
+                rawServerSession.serverpod.configureOfflineSync(
                   onMergeSuccess: (_, event) => replacement.add(event),
                 );
                 configureError = null;
@@ -765,13 +774,10 @@ void main() {
   withServerpod(
     '[Offline sync merge events for two users sharing one readWrite space]',
     rollbackDatabase: RollbackDatabase.disabled,
-    (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
-      final secondUserId = const Uuid().v7obj();
-
-      // Configured before initializing, unlike the pod above, so initializing
-      // must keep the callback.
-      rawServerSession.serverpod
+    // Configured before initializing, unlike the batch pod below, so
+    // initializing must keep the callback.
+    beforeServerpodStart: (pod) {
+      pod
         ..configureOfflineSync(
           onMergeSuccess: (_, event) => sharedSpaceReports.add(event),
         )
@@ -781,6 +787,11 @@ void main() {
           <Scope>{},
           authId: const Uuid().v4(),
         );
+    },
+    (sessionBuilder, _) {
+      late Session rawServerSession;
+      setUpAll(() => rawServerSession = sessionBuilder.build());
+      final secondUserId = const Uuid().v7obj();
 
       late client.Client firstClient;
       late client.Client secondClient;
@@ -939,15 +950,18 @@ void main() {
     },
   );
 
+  OfflineSyncOnMergeSuccess? onEvent;
   withServerpod(
     '[Offline sync merge events for a batch of two spaces]',
     rollbackDatabase: RollbackDatabase.disabled,
-    (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
-      OfflineSyncOnMergeSuccess? onEvent;
-      rawServerSession.serverpod
+    beforeServerpodStart: (pod) {
+      pod
         ..initializeOfflineSync(syncTables: server.syncTables)
         ..configureOfflineSync(onMergeSuccess: (_, event) => onEvent?.call(event));
+    },
+    (sessionBuilder, _) {
+      late Session rawServerSession;
+      setUpAll(() => rawServerSession = sessionBuilder.build());
 
       group('Given a server session with a batch for two spaces awaiting '
           'acknowledgement and a callback held until released,', () {
