@@ -137,18 +137,16 @@ class IntDefaultPersistUpdateTable
 
 class IntDefaultPersistTable extends _is.Table<int?> {
   IntDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'int_default_persist') {
-    updateTable = IntDefaultPersistUpdateTable(this);
-    intDefaultPersist = _is.ColumnInt(
-      'intDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'int_default_persist');
 
-  late final IntDefaultPersistUpdateTable updateTable;
+  late final IntDefaultPersistUpdateTable updateTable =
+      IntDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnInt intDefaultPersist;
+  late final _is.ColumnInt intDefaultPersist = _is.ColumnInt(
+    'intDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

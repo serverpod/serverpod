@@ -380,108 +380,98 @@ class AppleAccountUpdateTable extends _is.UpdateTable<AppleAccountTable> {
 
 class AppleAccountTable extends _is.Table<_is.UuidValue?> {
   AppleAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_apple_account') {
-    updateTable = AppleAccountUpdateTable(this);
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-    refreshToken = _is.ColumnString(
-      'refreshToken',
-      this,
-    );
-    refreshTokenRequestedWithBundleIdentifier = _is.ColumnBool(
-      'refreshTokenRequestedWithBundleIdentifier',
-      this,
-    );
-    lastRefreshedAt = _is.ColumnDateTime(
-      'lastRefreshedAt',
-      this,
-      hasDefault: true,
-    );
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    isEmailVerified = _is.ColumnBool(
-      'isEmailVerified',
-      this,
-    );
-    isPrivateEmail = _is.ColumnBool(
-      'isPrivateEmail',
-      this,
-    );
-    firstName = _is.ColumnString(
-      'firstName',
-      this,
-    );
-    lastName = _is.ColumnString(
-      'lastName',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_apple_account');
 
-  late final AppleAccountUpdateTable updateTable;
+  late final AppleAccountUpdateTable updateTable = AppleAccountUpdateTable(
+    this,
+  );
 
   /// The Apple-provided user identifier
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   /// Refresh token for this user, to sync the account details with Apple.
   ///
   /// Only the first one is stored per user.
-  late final _is.ColumnString refreshToken;
+  late final _is.ColumnString refreshToken = _is.ColumnString(
+    'refreshToken',
+    this,
+  );
 
   /// Whether the refresh token was created on an Apple OS.
   ///
   /// The source of the initial registration needs to be retained throughout
   /// the lifecycle of the account.
-  late final _is.ColumnBool refreshTokenRequestedWithBundleIdentifier;
+  late final _is.ColumnBool refreshTokenRequestedWithBundleIdentifier =
+      _is.ColumnBool(
+        'refreshTokenRequestedWithBundleIdentifier',
+        this,
+      );
 
   /// Time when the account data was last received from Apple's servers.
-  late final _is.ColumnDateTime lastRefreshedAt;
+  late final _is.ColumnDateTime lastRefreshedAt = _is.ColumnDateTime(
+    'lastRefreshedAt',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// The email of the user.
   ///
   /// Stored in lower-case.
   ///
   /// Presence depends on whether this was requested with the initial sign-up.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// Whether the email has been verified by Apple.
-  late final _is.ColumnBool isEmailVerified;
+  late final _is.ColumnBool isEmailVerified = _is.ColumnBool(
+    'isEmailVerified',
+    this,
+  );
 
   /// Whether this email address is a private "relay" email address.
-  late final _is.ColumnBool isPrivateEmail;
+  late final _is.ColumnBool isPrivateEmail = _is.ColumnBool(
+    'isPrivateEmail',
+    this,
+  );
 
   /// The first name given during the initial registration.
   ///
   /// Will only be set if it was requested on sign-up.
   /// The user is free to put in whatever they want here, and this is not
   /// verified by or known to Apple.
-  late final _is.ColumnString firstName;
+  late final _is.ColumnString firstName = _is.ColumnString(
+    'firstName',
+    this,
+  );
 
   /// The last name given during the initial registration.
   ///
   /// Will only be set if it was requested on sign-up.
   /// The user is free to put in whatever they want here, and this is not
   /// verified by or known to Apple.
-  late final _is.ColumnString lastName;
+  late final _is.ColumnString lastName = _is.ColumnString(
+    'lastName',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

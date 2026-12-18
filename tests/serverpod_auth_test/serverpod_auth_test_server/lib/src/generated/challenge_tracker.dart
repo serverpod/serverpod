@@ -204,34 +204,30 @@ class ChallengeTrackerUpdateTable
 
 class ChallengeTrackerTable extends _is.Table<int?> {
   ChallengeTrackerTable({super.tableRelation})
-    : super(tableName: 'challenge_tracker') {
-    updateTable = ChallengeTrackerUpdateTable(this);
-    secretChallengeId = _is.ColumnUuid(
-      'secretChallengeId',
-      this,
-    );
-    trackedAt = _is.ColumnDateTime(
-      'trackedAt',
-      this,
-    );
-    notes = _is.ColumnString(
-      'notes',
-      this,
-    );
-  }
+    : super(tableName: 'challenge_tracker');
 
-  late final ChallengeTrackerUpdateTable updateTable;
+  late final ChallengeTrackerUpdateTable updateTable =
+      ChallengeTrackerUpdateTable(this);
 
-  late final _is.ColumnUuid secretChallengeId;
+  late final _is.ColumnUuid secretChallengeId = _is.ColumnUuid(
+    'secretChallengeId',
+    this,
+  );
 
   /// The [SecretChallenge] being tracked
   _iais.SecretChallengeTable? _secretChallenge;
 
   /// Tracking timestamp
-  late final _is.ColumnDateTime trackedAt;
+  late final _is.ColumnDateTime trackedAt = _is.ColumnDateTime(
+    'trackedAt',
+    this,
+  );
 
   /// Notes about the challenge
-  late final _is.ColumnString notes;
+  late final _is.ColumnString notes = _is.ColumnString(
+    'notes',
+    this,
+  );
 
   _iais.SecretChallengeTable get secretChallenge {
     if (_secretChallenge != null) return _secretChallenge!;

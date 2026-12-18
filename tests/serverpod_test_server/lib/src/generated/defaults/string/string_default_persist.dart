@@ -379,78 +379,72 @@ class StringDefaultPersistUpdateTable
 
 class StringDefaultPersistTable extends _is.Table<int?> {
   StringDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'string_default_persist') {
-    updateTable = StringDefaultPersistUpdateTable(this);
-    stringDefaultPersist = _is.ColumnString(
-      'stringDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistSingleQuoteWithOneSingleEscapeQuote = _is.ColumnString(
-      'stringDefaultPersistSingleQuoteWithOneSingleEscapeQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistSingleQuoteWithTwoSingleEscapeQuote = _is.ColumnString(
-      'stringDefaultPersistSingleQuoteWithTwoSingleEscapeQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistDoubleQuoteWithOneDoubleEscapeQuote = _is.ColumnString(
-      'stringDefaultPersistDoubleQuoteWithOneDoubleEscapeQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistDoubleQuoteWithTwoDoubleEscapeQuote = _is.ColumnString(
-      'stringDefaultPersistDoubleQuoteWithTwoDoubleEscapeQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistSingleQuoteWithOneDoubleQuote = _is.ColumnString(
-      'stringDefaultPersistSingleQuoteWithOneDoubleQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistSingleQuoteWithTwoDoubleQuote = _is.ColumnString(
-      'stringDefaultPersistSingleQuoteWithTwoDoubleQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistDoubleQuoteWithOneSingleQuote = _is.ColumnString(
-      'stringDefaultPersistDoubleQuoteWithOneSingleQuote',
-      this,
-      hasDefault: true,
-    );
-    stringDefaultPersistDoubleQuoteWithTwoSingleQuote = _is.ColumnString(
-      'stringDefaultPersistDoubleQuoteWithTwoSingleQuote',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'string_default_persist');
 
-  late final StringDefaultPersistUpdateTable updateTable;
+  late final StringDefaultPersistUpdateTable updateTable =
+      StringDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnString stringDefaultPersist;
+  late final _is.ColumnString stringDefaultPersist = _is.ColumnString(
+    'stringDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   late final _is.ColumnString
-  stringDefaultPersistSingleQuoteWithOneSingleEscapeQuote;
+  stringDefaultPersistSingleQuoteWithOneSingleEscapeQuote = _is.ColumnString(
+    'stringDefaultPersistSingleQuoteWithOneSingleEscapeQuote',
+    this,
+    hasDefault: true,
+  );
 
   late final _is.ColumnString
-  stringDefaultPersistSingleQuoteWithTwoSingleEscapeQuote;
+  stringDefaultPersistSingleQuoteWithTwoSingleEscapeQuote = _is.ColumnString(
+    'stringDefaultPersistSingleQuoteWithTwoSingleEscapeQuote',
+    this,
+    hasDefault: true,
+  );
 
   late final _is.ColumnString
-  stringDefaultPersistDoubleQuoteWithOneDoubleEscapeQuote;
+  stringDefaultPersistDoubleQuoteWithOneDoubleEscapeQuote = _is.ColumnString(
+    'stringDefaultPersistDoubleQuoteWithOneDoubleEscapeQuote',
+    this,
+    hasDefault: true,
+  );
 
   late final _is.ColumnString
-  stringDefaultPersistDoubleQuoteWithTwoDoubleEscapeQuote;
+  stringDefaultPersistDoubleQuoteWithTwoDoubleEscapeQuote = _is.ColumnString(
+    'stringDefaultPersistDoubleQuoteWithTwoDoubleEscapeQuote',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultPersistSingleQuoteWithOneDoubleQuote;
+  late final _is.ColumnString
+  stringDefaultPersistSingleQuoteWithOneDoubleQuote = _is.ColumnString(
+    'stringDefaultPersistSingleQuoteWithOneDoubleQuote',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultPersistSingleQuoteWithTwoDoubleQuote;
+  late final _is.ColumnString
+  stringDefaultPersistSingleQuoteWithTwoDoubleQuote = _is.ColumnString(
+    'stringDefaultPersistSingleQuoteWithTwoDoubleQuote',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultPersistDoubleQuoteWithOneSingleQuote;
+  late final _is.ColumnString
+  stringDefaultPersistDoubleQuoteWithOneSingleQuote = _is.ColumnString(
+    'stringDefaultPersistDoubleQuoteWithOneSingleQuote',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnString stringDefaultPersistDoubleQuoteWithTwoSingleQuote;
+  late final _is.ColumnString
+  stringDefaultPersistDoubleQuoteWithTwoSingleQuote = _is.ColumnString(
+    'stringDefaultPersistDoubleQuoteWithTwoSingleQuote',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

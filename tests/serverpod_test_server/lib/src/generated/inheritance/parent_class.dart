@@ -124,23 +124,19 @@ class ParentClassUpdateTable extends _is.UpdateTable<ParentClassTable> {
 
 class ParentClassTable extends _is.Table<int?> {
   ParentClassTable({super.tableRelation})
-    : super(tableName: 'parent_class_table') {
-    updateTable = ParentClassUpdateTable(this);
-    grandParentField = _is.ColumnString(
-      'grandParentField',
-      this,
-    );
-    parentField = _is.ColumnString(
-      'parentField',
-      this,
-    );
-  }
+    : super(tableName: 'parent_class_table');
 
-  late final ParentClassUpdateTable updateTable;
+  late final ParentClassUpdateTable updateTable = ParentClassUpdateTable(this);
 
-  late final _is.ColumnString grandParentField;
+  late final _is.ColumnString grandParentField = _is.ColumnString(
+    'grandParentField',
+    this,
+  );
 
-  late final _is.ColumnString parentField;
+  late final _is.ColumnString parentField = _is.ColumnString(
+    'parentField',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

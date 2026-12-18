@@ -167,23 +167,20 @@ class UniqueDataWithNonPersistUpdateTable
 
 class UniqueDataWithNonPersistTable extends _isd.Table<int?> {
   UniqueDataWithNonPersistTable({super.tableRelation})
-    : super(tableName: 'unique_data_with_non_persist') {
-    updateTable = UniqueDataWithNonPersistUpdateTable(this);
-    number = _isd.ColumnInt(
-      'number',
-      this,
-    );
-    email = _isd.ColumnString(
-      'email',
-      this,
-    );
-  }
+    : super(tableName: 'unique_data_with_non_persist');
 
-  late final UniqueDataWithNonPersistUpdateTable updateTable;
+  late final UniqueDataWithNonPersistUpdateTable updateTable =
+      UniqueDataWithNonPersistUpdateTable(this);
 
-  late final _isd.ColumnInt number;
+  late final _isd.ColumnInt number = _isd.ColumnInt(
+    'number',
+    this,
+  );
 
-  late final _isd.ColumnString email;
+  late final _isd.ColumnString email = _isd.ColumnString(
+    'email',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

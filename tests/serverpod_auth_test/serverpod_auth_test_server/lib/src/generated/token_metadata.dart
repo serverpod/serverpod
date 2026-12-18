@@ -234,48 +234,43 @@ class TokenMetadataUpdateTable extends _is.UpdateTable<TokenMetadataTable> {
 
 class TokenMetadataTable extends _is.Table<int?> {
   TokenMetadataTable({super.tableRelation})
-    : super(tableName: 'token_metadata') {
-    updateTable = TokenMetadataUpdateTable(this);
-    refreshTokenId = _is.ColumnUuid(
-      'refreshTokenId',
-      this,
-    );
-    deviceName = _is.ColumnString(
-      'deviceName',
-      this,
-    );
-    ipAddress = _is.ColumnString(
-      'ipAddress',
-      this,
-    );
-    userAgent = _is.ColumnString(
-      'userAgent',
-      this,
-    );
-    metadata = _is.ColumnString(
-      'metadata',
-      this,
-    );
-  }
+    : super(tableName: 'token_metadata');
 
-  late final TokenMetadataUpdateTable updateTable;
+  late final TokenMetadataUpdateTable updateTable = TokenMetadataUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid refreshTokenId;
+  late final _is.ColumnUuid refreshTokenId = _is.ColumnUuid(
+    'refreshTokenId',
+    this,
+  );
 
   /// The [RefreshToken] this metadata belongs to
   _iacs.RefreshTokenTable? _refreshToken;
 
   /// Device information for the token
-  late final _is.ColumnString deviceName;
+  late final _is.ColumnString deviceName = _is.ColumnString(
+    'deviceName',
+    this,
+  );
 
   /// IP address from which the token was created
-  late final _is.ColumnString ipAddress;
+  late final _is.ColumnString ipAddress = _is.ColumnString(
+    'ipAddress',
+    this,
+  );
 
   /// User agent string
-  late final _is.ColumnString userAgent;
+  late final _is.ColumnString userAgent = _is.ColumnString(
+    'userAgent',
+    this,
+  );
 
   /// Additional metadata stored as JSON
-  late final _is.ColumnString metadata;
+  late final _is.ColumnString metadata = _is.ColumnString(
+    'metadata',
+    this,
+  );
 
   _iacs.RefreshTokenTable get refreshToken {
     if (_refreshToken != null) return _refreshToken!;

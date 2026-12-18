@@ -174,32 +174,28 @@ class DatabaseMigrationVersionUpdateTable
 
 class DatabaseMigrationVersionTable extends _is.Table<int?> {
   DatabaseMigrationVersionTable({super.tableRelation})
-    : super(tableName: 'serverpod_migrations') {
-    updateTable = DatabaseMigrationVersionUpdateTable(this);
-    module = _is.ColumnString(
-      'module',
-      this,
-    );
-    version = _is.ColumnString(
-      'version',
-      this,
-    );
-    timestamp = _is.ColumnDateTime(
-      'timestamp',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_migrations');
 
-  late final DatabaseMigrationVersionUpdateTable updateTable;
+  late final DatabaseMigrationVersionUpdateTable updateTable =
+      DatabaseMigrationVersionUpdateTable(this);
 
   /// The module the migration belongs to.
-  late final _is.ColumnString module;
+  late final _is.ColumnString module = _is.ColumnString(
+    'module',
+    this,
+  );
 
   /// The version of the migration.
-  late final _is.ColumnString version;
+  late final _is.ColumnString version = _is.ColumnString(
+    'version',
+    this,
+  );
 
   /// The timestamp of the migration. Only set if the migration is applied.
-  late final _is.ColumnDateTime timestamp;
+  late final _is.ColumnDateTime timestamp = _is.ColumnDateTime(
+    'timestamp',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

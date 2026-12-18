@@ -164,17 +164,14 @@ class StudentUpdateTable extends _isd.UpdateTable<StudentTable> {
 }
 
 class StudentTable extends _isd.Table<int?> {
-  StudentTable({super.tableRelation}) : super(tableName: 'student') {
-    updateTable = StudentUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+  StudentTable({super.tableRelation}) : super(tableName: 'student');
 
-  late final StudentUpdateTable updateTable;
+  late final StudentUpdateTable updateTable = StudentUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   _im07rq0v.EnrollmentTable? ___enrollments;
 

@@ -182,25 +182,22 @@ class DurationDefaultUpdateTable extends _is.UpdateTable<DurationDefaultTable> {
 
 class DurationDefaultTable extends _is.Table<int?> {
   DurationDefaultTable({super.tableRelation})
-    : super(tableName: 'duration_default') {
-    updateTable = DurationDefaultUpdateTable(this);
-    durationDefault = _is.ColumnDuration(
-      'durationDefault',
-      this,
-      hasDefault: true,
-    );
-    durationDefaultNull = _is.ColumnDuration(
-      'durationDefaultNull',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'duration_default');
 
-  late final DurationDefaultUpdateTable updateTable;
+  late final DurationDefaultUpdateTable updateTable =
+      DurationDefaultUpdateTable(this);
 
-  late final _is.ColumnDuration durationDefault;
+  late final _is.ColumnDuration durationDefault = _is.ColumnDuration(
+    'durationDefault',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDuration durationDefaultNull;
+  late final _is.ColumnDuration durationDefaultNull = _is.ColumnDuration(
+    'durationDefaultNull',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

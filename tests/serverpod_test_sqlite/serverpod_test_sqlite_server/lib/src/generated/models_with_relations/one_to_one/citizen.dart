@@ -244,33 +244,28 @@ class CitizenUpdateTable extends _is.UpdateTable<CitizenTable> {
 }
 
 class CitizenTable extends _is.Table<int?> {
-  CitizenTable({super.tableRelation}) : super(tableName: 'citizen') {
-    updateTable = CitizenUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    companyId = _is.ColumnInt(
-      'companyId',
-      this,
-    );
-    oldCompanyId = _is.ColumnInt(
-      'oldCompanyId',
-      this,
-    );
-  }
+  CitizenTable({super.tableRelation}) : super(tableName: 'citizen');
 
-  late final CitizenUpdateTable updateTable;
+  late final CitizenUpdateTable updateTable = CitizenUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _i5rzbc0r.AddressTable? _address;
 
-  late final _is.ColumnInt companyId;
+  late final _is.ColumnInt companyId = _is.ColumnInt(
+    'companyId',
+    this,
+  );
 
   _i2fdza8t.CompanyTable? _company;
 
-  late final _is.ColumnInt oldCompanyId;
+  late final _is.ColumnInt oldCompanyId = _is.ColumnInt(
+    'oldCompanyId',
+    this,
+  );
 
   _i2fdza8t.CompanyTable? _oldCompany;
 

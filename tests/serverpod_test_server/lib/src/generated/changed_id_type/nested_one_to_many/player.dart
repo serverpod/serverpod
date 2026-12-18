@@ -176,23 +176,19 @@ class PlayerUuidUpdateTable extends _is.UpdateTable<PlayerUuidTable> {
 }
 
 class PlayerUuidTable extends _is.Table<_is.UuidValue?> {
-  PlayerUuidTable({super.tableRelation}) : super(tableName: 'player_uuid') {
-    updateTable = PlayerUuidUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    teamId = _is.ColumnInt(
-      'teamId',
-      this,
-    );
-  }
+  PlayerUuidTable({super.tableRelation}) : super(tableName: 'player_uuid');
 
-  late final PlayerUuidUpdateTable updateTable;
+  late final PlayerUuidUpdateTable updateTable = PlayerUuidUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt teamId;
+  late final _is.ColumnInt teamId = _is.ColumnInt(
+    'teamId',
+    this,
+  );
 
   _i9bz1am4.TeamIntTable? _team;
 

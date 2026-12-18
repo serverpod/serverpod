@@ -138,17 +138,15 @@ class ObjectWithDurationUpdateTable
 
 class ObjectWithDurationTable extends _is.Table<int?> {
   ObjectWithDurationTable({super.tableRelation})
-    : super(tableName: 'object_with_duration') {
-    updateTable = ObjectWithDurationUpdateTable(this);
-    duration = _is.ColumnDuration(
-      'duration',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_duration');
 
-  late final ObjectWithDurationUpdateTable updateTable;
+  late final ObjectWithDurationUpdateTable updateTable =
+      ObjectWithDurationUpdateTable(this);
 
-  late final _is.ColumnDuration duration;
+  late final _is.ColumnDuration duration = _is.ColumnDuration(
+    'duration',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

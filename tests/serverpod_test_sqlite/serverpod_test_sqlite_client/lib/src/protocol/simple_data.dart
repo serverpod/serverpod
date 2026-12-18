@@ -138,20 +138,17 @@ class SimpleDataUpdateTable extends _isd.UpdateTable<SimpleDataTable> {
 }
 
 class SimpleDataTable extends _isd.Table<int?> {
-  SimpleDataTable({super.tableRelation}) : super(tableName: 'simple_data') {
-    updateTable = SimpleDataUpdateTable(this);
-    num = _isd.ColumnInt(
-      'num',
-      this,
-    );
-  }
+  SimpleDataTable({super.tableRelation}) : super(tableName: 'simple_data');
 
-  late final SimpleDataUpdateTable updateTable;
+  late final SimpleDataUpdateTable updateTable = SimpleDataUpdateTable(this);
 
   /// The only field of [SimpleData]
   ///
   /// Second Value Extra Text
-  late final _isd.ColumnInt num;
+  late final _isd.ColumnInt num = _isd.ColumnInt(
+    'num',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

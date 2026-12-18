@@ -261,32 +261,27 @@ class BleedRootUpdateTable extends _is.UpdateTable<BleedRootTable> {
 }
 
 class BleedRootTable extends _is.Table<int?> {
-  BleedRootTable({super.tableRelation}) : super(tableName: 'bleed_root') {
-    updateTable = BleedRootUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    firstChildId = _is.ColumnInt(
-      'firstChildId',
-      this,
-    );
-    secondChildId = _is.ColumnInt(
-      'secondChildId',
-      this,
-    );
-  }
+  BleedRootTable({super.tableRelation}) : super(tableName: 'bleed_root');
 
-  late final BleedRootUpdateTable updateTable;
+  late final BleedRootUpdateTable updateTable = BleedRootUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt firstChildId;
+  late final _is.ColumnInt firstChildId = _is.ColumnInt(
+    'firstChildId',
+    this,
+  );
 
   _i2rsfnut.BleedChildTable?
   _childRelationWithExtremelyLongFieldNameForcingTrun24;
 
-  late final _is.ColumnInt secondChildId;
+  late final _is.ColumnInt secondChildId = _is.ColumnInt(
+    'secondChildId',
+    this,
+  );
 
   _i2rsfnut.BleedChildTable?
   _childRelationWithExtremelyLongFieldNameForcingTrun23;

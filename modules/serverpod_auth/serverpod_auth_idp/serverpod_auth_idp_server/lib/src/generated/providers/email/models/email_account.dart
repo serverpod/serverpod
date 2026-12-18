@@ -221,45 +221,41 @@ class EmailAccountUpdateTable extends _is.UpdateTable<EmailAccountTable> {
 
 class EmailAccountTable extends _is.Table<_is.UuidValue?> {
   EmailAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_email_account') {
-    updateTable = EmailAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    passwordHash = _is.ColumnString(
-      'passwordHash',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_email_account');
 
-  late final EmailAccountUpdateTable updateTable;
+  late final EmailAccountUpdateTable updateTable = EmailAccountUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// The email of the user.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The hashed password of the user.
   ///
   /// Stored in PHC format: $argon2id$v=19$m={memory},t={iterations},p={lanes}${base64Salt}$${base64Hash}
-  late final _is.ColumnString passwordHash;
+  late final _is.ColumnString passwordHash = _is.ColumnString(
+    'passwordHash',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

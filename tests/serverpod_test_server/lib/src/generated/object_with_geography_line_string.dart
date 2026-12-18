@@ -183,29 +183,28 @@ class ObjectWithGeographyLineStringUpdateTable
 
 class ObjectWithGeographyLineStringTable extends _is.Table<int?> {
   ObjectWithGeographyLineStringTable({super.tableRelation})
-    : super(tableName: 'object_with_geography_line_string') {
-    updateTable = ObjectWithGeographyLineStringUpdateTable(this);
-    lineString = _is.ColumnGeographyLineString(
-      'lineString',
-      this,
-    );
-    lineStringIndexedGist = _is.ColumnGeographyLineString(
-      'lineStringIndexedGist',
-      this,
-    );
-    lineStringIndexedSpgist = _is.ColumnGeographyLineString(
-      'lineStringIndexedSpgist',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_geography_line_string');
 
-  late final ObjectWithGeographyLineStringUpdateTable updateTable;
+  late final ObjectWithGeographyLineStringUpdateTable updateTable =
+      ObjectWithGeographyLineStringUpdateTable(this);
 
-  late final _is.ColumnGeographyLineString lineString;
+  late final _is.ColumnGeographyLineString lineString =
+      _is.ColumnGeographyLineString(
+        'lineString',
+        this,
+      );
 
-  late final _is.ColumnGeographyLineString lineStringIndexedGist;
+  late final _is.ColumnGeographyLineString lineStringIndexedGist =
+      _is.ColumnGeographyLineString(
+        'lineStringIndexedGist',
+        this,
+      );
 
-  late final _is.ColumnGeographyLineString lineStringIndexedSpgist;
+  late final _is.ColumnGeographyLineString lineStringIndexedSpgist =
+      _is.ColumnGeographyLineString(
+        'lineStringIndexedSpgist',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

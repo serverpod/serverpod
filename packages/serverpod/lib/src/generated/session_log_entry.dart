@@ -462,113 +462,98 @@ class SessionLogEntryUpdateTable extends _is.UpdateTable<SessionLogEntryTable> {
 
 class SessionLogEntryTable extends _is.Table<int?> {
   SessionLogEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_session_log') {
-    updateTable = SessionLogEntryUpdateTable(this);
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    time = _is.ColumnDateTime(
-      'time',
-      this,
-    );
-    module = _is.ColumnString(
-      'module',
-      this,
-    );
-    endpoint = _is.ColumnString(
-      'endpoint',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-    duration = _is.ColumnDouble(
-      'duration',
-      this,
-    );
-    numQueries = _is.ColumnInt(
-      'numQueries',
-      this,
-    );
-    slow = _is.ColumnBool(
-      'slow',
-      this,
-    );
-    error = _is.ColumnString(
-      'error',
-      this,
-    );
-    stackTrace = _is.ColumnString(
-      'stackTrace',
-      this,
-    );
-    authenticatedUserId = _is.ColumnInt(
-      'authenticatedUserId',
-      this,
-    );
-    userId = _is.ColumnString(
-      'userId',
-      this,
-    );
-    isOpen = _is.ColumnBool(
-      'isOpen',
-      this,
-    );
-    touched = _is.ColumnDateTime(
-      'touched',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_session_log');
 
-  late final SessionLogEntryUpdateTable updateTable;
+  late final SessionLogEntryUpdateTable updateTable =
+      SessionLogEntryUpdateTable(this);
 
   /// The id of the server that handled this session.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// The starting time of this session.
-  late final _is.ColumnDateTime time;
+  late final _is.ColumnDateTime time = _is.ColumnDateTime(
+    'time',
+    this,
+  );
 
   /// The module this session is associated with, if any.
-  late final _is.ColumnString module;
+  late final _is.ColumnString module = _is.ColumnString(
+    'module',
+    this,
+  );
 
   /// The endpoint this session is associated with, if any.
-  late final _is.ColumnString endpoint;
+  late final _is.ColumnString endpoint = _is.ColumnString(
+    'endpoint',
+    this,
+  );
 
   /// The method this session is associated with, if any.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   /// The running time of this session, in seconds. May be null if the session
   /// is still active.
-  late final _is.ColumnDouble duration;
+  late final _is.ColumnDouble duration = _is.ColumnDouble(
+    'duration',
+    this,
+  );
 
   /// The number of queries performed during this session.
-  late final _is.ColumnInt numQueries;
+  late final _is.ColumnInt numQueries = _is.ColumnInt(
+    'numQueries',
+    this,
+  );
 
   /// True if this session was slow to complete.
-  late final _is.ColumnBool slow;
+  late final _is.ColumnBool slow = _is.ColumnBool(
+    'slow',
+    this,
+  );
 
   /// If the session ends with an exception, the error field will be set.
-  late final _is.ColumnString error;
+  late final _is.ColumnString error = _is.ColumnString(
+    'error',
+    this,
+  );
 
   /// If the session ends with an exception, a stack trace will be set.
-  late final _is.ColumnString stackTrace;
+  late final _is.ColumnString stackTrace = _is.ColumnString(
+    'stackTrace',
+    this,
+  );
 
   /// Deprecated. Use userId instead.
-  late final _is.ColumnInt authenticatedUserId;
+  late final _is.ColumnInt authenticatedUserId = _is.ColumnInt(
+    'authenticatedUserId',
+    this,
+  );
 
   /// The id of an authenticated user associated with this session. The user id
   /// is only set if it has been requested during the session. This means that
   /// it can be null, even though the session was performed by an authenticated
   /// user.
-  late final _is.ColumnString userId;
+  late final _is.ColumnString userId = _is.ColumnString(
+    'userId',
+    this,
+  );
 
   /// True if the session is still open.
-  late final _is.ColumnBool isOpen;
+  late final _is.ColumnBool isOpen = _is.ColumnBool(
+    'isOpen',
+    this,
+  );
 
   /// Timestamp of the last time this record was modified.
-  late final _is.ColumnDateTime touched;
+  late final _is.ColumnDateTime touched = _is.ColumnDateTime(
+    'touched',
+    this,
+  );
 
   /// Application log lines for this session.
   _iv7ld46g.LogEntryTable? ___logs;

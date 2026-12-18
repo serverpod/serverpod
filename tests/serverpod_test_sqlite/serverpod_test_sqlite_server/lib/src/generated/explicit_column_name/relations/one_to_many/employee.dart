@@ -150,24 +150,20 @@ class EmployeeUpdateTable extends _is.UpdateTable<EmployeeTable> {
 }
 
 class EmployeeTable extends _is.Table<int?> {
-  EmployeeTable({super.tableRelation}) : super(tableName: 'employee') {
-    updateTable = EmployeeUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    departmentId = _is.ColumnInt(
-      'fk_employee_department_id',
-      this,
-      fieldName: 'departmentId',
-    );
-  }
+  EmployeeTable({super.tableRelation}) : super(tableName: 'employee');
 
-  late final EmployeeUpdateTable updateTable;
+  late final EmployeeUpdateTable updateTable = EmployeeUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt departmentId;
+  late final _is.ColumnInt departmentId = _is.ColumnInt(
+    'fk_employee_department_id',
+    this,
+    fieldName: 'departmentId',
+  );
 
   @override
   List<_is.Column> get columns => [

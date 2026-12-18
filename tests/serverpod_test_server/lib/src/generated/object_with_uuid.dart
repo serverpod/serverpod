@@ -160,23 +160,21 @@ class ObjectWithUuidUpdateTable extends _is.UpdateTable<ObjectWithUuidTable> {
 
 class ObjectWithUuidTable extends _is.Table<int?> {
   ObjectWithUuidTable({super.tableRelation})
-    : super(tableName: 'object_with_uuid') {
-    updateTable = ObjectWithUuidUpdateTable(this);
-    uuid = _is.ColumnUuid(
-      'uuid',
-      this,
-    );
-    uuidNullable = _is.ColumnUuid(
-      'uuidNullable',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_uuid');
 
-  late final ObjectWithUuidUpdateTable updateTable;
+  late final ObjectWithUuidUpdateTable updateTable = ObjectWithUuidUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid uuid;
+  late final _is.ColumnUuid uuid = _is.ColumnUuid(
+    'uuid',
+    this,
+  );
 
-  late final _is.ColumnUuid uuidNullable;
+  late final _is.ColumnUuid uuidNullable = _is.ColumnUuid(
+    'uuidNullable',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

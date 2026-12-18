@@ -227,35 +227,25 @@ class GitHubAccountUpdateTable extends _is.UpdateTable<GitHubAccountTable> {
 
 class GitHubAccountTable extends _is.Table<_is.UuidValue?> {
   GitHubAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_github_account') {
-    updateTable = GitHubAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    created = _is.ColumnDateTime(
-      'created',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_github_account');
 
-  late final GitHubAccountUpdateTable updateTable;
+  late final GitHubAccountUpdateTable updateTable = GitHubAccountUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The user identifier given by GitHub for this account.
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   /// The verified email of the user, as received from GitHub.
   ///
@@ -265,10 +255,16 @@ class GitHubAccountTable extends _is.Table<_is.UuidValue?> {
   /// Stored in lower-case.
   ///
   /// This may be null if the user's email is not public or verified.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime created;
+  late final _is.ColumnDateTime created = _is.ColumnDateTime(
+    'created',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

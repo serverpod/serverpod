@@ -274,33 +274,29 @@ class ChangedIdTypeSelfUpdateTable
 
 class ChangedIdTypeSelfTable extends _is.Table<_is.UuidValue?> {
   ChangedIdTypeSelfTable({super.tableRelation})
-    : super(tableName: 'changed_id_type_self') {
-    updateTable = ChangedIdTypeSelfUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    nextId = _is.ColumnUuid(
-      'nextId',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'changed_id_type_self');
 
-  late final ChangedIdTypeSelfUpdateTable updateTable;
+  late final ChangedIdTypeSelfUpdateTable updateTable =
+      ChangedIdTypeSelfUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iqjmn1nu.ChangedIdTypeSelfTable? _previous;
 
-  late final _is.ColumnUuid nextId;
+  late final _is.ColumnUuid nextId = _is.ColumnUuid(
+    'nextId',
+    this,
+  );
 
   _iqjmn1nu.ChangedIdTypeSelfTable? _next;
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iqjmn1nu.ChangedIdTypeSelfTable? _parent;
 

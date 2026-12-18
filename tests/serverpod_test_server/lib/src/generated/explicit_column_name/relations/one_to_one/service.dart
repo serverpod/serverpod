@@ -150,23 +150,19 @@ class ServiceUpdateTable extends _is.UpdateTable<ServiceTable> {
 }
 
 class ServiceTable extends _is.Table<int?> {
-  ServiceTable({super.tableRelation}) : super(tableName: 'service') {
-    updateTable = ServiceUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    description = _is.ColumnString(
-      'description',
-      this,
-    );
-  }
+  ServiceTable({super.tableRelation}) : super(tableName: 'service');
 
-  late final ServiceUpdateTable updateTable;
+  late final ServiceUpdateTable updateTable = ServiceUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnString description;
+  late final _is.ColumnString description = _is.ColumnString(
+    'description',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

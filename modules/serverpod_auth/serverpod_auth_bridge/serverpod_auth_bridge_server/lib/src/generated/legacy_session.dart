@@ -218,43 +218,40 @@ class LegacySessionUpdateTable extends _is.UpdateTable<LegacySessionTable> {
 
 class LegacySessionTable extends _is.Table<int?> {
   LegacySessionTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_bridge_session') {
-    updateTable = LegacySessionUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<Set<String>>(
-      'scopeNames',
-      this,
-    );
-    hash = _is.ColumnString(
-      'hash',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_bridge_session');
 
-  late final LegacySessionUpdateTable updateTable;
+  late final LegacySessionUpdateTable updateTable = LegacySessionUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this session belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The scopes this session provides access to.
-  late final _is.ColumnSerializable<Set<String>> scopeNames;
+  late final _is.ColumnSerializable<Set<String>> scopeNames =
+      _is.ColumnSerializable<Set<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// The hashed version of the key (as the legacy `AuthKey`)
-  late final _is.ColumnString hash;
+  late final _is.ColumnString hash = _is.ColumnString(
+    'hash',
+    this,
+  );
 
   /// The method through which this session was created.
   ///
   /// This can be either an email or social login, a personal access token, service account etc.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

@@ -339,88 +339,76 @@ class CloudStorageEntryUpdateTable
 
 class CloudStorageEntryTable extends _is.Table<int?> {
   CloudStorageEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_cloud_storage') {
-    updateTable = CloudStorageEntryUpdateTable(this);
-    storageId = _is.ColumnString(
-      'storageId',
-      this,
-    );
-    path = _is.ColumnString(
-      'path',
-      this,
-    );
-    addedTime = _is.ColumnDateTime(
-      'addedTime',
-      this,
-    );
-    expiration = _is.ColumnDateTime(
-      'expiration',
-      this,
-    );
-    byteData = _is.ColumnByteData(
-      'byteData',
-      this,
-    );
-    verified = _is.ColumnBool(
-      'verified',
-      this,
-    );
-    contentType = _is.ColumnString(
-      'contentType',
-      this,
-    );
-    cacheControl = _is.ColumnString(
-      'cacheControl',
-      this,
-    );
-    contentDisposition = _is.ColumnString(
-      'contentDisposition',
-      this,
-    );
-    contentEncoding = _is.ColumnString(
-      'contentEncoding',
-      this,
-    );
-    customMetadata = _is.ColumnString(
-      'customMetadata',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_cloud_storage');
 
-  late final CloudStorageEntryUpdateTable updateTable;
+  late final CloudStorageEntryUpdateTable updateTable =
+      CloudStorageEntryUpdateTable(this);
 
   /// The storageId, typically `public` or `private`.
-  late final _is.ColumnString storageId;
+  late final _is.ColumnString storageId = _is.ColumnString(
+    'storageId',
+    this,
+  );
 
   /// The path where the file is stored.
-  late final _is.ColumnString path;
+  late final _is.ColumnString path = _is.ColumnString(
+    'path',
+    this,
+  );
 
   /// The time when the file was added.
-  late final _is.ColumnDateTime addedTime;
+  late final _is.ColumnDateTime addedTime = _is.ColumnDateTime(
+    'addedTime',
+    this,
+  );
 
   /// The time at which the file expires and can be deleted.
-  late final _is.ColumnDateTime expiration;
+  late final _is.ColumnDateTime expiration = _is.ColumnDateTime(
+    'expiration',
+    this,
+  );
 
   /// The actual data of the uploaded file.
-  late final _is.ColumnByteData byteData;
+  late final _is.ColumnByteData byteData = _is.ColumnByteData(
+    'byteData',
+    this,
+  );
 
   /// True if the file has been verified as uploaded.
-  late final _is.ColumnBool verified;
+  late final _is.ColumnBool verified = _is.ColumnBool(
+    'verified',
+    this,
+  );
 
   /// MIME type stored with the file.
-  late final _is.ColumnString contentType;
+  late final _is.ColumnString contentType = _is.ColumnString(
+    'contentType',
+    this,
+  );
 
   /// HTTP cache control value stored with the file.
-  late final _is.ColumnString cacheControl;
+  late final _is.ColumnString cacheControl = _is.ColumnString(
+    'cacheControl',
+    this,
+  );
 
   /// HTTP content disposition value stored with the file.
-  late final _is.ColumnString contentDisposition;
+  late final _is.ColumnString contentDisposition = _is.ColumnString(
+    'contentDisposition',
+    this,
+  );
 
   /// HTTP content encoding value stored with the file.
-  late final _is.ColumnString contentEncoding;
+  late final _is.ColumnString contentEncoding = _is.ColumnString(
+    'contentEncoding',
+    this,
+  );
 
   /// JSON-encoded custom metadata stored with the file.
-  late final _is.ColumnString customMetadata;
+  late final _is.ColumnString customMetadata = _is.ColumnString(
+    'customMetadata',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

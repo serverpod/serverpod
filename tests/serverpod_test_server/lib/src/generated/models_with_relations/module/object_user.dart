@@ -176,23 +176,19 @@ class ObjectUserUpdateTable extends _is.UpdateTable<ObjectUserTable> {
 }
 
 class ObjectUserTable extends _is.Table<int?> {
-  ObjectUserTable({super.tableRelation}) : super(tableName: 'object_user') {
-    updateTable = ObjectUserUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    userInfoId = _is.ColumnInt(
-      'userInfoId',
-      this,
-    );
-  }
+  ObjectUserTable({super.tableRelation}) : super(tableName: 'object_user');
 
-  late final ObjectUserUpdateTable updateTable;
+  late final ObjectUserUpdateTable updateTable = ObjectUserUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt userInfoId;
+  late final _is.ColumnInt userInfoId = _is.ColumnInt(
+    'userInfoId',
+    this,
+  );
 
   _i1n3uhu0.UserInfoTable? _userInfo;
 

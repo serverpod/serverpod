@@ -138,18 +138,16 @@ class ReadWriteTestEntryUpdateTable
 
 class ReadWriteTestEntryTable extends _is.Table<int?> {
   ReadWriteTestEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_readwrite_test') {
-    updateTable = ReadWriteTestEntryUpdateTable(this);
-    number = _is.ColumnInt(
-      'number',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_readwrite_test');
 
-  late final ReadWriteTestEntryUpdateTable updateTable;
+  late final ReadWriteTestEntryUpdateTable updateTable =
+      ReadWriteTestEntryUpdateTable(this);
 
   /// A random number, to verify that the write/read was performed correctly.
-  late final _is.ColumnInt number;
+  late final _is.ColumnInt number = _is.ColumnInt(
+    'number',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

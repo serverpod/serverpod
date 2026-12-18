@@ -172,17 +172,15 @@ class ObjectFieldPersistUpdateTable
 
 class ObjectFieldPersistTable extends _isd.Table<int?> {
   ObjectFieldPersistTable({super.tableRelation})
-    : super(tableName: 'object_field_persist') {
-    updateTable = ObjectFieldPersistUpdateTable(this);
-    normal = _isd.ColumnString(
-      'normal',
-      this,
-    );
-  }
+    : super(tableName: 'object_field_persist');
 
-  late final ObjectFieldPersistUpdateTable updateTable;
+  late final ObjectFieldPersistUpdateTable updateTable =
+      ObjectFieldPersistUpdateTable(this);
 
-  late final _isd.ColumnString normal;
+  late final _isd.ColumnString normal = _isd.ColumnString(
+    'normal',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

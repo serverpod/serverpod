@@ -208,23 +208,19 @@ class OrderUpdateTable extends _isd.UpdateTable<OrderTable> {
 }
 
 class OrderTable extends _isd.Table<int?> {
-  OrderTable({super.tableRelation}) : super(tableName: 'order') {
-    updateTable = OrderUpdateTable(this);
-    description = _isd.ColumnString(
-      'description',
-      this,
-    );
-    customerId = _isd.ColumnInt(
-      'customerId',
-      this,
-    );
-  }
+  OrderTable({super.tableRelation}) : super(tableName: 'order');
 
-  late final OrderUpdateTable updateTable;
+  late final OrderUpdateTable updateTable = OrderUpdateTable(this);
 
-  late final _isd.ColumnString description;
+  late final _isd.ColumnString description = _isd.ColumnString(
+    'description',
+    this,
+  );
 
-  late final _isd.ColumnInt customerId;
+  late final _isd.ColumnInt customerId = _isd.ColumnInt(
+    'customerId',
+    this,
+  );
 
   _i3fqgdb1.CustomerTable? _customer;
 

@@ -168,25 +168,23 @@ class BigIntDefaultUpdateTable extends _is.UpdateTable<BigIntDefaultTable> {
 
 class BigIntDefaultTable extends _is.Table<int?> {
   BigIntDefaultTable({super.tableRelation})
-    : super(tableName: 'bigint_default') {
-    updateTable = BigIntDefaultUpdateTable(this);
-    bigintDefaultStr = _is.ColumnBigInt(
-      'bigintDefaultStr',
-      this,
-      hasDefault: true,
-    );
-    bigintDefaultStrNull = _is.ColumnBigInt(
-      'bigintDefaultStrNull',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'bigint_default');
 
-  late final BigIntDefaultUpdateTable updateTable;
+  late final BigIntDefaultUpdateTable updateTable = BigIntDefaultUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnBigInt bigintDefaultStr;
+  late final _is.ColumnBigInt bigintDefaultStr = _is.ColumnBigInt(
+    'bigintDefaultStr',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBigInt bigintDefaultStrNull;
+  late final _is.ColumnBigInt bigintDefaultStrNull = _is.ColumnBigInt(
+    'bigintDefaultStrNull',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

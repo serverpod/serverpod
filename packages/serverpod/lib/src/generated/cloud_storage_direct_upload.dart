@@ -355,97 +355,84 @@ class CloudStorageDirectUploadEntryUpdateTable
 
 class CloudStorageDirectUploadEntryTable extends _is.Table<int?> {
   CloudStorageDirectUploadEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_cloud_storage_direct_upload') {
-    updateTable = CloudStorageDirectUploadEntryUpdateTable(this);
-    storageId = _is.ColumnString(
-      'storageId',
-      this,
-    );
-    path = _is.ColumnString(
-      'path',
-      this,
-    );
-    expiration = _is.ColumnDateTime(
-      'expiration',
-      this,
-    );
-    authKey = _is.ColumnString(
-      'authKey',
-      this,
-    );
-    maxFileSize = _is.ColumnInt(
-      'maxFileSize',
-      this,
-      hasDefault: true,
-    );
-    contentLength = _is.ColumnInt(
-      'contentLength',
-      this,
-    );
-    preventOverwrite = _is.ColumnBool(
-      'preventOverwrite',
-      this,
-      hasDefault: true,
-    );
-    contentType = _is.ColumnString(
-      'contentType',
-      this,
-    );
-    cacheControl = _is.ColumnString(
-      'cacheControl',
-      this,
-    );
-    contentDisposition = _is.ColumnString(
-      'contentDisposition',
-      this,
-    );
-    contentEncoding = _is.ColumnString(
-      'contentEncoding',
-      this,
-    );
-    customMetadata = _is.ColumnString(
-      'customMetadata',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_cloud_storage_direct_upload');
 
-  late final CloudStorageDirectUploadEntryUpdateTable updateTable;
+  late final CloudStorageDirectUploadEntryUpdateTable updateTable =
+      CloudStorageDirectUploadEntryUpdateTable(this);
 
   /// The storageId, typically `public` or `private`.
-  late final _is.ColumnString storageId;
+  late final _is.ColumnString storageId = _is.ColumnString(
+    'storageId',
+    this,
+  );
 
   /// The path where the file is stored.
-  late final _is.ColumnString path;
+  late final _is.ColumnString path = _is.ColumnString(
+    'path',
+    this,
+  );
 
   /// The expiration time of when the file can be uploaded.
-  late final _is.ColumnDateTime expiration;
+  late final _is.ColumnDateTime expiration = _is.ColumnDateTime(
+    'expiration',
+    this,
+  );
 
   /// Access key for retrieving a private file.
-  late final _is.ColumnString authKey;
+  late final _is.ColumnString authKey = _is.ColumnString(
+    'authKey',
+    this,
+  );
 
   /// Maximum accepted upload size in bytes.
-  late final _is.ColumnInt maxFileSize;
+  late final _is.ColumnInt maxFileSize = _is.ColumnInt(
+    'maxFileSize',
+    this,
+    hasDefault: true,
+  );
 
   /// Exact expected upload size in bytes, if known.
-  late final _is.ColumnInt contentLength;
+  late final _is.ColumnInt contentLength = _is.ColumnInt(
+    'contentLength',
+    this,
+  );
 
   /// Whether an existing file must not be overwritten.
-  late final _is.ColumnBool preventOverwrite;
+  late final _is.ColumnBool preventOverwrite = _is.ColumnBool(
+    'preventOverwrite',
+    this,
+    hasDefault: true,
+  );
 
   /// MIME type to store with the uploaded file.
-  late final _is.ColumnString contentType;
+  late final _is.ColumnString contentType = _is.ColumnString(
+    'contentType',
+    this,
+  );
 
   /// HTTP cache control value to store with the uploaded file.
-  late final _is.ColumnString cacheControl;
+  late final _is.ColumnString cacheControl = _is.ColumnString(
+    'cacheControl',
+    this,
+  );
 
   /// HTTP content disposition value to store with the uploaded file.
-  late final _is.ColumnString contentDisposition;
+  late final _is.ColumnString contentDisposition = _is.ColumnString(
+    'contentDisposition',
+    this,
+  );
 
   /// HTTP content encoding value to store with the uploaded file.
-  late final _is.ColumnString contentEncoding;
+  late final _is.ColumnString contentEncoding = _is.ColumnString(
+    'contentEncoding',
+    this,
+  );
 
   /// JSON-encoded custom metadata to store with the uploaded file.
-  late final _is.ColumnString customMetadata;
+  late final _is.ColumnString customMetadata = _is.ColumnString(
+    'customMetadata',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -162,17 +162,14 @@ class DepartmentUpdateTable extends _is.UpdateTable<DepartmentTable> {
 }
 
 class DepartmentTable extends _is.Table<int?> {
-  DepartmentTable({super.tableRelation}) : super(tableName: 'department') {
-    updateTable = DepartmentUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  DepartmentTable({super.tableRelation}) : super(tableName: 'department');
 
-  late final DepartmentUpdateTable updateTable;
+  late final DepartmentUpdateTable updateTable = DepartmentUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ilvmgye0.EmployeeTable? ___employees;
 

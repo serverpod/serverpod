@@ -215,25 +215,23 @@ class EnrollmentIntUpdateTable extends _is.UpdateTable<EnrollmentIntTable> {
 
 class EnrollmentIntTable extends _is.Table<int?> {
   EnrollmentIntTable({super.tableRelation})
-    : super(tableName: 'enrollment_int') {
-    updateTable = EnrollmentIntUpdateTable(this);
-    studentId = _is.ColumnUuid(
-      'studentId',
-      this,
-    );
-    courseId = _is.ColumnUuid(
-      'courseId',
-      this,
-    );
-  }
+    : super(tableName: 'enrollment_int');
 
-  late final EnrollmentIntUpdateTable updateTable;
+  late final EnrollmentIntUpdateTable updateTable = EnrollmentIntUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid studentId;
+  late final _is.ColumnUuid studentId = _is.ColumnUuid(
+    'studentId',
+    this,
+  );
 
   _iu6t4rw4.StudentUuidTable? _student;
 
-  late final _is.ColumnUuid courseId;
+  late final _is.ColumnUuid courseId = _is.ColumnUuid(
+    'courseId',
+    this,
+  );
 
   _irfj8gqh.CourseUuidTable? _course;
 

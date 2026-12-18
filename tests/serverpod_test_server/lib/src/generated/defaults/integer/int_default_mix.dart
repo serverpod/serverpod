@@ -181,32 +181,29 @@ class IntDefaultMixUpdateTable extends _is.UpdateTable<IntDefaultMixTable> {
 
 class IntDefaultMixTable extends _is.Table<int?> {
   IntDefaultMixTable({super.tableRelation})
-    : super(tableName: 'int_default_mix') {
-    updateTable = IntDefaultMixUpdateTable(this);
-    intDefaultAndDefaultModel = _is.ColumnInt(
-      'intDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    intDefaultAndDefaultPersist = _is.ColumnInt(
-      'intDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    intDefaultModelAndDefaultPersist = _is.ColumnInt(
-      'intDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'int_default_mix');
 
-  late final IntDefaultMixUpdateTable updateTable;
+  late final IntDefaultMixUpdateTable updateTable = IntDefaultMixUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnInt intDefaultAndDefaultModel;
+  late final _is.ColumnInt intDefaultAndDefaultModel = _is.ColumnInt(
+    'intDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnInt intDefaultAndDefaultPersist;
+  late final _is.ColumnInt intDefaultAndDefaultPersist = _is.ColumnInt(
+    'intDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnInt intDefaultModelAndDefaultPersist;
+  late final _is.ColumnInt intDefaultModelAndDefaultPersist = _is.ColumnInt(
+    'intDefaultModelAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

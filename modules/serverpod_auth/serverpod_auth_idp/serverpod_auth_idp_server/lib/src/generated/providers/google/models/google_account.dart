@@ -223,35 +223,25 @@ class GoogleAccountUpdateTable extends _is.UpdateTable<GoogleAccountTable> {
 
 class GoogleAccountTable extends _is.Table<_is.UuidValue?> {
   GoogleAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_google_account') {
-    updateTable = GoogleAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    created = _is.ColumnDateTime(
-      'created',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_google_account');
 
-  late final GoogleAccountUpdateTable updateTable;
+  late final GoogleAccountUpdateTable updateTable = GoogleAccountUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime created;
+  late final _is.ColumnDateTime created = _is.ColumnDateTime(
+    'created',
+    this,
+  );
 
   /// The verified email of the user, as received from Google.
   ///
@@ -259,10 +249,16 @@ class GoogleAccountTable extends _is.Table<_is.UuidValue?> {
   /// for consolidation look-ups.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The user identifier given by Google for this account.
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

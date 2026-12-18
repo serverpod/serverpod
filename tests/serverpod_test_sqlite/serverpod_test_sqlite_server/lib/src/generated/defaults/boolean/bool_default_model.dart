@@ -189,29 +189,25 @@ class BoolDefaultModelUpdateTable
 
 class BoolDefaultModelTable extends _is.Table<int?> {
   BoolDefaultModelTable({super.tableRelation})
-    : super(tableName: 'bool_default_model') {
-    updateTable = BoolDefaultModelUpdateTable(this);
-    boolDefaultModelTrue = _is.ColumnBool(
-      'boolDefaultModelTrue',
-      this,
-    );
-    boolDefaultModelFalse = _is.ColumnBool(
-      'boolDefaultModelFalse',
-      this,
-    );
-    boolDefaultModelNullFalse = _is.ColumnBool(
-      'boolDefaultModelNullFalse',
-      this,
-    );
-  }
+    : super(tableName: 'bool_default_model');
 
-  late final BoolDefaultModelUpdateTable updateTable;
+  late final BoolDefaultModelUpdateTable updateTable =
+      BoolDefaultModelUpdateTable(this);
 
-  late final _is.ColumnBool boolDefaultModelTrue;
+  late final _is.ColumnBool boolDefaultModelTrue = _is.ColumnBool(
+    'boolDefaultModelTrue',
+    this,
+  );
 
-  late final _is.ColumnBool boolDefaultModelFalse;
+  late final _is.ColumnBool boolDefaultModelFalse = _is.ColumnBool(
+    'boolDefaultModelFalse',
+    this,
+  );
 
-  late final _is.ColumnBool boolDefaultModelNullFalse;
+  late final _is.ColumnBool boolDefaultModelNullFalse = _is.ColumnBool(
+    'boolDefaultModelNullFalse',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

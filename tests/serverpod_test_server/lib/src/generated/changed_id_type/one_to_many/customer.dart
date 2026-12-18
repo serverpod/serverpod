@@ -158,17 +158,14 @@ class CustomerIntUpdateTable extends _is.UpdateTable<CustomerIntTable> {
 }
 
 class CustomerIntTable extends _is.Table<int?> {
-  CustomerIntTable({super.tableRelation}) : super(tableName: 'customer_int') {
-    updateTable = CustomerIntUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  CustomerIntTable({super.tableRelation}) : super(tableName: 'customer_int');
 
-  late final CustomerIntUpdateTable updateTable;
+  late final CustomerIntUpdateTable updateTable = CustomerIntUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ivss21qh.OrderUuidTable? ___orders;
 

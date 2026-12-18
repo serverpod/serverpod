@@ -347,92 +347,83 @@ class ServerSideSessionUpdateTable
 
 class ServerSideSessionTable extends _is.Table<_is.UuidValue?> {
   ServerSideSessionTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_core_session') {
-    updateTable = ServerSideSessionUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<Set<String>>(
-      'scopeNames',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    lastUsedAt = _is.ColumnDateTime(
-      'lastUsedAt',
-      this,
-      hasDefault: true,
-    );
-    expiresAt = _is.ColumnDateTime(
-      'expiresAt',
-      this,
-    );
-    expireAfterUnusedFor = _is.ColumnDuration(
-      'expireAfterUnusedFor',
-      this,
-    );
-    sessionKeyHash = _is.ColumnByteData(
-      'sessionKeyHash',
-      this,
-    );
-    sessionKeySalt = _is.ColumnByteData(
-      'sessionKeySalt',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_core_session');
 
-  late final ServerSideSessionUpdateTable updateTable;
+  late final ServerSideSessionUpdateTable updateTable =
+      ServerSideSessionUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this session belongs to
   _ivyervu7.AuthUserTable? _authUser;
 
   /// The scopes this session provides access to.
-  late final _is.ColumnSerializable<Set<String>> scopeNames;
+  late final _is.ColumnSerializable<Set<String>> scopeNames =
+      _is.ColumnSerializable<Set<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// The time when this session was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
   /// The time when this access session was last used.
   ///
   /// Operates only with minute resolution, to avoid excessive writes to the database.
-  late final _is.ColumnDateTime lastUsedAt;
+  late final _is.ColumnDateTime lastUsedAt = _is.ColumnDateTime(
+    'lastUsedAt',
+    this,
+    hasDefault: true,
+  );
 
   /// The time after which this session can not be used anymore.
   ///
   /// If `null`, the session can be used indefinitely.
-  late final _is.ColumnDateTime expiresAt;
+  late final _is.ColumnDateTime expiresAt = _is.ColumnDateTime(
+    'expiresAt',
+    this,
+  );
 
   /// The maximum duration this session can go unused.
   ///
   /// If set, and the session is used after [lastUsed] + [expireAfterUnusedFor], then it will be rejected.
   ///
   /// If `null`, the session is valid until [expiresAt].
-  late final _is.ColumnDuration expireAfterUnusedFor;
+  late final _is.ColumnDuration expireAfterUnusedFor = _is.ColumnDuration(
+    'expireAfterUnusedFor',
+    this,
+  );
 
   /// Hashed version of the session key.
   ///
   /// The clients authentication header will be compared against this to check the validity of the session.
-  late final _is.ColumnByteData sessionKeyHash;
+  late final _is.ColumnByteData sessionKeyHash = _is.ColumnByteData(
+    'sessionKeyHash',
+    this,
+  );
 
   /// The salt used for computing the [sessionKeyHash].
   ///
   /// Per default uses 16 bytes of random data.
-  late final _is.ColumnByteData sessionKeySalt;
+  late final _is.ColumnByteData sessionKeySalt = _is.ColumnByteData(
+    'sessionKeySalt',
+    this,
+  );
 
   /// The method through which this session was created.
   ///
   /// This can be either an email or social login, a personal access token, service account etc.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   _ivyervu7.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

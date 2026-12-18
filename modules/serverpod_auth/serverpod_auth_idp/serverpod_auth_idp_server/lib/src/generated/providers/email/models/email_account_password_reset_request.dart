@@ -295,43 +295,38 @@ class EmailAccountPasswordResetRequestTable extends _is.Table<_is.UuidValue?> {
   EmailAccountPasswordResetRequestTable({super.tableRelation})
     : super(
         tableName: 'serverpod_auth_idp_email_account_password_reset_request',
-      ) {
-    updateTable = EmailAccountPasswordResetRequestUpdateTable(this);
-    emailAccountId = _is.ColumnUuid(
-      'emailAccountId',
-      this,
-    );
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    challengeId = _is.ColumnUuid(
-      'challengeId',
-      this,
-    );
-    setPasswordChallengeId = _is.ColumnUuid(
-      'setPasswordChallengeId',
-      this,
-    );
-  }
+      );
 
-  late final EmailAccountPasswordResetRequestUpdateTable updateTable;
+  late final EmailAccountPasswordResetRequestUpdateTable updateTable =
+      EmailAccountPasswordResetRequestUpdateTable(this);
 
-  late final _is.ColumnUuid emailAccountId;
+  late final _is.ColumnUuid emailAccountId = _is.ColumnUuid(
+    'emailAccountId',
+    this,
+  );
 
   /// Email account this reset requests belongs to
   _imety4f2.EmailAccountTable? _emailAccount;
 
   /// The time when this request was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid challengeId;
+  late final _is.ColumnUuid challengeId = _is.ColumnUuid(
+    'challengeId',
+    this,
+  );
 
   /// The associated challenge for this reset request
   _i7k1fa50.SecretChallengeTable? _challenge;
 
-  late final _is.ColumnUuid setPasswordChallengeId;
+  late final _is.ColumnUuid setPasswordChallengeId = _is.ColumnUuid(
+    'setPasswordChallengeId',
+    this,
+  );
 
   /// Used to complete the password reset when setting the password.
   /// This will be set after the password reset challenge has been validated.

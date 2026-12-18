@@ -161,23 +161,21 @@ class ScopeNoneFieldsUpdateTable extends _is.UpdateTable<ScopeNoneFieldsTable> {
 
 class ScopeNoneFieldsTable extends _is.Table<int?> {
   ScopeNoneFieldsTable({super.tableRelation})
-    : super(tableName: 'scope_none_fields') {
-    updateTable = ScopeNoneFieldsUpdateTable(this);
-    $name = _is.ColumnString(
-      'name',
-      this,
-    );
-    $object = _is.ColumnSerializable<_ibunj3w2.SimpleData>(
-      'object',
-      this,
-    );
-  }
+    : super(tableName: 'scope_none_fields');
 
-  late final ScopeNoneFieldsUpdateTable updateTable;
+  late final ScopeNoneFieldsUpdateTable updateTable =
+      ScopeNoneFieldsUpdateTable(this);
 
-  late final _is.ColumnString $name;
+  late final _is.ColumnString $name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnSerializable<_ibunj3w2.SimpleData> $object;
+  late final _is.ColumnSerializable<_ibunj3w2.SimpleData> $object =
+      _is.ColumnSerializable<_ibunj3w2.SimpleData>(
+        'object',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

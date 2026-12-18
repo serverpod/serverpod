@@ -179,23 +179,19 @@ class AddressUuidUpdateTable extends _is.UpdateTable<AddressUuidTable> {
 }
 
 class AddressUuidTable extends _is.Table<_is.UuidValue> {
-  AddressUuidTable({super.tableRelation}) : super(tableName: 'address_uuid') {
-    updateTable = AddressUuidUpdateTable(this);
-    street = _is.ColumnString(
-      'street',
-      this,
-    );
-    inhabitantId = _is.ColumnInt(
-      'inhabitantId',
-      this,
-    );
-  }
+  AddressUuidTable({super.tableRelation}) : super(tableName: 'address_uuid');
 
-  late final AddressUuidUpdateTable updateTable;
+  late final AddressUuidUpdateTable updateTable = AddressUuidUpdateTable(this);
 
-  late final _is.ColumnString street;
+  late final _is.ColumnString street = _is.ColumnString(
+    'street',
+    this,
+  );
 
-  late final _is.ColumnInt inhabitantId;
+  late final _is.ColumnInt inhabitantId = _is.ColumnInt(
+    'inhabitantId',
+    this,
+  );
 
   _i7hzilwf.CitizenIntTable? _inhabitant;
 

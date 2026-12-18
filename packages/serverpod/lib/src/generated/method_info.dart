@@ -153,26 +153,21 @@ class MethodInfoUpdateTable extends _is.UpdateTable<MethodInfoTable> {
 }
 
 class MethodInfoTable extends _is.Table<int?> {
-  MethodInfoTable({super.tableRelation})
-    : super(tableName: 'serverpod_method') {
-    updateTable = MethodInfoUpdateTable(this);
-    endpoint = _is.ColumnString(
-      'endpoint',
-      this,
-    );
-    method = _is.ColumnString(
-      'method',
-      this,
-    );
-  }
+  MethodInfoTable({super.tableRelation}) : super(tableName: 'serverpod_method');
 
-  late final MethodInfoUpdateTable updateTable;
+  late final MethodInfoUpdateTable updateTable = MethodInfoUpdateTable(this);
 
   /// The endpoint of this method.
-  late final _is.ColumnString endpoint;
+  late final _is.ColumnString endpoint = _is.ColumnString(
+    'endpoint',
+    this,
+  );
 
   /// The name of this method.
-  late final _is.ColumnString method;
+  late final _is.ColumnString method = _is.ColumnString(
+    'method',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -214,39 +214,37 @@ class ObjectWithSparseVectorUpdateTable
 
 class ObjectWithSparseVectorTable extends _is.Table<int?> {
   ObjectWithSparseVectorTable({super.tableRelation})
-    : super(tableName: 'object_with_sparse_vector') {
-    updateTable = ObjectWithSparseVectorUpdateTable(this);
-    sparseVector = _is.ColumnSparseVector(
-      'sparseVector',
-      this,
-      dimension: 512,
-    );
-    sparseVectorNullable = _is.ColumnSparseVector(
-      'sparseVectorNullable',
-      this,
-      dimension: 512,
-    );
-    sparseVectorIndexedHnsw = _is.ColumnSparseVector(
-      'sparseVectorIndexedHnsw',
-      this,
-      dimension: 512,
-    );
-    sparseVectorIndexedHnswWithParams = _is.ColumnSparseVector(
-      'sparseVectorIndexedHnswWithParams',
-      this,
-      dimension: 512,
-    );
-  }
+    : super(tableName: 'object_with_sparse_vector');
 
-  late final ObjectWithSparseVectorUpdateTable updateTable;
+  late final ObjectWithSparseVectorUpdateTable updateTable =
+      ObjectWithSparseVectorUpdateTable(this);
 
-  late final _is.ColumnSparseVector sparseVector;
+  late final _is.ColumnSparseVector sparseVector = _is.ColumnSparseVector(
+    'sparseVector',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnSparseVector sparseVectorNullable;
+  late final _is.ColumnSparseVector sparseVectorNullable =
+      _is.ColumnSparseVector(
+        'sparseVectorNullable',
+        this,
+        dimension: 512,
+      );
 
-  late final _is.ColumnSparseVector sparseVectorIndexedHnsw;
+  late final _is.ColumnSparseVector sparseVectorIndexedHnsw =
+      _is.ColumnSparseVector(
+        'sparseVectorIndexedHnsw',
+        this,
+        dimension: 512,
+      );
 
-  late final _is.ColumnSparseVector sparseVectorIndexedHnswWithParams;
+  late final _is.ColumnSparseVector sparseVectorIndexedHnswWithParams =
+      _is.ColumnSparseVector(
+        'sparseVectorIndexedHnswWithParams',
+        this,
+        dimension: 512,
+      );
 
   @override
   List<_is.Column> get columns => [

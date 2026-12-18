@@ -203,27 +203,25 @@ class OrganizationUpdateTable extends _is.UpdateTable<OrganizationTable> {
 }
 
 class OrganizationTable extends _is.Table<int?> {
-  OrganizationTable({super.tableRelation}) : super(tableName: 'organization') {
-    updateTable = OrganizationUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    cityId = _is.ColumnInt(
-      'cityId',
-      this,
-    );
-  }
+  OrganizationTable({super.tableRelation}) : super(tableName: 'organization');
 
-  late final OrganizationUpdateTable updateTable;
+  late final OrganizationUpdateTable updateTable = OrganizationUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ijqkgw0m.PersonTable? ___people;
 
   _is.ManyRelation<_ijqkgw0m.PersonTable>? _people;
 
-  late final _is.ColumnInt cityId;
+  late final _is.ColumnInt cityId = _is.ColumnInt(
+    'cityId',
+    this,
+  );
 
   _i64066zp.CityTable? _city;
 

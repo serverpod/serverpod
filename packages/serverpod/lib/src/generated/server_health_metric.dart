@@ -233,54 +233,47 @@ class ServerHealthMetricUpdateTable
 
 class ServerHealthMetricTable extends _is.Table<int?> {
   ServerHealthMetricTable({super.tableRelation})
-    : super(tableName: 'serverpod_health_metric') {
-    updateTable = ServerHealthMetricUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    timestamp = _is.ColumnDateTime(
-      'timestamp',
-      this,
-    );
-    isHealthy = _is.ColumnBool(
-      'isHealthy',
-      this,
-    );
-    value = _is.ColumnDouble(
-      'value',
-      this,
-    );
-    granularity = _is.ColumnInt(
-      'granularity',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_health_metric');
 
-  late final ServerHealthMetricUpdateTable updateTable;
+  late final ServerHealthMetricUpdateTable updateTable =
+      ServerHealthMetricUpdateTable(this);
 
   /// The name of the metric.
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   /// The server associated with this metric.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// The time when the connections was checked, granularity is one minute.
-  late final _is.ColumnDateTime timestamp;
+  late final _is.ColumnDateTime timestamp = _is.ColumnDateTime(
+    'timestamp',
+    this,
+  );
 
   /// True if the metric is healthy.
-  late final _is.ColumnBool isHealthy;
+  late final _is.ColumnBool isHealthy = _is.ColumnBool(
+    'isHealthy',
+    this,
+  );
 
   /// The value of the metric.
-  late final _is.ColumnDouble value;
+  late final _is.ColumnDouble value = _is.ColumnDouble(
+    'value',
+    this,
+  );
 
   /// The granularity of this timestamp, null represents 1 minute, other valid
   /// values are 60 minutes and 1440 minutes (one day).
-  late final _is.ColumnInt granularity;
+  late final _is.ColumnInt granularity = _is.ColumnInt(
+    'granularity',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

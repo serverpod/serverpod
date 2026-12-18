@@ -250,57 +250,51 @@ class RateLimitedRequestAttemptUpdateTable
 
 class RateLimitedRequestAttemptTable extends _is.Table<_is.UuidValue?> {
   RateLimitedRequestAttemptTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_rate_limited_request_attempt') {
-    updateTable = RateLimitedRequestAttemptUpdateTable(this);
-    domain = _is.ColumnString(
-      'domain',
-      this,
-    );
-    source = _is.ColumnString(
-      'source',
-      this,
-    );
-    key = _is.ColumnString(
-      'key',
-      this,
-    );
-    ipAddress = _is.ColumnString(
-      'ipAddress',
-      this,
-    );
-    attemptedAt = _is.ColumnDateTime(
-      'attemptedAt',
-      this,
-    );
-    extraData = _is.ColumnSerializable<Map<String, String>>(
-      'extraData',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_rate_limited_request_attempt');
 
-  late final RateLimitedRequestAttemptUpdateTable updateTable;
+  late final RateLimitedRequestAttemptUpdateTable updateTable =
+      RateLimitedRequestAttemptUpdateTable(this);
 
   /// The domain of the attempt.
   /// Example: "email", "sms", etc.
-  late final _is.ColumnString domain;
+  late final _is.ColumnString domain = _is.ColumnString(
+    'domain',
+    this,
+  );
 
   /// The source of the attempt.
   /// Example: "password_reset", "login_attempt", etc.
-  late final _is.ColumnString source;
+  late final _is.ColumnString source = _is.ColumnString(
+    'source',
+    this,
+  );
 
   /// The caller-provided string key identifying the rate limit bucket.
   /// Can be a request ID, a token, an email address, etc.
-  late final _is.ColumnString key;
+  late final _is.ColumnString key = _is.ColumnString(
+    'key',
+    this,
+  );
 
   /// The IP address calling the request, in case it is relevant.
   /// Should only be used for logging and auditing purposes.
-  late final _is.ColumnString ipAddress;
+  late final _is.ColumnString ipAddress = _is.ColumnString(
+    'ipAddress',
+    this,
+  );
 
   /// The time of the attempt.
-  late final _is.ColumnDateTime attemptedAt;
+  late final _is.ColumnDateTime attemptedAt = _is.ColumnDateTime(
+    'attemptedAt',
+    this,
+  );
 
   /// Additional data to be logged for the attempt.
-  late final _is.ColumnSerializable<Map<String, String>> extraData;
+  late final _is.ColumnSerializable<Map<String, String>> extraData =
+      _is.ColumnSerializable<Map<String, String>>(
+        'extraData',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

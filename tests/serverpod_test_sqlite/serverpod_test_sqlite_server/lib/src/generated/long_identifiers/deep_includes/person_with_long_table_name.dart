@@ -244,33 +244,29 @@ class PersonWithLongTableNameUpdateTable
 
 class PersonWithLongTableNameTable extends _is.Table<int?> {
   PersonWithLongTableNameTable({super.tableRelation})
-    : super(tableName: 'person_with_long_table_name_that_is_still_valid') {
-    updateTable = PersonWithLongTableNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    organizationId = _is.ColumnInt(
-      'organizationId',
-      this,
-    );
-    $_cityWithLongTableNameThatIsStillValidCitizensCityWithLon4fe0Id =
-        _is.ColumnInt(
-          '_cityWithLongTableNameThatIsStillValidCitizensCityWithLon4fe0Id',
-          this,
-        );
-  }
+    : super(tableName: 'person_with_long_table_name_that_is_still_valid');
 
-  late final PersonWithLongTableNameUpdateTable updateTable;
+  late final PersonWithLongTableNameUpdateTable updateTable =
+      PersonWithLongTableNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt organizationId;
+  late final _is.ColumnInt organizationId = _is.ColumnInt(
+    'organizationId',
+    this,
+  );
 
   _imc5i9r4.OrganizationWithLongTableNameTable? _organization;
 
   late final _is.ColumnInt
-  $_cityWithLongTableNameThatIsStillValidCitizensCityWithLon4fe0Id;
+  $_cityWithLongTableNameThatIsStillValidCitizensCityWithLon4fe0Id =
+      _is.ColumnInt(
+        '_cityWithLongTableNameThatIsStillValidCitizensCityWithLon4fe0Id',
+        this,
+      );
 
   _imc5i9r4.OrganizationWithLongTableNameTable get organization {
     if (_organization != null) return _organization!;

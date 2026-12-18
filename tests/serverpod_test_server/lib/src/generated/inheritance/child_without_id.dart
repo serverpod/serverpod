@@ -168,29 +168,25 @@ class ChildClassWithoutIdUpdateTable
 
 class ChildClassWithoutIdTable extends _is.Table<_is.UuidValue?> {
   ChildClassWithoutIdTable({super.tableRelation})
-    : super(tableName: 'child_table_with_inherited_id') {
-    updateTable = ChildClassWithoutIdUpdateTable(this);
-    grandParentField = _is.ColumnString(
-      'grandParentField',
-      this,
-    );
-    parentField = _is.ColumnString(
-      'parentField',
-      this,
-    );
-    childField = _is.ColumnString(
-      'childField',
-      this,
-    );
-  }
+    : super(tableName: 'child_table_with_inherited_id');
 
-  late final ChildClassWithoutIdUpdateTable updateTable;
+  late final ChildClassWithoutIdUpdateTable updateTable =
+      ChildClassWithoutIdUpdateTable(this);
 
-  late final _is.ColumnString grandParentField;
+  late final _is.ColumnString grandParentField = _is.ColumnString(
+    'grandParentField',
+    this,
+  );
 
-  late final _is.ColumnString parentField;
+  late final _is.ColumnString parentField = _is.ColumnString(
+    'parentField',
+    this,
+  );
 
-  late final _is.ColumnString childField;
+  late final _is.ColumnString childField = _is.ColumnString(
+    'childField',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

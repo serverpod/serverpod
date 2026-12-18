@@ -182,25 +182,22 @@ class LongImplicitIdFieldUpdateTable
 
 class LongImplicitIdFieldTable extends _is.Table<int?> {
   LongImplicitIdFieldTable({super.tableRelation})
-    : super(tableName: 'long_implicit_id_field') {
-    updateTable = LongImplicitIdFieldUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    $_longImplicitIdFieldCollectionThisfieldisexactly61charact0008Id =
-        _is.ColumnInt(
-          '_longImplicitIdFieldCollectionThisfieldisexactly61charact0008Id',
-          this,
-        );
-  }
+    : super(tableName: 'long_implicit_id_field');
 
-  late final LongImplicitIdFieldUpdateTable updateTable;
+  late final LongImplicitIdFieldUpdateTable updateTable =
+      LongImplicitIdFieldUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   late final _is.ColumnInt
-  $_longImplicitIdFieldCollectionThisfieldisexactly61charact0008Id;
+  $_longImplicitIdFieldCollectionThisfieldisexactly61charact0008Id =
+      _is.ColumnInt(
+        '_longImplicitIdFieldCollectionThisfieldisexactly61charact0008Id',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

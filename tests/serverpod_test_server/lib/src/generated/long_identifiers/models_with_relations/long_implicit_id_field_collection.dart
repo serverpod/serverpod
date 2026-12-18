@@ -187,17 +187,15 @@ class LongImplicitIdFieldCollectionUpdateTable
 
 class LongImplicitIdFieldCollectionTable extends _is.Table<int?> {
   LongImplicitIdFieldCollectionTable({super.tableRelation})
-    : super(tableName: 'long_implicit_id_field_collection') {
-    updateTable = LongImplicitIdFieldCollectionUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'long_implicit_id_field_collection');
 
-  late final LongImplicitIdFieldCollectionUpdateTable updateTable;
+  late final LongImplicitIdFieldCollectionUpdateTable updateTable =
+      LongImplicitIdFieldCollectionUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _i4kuijum.LongImplicitIdFieldTable?
   ___thisFieldIsExactly61CharactersLongAndIsThereforeAValidFieldNa;

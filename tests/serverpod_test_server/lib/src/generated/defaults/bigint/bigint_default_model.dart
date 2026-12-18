@@ -173,23 +173,20 @@ class BigIntDefaultModelUpdateTable
 
 class BigIntDefaultModelTable extends _is.Table<int?> {
   BigIntDefaultModelTable({super.tableRelation})
-    : super(tableName: 'bigint_default_model') {
-    updateTable = BigIntDefaultModelUpdateTable(this);
-    bigIntDefaultModelStr = _is.ColumnBigInt(
-      'bigIntDefaultModelStr',
-      this,
-    );
-    bigIntDefaultModelStrNull = _is.ColumnBigInt(
-      'bigIntDefaultModelStrNull',
-      this,
-    );
-  }
+    : super(tableName: 'bigint_default_model');
 
-  late final BigIntDefaultModelUpdateTable updateTable;
+  late final BigIntDefaultModelUpdateTable updateTable =
+      BigIntDefaultModelUpdateTable(this);
 
-  late final _is.ColumnBigInt bigIntDefaultModelStr;
+  late final _is.ColumnBigInt bigIntDefaultModelStr = _is.ColumnBigInt(
+    'bigIntDefaultModelStr',
+    this,
+  );
 
-  late final _is.ColumnBigInt bigIntDefaultModelStrNull;
+  late final _is.ColumnBigInt bigIntDefaultModelStrNull = _is.ColumnBigInt(
+    'bigIntDefaultModelStrNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -192,32 +192,28 @@ class DateTimeDefaultUpdateTable extends _is.UpdateTable<DateTimeDefaultTable> {
 
 class DateTimeDefaultTable extends _is.Table<int?> {
   DateTimeDefaultTable({super.tableRelation})
-    : super(tableName: 'datetime_default') {
-    updateTable = DateTimeDefaultUpdateTable(this);
-    dateTimeDefaultNow = _is.ColumnDateTime(
-      'dateTimeDefaultNow',
-      this,
-      hasDefault: true,
-    );
-    dateTimeDefaultStr = _is.ColumnDateTime(
-      'dateTimeDefaultStr',
-      this,
-      hasDefault: true,
-    );
-    dateTimeDefaultStrNull = _is.ColumnDateTime(
-      'dateTimeDefaultStrNull',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'datetime_default');
 
-  late final DateTimeDefaultUpdateTable updateTable;
+  late final DateTimeDefaultUpdateTable updateTable =
+      DateTimeDefaultUpdateTable(this);
 
-  late final _is.ColumnDateTime dateTimeDefaultNow;
+  late final _is.ColumnDateTime dateTimeDefaultNow = _is.ColumnDateTime(
+    'dateTimeDefaultNow',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDateTime dateTimeDefaultStr;
+  late final _is.ColumnDateTime dateTimeDefaultStr = _is.ColumnDateTime(
+    'dateTimeDefaultStr',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnDateTime dateTimeDefaultStrNull;
+  late final _is.ColumnDateTime dateTimeDefaultStrNull = _is.ColumnDateTime(
+    'dateTimeDefaultStrNull',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

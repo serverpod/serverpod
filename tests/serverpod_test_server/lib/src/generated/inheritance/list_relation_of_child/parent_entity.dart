@@ -144,11 +144,11 @@ class ParentEntityUpdateTable extends _is.UpdateTable<ParentEntityTable> {
 }
 
 class ParentEntityTable extends _is.Table<int?> {
-  ParentEntityTable({super.tableRelation}) : super(tableName: 'parent_entity') {
-    updateTable = ParentEntityUpdateTable(this);
-  }
+  ParentEntityTable({super.tableRelation}) : super(tableName: 'parent_entity');
 
-  late final ParentEntityUpdateTable updateTable;
+  late final ParentEntityUpdateTable updateTable = ParentEntityUpdateTable(
+    this,
+  );
 
   _i41rqetj.ChildEntityTable? ___children;
 

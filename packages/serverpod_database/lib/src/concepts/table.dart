@@ -82,9 +82,10 @@ class Table<T_ID> {
   /// Table relation for [Column]s of the table.
   final TableRelation? tableRelation;
 
-  /// Cached flag indicating whether any columns have explicit column names
-  /// that differ from their field names. Computed lazily on first access.
-  late final bool hasColumnMapping = _computeHasColumnMapping();
+  /// Whether any columns have explicit column names that differ from their
+  /// field names. Not cached, since a hot reload can add columns to an
+  /// existing table.
+  bool get hasColumnMapping => _computeHasColumnMapping();
 
   /// Creates a new [Table]. Typically, this is done only by generated code.
   Table({

@@ -226,32 +226,31 @@ class DurationDefaultMixUpdateTable
 
 class DurationDefaultMixTable extends _is.Table<int?> {
   DurationDefaultMixTable({super.tableRelation})
-    : super(tableName: 'duration_default_mix') {
-    updateTable = DurationDefaultMixUpdateTable(this);
-    durationDefaultAndDefaultModel = _is.ColumnDuration(
-      'durationDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    durationDefaultAndDefaultPersist = _is.ColumnDuration(
-      'durationDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    durationDefaultModelAndDefaultPersist = _is.ColumnDuration(
-      'durationDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'duration_default_mix');
 
-  late final DurationDefaultMixUpdateTable updateTable;
+  late final DurationDefaultMixUpdateTable updateTable =
+      DurationDefaultMixUpdateTable(this);
 
-  late final _is.ColumnDuration durationDefaultAndDefaultModel;
+  late final _is.ColumnDuration durationDefaultAndDefaultModel =
+      _is.ColumnDuration(
+        'durationDefaultAndDefaultModel',
+        this,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnDuration durationDefaultAndDefaultPersist;
+  late final _is.ColumnDuration durationDefaultAndDefaultPersist =
+      _is.ColumnDuration(
+        'durationDefaultAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnDuration durationDefaultModelAndDefaultPersist;
+  late final _is.ColumnDuration durationDefaultModelAndDefaultPersist =
+      _is.ColumnDuration(
+        'durationDefaultModelAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

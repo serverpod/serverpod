@@ -326,65 +326,64 @@ class ObjectWithJsonbUpdateTable extends _is.UpdateTable<ObjectWithJsonbTable> {
 
 class ObjectWithJsonbTable extends _is.Table<int?> {
   ObjectWithJsonbTable({super.tableRelation})
-    : super(tableName: 'object_with_jsonb') {
-    updateTable = ObjectWithJsonbUpdateTable(this);
-    notJsonb = _is.ColumnSerializable<List<String>>(
-      'notJsonb',
-      this,
-    );
-    jsonb = _is.ColumnStructured<List<String>>(
-      'jsonb',
-      this,
-    );
-    jsonbMap = _is.ColumnStructured<Map<String, String>>(
-      'jsonbMap',
-      this,
-    );
-    jsonbObject = _is.ColumnStructured<_i0zisc0t.SimpleData>(
-      'jsonbObject',
-      this,
-    );
-    jsonbIndexed = _is.ColumnStructured<List<String>>(
-      'jsonbIndexed',
-      this,
-    );
-    jsonbIndexedGin = _is.ColumnStructured<List<String>>(
-      'jsonbIndexedGin',
-      this,
-    );
-    jsonbIndexedGinJsonbPath = _is.ColumnStructured<List<String>>(
-      'jsonbIndexedGinJsonbPath',
-      this,
-    );
-    jsonbIndexedImplicitGin = _is.ColumnStructured<List<String>>(
-      'jsonbIndexedImplicitGin',
-      this,
-    );
-    nullableJsonb = _is.ColumnStructured<List<String>>(
-      'nullableJsonb',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_jsonb');
 
-  late final ObjectWithJsonbUpdateTable updateTable;
+  late final ObjectWithJsonbUpdateTable updateTable =
+      ObjectWithJsonbUpdateTable(this);
 
-  late final _is.ColumnSerializable<List<String>> notJsonb;
+  late final _is.ColumnSerializable<List<String>> notJsonb =
+      _is.ColumnSerializable<List<String>>(
+        'notJsonb',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> jsonb;
+  late final _is.ColumnStructured<List<String>> jsonb =
+      _is.ColumnStructured<List<String>>(
+        'jsonb',
+        this,
+      );
 
-  late final _is.ColumnStructured<Map<String, String>> jsonbMap;
+  late final _is.ColumnStructured<Map<String, String>> jsonbMap =
+      _is.ColumnStructured<Map<String, String>>(
+        'jsonbMap',
+        this,
+      );
 
-  late final _is.ColumnStructured<_i0zisc0t.SimpleData> jsonbObject;
+  late final _is.ColumnStructured<_i0zisc0t.SimpleData> jsonbObject =
+      _is.ColumnStructured<_i0zisc0t.SimpleData>(
+        'jsonbObject',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> jsonbIndexed;
+  late final _is.ColumnStructured<List<String>> jsonbIndexed =
+      _is.ColumnStructured<List<String>>(
+        'jsonbIndexed',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> jsonbIndexedGin;
+  late final _is.ColumnStructured<List<String>> jsonbIndexedGin =
+      _is.ColumnStructured<List<String>>(
+        'jsonbIndexedGin',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> jsonbIndexedGinJsonbPath;
+  late final _is.ColumnStructured<List<String>> jsonbIndexedGinJsonbPath =
+      _is.ColumnStructured<List<String>>(
+        'jsonbIndexedGinJsonbPath',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> jsonbIndexedImplicitGin;
+  late final _is.ColumnStructured<List<String>> jsonbIndexedImplicitGin =
+      _is.ColumnStructured<List<String>>(
+        'jsonbIndexedImplicitGin',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<String>> nullableJsonb;
+  late final _is.ColumnStructured<List<String>> nullableJsonb =
+      _is.ColumnStructured<List<String>>(
+        'nullableJsonb',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

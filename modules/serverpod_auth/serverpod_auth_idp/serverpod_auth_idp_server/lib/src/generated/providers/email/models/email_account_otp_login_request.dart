@@ -264,43 +264,38 @@ class EmailAccountOtpLoginRequestUpdateTable
 
 class EmailAccountOtpLoginRequestTable extends _is.Table<_is.UuidValue?> {
   EmailAccountOtpLoginRequestTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_email_account_otp_login_request') {
-    updateTable = EmailAccountOtpLoginRequestUpdateTable(this);
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-      hasDefault: true,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    challengeId = _is.ColumnUuid(
-      'challengeId',
-      this,
-    );
-    completeChallengeId = _is.ColumnUuid(
-      'completeChallengeId',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_email_account_otp_login_request');
 
-  late final EmailAccountOtpLoginRequestUpdateTable updateTable;
+  late final EmailAccountOtpLoginRequestUpdateTable updateTable =
+      EmailAccountOtpLoginRequestUpdateTable(this);
 
   /// The time when this request was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+    hasDefault: true,
+  );
 
   /// The email of the user.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
-  late final _is.ColumnUuid challengeId;
+  late final _is.ColumnUuid challengeId = _is.ColumnUuid(
+    'challengeId',
+    this,
+  );
 
   /// The associated challenge holding the one-time password.
   _i7k1fa50.SecretChallengeTable? _challenge;
 
-  late final _is.ColumnUuid completeChallengeId;
+  late final _is.ColumnUuid completeChallengeId = _is.ColumnUuid(
+    'completeChallengeId',
+    this,
+  );
 
   /// Used to complete the login or the account creation.
   /// This will be set after the one-time password has been verified.

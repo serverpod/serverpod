@@ -244,39 +244,24 @@ class FirebaseAccountUpdateTable extends _is.UpdateTable<FirebaseAccountTable> {
 
 class FirebaseAccountTable extends _is.Table<_is.UuidValue?> {
   FirebaseAccountTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_firebase_account') {
-    updateTable = FirebaseAccountUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    created = _is.ColumnDateTime(
-      'created',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    phone = _is.ColumnString(
-      'phone',
-      this,
-    );
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_firebase_account');
 
-  late final FirebaseAccountUpdateTable updateTable;
+  late final FirebaseAccountUpdateTable updateTable =
+      FirebaseAccountUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this profile belongs to
   _iacs.AuthUserTable? _authUser;
 
   /// The time when this authentication was created.
-  late final _is.ColumnDateTime created;
+  late final _is.ColumnDateTime created = _is.ColumnDateTime(
+    'created',
+    this,
+  );
 
   /// The verified email of the user, as received from Firebase.
   ///
@@ -284,15 +269,24 @@ class FirebaseAccountTable extends _is.Table<_is.UuidValue?> {
   /// for consolidation look-ups.
   ///
   /// Stored in lower-case.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The phone number of the user, as received from Firebase.
   ///
   /// Only populated when using phone authentication.
-  late final _is.ColumnString phone;
+  late final _is.ColumnString phone = _is.ColumnString(
+    'phone',
+    this,
+  );
 
   /// The user identifier given by Firebase for this account.
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

@@ -302,82 +302,70 @@ class LogEntryUpdateTable extends _is.UpdateTable<LogEntryTable> {
 }
 
 class LogEntryTable extends _is.Table<int?> {
-  LogEntryTable({super.tableRelation}) : super(tableName: 'serverpod_log') {
-    updateTable = LogEntryUpdateTable(this);
-    sessionLogId = _is.ColumnInt(
-      'sessionLogId',
-      this,
-    );
-    messageId = _is.ColumnInt(
-      'messageId',
-      this,
-    );
-    reference = _is.ColumnString(
-      'reference',
-      this,
-    );
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    time = _is.ColumnDateTime(
-      'time',
-      this,
-    );
-    logLevel = _is.ColumnEnum(
-      'logLevel',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    message = _is.ColumnString(
-      'message',
-      this,
-    );
-    error = _is.ColumnString(
-      'error',
-      this,
-    );
-    stackTrace = _is.ColumnString(
-      'stackTrace',
-      this,
-    );
-    order = _is.ColumnInt(
-      'order',
-      this,
-    );
-  }
+  LogEntryTable({super.tableRelation}) : super(tableName: 'serverpod_log');
 
-  late final LogEntryUpdateTable updateTable;
+  late final LogEntryUpdateTable updateTable = LogEntryUpdateTable(this);
 
   /// The id of the session this log entry is associated with.
-  late final _is.ColumnInt sessionLogId;
+  late final _is.ColumnInt sessionLogId = _is.ColumnInt(
+    'sessionLogId',
+    this,
+  );
 
   /// The message id this entry is associated with, if in a streaming session.
-  late final _is.ColumnInt messageId;
+  late final _is.ColumnInt messageId = _is.ColumnInt(
+    'messageId',
+    this,
+  );
 
   /// Currently unused.
-  late final _is.ColumnString reference;
+  late final _is.ColumnString reference = _is.ColumnString(
+    'reference',
+    this,
+  );
 
   /// The id of the server which created this log entry.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// Timestamp of this log entry.
-  late final _is.ColumnDateTime time;
+  late final _is.ColumnDateTime time = _is.ColumnDateTime(
+    'time',
+    this,
+  );
 
   /// The log level of this entry.
-  late final _is.ColumnEnum<_iavjjqw5.LogLevel> logLevel;
+  late final _is.ColumnEnum<_iavjjqw5.LogLevel> logLevel = _is.ColumnEnum(
+    'logLevel',
+    this,
+    _is.EnumSerialization.byIndex,
+  );
 
   /// The logging message.
-  late final _is.ColumnString message;
+  late final _is.ColumnString message = _is.ColumnString(
+    'message',
+    this,
+  );
 
   /// Optional error associated with this log entry.
-  late final _is.ColumnString error;
+  late final _is.ColumnString error = _is.ColumnString(
+    'error',
+    this,
+  );
 
   /// Optional stack trace associated with this log entry.
-  late final _is.ColumnString stackTrace;
+  late final _is.ColumnString stackTrace = _is.ColumnString(
+    'stackTrace',
+    this,
+  );
 
   /// The order of this log entry, used for sorting.
-  late final _is.ColumnInt order;
+  late final _is.ColumnInt order = _is.ColumnInt(
+    'order',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -212,29 +212,24 @@ class OrganizationWithLongTableNameUpdateTable
 
 class OrganizationWithLongTableNameTable extends _is.Table<int?> {
   OrganizationWithLongTableNameTable({super.tableRelation})
-    : super(
-        tableName: 'organization_with_long_table_name_that_is_still_valid',
-      ) {
-    updateTable = OrganizationWithLongTableNameUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    cityId = _is.ColumnInt(
-      'cityId',
-      this,
-    );
-  }
+    : super(tableName: 'organization_with_long_table_name_that_is_still_valid');
 
-  late final OrganizationWithLongTableNameUpdateTable updateTable;
+  late final OrganizationWithLongTableNameUpdateTable updateTable =
+      OrganizationWithLongTableNameUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _i5nficvp.PersonWithLongTableNameTable? ___people;
 
   _is.ManyRelation<_i5nficvp.PersonWithLongTableNameTable>? _people;
 
-  late final _is.ColumnInt cityId;
+  late final _is.ColumnInt cityId = _is.ColumnInt(
+    'cityId',
+    this,
+  );
 
   _ii8bs4lb.CityWithLongTableNameTable? _city;
 

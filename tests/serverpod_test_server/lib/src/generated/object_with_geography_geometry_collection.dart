@@ -201,31 +201,28 @@ class ObjectWithGeographyGeometryCollectionUpdateTable
 
 class ObjectWithGeographyGeometryCollectionTable extends _is.Table<int?> {
   ObjectWithGeographyGeometryCollectionTable({super.tableRelation})
-    : super(tableName: 'object_with_geography_geometry_collection') {
-    updateTable = ObjectWithGeographyGeometryCollectionUpdateTable(this);
-    geometryCollection = _is.ColumnGeographyGeometryCollection(
-      'geometryCollection',
-      this,
-    );
-    geometryCollectionIndexedGist = _is.ColumnGeographyGeometryCollection(
-      'geometryCollectionIndexedGist',
-      this,
-    );
-    geometryCollectionIndexedSpgist = _is.ColumnGeographyGeometryCollection(
-      'geometryCollectionIndexedSpgist',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_geography_geometry_collection');
 
-  late final ObjectWithGeographyGeometryCollectionUpdateTable updateTable;
+  late final ObjectWithGeographyGeometryCollectionUpdateTable updateTable =
+      ObjectWithGeographyGeometryCollectionUpdateTable(this);
 
-  late final _is.ColumnGeographyGeometryCollection geometryCollection;
+  late final _is.ColumnGeographyGeometryCollection geometryCollection =
+      _is.ColumnGeographyGeometryCollection(
+        'geometryCollection',
+        this,
+      );
 
   late final _is.ColumnGeographyGeometryCollection
-  geometryCollectionIndexedGist;
+  geometryCollectionIndexedGist = _is.ColumnGeographyGeometryCollection(
+    'geometryCollectionIndexedGist',
+    this,
+  );
 
   late final _is.ColumnGeographyGeometryCollection
-  geometryCollectionIndexedSpgist;
+  geometryCollectionIndexedSpgist = _is.ColumnGeographyGeometryCollection(
+    'geometryCollectionIndexedSpgist',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

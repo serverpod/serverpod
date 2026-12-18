@@ -202,32 +202,29 @@ class UuidDefaultMixUpdateTable extends _is.UpdateTable<UuidDefaultMixTable> {
 
 class UuidDefaultMixTable extends _is.Table<int?> {
   UuidDefaultMixTable({super.tableRelation})
-    : super(tableName: 'uuid_default_mix') {
-    updateTable = UuidDefaultMixUpdateTable(this);
-    uuidDefaultAndDefaultModel = _is.ColumnUuid(
-      'uuidDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    uuidDefaultAndDefaultPersist = _is.ColumnUuid(
-      'uuidDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    uuidDefaultModelAndDefaultPersist = _is.ColumnUuid(
-      'uuidDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'uuid_default_mix');
 
-  late final UuidDefaultMixUpdateTable updateTable;
+  late final UuidDefaultMixUpdateTable updateTable = UuidDefaultMixUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnUuid uuidDefaultAndDefaultModel;
+  late final _is.ColumnUuid uuidDefaultAndDefaultModel = _is.ColumnUuid(
+    'uuidDefaultAndDefaultModel',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid uuidDefaultAndDefaultPersist;
+  late final _is.ColumnUuid uuidDefaultAndDefaultPersist = _is.ColumnUuid(
+    'uuidDefaultAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnUuid uuidDefaultModelAndDefaultPersist;
+  late final _is.ColumnUuid uuidDefaultModelAndDefaultPersist = _is.ColumnUuid(
+    'uuidDefaultModelAndDefaultPersist',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

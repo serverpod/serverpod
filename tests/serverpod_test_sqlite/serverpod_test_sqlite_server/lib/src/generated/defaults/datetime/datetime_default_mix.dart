@@ -208,32 +208,31 @@ class DateTimeDefaultMixUpdateTable
 
 class DateTimeDefaultMixTable extends _is.Table<int?> {
   DateTimeDefaultMixTable({super.tableRelation})
-    : super(tableName: 'datetime_default_mix') {
-    updateTable = DateTimeDefaultMixUpdateTable(this);
-    dateTimeDefaultAndDefaultModel = _is.ColumnDateTime(
-      'dateTimeDefaultAndDefaultModel',
-      this,
-      hasDefault: true,
-    );
-    dateTimeDefaultAndDefaultPersist = _is.ColumnDateTime(
-      'dateTimeDefaultAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-    dateTimeDefaultModelAndDefaultPersist = _is.ColumnDateTime(
-      'dateTimeDefaultModelAndDefaultPersist',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'datetime_default_mix');
 
-  late final DateTimeDefaultMixUpdateTable updateTable;
+  late final DateTimeDefaultMixUpdateTable updateTable =
+      DateTimeDefaultMixUpdateTable(this);
 
-  late final _is.ColumnDateTime dateTimeDefaultAndDefaultModel;
+  late final _is.ColumnDateTime dateTimeDefaultAndDefaultModel =
+      _is.ColumnDateTime(
+        'dateTimeDefaultAndDefaultModel',
+        this,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnDateTime dateTimeDefaultAndDefaultPersist;
+  late final _is.ColumnDateTime dateTimeDefaultAndDefaultPersist =
+      _is.ColumnDateTime(
+        'dateTimeDefaultAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
-  late final _is.ColumnDateTime dateTimeDefaultModelAndDefaultPersist;
+  late final _is.ColumnDateTime dateTimeDefaultModelAndDefaultPersist =
+      _is.ColumnDateTime(
+        'dateTimeDefaultModelAndDefaultPersist',
+        this,
+        hasDefault: true,
+      );
 
   @override
   List<_is.Column> get columns => [

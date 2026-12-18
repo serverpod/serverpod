@@ -147,18 +147,16 @@ class BigIntDefaultPersistUpdateTable
 
 class BigIntDefaultPersistTable extends _is.Table<int?> {
   BigIntDefaultPersistTable({super.tableRelation})
-    : super(tableName: 'bigint_default_persist') {
-    updateTable = BigIntDefaultPersistUpdateTable(this);
-    bigIntDefaultPersistStr = _is.ColumnBigInt(
-      'bigIntDefaultPersistStr',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'bigint_default_persist');
 
-  late final BigIntDefaultPersistUpdateTable updateTable;
+  late final BigIntDefaultPersistUpdateTable updateTable =
+      BigIntDefaultPersistUpdateTable(this);
 
-  late final _is.ColumnBigInt bigIntDefaultPersistStr;
+  late final _is.ColumnBigInt bigIntDefaultPersistStr = _is.ColumnBigInt(
+    'bigIntDefaultPersistStr',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

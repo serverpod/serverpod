@@ -234,35 +234,31 @@ class MultipleMaxFieldNameUpdateTable
 
 class MultipleMaxFieldNameTable extends _is.Table<int?> {
   MultipleMaxFieldNameTable({super.tableRelation})
-    : super(tableName: 'multiple_max_field_name') {
-    updateTable = MultipleMaxFieldNameUpdateTable(this);
-    thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames1 =
-        _is.ColumnString(
-          'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames1',
-          this,
-        );
-    thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames2 =
-        _is.ColumnString(
-          'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames2',
-          this,
-        );
-    $_relationToMultipleMaxFieldNameMultiplemaxfieldnamesRelat674eId =
-        _is.ColumnInt(
-          '_relationToMultipleMaxFieldNameMultiplemaxfieldnamesRelat674eId',
-          this,
-        );
-  }
+    : super(tableName: 'multiple_max_field_name');
 
-  late final MultipleMaxFieldNameUpdateTable updateTable;
+  late final MultipleMaxFieldNameUpdateTable updateTable =
+      MultipleMaxFieldNameUpdateTable(this);
 
   late final _is.ColumnString
-  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames1;
+  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames1 =
+      _is.ColumnString(
+        'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames1',
+        this,
+      );
 
   late final _is.ColumnString
-  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames2;
+  thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames2 =
+      _is.ColumnString(
+        'thisFieldIsExactly61CharactersLongAndIsThereforeValidAsNames2',
+        this,
+      );
 
   late final _is.ColumnInt
-  $_relationToMultipleMaxFieldNameMultiplemaxfieldnamesRelat674eId;
+  $_relationToMultipleMaxFieldNameMultiplemaxfieldnamesRelat674eId =
+      _is.ColumnInt(
+        '_relationToMultipleMaxFieldNameMultiplemaxfieldnamesRelat674eId',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

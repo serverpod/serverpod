@@ -235,54 +235,47 @@ class ServerHealthConnectionInfoUpdateTable
 
 class ServerHealthConnectionInfoTable extends _is.Table<int?> {
   ServerHealthConnectionInfoTable({super.tableRelation})
-    : super(tableName: 'serverpod_health_connection_info') {
-    updateTable = ServerHealthConnectionInfoUpdateTable(this);
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    timestamp = _is.ColumnDateTime(
-      'timestamp',
-      this,
-    );
-    active = _is.ColumnInt(
-      'active',
-      this,
-    );
-    closing = _is.ColumnInt(
-      'closing',
-      this,
-    );
-    idle = _is.ColumnInt(
-      'idle',
-      this,
-    );
-    granularity = _is.ColumnInt(
-      'granularity',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_health_connection_info');
 
-  late final ServerHealthConnectionInfoUpdateTable updateTable;
+  late final ServerHealthConnectionInfoUpdateTable updateTable =
+      ServerHealthConnectionInfoUpdateTable(this);
 
   /// The server associated with this connection info.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// The time when the connections was checked, granularity is one minute.
-  late final _is.ColumnDateTime timestamp;
+  late final _is.ColumnDateTime timestamp = _is.ColumnDateTime(
+    'timestamp',
+    this,
+  );
 
   /// Number of active connections currently open.
-  late final _is.ColumnInt active;
+  late final _is.ColumnInt active = _is.ColumnInt(
+    'active',
+    this,
+  );
 
   /// Number of connections currently closing.
-  late final _is.ColumnInt closing;
+  late final _is.ColumnInt closing = _is.ColumnInt(
+    'closing',
+    this,
+  );
 
   /// Number of connections currently idle.
-  late final _is.ColumnInt idle;
+  late final _is.ColumnInt idle = _is.ColumnInt(
+    'idle',
+    this,
+  );
 
   /// The granularity of this timestamp, null represents 1 minute, other valid
   /// values are 60 minutes and 1440 minutes (one day).
-  late final _is.ColumnInt granularity;
+  late final _is.ColumnInt granularity = _is.ColumnInt(
+    'granularity',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

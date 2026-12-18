@@ -171,29 +171,25 @@ class ModelWithRequiredFieldUpdateTable
 
 class ModelWithRequiredFieldTable extends _is.Table<int?> {
   ModelWithRequiredFieldTable({super.tableRelation})
-    : super(tableName: 'model_with_required_field') {
-    updateTable = ModelWithRequiredFieldUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    phone = _is.ColumnString(
-      'phone',
-      this,
-    );
-  }
+    : super(tableName: 'model_with_required_field');
 
-  late final ModelWithRequiredFieldUpdateTable updateTable;
+  late final ModelWithRequiredFieldUpdateTable updateTable =
+      ModelWithRequiredFieldUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
-  late final _is.ColumnString phone;
+  late final _is.ColumnString phone = _is.ColumnString(
+    'phone',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

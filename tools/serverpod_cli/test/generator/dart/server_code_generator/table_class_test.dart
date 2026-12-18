@@ -207,6 +207,19 @@ void main() {
           );
         });
 
+        test('initializes the field lazily.', () {
+          expect(
+            CompilationUnitHelpers.hasFieldDeclaration(
+              maybeClassNamedExampleTable!,
+              name: 'title',
+              isLate: true,
+              initializerMethod: 'ColumnString',
+            ),
+            isTrue,
+            reason: 'Missing initializer for title field.',
+          );
+        });
+
         test('has field included in columns.', () {
           expect(
             CompilationUnitHelpers.hasMethodDeclaration(
@@ -386,17 +399,16 @@ void main() {
           );
         });
 
-        test('has \$ prefixed class variable included constructor.', () {
-          var constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeClassNamedExampleTable!,
-                name: null,
-              );
-
+        test('initializes the \$ prefixed class variable lazily.', () {
           expect(
-            constructor?.toSource(),
-            contains('\$_fieldName'),
-            reason: '"\$_fieldName" is missing in constructor getter.',
+            CompilationUnitHelpers.hasFieldDeclaration(
+              maybeClassNamedExampleTable!,
+              name: '\$_fieldName',
+              isLate: true,
+              initializerMethod: 'ColumnString',
+            ),
+            isTrue,
+            reason: 'Missing initializer for "\$_fieldName" field.',
           );
         });
 
@@ -630,6 +642,19 @@ void main() {
           ),
           isTrue,
           reason: 'Missing updateTable field declaration.',
+        );
+      });
+
+      test('initializes the updateTable field lazily.', () {
+        expect(
+          CompilationUnitHelpers.hasFieldDeclaration(
+            maybeClassNamedExampleTable!,
+            name: 'updateTable',
+            isLate: true,
+            initializerMethod: '${testClassName}UpdateTable',
+          ),
+          isTrue,
+          reason: 'Missing initializer for updateTable field.',
         );
       });
     });
@@ -916,30 +941,29 @@ void main() {
         'has the columnName for a general field set to the explicit '
         'column name provided, and field name set to the field name provided',
         () {
-          var constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeClassNamedExampleTable!,
-                name: null,
-              );
+          var field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeClassNamedExampleTable!,
+            name: fieldName,
+          );
 
           expect(
-            constructor?.toSource(),
+            field?.toSource(),
             contains(
               "Column$columnType('$columnName'",
             ),
             reason:
                 'columnName for $fieldName set to $columnName not found '
-                'in constructor.',
+                'in field initializer.',
           );
 
           expect(
-            constructor?.toSource(),
+            field?.toSource(),
             contains(
               "fieldName: '$fieldName'",
             ),
             reason:
                 'fieldName for $fieldName set to $fieldName not found '
-                'in constructor.',
+                'in field initializer.',
           );
         },
       );
@@ -948,29 +972,28 @@ void main() {
         'has the columnName for an enum field set to the explicit '
         'column name provided and the field name set to the field name provided',
         () {
-          var constructor =
-              CompilationUnitHelpers.tryFindConstructorDeclaration(
-                maybeClassNamedExampleTable!,
-                name: null,
-              );
+          var field = CompilationUnitHelpers.tryFindFieldDeclaration(
+            maybeClassNamedExampleTable!,
+            name: enumFieldName,
+          );
 
-          final constructorSource = constructor?.toSource();
+          final fieldSource = field?.toSource();
           expect(
-            constructorSource,
+            fieldSource,
             contains("ColumnEnum('$enumColumnName'"),
             reason:
                 'columnName for $enumFieldName not set to $enumColumnName'
-                'in constructor',
+                'in field initializer',
           );
 
           expect(
-            constructorSource,
+            fieldSource,
             contains(
               "fieldName: '$enumFieldName'",
             ),
             reason:
                 'fieldName for $enumFieldName set to $enumFieldName'
-                'in constructor',
+                'in field initializer',
           );
         },
       );

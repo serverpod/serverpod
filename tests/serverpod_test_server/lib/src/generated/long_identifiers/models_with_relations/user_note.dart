@@ -179,25 +179,21 @@ class UserNoteUpdateTable extends _is.UpdateTable<UserNoteTable> {
 }
 
 class UserNoteTable extends _is.Table<int?> {
-  UserNoteTable({super.tableRelation}) : super(tableName: 'user_note') {
-    updateTable = UserNoteUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    $_userNoteCollectionsUsernotespropertynameUserNoteCollectionsId =
-        _is.ColumnInt(
-          '_userNoteCollectionsUsernotespropertynameUserNoteCollectionsId',
-          this,
-        );
-  }
+  UserNoteTable({super.tableRelation}) : super(tableName: 'user_note');
 
-  late final UserNoteUpdateTable updateTable;
+  late final UserNoteUpdateTable updateTable = UserNoteUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   late final _is.ColumnInt
-  $_userNoteCollectionsUsernotespropertynameUserNoteCollectionsId;
+  $_userNoteCollectionsUsernotespropertynameUserNoteCollectionsId =
+      _is.ColumnInt(
+        '_userNoteCollectionsUsernotespropertynameUserNoteCollectionsId',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

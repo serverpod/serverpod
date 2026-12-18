@@ -199,17 +199,15 @@ class GeneratedRelationCompanyUpdateTable
 
 class GeneratedRelationCompanyTable extends _is.Table<int?> {
   GeneratedRelationCompanyTable({super.tableRelation})
-    : super(tableName: 'generated_relation_company') {
-    updateTable = GeneratedRelationCompanyUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'generated_relation_company');
 
-  late final GeneratedRelationCompanyUpdateTable updateTable;
+  late final GeneratedRelationCompanyUpdateTable updateTable =
+      GeneratedRelationCompanyUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _im57bsix.GeneratedRelationOfficeTable? _office;
 

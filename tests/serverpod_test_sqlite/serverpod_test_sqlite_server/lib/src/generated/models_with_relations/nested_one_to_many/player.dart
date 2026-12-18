@@ -174,23 +174,19 @@ class PlayerUpdateTable extends _is.UpdateTable<PlayerTable> {
 }
 
 class PlayerTable extends _is.Table<int?> {
-  PlayerTable({super.tableRelation}) : super(tableName: 'player') {
-    updateTable = PlayerUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    teamId = _is.ColumnInt(
-      'teamId',
-      this,
-    );
-  }
+  PlayerTable({super.tableRelation}) : super(tableName: 'player');
 
-  late final PlayerUpdateTable updateTable;
+  late final PlayerUpdateTable updateTable = PlayerUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt teamId;
+  late final _is.ColumnInt teamId = _is.ColumnInt(
+    'teamId',
+    this,
+  );
 
   _iaks25tn.TeamTable? _team;
 

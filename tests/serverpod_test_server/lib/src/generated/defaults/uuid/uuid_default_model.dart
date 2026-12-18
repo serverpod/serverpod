@@ -259,41 +259,35 @@ class UuidDefaultModelUpdateTable
 
 class UuidDefaultModelTable extends _is.Table<int?> {
   UuidDefaultModelTable({super.tableRelation})
-    : super(tableName: 'uuid_default_model') {
-    updateTable = UuidDefaultModelUpdateTable(this);
-    uuidDefaultModelRandom = _is.ColumnUuid(
-      'uuidDefaultModelRandom',
-      this,
-    );
-    uuidDefaultModelRandomV7 = _is.ColumnUuid(
-      'uuidDefaultModelRandomV7',
-      this,
-    );
-    uuidDefaultModelRandomNull = _is.ColumnUuid(
-      'uuidDefaultModelRandomNull',
-      this,
-    );
-    uuidDefaultModelStr = _is.ColumnUuid(
-      'uuidDefaultModelStr',
-      this,
-    );
-    uuidDefaultModelStrNull = _is.ColumnUuid(
-      'uuidDefaultModelStrNull',
-      this,
-    );
-  }
+    : super(tableName: 'uuid_default_model');
 
-  late final UuidDefaultModelUpdateTable updateTable;
+  late final UuidDefaultModelUpdateTable updateTable =
+      UuidDefaultModelUpdateTable(this);
 
-  late final _is.ColumnUuid uuidDefaultModelRandom;
+  late final _is.ColumnUuid uuidDefaultModelRandom = _is.ColumnUuid(
+    'uuidDefaultModelRandom',
+    this,
+  );
 
-  late final _is.ColumnUuid uuidDefaultModelRandomV7;
+  late final _is.ColumnUuid uuidDefaultModelRandomV7 = _is.ColumnUuid(
+    'uuidDefaultModelRandomV7',
+    this,
+  );
 
-  late final _is.ColumnUuid uuidDefaultModelRandomNull;
+  late final _is.ColumnUuid uuidDefaultModelRandomNull = _is.ColumnUuid(
+    'uuidDefaultModelRandomNull',
+    this,
+  );
 
-  late final _is.ColumnUuid uuidDefaultModelStr;
+  late final _is.ColumnUuid uuidDefaultModelStr = _is.ColumnUuid(
+    'uuidDefaultModelStr',
+    this,
+  );
 
-  late final _is.ColumnUuid uuidDefaultModelStrNull;
+  late final _is.ColumnUuid uuidDefaultModelStrNull = _is.ColumnUuid(
+    'uuidDefaultModelStrNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

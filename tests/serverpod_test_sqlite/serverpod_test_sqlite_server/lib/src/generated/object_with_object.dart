@@ -463,78 +463,71 @@ class ObjectWithObjectUpdateTable
 
 class ObjectWithObjectTable extends _is.Table<int?> {
   ObjectWithObjectTable({super.tableRelation})
-    : super(tableName: 'object_with_object') {
-    updateTable = ObjectWithObjectUpdateTable(this);
-    data = _is.ColumnSerializable<_i0zisc0t.SimpleData>(
-      'data',
-      this,
-    );
-    nullableData = _is.ColumnSerializable<_i0zisc0t.SimpleData>(
-      'nullableData',
-      this,
-    );
-    dataList = _is.ColumnSerializable<List<_i0zisc0t.SimpleData>>(
-      'dataList',
-      this,
-    );
-    nullableDataList = _is.ColumnSerializable<List<_i0zisc0t.SimpleData>>(
-      'nullableDataList',
-      this,
-    );
-    listWithNullableData = _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>(
-      'listWithNullableData',
-      this,
-    );
-    nullableListWithNullableData =
-        _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>(
-          'nullableListWithNullableData',
-          this,
-        );
-    nestedDataList = _is.ColumnSerializable<List<List<_i0zisc0t.SimpleData>>>(
-      'nestedDataList',
-      this,
-    );
-    nestedDataListInMap =
-        _is.ColumnSerializable<
-          Map<String, List<List<Map<int, _i0zisc0t.SimpleData>>?>>
-        >(
-          'nestedDataListInMap',
-          this,
-        );
-    nestedDataMap =
-        _is.ColumnSerializable<Map<String, Map<int, _i0zisc0t.SimpleData>>>(
-          'nestedDataMap',
-          this,
-        );
-  }
+    : super(tableName: 'object_with_object');
 
-  late final ObjectWithObjectUpdateTable updateTable;
+  late final ObjectWithObjectUpdateTable updateTable =
+      ObjectWithObjectUpdateTable(this);
 
-  late final _is.ColumnSerializable<_i0zisc0t.SimpleData> data;
+  late final _is.ColumnSerializable<_i0zisc0t.SimpleData> data =
+      _is.ColumnSerializable<_i0zisc0t.SimpleData>(
+        'data',
+        this,
+      );
 
-  late final _is.ColumnSerializable<_i0zisc0t.SimpleData> nullableData;
+  late final _is.ColumnSerializable<_i0zisc0t.SimpleData> nullableData =
+      _is.ColumnSerializable<_i0zisc0t.SimpleData>(
+        'nullableData',
+        this,
+      );
 
-  late final _is.ColumnSerializable<List<_i0zisc0t.SimpleData>> dataList;
+  late final _is.ColumnSerializable<List<_i0zisc0t.SimpleData>> dataList =
+      _is.ColumnSerializable<List<_i0zisc0t.SimpleData>>(
+        'dataList',
+        this,
+      );
 
   late final _is.ColumnSerializable<List<_i0zisc0t.SimpleData>>
-  nullableDataList;
+  nullableDataList = _is.ColumnSerializable<List<_i0zisc0t.SimpleData>>(
+    'nullableDataList',
+    this,
+  );
 
   late final _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>
-  listWithNullableData;
+  listWithNullableData = _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>(
+    'listWithNullableData',
+    this,
+  );
 
   late final _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>
-  nullableListWithNullableData;
+  nullableListWithNullableData =
+      _is.ColumnSerializable<List<_i0zisc0t.SimpleData?>>(
+        'nullableListWithNullableData',
+        this,
+      );
 
   late final _is.ColumnSerializable<List<List<_i0zisc0t.SimpleData>>>
-  nestedDataList;
+  nestedDataList = _is.ColumnSerializable<List<List<_i0zisc0t.SimpleData>>>(
+    'nestedDataList',
+    this,
+  );
 
   late final _is.ColumnSerializable<
     Map<String, List<List<Map<int, _i0zisc0t.SimpleData>>?>>
   >
-  nestedDataListInMap;
+  nestedDataListInMap =
+      _is.ColumnSerializable<
+        Map<String, List<List<Map<int, _i0zisc0t.SimpleData>>?>>
+      >(
+        'nestedDataListInMap',
+        this,
+      );
 
   late final _is.ColumnSerializable<Map<String, Map<int, _i0zisc0t.SimpleData>>>
-  nestedDataMap;
+  nestedDataMap =
+      _is.ColumnSerializable<Map<String, Map<int, _i0zisc0t.SimpleData>>>(
+        'nestedDataMap',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [

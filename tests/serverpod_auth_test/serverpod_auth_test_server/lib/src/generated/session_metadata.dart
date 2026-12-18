@@ -235,48 +235,42 @@ class SessionMetadataUpdateTable extends _is.UpdateTable<SessionMetadataTable> {
 
 class SessionMetadataTable extends _is.Table<int?> {
   SessionMetadataTable({super.tableRelation})
-    : super(tableName: 'session_metadata') {
-    updateTable = SessionMetadataUpdateTable(this);
-    serverSideSessionId = _is.ColumnUuid(
-      'serverSideSessionId',
-      this,
-    );
-    deviceName = _is.ColumnString(
-      'deviceName',
-      this,
-    );
-    ipAddress = _is.ColumnString(
-      'ipAddress',
-      this,
-    );
-    userAgent = _is.ColumnString(
-      'userAgent',
-      this,
-    );
-    metadata = _is.ColumnString(
-      'metadata',
-      this,
-    );
-  }
+    : super(tableName: 'session_metadata');
 
-  late final SessionMetadataUpdateTable updateTable;
+  late final SessionMetadataUpdateTable updateTable =
+      SessionMetadataUpdateTable(this);
 
-  late final _is.ColumnUuid serverSideSessionId;
+  late final _is.ColumnUuid serverSideSessionId = _is.ColumnUuid(
+    'serverSideSessionId',
+    this,
+  );
 
   /// The [ServerSideSession] this metadata belongs to
   _iacs.ServerSideSessionTable? _serverSideSession;
 
   /// Device information for the session
-  late final _is.ColumnString deviceName;
+  late final _is.ColumnString deviceName = _is.ColumnString(
+    'deviceName',
+    this,
+  );
 
   /// IP address from which the session was created
-  late final _is.ColumnString ipAddress;
+  late final _is.ColumnString ipAddress = _is.ColumnString(
+    'ipAddress',
+    this,
+  );
 
   /// User agent string
-  late final _is.ColumnString userAgent;
+  late final _is.ColumnString userAgent = _is.ColumnString(
+    'userAgent',
+    this,
+  );
 
   /// Additional metadata stored as JSON
-  late final _is.ColumnString metadata;
+  late final _is.ColumnString metadata = _is.ColumnString(
+    'metadata',
+    this,
+  );
 
   _iacs.ServerSideSessionTable get serverSideSession {
     if (_serverSideSession != null) return _serverSideSession!;

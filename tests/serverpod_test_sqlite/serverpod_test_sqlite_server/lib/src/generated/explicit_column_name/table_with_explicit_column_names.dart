@@ -154,26 +154,23 @@ class TableWithExplicitColumnNameUpdateTable
 
 class TableWithExplicitColumnNameTable extends _is.Table<int?> {
   TableWithExplicitColumnNameTable({super.tableRelation})
-    : super(tableName: 'table_with_explicit_column_names') {
-    updateTable = TableWithExplicitColumnNameUpdateTable(this);
-    userName = _is.ColumnString(
-      'user_name',
-      this,
-      fieldName: 'userName',
-    );
-    description = _is.ColumnString(
-      'user_description',
-      this,
-      hasDefault: true,
-      fieldName: 'description',
-    );
-  }
+    : super(tableName: 'table_with_explicit_column_names');
 
-  late final TableWithExplicitColumnNameUpdateTable updateTable;
+  late final TableWithExplicitColumnNameUpdateTable updateTable =
+      TableWithExplicitColumnNameUpdateTable(this);
 
-  late final _is.ColumnString userName;
+  late final _is.ColumnString userName = _is.ColumnString(
+    'user_name',
+    this,
+    fieldName: 'userName',
+  );
 
-  late final _is.ColumnString description;
+  late final _is.ColumnString description = _is.ColumnString(
+    'user_description',
+    this,
+    hasDefault: true,
+    fieldName: 'description',
+  );
 
   @override
   List<_is.Column> get columns => [

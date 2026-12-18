@@ -188,17 +188,14 @@ class MemberUpdateTable extends _is.UpdateTable<MemberTable> {
 }
 
 class MemberTable extends _is.Table<int?> {
-  MemberTable({super.tableRelation}) : super(tableName: 'member') {
-    updateTable = MemberUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  MemberTable({super.tableRelation}) : super(tableName: 'member');
 
-  late final MemberUpdateTable updateTable;
+  late final MemberUpdateTable updateTable = MemberUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iv5rlvod.BlockingTable? ___blocking;
 

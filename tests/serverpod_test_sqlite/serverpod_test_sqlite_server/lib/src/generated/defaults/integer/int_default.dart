@@ -153,25 +153,21 @@ class IntDefaultUpdateTable extends _is.UpdateTable<IntDefaultTable> {
 }
 
 class IntDefaultTable extends _is.Table<int?> {
-  IntDefaultTable({super.tableRelation}) : super(tableName: 'int_default') {
-    updateTable = IntDefaultUpdateTable(this);
-    intDefault = _is.ColumnInt(
-      'intDefault',
-      this,
-      hasDefault: true,
-    );
-    intDefaultNull = _is.ColumnInt(
-      'intDefaultNull',
-      this,
-      hasDefault: true,
-    );
-  }
+  IntDefaultTable({super.tableRelation}) : super(tableName: 'int_default');
 
-  late final IntDefaultUpdateTable updateTable;
+  late final IntDefaultUpdateTable updateTable = IntDefaultUpdateTable(this);
 
-  late final _is.ColumnInt intDefault;
+  late final _is.ColumnInt intDefault = _is.ColumnInt(
+    'intDefault',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnInt intDefaultNull;
+  late final _is.ColumnInt intDefaultNull = _is.ColumnInt(
+    'intDefaultNull',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -237,33 +237,29 @@ class GeneratedRelationEmployeeUpdateTable
 
 class GeneratedRelationEmployeeTable extends _is.Table<int?> {
   GeneratedRelationEmployeeTable({super.tableRelation})
-    : super(tableName: 'generated_relation_employee') {
-    updateTable = GeneratedRelationEmployeeUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    customCompanyId = _is.ColumnInt(
-      'customCompanyId',
-      this,
-    );
-    customPreviousCompanyId = _is.ColumnInt(
-      'customPreviousCompanyId',
-      this,
-    );
-  }
+    : super(tableName: 'generated_relation_employee');
 
-  late final GeneratedRelationEmployeeUpdateTable updateTable;
+  late final GeneratedRelationEmployeeUpdateTable updateTable =
+      GeneratedRelationEmployeeUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   /// The foreign key of the [company] relation.
-  late final _is.ColumnInt customCompanyId;
+  late final _is.ColumnInt customCompanyId = _is.ColumnInt(
+    'customCompanyId',
+    this,
+  );
 
   _ipeijyfj.GeneratedRelationCompanyTable? _company;
 
   /// The foreign key of the [previousCompany] relation.
-  late final _is.ColumnInt customPreviousCompanyId;
+  late final _is.ColumnInt customPreviousCompanyId = _is.ColumnInt(
+    'customPreviousCompanyId',
+    this,
+  );
 
   _ipeijyfj.GeneratedRelationCompanyTable? _previousCompany;
 

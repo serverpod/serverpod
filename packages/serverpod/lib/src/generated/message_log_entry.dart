@@ -300,83 +300,72 @@ class MessageLogEntryUpdateTable extends _is.UpdateTable<MessageLogEntryTable> {
 
 class MessageLogEntryTable extends _is.Table<int?> {
   MessageLogEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_message_log') {
-    updateTable = MessageLogEntryUpdateTable(this);
-    sessionLogId = _is.ColumnInt(
-      'sessionLogId',
-      this,
-    );
-    serverId = _is.ColumnString(
-      'serverId',
-      this,
-    );
-    messageId = _is.ColumnInt(
-      'messageId',
-      this,
-    );
-    endpoint = _is.ColumnString(
-      'endpoint',
-      this,
-    );
-    messageName = _is.ColumnString(
-      'messageName',
-      this,
-    );
-    duration = _is.ColumnDouble(
-      'duration',
-      this,
-    );
-    error = _is.ColumnString(
-      'error',
-      this,
-    );
-    stackTrace = _is.ColumnString(
-      'stackTrace',
-      this,
-    );
-    slow = _is.ColumnBool(
-      'slow',
-      this,
-    );
-    order = _is.ColumnInt(
-      'order',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_message_log');
 
-  late final MessageLogEntryUpdateTable updateTable;
+  late final MessageLogEntryUpdateTable updateTable =
+      MessageLogEntryUpdateTable(this);
 
   /// Id of the session this entry is associated with.
-  late final _is.ColumnInt sessionLogId;
+  late final _is.ColumnInt sessionLogId = _is.ColumnInt(
+    'sessionLogId',
+    this,
+  );
 
   /// The id of the server that handled the message.
-  late final _is.ColumnString serverId;
+  late final _is.ColumnString serverId = _is.ColumnString(
+    'serverId',
+    this,
+  );
 
   /// The id of the message this entry is associated with.
-  late final _is.ColumnInt messageId;
+  late final _is.ColumnInt messageId = _is.ColumnInt(
+    'messageId',
+    this,
+  );
 
   /// The endpoint this message is associated with.
-  late final _is.ColumnString endpoint;
+  late final _is.ColumnString endpoint = _is.ColumnString(
+    'endpoint',
+    this,
+  );
 
   /// The class name of the message this entry is associated with.
-  late final _is.ColumnString messageName;
+  late final _is.ColumnString messageName = _is.ColumnString(
+    'messageName',
+    this,
+  );
 
   /// The duration of handling of this message.
-  late final _is.ColumnDouble duration;
+  late final _is.ColumnDouble duration = _is.ColumnDouble(
+    'duration',
+    this,
+  );
 
   /// Error is set if an error or exception was thrown during the handling of
   /// this message.
-  late final _is.ColumnString error;
+  late final _is.ColumnString error = _is.ColumnString(
+    'error',
+    this,
+  );
 
   /// The stack trace of an error that was thrown during the handling of this
   /// message.
-  late final _is.ColumnString stackTrace;
+  late final _is.ColumnString stackTrace = _is.ColumnString(
+    'stackTrace',
+    this,
+  );
 
   /// The handling of this message was slow.
-  late final _is.ColumnBool slow;
+  late final _is.ColumnBool slow = _is.ColumnBool(
+    'slow',
+    this,
+  );
 
   /// Used for sorting the message log.
-  late final _is.ColumnInt order;
+  late final _is.ColumnInt order = _is.ColumnInt(
+    'order',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

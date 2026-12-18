@@ -191,21 +191,15 @@ class LegacyExternalUserIdentifierUpdateTable
 
 class LegacyExternalUserIdentifierTable extends _is.Table<_is.UuidValue?> {
   LegacyExternalUserIdentifierTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_bridge_external_user_id') {
-    updateTable = LegacyExternalUserIdentifierUpdateTable(this);
-    authUserId = _is.ColumnUuid(
-      'authUserId',
-      this,
-    );
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_bridge_external_user_id');
 
-  late final LegacyExternalUserIdentifierUpdateTable updateTable;
+  late final LegacyExternalUserIdentifierUpdateTable updateTable =
+      LegacyExternalUserIdentifierUpdateTable(this);
 
-  late final _is.ColumnUuid authUserId;
+  late final _is.ColumnUuid authUserId = _is.ColumnUuid(
+    'authUserId',
+    this,
+  );
 
   /// The [AuthUser] this session belongs to
   _iacs.AuthUserTable? _authUser;
@@ -214,7 +208,10 @@ class LegacyExternalUserIdentifierTable extends _is.Table<_is.UuidValue?> {
   ///
   /// This could be an external user ID for e.g. "Sign in with Apple", or an
   /// email address (in the Google Sign-In case).
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;

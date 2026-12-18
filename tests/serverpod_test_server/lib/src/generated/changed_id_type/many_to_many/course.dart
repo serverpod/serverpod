@@ -162,17 +162,14 @@ class CourseUuidUpdateTable extends _is.UpdateTable<CourseUuidTable> {
 }
 
 class CourseUuidTable extends _is.Table<_is.UuidValue?> {
-  CourseUuidTable({super.tableRelation}) : super(tableName: 'course_uuid') {
-    updateTable = CourseUuidUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  CourseUuidTable({super.tableRelation}) : super(tableName: 'course_uuid');
 
-  late final CourseUuidUpdateTable updateTable;
+  late final CourseUuidUpdateTable updateTable = CourseUuidUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _ih6xbg05.EnrollmentIntTable? ___enrollments;
 

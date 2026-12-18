@@ -175,23 +175,19 @@ class CompanyUuidUpdateTable extends _is.UpdateTable<CompanyUuidTable> {
 }
 
 class CompanyUuidTable extends _is.Table<_is.UuidValue?> {
-  CompanyUuidTable({super.tableRelation}) : super(tableName: 'company_uuid') {
-    updateTable = CompanyUuidUpdateTable(this);
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    townId = _is.ColumnInt(
-      'townId',
-      this,
-    );
-  }
+  CompanyUuidTable({super.tableRelation}) : super(tableName: 'company_uuid');
 
-  late final CompanyUuidUpdateTable updateTable;
+  late final CompanyUuidUpdateTable updateTable = CompanyUuidUpdateTable(this);
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnInt townId;
+  late final _is.ColumnInt townId = _is.ColumnInt(
+    'townId',
+    this,
+  );
 
   _i3qwzvq1.TownIntTable? _town;
 

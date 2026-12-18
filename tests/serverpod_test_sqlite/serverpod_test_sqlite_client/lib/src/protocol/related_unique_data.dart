@@ -184,25 +184,22 @@ class RelatedUniqueDataUpdateTable
 
 class RelatedUniqueDataTable extends _isd.Table<int?> {
   RelatedUniqueDataTable({super.tableRelation})
-    : super(tableName: 'related_unique_data') {
-    updateTable = RelatedUniqueDataUpdateTable(this);
-    uniqueDataId = _isd.ColumnInt(
-      'uniqueDataId',
-      this,
-    );
-    number = _isd.ColumnInt(
-      'number',
-      this,
-    );
-  }
+    : super(tableName: 'related_unique_data');
 
-  late final RelatedUniqueDataUpdateTable updateTable;
+  late final RelatedUniqueDataUpdateTable updateTable =
+      RelatedUniqueDataUpdateTable(this);
 
-  late final _isd.ColumnInt uniqueDataId;
+  late final _isd.ColumnInt uniqueDataId = _isd.ColumnInt(
+    'uniqueDataId',
+    this,
+  );
 
   _iufhyrjh.UniqueDataTable? _uniqueData;
 
-  late final _isd.ColumnInt number;
+  late final _isd.ColumnInt number = _isd.ColumnInt(
+    'number',
+    this,
+  );
 
   _iufhyrjh.UniqueDataTable get uniqueData {
     if (_uniqueData != null) return _uniqueData!;

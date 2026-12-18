@@ -273,68 +273,59 @@ class UserInfoUpdateTable extends _is.UpdateTable<UserInfoTable> {
 
 class UserInfoTable extends _is.Table<int?> {
   UserInfoTable({super.tableRelation})
-    : super(tableName: 'serverpod_user_info') {
-    updateTable = UserInfoUpdateTable(this);
-    userIdentifier = _is.ColumnString(
-      'userIdentifier',
-      this,
-    );
-    userName = _is.ColumnString(
-      'userName',
-      this,
-    );
-    fullName = _is.ColumnString(
-      'fullName',
-      this,
-    );
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    created = _is.ColumnDateTime(
-      'created',
-      this,
-    );
-    imageUrl = _is.ColumnString(
-      'imageUrl',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<List<String>>(
-      'scopeNames',
-      this,
-    );
-    blocked = _is.ColumnBool(
-      'blocked',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_user_info');
 
-  late final UserInfoUpdateTable updateTable;
+  late final UserInfoUpdateTable updateTable = UserInfoUpdateTable(this);
 
   /// Unique identifier of the user, may contain different information depending
   /// on how the user was created.
-  late final _is.ColumnString userIdentifier;
+  late final _is.ColumnString userIdentifier = _is.ColumnString(
+    'userIdentifier',
+    this,
+  );
 
   /// The first name of the user or the user's nickname.
-  late final _is.ColumnString userName;
+  late final _is.ColumnString userName = _is.ColumnString(
+    'userName',
+    this,
+  );
 
   /// The full name of the user.
-  late final _is.ColumnString fullName;
+  late final _is.ColumnString fullName = _is.ColumnString(
+    'fullName',
+    this,
+  );
 
   /// The email of the user.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The time when this user was created.
-  late final _is.ColumnDateTime created;
+  late final _is.ColumnDateTime created = _is.ColumnDateTime(
+    'created',
+    this,
+  );
 
   /// A URL to the user's avatar.
-  late final _is.ColumnString imageUrl;
+  late final _is.ColumnString imageUrl = _is.ColumnString(
+    'imageUrl',
+    this,
+  );
 
   /// List of scopes that this user can access.
-  late final _is.ColumnSerializable<List<String>> scopeNames;
+  late final _is.ColumnSerializable<List<String>> scopeNames =
+      _is.ColumnSerializable<List<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// True if the user is blocked from signing in.
-  late final _is.ColumnBool blocked;
+  late final _is.ColumnBool blocked = _is.ColumnBool(
+    'blocked',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

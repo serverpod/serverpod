@@ -159,23 +159,20 @@ class StringDefaultModelUpdateTable
 
 class StringDefaultModelTable extends _is.Table<int?> {
   StringDefaultModelTable({super.tableRelation})
-    : super(tableName: 'string_default_model') {
-    updateTable = StringDefaultModelUpdateTable(this);
-    stringDefaultModel = _is.ColumnString(
-      'stringDefaultModel',
-      this,
-    );
-    stringDefaultModelNull = _is.ColumnString(
-      'stringDefaultModelNull',
-      this,
-    );
-  }
+    : super(tableName: 'string_default_model');
 
-  late final StringDefaultModelUpdateTable updateTable;
+  late final StringDefaultModelUpdateTable updateTable =
+      StringDefaultModelUpdateTable(this);
 
-  late final _is.ColumnString stringDefaultModel;
+  late final _is.ColumnString stringDefaultModel = _is.ColumnString(
+    'stringDefaultModel',
+    this,
+  );
 
-  late final _is.ColumnString stringDefaultModelNull;
+  late final _is.ColumnString stringDefaultModelNull = _is.ColumnString(
+    'stringDefaultModelNull',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

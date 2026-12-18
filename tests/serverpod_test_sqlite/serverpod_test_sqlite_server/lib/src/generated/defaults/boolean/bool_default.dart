@@ -186,32 +186,27 @@ class BoolDefaultUpdateTable extends _is.UpdateTable<BoolDefaultTable> {
 }
 
 class BoolDefaultTable extends _is.Table<int?> {
-  BoolDefaultTable({super.tableRelation}) : super(tableName: 'bool_default') {
-    updateTable = BoolDefaultUpdateTable(this);
-    boolDefaultTrue = _is.ColumnBool(
-      'boolDefaultTrue',
-      this,
-      hasDefault: true,
-    );
-    boolDefaultFalse = _is.ColumnBool(
-      'boolDefaultFalse',
-      this,
-      hasDefault: true,
-    );
-    boolDefaultNullFalse = _is.ColumnBool(
-      'boolDefaultNullFalse',
-      this,
-      hasDefault: true,
-    );
-  }
+  BoolDefaultTable({super.tableRelation}) : super(tableName: 'bool_default');
 
-  late final BoolDefaultUpdateTable updateTable;
+  late final BoolDefaultUpdateTable updateTable = BoolDefaultUpdateTable(this);
 
-  late final _is.ColumnBool boolDefaultTrue;
+  late final _is.ColumnBool boolDefaultTrue = _is.ColumnBool(
+    'boolDefaultTrue',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBool boolDefaultFalse;
+  late final _is.ColumnBool boolDefaultFalse = _is.ColumnBool(
+    'boolDefaultFalse',
+    this,
+    hasDefault: true,
+  );
 
-  late final _is.ColumnBool boolDefaultNullFalse;
+  late final _is.ColumnBool boolDefaultNullFalse = _is.ColumnBool(
+    'boolDefaultNullFalse',
+    this,
+    hasDefault: true,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -158,25 +158,22 @@ class PasskeyChallengeUpdateTable
 
 class PasskeyChallengeTable extends _is.Table<_is.UuidValue?> {
   PasskeyChallengeTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_idp_passkey_challenge') {
-    updateTable = PasskeyChallengeUpdateTable(this);
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    challenge = _is.ColumnByteData(
-      'challenge',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_idp_passkey_challenge');
 
-  late final PasskeyChallengeUpdateTable updateTable;
+  late final PasskeyChallengeUpdateTable updateTable =
+      PasskeyChallengeUpdateTable(this);
 
   /// The time when this challenge was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// The actual challenge for the client
-  late final _is.ColumnByteData challenge;
+  late final _is.ColumnByteData challenge = _is.ColumnByteData(
+    'challenge',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

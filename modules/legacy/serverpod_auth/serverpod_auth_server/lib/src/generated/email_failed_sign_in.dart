@@ -174,32 +174,28 @@ class EmailFailedSignInUpdateTable
 
 class EmailFailedSignInTable extends _is.Table<int?> {
   EmailFailedSignInTable({super.tableRelation})
-    : super(tableName: 'serverpod_email_failed_sign_in') {
-    updateTable = EmailFailedSignInUpdateTable(this);
-    email = _is.ColumnString(
-      'email',
-      this,
-    );
-    time = _is.ColumnDateTime(
-      'time',
-      this,
-    );
-    ipAddress = _is.ColumnString(
-      'ipAddress',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_email_failed_sign_in');
 
-  late final EmailFailedSignInUpdateTable updateTable;
+  late final EmailFailedSignInUpdateTable updateTable =
+      EmailFailedSignInUpdateTable(this);
 
   /// Email attempting to sign in with.
-  late final _is.ColumnString email;
+  late final _is.ColumnString email = _is.ColumnString(
+    'email',
+    this,
+  );
 
   /// The time of the sign in attempt.
-  late final _is.ColumnDateTime time;
+  late final _is.ColumnDateTime time = _is.ColumnDateTime(
+    'time',
+    this,
+  );
 
   /// The IP address of the sign in attempt.
-  late final _is.ColumnString ipAddress;
+  late final _is.ColumnString ipAddress = _is.ColumnString(
+    'ipAddress',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

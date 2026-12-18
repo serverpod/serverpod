@@ -161,26 +161,23 @@ class FutureCallClaimEntryUpdateTable
 
 class FutureCallClaimEntryTable extends _is.Table<int?> {
   FutureCallClaimEntryTable({super.tableRelation})
-    : super(tableName: 'serverpod_future_call_claim') {
-    updateTable = FutureCallClaimEntryUpdateTable(this);
-    futureCallId = _is.ColumnInt(
-      'futureCallId',
-      this,
-    );
-    lastHeartbeatTime = _is.ColumnDateTime(
-      'lastHeartbeatTime',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_future_call_claim');
 
-  late final FutureCallClaimEntryUpdateTable updateTable;
+  late final FutureCallClaimEntryUpdateTable updateTable =
+      FutureCallClaimEntryUpdateTable(this);
 
   /// The id of the future call this claim entry is associated with
-  late final _is.ColumnInt futureCallId;
+  late final _is.ColumnInt futureCallId = _is.ColumnInt(
+    'futureCallId',
+    this,
+  );
 
   /// Last heartbeat timestamp for this claim entry.
   /// Used to detect stale claims that should be cleaned up.
-  late final _is.ColumnDateTime lastHeartbeatTime;
+  late final _is.ColumnDateTime lastHeartbeatTime = _is.ColumnDateTime(
+    'lastHeartbeatTime',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

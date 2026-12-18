@@ -187,24 +187,21 @@ class GeneratedRelationOfficeUpdateTable
 
 class GeneratedRelationOfficeTable extends _is.Table<int?> {
   GeneratedRelationOfficeTable({super.tableRelation})
-    : super(tableName: 'generated_relation_office') {
-    updateTable = GeneratedRelationOfficeUpdateTable(this);
-    address = _is.ColumnString(
-      'address',
-      this,
-    );
-    customCompanyId = _is.ColumnInt(
-      'customCompanyId',
-      this,
-    );
-  }
+    : super(tableName: 'generated_relation_office');
 
-  late final GeneratedRelationOfficeUpdateTable updateTable;
+  late final GeneratedRelationOfficeUpdateTable updateTable =
+      GeneratedRelationOfficeUpdateTable(this);
 
-  late final _is.ColumnString address;
+  late final _is.ColumnString address = _is.ColumnString(
+    'address',
+    this,
+  );
 
   /// The foreign key of the [company] relation.
-  late final _is.ColumnInt customCompanyId;
+  late final _is.ColumnInt customCompanyId = _is.ColumnInt(
+    'customCompanyId',
+    this,
+  );
 
   _ipeijyfj.GeneratedRelationCompanyTable? _company;
 

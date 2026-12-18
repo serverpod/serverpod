@@ -154,24 +154,21 @@ class ModifiedColumnNameUpdateTable
 
 class ModifiedColumnNameTable extends _is.Table<int?> {
   ModifiedColumnNameTable({super.tableRelation})
-    : super(tableName: 'modified_column_name') {
-    updateTable = ModifiedColumnNameUpdateTable(this);
-    originalColumn = _is.ColumnString(
-      'originalColumn',
-      this,
-    );
-    modifiedColumn = _is.ColumnString(
-      'modified_column',
-      this,
-      fieldName: 'modifiedColumn',
-    );
-  }
+    : super(tableName: 'modified_column_name');
 
-  late final ModifiedColumnNameUpdateTable updateTable;
+  late final ModifiedColumnNameUpdateTable updateTable =
+      ModifiedColumnNameUpdateTable(this);
 
-  late final _is.ColumnString originalColumn;
+  late final _is.ColumnString originalColumn = _is.ColumnString(
+    'originalColumn',
+    this,
+  );
 
-  late final _is.ColumnString modifiedColumn;
+  late final _is.ColumnString modifiedColumn = _is.ColumnString(
+    'modified_column',
+    this,
+    fieldName: 'modifiedColumn',
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -201,25 +201,21 @@ class BlockingUpdateTable extends _is.UpdateTable<BlockingTable> {
 }
 
 class BlockingTable extends _is.Table<int?> {
-  BlockingTable({super.tableRelation}) : super(tableName: 'blocking') {
-    updateTable = BlockingUpdateTable(this);
-    blockedId = _is.ColumnInt(
-      'blockedId',
-      this,
-    );
-    blockedById = _is.ColumnInt(
-      'blockedById',
-      this,
-    );
-  }
+  BlockingTable({super.tableRelation}) : super(tableName: 'blocking');
 
-  late final BlockingUpdateTable updateTable;
+  late final BlockingUpdateTable updateTable = BlockingUpdateTable(this);
 
-  late final _is.ColumnInt blockedId;
+  late final _is.ColumnInt blockedId = _is.ColumnInt(
+    'blockedId',
+    this,
+  );
 
   _iubhvl5a.MemberTable? _blocked;
 
-  late final _is.ColumnInt blockedById;
+  late final _is.ColumnInt blockedById = _is.ColumnInt(
+    'blockedById',
+    this,
+  );
 
   _iubhvl5a.MemberTable? _blockedBy;
 

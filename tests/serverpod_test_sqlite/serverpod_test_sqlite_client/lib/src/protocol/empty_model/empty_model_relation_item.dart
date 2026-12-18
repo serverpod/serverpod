@@ -183,23 +183,21 @@ class EmptyModelRelationItemUpdateTable
 
 class EmptyModelRelationItemTable extends _isd.Table<int?> {
   EmptyModelRelationItemTable({super.tableRelation})
-    : super(tableName: 'empty_model_relation_item') {
-    updateTable = EmptyModelRelationItemUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    $_relationEmptyModelItemsRelationEmptyModelId = _isd.ColumnInt(
-      '_relationEmptyModelItemsRelationEmptyModelId',
-      this,
-    );
-  }
+    : super(tableName: 'empty_model_relation_item');
 
-  late final EmptyModelRelationItemUpdateTable updateTable;
+  late final EmptyModelRelationItemUpdateTable updateTable =
+      EmptyModelRelationItemUpdateTable(this);
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnInt $_relationEmptyModelItemsRelationEmptyModelId;
+  late final _isd.ColumnInt $_relationEmptyModelItemsRelationEmptyModelId =
+      _isd.ColumnInt(
+        '_relationEmptyModelItemsRelationEmptyModelId',
+        this,
+      );
 
   @override
   List<_isd.Column> get columns => [

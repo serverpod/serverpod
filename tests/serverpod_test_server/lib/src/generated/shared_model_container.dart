@@ -791,168 +791,149 @@ class SharedModelContainerUpdateTable
 
 class SharedModelContainerTable extends _is.Table<int?> {
   SharedModelContainerTable({super.tableRelation})
-    : super(tableName: 'shared_model_container') {
-    updateTable = SharedModelContainerUpdateTable(this);
-    sharedModel = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
-      'sharedModel',
-      this,
-    );
-    sharedModelWithModuleAlias = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
-      'sharedModelWithModuleAlias',
-      this,
-    );
-    sharedModelNullable = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
-      'sharedModelNullable',
-      this,
-    );
-    serverOnlySharedModel = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
-      'serverOnlySharedModel',
-      this,
-    );
-    sharedSubclass = _is.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
-      'sharedSubclass',
-      this,
-    );
-    sharedSubclassNullable = _is.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
-      'sharedSubclassNullable',
-      this,
-    );
-    sharedEnum = _is.ColumnEnum(
-      'sharedEnum',
-      this,
-      _is.EnumSerialization.byName,
-    );
-    sharedEnumNullable = _is.ColumnEnum(
-      'sharedEnumNullable',
-      this,
-      _is.EnumSerialization.byName,
-    );
-    sharedSealedParent = _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>(
-      'sharedSealedParent',
-      this,
-    );
-    sharedSealedParentNullable =
-        _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>(
-          'sharedSealedParentNullable',
-          this,
-        );
-    sharedSealedChild = _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>(
-      'sharedSealedChild',
-      this,
-    );
-    sharedSealedChildNullable =
-        _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>(
-          'sharedSealedChildNullable',
-          this,
-        );
-    sharedModelSubclass = _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>(
-      'sharedModelSubclass',
-      this,
-    );
-    sharedModelSubclassNullable =
-        _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>(
-          'sharedModelSubclassNullable',
-          this,
-        );
-    sharedModelList = _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>(
-      'sharedModelList',
-      this,
-    );
-    sharedModelNullableList =
-        _is.ColumnSerializable<List<_ilwf0zl1.SharedModel?>>(
-          'sharedModelNullableList',
-          this,
-        );
-    sharedModelListNullable =
-        _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>(
-          'sharedModelListNullable',
-          this,
-        );
-    sharedModelMap = _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>(
-      'sharedModelMap',
-      this,
-    );
-    sharedModelMapNullable =
-        _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>(
-          'sharedModelMapNullable',
-          this,
-        );
-    sharedSubclassMap =
-        _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedSubclass>>(
-          'sharedSubclassMap',
-          this,
-        );
-    sharedModelSet = _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>>(
-      'sharedModelSet',
-      this,
-    );
-    sharedModelSetNullable = _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>>(
-      'sharedModelSetNullable',
-      this,
-    );
-  }
+    : super(tableName: 'shared_model_container');
 
-  late final SharedModelContainerUpdateTable updateTable;
+  late final SharedModelContainerUpdateTable updateTable =
+      SharedModelContainerUpdateTable(this);
 
-  late final _is.ColumnSerializable<_ilwf0zl1.SharedModel> sharedModel;
+  late final _is.ColumnSerializable<_ilwf0zl1.SharedModel> sharedModel =
+      _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
+        'sharedModel',
+        this,
+      );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedModel>
-  sharedModelWithModuleAlias;
+  sharedModelWithModuleAlias = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
+    'sharedModelWithModuleAlias',
+    this,
+  );
 
-  late final _is.ColumnSerializable<_ilwf0zl1.SharedModel> sharedModelNullable;
+  late final _is.ColumnSerializable<_ilwf0zl1.SharedModel> sharedModelNullable =
+      _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
+        'sharedModelNullable',
+        this,
+      );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedModel>
-  serverOnlySharedModel;
+  serverOnlySharedModel = _is.ColumnSerializable<_ilwf0zl1.SharedModel>(
+    'serverOnlySharedModel',
+    this,
+  );
 
-  late final _is.ColumnSerializable<_ilwf0zl1.SharedSubclass> sharedSubclass;
+  late final _is.ColumnSerializable<_ilwf0zl1.SharedSubclass> sharedSubclass =
+      _is.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
+        'sharedSubclass',
+        this,
+      );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedSubclass>
-  sharedSubclassNullable;
+  sharedSubclassNullable = _is.ColumnSerializable<_ilwf0zl1.SharedSubclass>(
+    'sharedSubclassNullable',
+    this,
+  );
 
-  late final _is.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnum;
+  late final _is.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnum = _is.ColumnEnum(
+    'sharedEnum',
+    this,
+    _is.EnumSerialization.byName,
+  );
 
-  late final _is.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnumNullable;
+  late final _is.ColumnEnum<_ilwf0zl1.SharedEnum> sharedEnumNullable =
+      _is.ColumnEnum(
+        'sharedEnumNullable',
+        this,
+        _is.EnumSerialization.byName,
+      );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>
-  sharedSealedParent;
+  sharedSealedParent = _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>(
+    'sharedSealedParent',
+    this,
+  );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>
-  sharedSealedParentNullable;
+  sharedSealedParentNullable =
+      _is.ColumnSerializable<_ilwf0zl1.SharedSealedParent>(
+        'sharedSealedParentNullable',
+        this,
+      );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>
-  sharedSealedChild;
+  sharedSealedChild = _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>(
+    'sharedSealedChild',
+    this,
+  );
 
   late final _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>
-  sharedSealedChildNullable;
+  sharedSealedChildNullable =
+      _is.ColumnSerializable<_ilwf0zl1.SharedSealedChild>(
+        'sharedSealedChildNullable',
+        this,
+      );
 
   late final _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>
-  sharedModelSubclass;
+  sharedModelSubclass = _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>(
+    'sharedModelSubclass',
+    this,
+  );
 
   late final _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>
-  sharedModelSubclassNullable;
+  sharedModelSubclassNullable =
+      _is.ColumnSerializable<_iu5vt3uc.SharedModelSubclass>(
+        'sharedModelSubclassNullable',
+        this,
+      );
 
   late final _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>
-  sharedModelList;
+  sharedModelList = _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>(
+    'sharedModelList',
+    this,
+  );
 
   late final _is.ColumnSerializable<List<_ilwf0zl1.SharedModel?>>
-  sharedModelNullableList;
+  sharedModelNullableList =
+      _is.ColumnSerializable<List<_ilwf0zl1.SharedModel?>>(
+        'sharedModelNullableList',
+        this,
+      );
 
   late final _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>
-  sharedModelListNullable;
+  sharedModelListNullable = _is.ColumnSerializable<List<_ilwf0zl1.SharedModel>>(
+    'sharedModelListNullable',
+    this,
+  );
 
   late final _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>
-  sharedModelMap;
+  sharedModelMap = _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>(
+    'sharedModelMap',
+    this,
+  );
 
   late final _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>
-  sharedModelMapNullable;
+  sharedModelMapNullable =
+      _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedModel>>(
+        'sharedModelMapNullable',
+        this,
+      );
 
   late final _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedSubclass>>
-  sharedSubclassMap;
+  sharedSubclassMap =
+      _is.ColumnSerializable<Map<String, _ilwf0zl1.SharedSubclass>>(
+        'sharedSubclassMap',
+        this,
+      );
 
-  late final _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>> sharedModelSet;
+  late final _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>> sharedModelSet =
+      _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>>(
+        'sharedModelSet',
+        this,
+      );
 
   late final _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>>
-  sharedModelSetNullable;
+  sharedModelSetNullable = _is.ColumnSerializable<Set<_ilwf0zl1.SharedModel>>(
+    'sharedModelSetNullable',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

@@ -155,25 +155,22 @@ class GoogleRefreshTokenUpdateTable
 
 class GoogleRefreshTokenTable extends _is.Table<int?> {
   GoogleRefreshTokenTable({super.tableRelation})
-    : super(tableName: 'serverpod_google_refresh_token') {
-    updateTable = GoogleRefreshTokenUpdateTable(this);
-    userId = _is.ColumnInt(
-      'userId',
-      this,
-    );
-    refreshToken = _is.ColumnString(
-      'refreshToken',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_google_refresh_token');
 
-  late final GoogleRefreshTokenUpdateTable updateTable;
+  late final GoogleRefreshTokenUpdateTable updateTable =
+      GoogleRefreshTokenUpdateTable(this);
 
   /// The user id associated with the token.
-  late final _is.ColumnInt userId;
+  late final _is.ColumnInt userId = _is.ColumnInt(
+    'userId',
+    this,
+  );
 
   /// The token itself.
-  late final _is.ColumnString refreshToken;
+  late final _is.ColumnString refreshToken = _is.ColumnString(
+    'refreshToken',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

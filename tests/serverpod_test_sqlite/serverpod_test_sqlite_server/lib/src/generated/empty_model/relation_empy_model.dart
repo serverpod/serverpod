@@ -146,11 +146,10 @@ class RelationEmptyModelUpdateTable
 
 class RelationEmptyModelTable extends _is.Table<int?> {
   RelationEmptyModelTable({super.tableRelation})
-    : super(tableName: 'relation_empty_model') {
-    updateTable = RelationEmptyModelUpdateTable(this);
-  }
+    : super(tableName: 'relation_empty_model');
 
-  late final RelationEmptyModelUpdateTable updateTable;
+  late final RelationEmptyModelUpdateTable updateTable =
+      RelationEmptyModelUpdateTable(this);
 
   _iq60yogb.EmptyModelRelationItemTable? ___items;
 

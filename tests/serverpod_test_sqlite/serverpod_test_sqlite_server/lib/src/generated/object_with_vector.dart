@@ -248,53 +248,46 @@ class ObjectWithVectorUpdateTable
 
 class ObjectWithVectorTable extends _is.Table<int?> {
   ObjectWithVectorTable({super.tableRelation})
-    : super(tableName: 'object_with_vector') {
-    updateTable = ObjectWithVectorUpdateTable(this);
-    vector = _is.ColumnVector(
-      'vector',
-      this,
-      dimension: 512,
-    );
-    vectorNullable = _is.ColumnVector(
-      'vectorNullable',
-      this,
-      dimension: 512,
-    );
-    vectorIndexedHnsw = _is.ColumnVector(
-      'vectorIndexedHnsw',
-      this,
-      dimension: 512,
-    );
-    vectorIndexedHnswWithParams = _is.ColumnVector(
-      'vectorIndexedHnswWithParams',
-      this,
-      dimension: 512,
-    );
-    vectorIndexedIvfflat = _is.ColumnVector(
-      'vectorIndexedIvfflat',
-      this,
-      dimension: 512,
-    );
-    vectorIndexedIvfflatWithParams = _is.ColumnVector(
-      'vectorIndexedIvfflatWithParams',
-      this,
-      dimension: 512,
-    );
-  }
+    : super(tableName: 'object_with_vector');
 
-  late final ObjectWithVectorUpdateTable updateTable;
+  late final ObjectWithVectorUpdateTable updateTable =
+      ObjectWithVectorUpdateTable(this);
 
-  late final _is.ColumnVector vector;
+  late final _is.ColumnVector vector = _is.ColumnVector(
+    'vector',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnVector vectorNullable;
+  late final _is.ColumnVector vectorNullable = _is.ColumnVector(
+    'vectorNullable',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnVector vectorIndexedHnsw;
+  late final _is.ColumnVector vectorIndexedHnsw = _is.ColumnVector(
+    'vectorIndexedHnsw',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnVector vectorIndexedHnswWithParams;
+  late final _is.ColumnVector vectorIndexedHnswWithParams = _is.ColumnVector(
+    'vectorIndexedHnswWithParams',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnVector vectorIndexedIvfflat;
+  late final _is.ColumnVector vectorIndexedIvfflat = _is.ColumnVector(
+    'vectorIndexedIvfflat',
+    this,
+    dimension: 512,
+  );
 
-  late final _is.ColumnVector vectorIndexedIvfflatWithParams;
+  late final _is.ColumnVector vectorIndexedIvfflatWithParams = _is.ColumnVector(
+    'vectorIndexedIvfflatWithParams',
+    this,
+    dimension: 512,
+  );
 
   @override
   List<_is.Column> get columns => [

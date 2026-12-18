@@ -186,32 +186,28 @@ class AuthUserUpdateTable extends _is.UpdateTable<AuthUserTable> {
 
 class AuthUserTable extends _is.Table<_is.UuidValue?> {
   AuthUserTable({super.tableRelation})
-    : super(tableName: 'serverpod_auth_core_user') {
-    updateTable = AuthUserUpdateTable(this);
-    createdAt = _is.ColumnDateTime(
-      'createdAt',
-      this,
-    );
-    scopeNames = _is.ColumnSerializable<Set<String>>(
-      'scopeNames',
-      this,
-    );
-    blocked = _is.ColumnBool(
-      'blocked',
-      this,
-    );
-  }
+    : super(tableName: 'serverpod_auth_core_user');
 
-  late final AuthUserUpdateTable updateTable;
+  late final AuthUserUpdateTable updateTable = AuthUserUpdateTable(this);
 
   /// The time when this user was created.
-  late final _is.ColumnDateTime createdAt;
+  late final _is.ColumnDateTime createdAt = _is.ColumnDateTime(
+    'createdAt',
+    this,
+  );
 
   /// Set of scopes that this user can access.
-  late final _is.ColumnSerializable<Set<String>> scopeNames;
+  late final _is.ColumnSerializable<Set<String>> scopeNames =
+      _is.ColumnSerializable<Set<String>>(
+        'scopeNames',
+        this,
+      );
 
   /// If `true` the user will be blocked from signing in.
-  late final _is.ColumnBool blocked;
+  late final _is.ColumnBool blocked = _is.ColumnBool(
+    'blocked',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

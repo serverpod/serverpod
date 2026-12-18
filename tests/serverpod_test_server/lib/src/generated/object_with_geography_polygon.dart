@@ -181,29 +181,27 @@ class ObjectWithGeographyPolygonUpdateTable
 
 class ObjectWithGeographyPolygonTable extends _is.Table<int?> {
   ObjectWithGeographyPolygonTable({super.tableRelation})
-    : super(tableName: 'object_with_geography_polygon') {
-    updateTable = ObjectWithGeographyPolygonUpdateTable(this);
-    polygon = _is.ColumnGeographyPolygon(
-      'polygon',
-      this,
-    );
-    polygonIndexedGist = _is.ColumnGeographyPolygon(
-      'polygonIndexedGist',
-      this,
-    );
-    polygonIndexedSpgist = _is.ColumnGeographyPolygon(
-      'polygonIndexedSpgist',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_geography_polygon');
 
-  late final ObjectWithGeographyPolygonUpdateTable updateTable;
+  late final ObjectWithGeographyPolygonUpdateTable updateTable =
+      ObjectWithGeographyPolygonUpdateTable(this);
 
-  late final _is.ColumnGeographyPolygon polygon;
+  late final _is.ColumnGeographyPolygon polygon = _is.ColumnGeographyPolygon(
+    'polygon',
+    this,
+  );
 
-  late final _is.ColumnGeographyPolygon polygonIndexedGist;
+  late final _is.ColumnGeographyPolygon polygonIndexedGist =
+      _is.ColumnGeographyPolygon(
+        'polygonIndexedGist',
+        this,
+      );
 
-  late final _is.ColumnGeographyPolygon polygonIndexedSpgist;
+  late final _is.ColumnGeographyPolygon polygonIndexedSpgist =
+      _is.ColumnGeographyPolygon(
+        'polygonIndexedSpgist',
+        this,
+      );
 
   @override
   List<_is.Column> get columns => [
