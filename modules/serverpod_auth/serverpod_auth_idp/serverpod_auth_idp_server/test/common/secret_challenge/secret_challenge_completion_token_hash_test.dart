@@ -246,12 +246,11 @@ SecretChallengeUtil<_Request> _buildChallengeUtil({
     hashUtil: hashUtil,
     completionTokenHash: completionTokenHash,
     verificationConfig: SecretChallengeVerificationConfig(
-      getRequest:
-          (
-            session,
-            requestId, {
-            required Transaction? transaction,
-          }) async => getRequest(),
+      getRequest: (
+        session,
+        requestId, {
+        required Transaction? transaction,
+      }) async => getRequest(),
       isAlreadyUsed: (request) => false,
       getChallenge: (request) => request.verificationChallenge,
       isExpired: (request) => false,
@@ -268,12 +267,11 @@ SecretChallengeUtil<_Request> _buildChallengeUtil({
       rateLimiter: null,
     ),
     completionConfig: SecretChallengeCompletionConfig(
-      getRequest:
-          (
-            session,
-            requestId, {
-            required Transaction? transaction,
-          }) async => getRequest(),
+      getRequest: (
+        session,
+        requestId, {
+        required Transaction? transaction,
+      }) async => getRequest(),
       getCompletionChallenge: (request) => request.completionChallenge,
       isExpired: (request) => false,
       onExpired: (session, request) async {},

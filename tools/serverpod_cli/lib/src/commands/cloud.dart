@@ -34,11 +34,10 @@ abstract final class ScloudEnvironment {
 const scloudBaseCommand = 'serverpod cloud';
 
 /// Starts `scloud` with [args] and [environment], and returns its exit code.
-typedef ScloudStarter =
-    Future<int> Function(
-      List<String> args, {
-      required Map<String, String> environment,
-    });
+typedef ScloudStarter = Future<int> Function(
+  List<String> args, {
+  required Map<String, String> environment,
+});
 
 /// Installs the latest `scloud`, throwing [ExitException] on failure.
 typedef ScloudInstaller = Future<void> Function();
@@ -46,12 +45,11 @@ typedef ScloudInstaller = Future<void> Function();
 /// Asks [executable] for the completion of [words].
 ///
 /// [requestCompletionFrom] is the requester `scloud` is asked with.
-typedef ScloudCompletionRequester =
-    Future<CompletionResponse> Function(
-      String executable,
-      List<String> words, {
-      Map<String, String>? environment,
-    });
+typedef ScloudCompletionRequester = Future<CompletionResponse> Function(
+  String executable,
+  List<String> words, {
+  Map<String, String>? environment,
+});
 
 /// Forwards to the Serverpod Cloud CLI (`scloud`).
 ///

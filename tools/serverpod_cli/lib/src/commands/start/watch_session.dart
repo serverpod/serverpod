@@ -16,8 +16,9 @@ import 'package:serverpod_cli/src/util/serverpod_cli_logger.dart';
 /// The function should update analyzer contexts and generate code as needed.
 /// Returns a [GenerateResult] with success status and the set of files
 /// written by code generation.
-typedef GenerateAction =
-    Future<GenerateResult> Function(Set<String> affectedPaths);
+typedef GenerateAction = Future<GenerateResult> Function(
+  Set<String> affectedPaths,
+);
 
 /// Reloads the companion Flutter app configuration from the server's pubspec.
 typedef FlutterAppsLoader = Future<void> Function();

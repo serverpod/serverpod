@@ -27,21 +27,19 @@ import '../generated/endpoints.dart' as internal;
 import '../generated/protocol.dart' as internal;
 
 /// Performs a set of custom health checks on a [Serverpod].
-typedef HealthCheckHandler =
-    Future<List<internal.ServerHealthMetric>> Function(
-      Serverpod pod,
-      DateTime timestamp,
-    );
+typedef HealthCheckHandler = Future<List<internal.ServerHealthMetric>> Function(
+  Serverpod pod,
+  DateTime timestamp,
+);
 
 /// Replaces the default [Database] for a [Session].
 ///
 /// The [inner] database is the framework-provided instance. Return a custom
 /// [Database] implementation to layer behavior on top of it.
-typedef DatabaseInterceptor =
-    Database Function(
-      Session session,
-      Database inner,
-    );
+typedef DatabaseInterceptor = Database Function(
+  Session session,
+  Database inner,
+);
 
 /// The [Serverpod] handles all setup and manages the main [Server]. In addition
 /// to the user managed server, it also runs a server for handling the
@@ -1129,8 +1127,9 @@ class Serverpod {
   StreamSubscription<ProcessSignal>? _sigintSubscription;
   StreamSubscription<ProcessSignal>? _sigtermSubscription;
 
-  Stream<ProcessSignal> Function(ProcessSignal signal) _signalStreamFactory =
-      (signal) => signal.watch();
+  Stream<ProcessSignal> Function(ProcessSignal signal) _signalStreamFactory = (
+    signal,
+  ) => signal.watch();
 
   /// Cancels the SIGINT/SIGTERM watchers registered by [start].
   ///

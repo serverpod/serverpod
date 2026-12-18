@@ -435,34 +435,37 @@ void main() {
     },
   );
 
-  group('Given two separate client instances with separate session managers', () {
-    late Client client1;
-    late Client client2;
+  group(
+    'Given two separate client instances with separate session managers',
+    () {
+      late Client client1;
+      late Client client2;
 
-    setUpAll(() async {
-      storage = TestStorage();
-      client1 = Client('http://localhost:8080/')
-        ..authSessionManager = FlutterAuthSessionManager(storage: storage);
-      client2 = Client('http://localhost:8080/')
-        ..authSessionManager = FlutterAuthSessionManager(storage: storage);
+      setUpAll(() async {
+        storage = TestStorage();
+        client1 = Client('http://localhost:8080/')
+          ..authSessionManager = FlutterAuthSessionManager(storage: storage);
+        client2 = Client('http://localhost:8080/')
+          ..authSessionManager = FlutterAuthSessionManager(storage: storage);
 
-      await client1.auth.initialize();
-      await client2.auth.initialize();
-    });
+        await client1.auth.initialize();
+        await client2.auth.initialize();
+      });
 
-    test('when comparing the session managers, then they are not equal.', () {
-      expect(identical(client1.auth, client2.auth), isFalse);
-    });
+      test('when comparing the session managers, then they are not equal.', () {
+        expect(identical(client1.auth, client2.auth), isFalse);
+      });
 
-    test(
-      'when logging in on one client, then the other client is not authenticated.',
-      () async {
-        await client1.auth.updateSignedInUser(authSuccess);
-        expect(client1.auth.isAuthenticated, isTrue);
-        expect(client2.auth.isAuthenticated, isFalse);
-      },
-    );
-  });
+      test(
+        'when logging in on one client, then the other client is not authenticated.',
+        () async {
+          await client1.auth.updateSignedInUser(authSuccess);
+          expect(client1.auth.isAuthenticated, isTrue);
+          expect(client2.auth.isAuthenticated, isFalse);
+        },
+      );
+    },
+  );
 }
 
 extension on Stopwatch {

@@ -40,9 +40,8 @@ Future<void> main(List<String> args) async {
   final definition = await _definition(source, version);
   final migration = DatabaseMigration.fromJson(
     jsonDecode(
-          await File(p.join(source.path, version, 'migration.json')).readAsString(),
-        )
-        as Map<String, dynamic>,
+      await File(p.join(source.path, version, 'migration.json')).readAsString(),
+    ) as Map<String, dynamic>,
   );
   final removedModules = existing.installedModules
       .where(
@@ -87,9 +86,8 @@ Future<List<String>> _versions(Directory directory) async => (await File(
 Future<DatabaseDefinition> _definition(Directory directory, String version) async =>
     DatabaseDefinition.fromJson(
       jsonDecode(
-            await File(
-              p.join(directory.path, version, 'definition.json'),
-            ).readAsString(),
-          )
-          as Map<String, dynamic>,
+        await File(
+          p.join(directory.path, version, 'definition.json'),
+        ).readAsString(),
+      ) as Map<String, dynamic>,
     );

@@ -98,8 +98,7 @@ void main() {
           expect(
             initializerSources,
             isNot(contains(contains('serverErrorCode'))),
-            reason:
-                'serverOnly field should not have initializer in client exception',
+            reason: 'serverOnly field should not have initializer in client exception',
           );
         });
       });

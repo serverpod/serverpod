@@ -2,13 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 /// Builder function for external IDP sign-in widgets.
-typedef ExternalIdpWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      ServerpodClientShared client,
-      VoidCallback? onAuthenticated,
-      Function(Object error)? onError,
-    );
+typedef ExternalIdpWidgetBuilder = Widget Function(
+  BuildContext context,
+  ServerpodClientShared client,
+  VoidCallback? onAuthenticated,
+  Function(Object error)? onError,
+);
 
 /// Registry for external identity provider widgets.
 ///

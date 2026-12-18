@@ -32,8 +32,7 @@ void main() {
         expect(
           columnWithTableRelations.length,
           2,
-          reason:
-              'Table relation should exists for each column in expression since we traverse a relation field.',
+          reason: 'Table relation should exists for each column in expression since we traverse a relation field.',
         );
       });
     });
@@ -58,8 +57,7 @@ void main() {
           expect(
             nestedRelationAccess.table.tableRelation?.getRelations.length,
             3,
-            reason:
-                'A table relation for each relation field traversal should be built, Citizen -> Company -> Town.',
+            reason: 'A table relation for each relation field traversal should be built, Citizen -> Company -> Town.',
           );
         },
       );
@@ -124,8 +122,7 @@ void main() {
 }
 
 void expectTableRelationWith({
-  required dynamic
-  actualTableRelation /* Dynamic is used since we don't want to expose the TableRelation class */,
+  required dynamic actualTableRelation /* Dynamic is used since we don't want to expose the TableRelation class */,
   required String expectedLastForeignTableName,
   required String expectedRelationQueryAlias,
   required String expectedLastJoiningField,

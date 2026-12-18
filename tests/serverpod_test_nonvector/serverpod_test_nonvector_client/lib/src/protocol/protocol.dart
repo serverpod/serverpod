@@ -12,6 +12,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import 'greeting.dart' as _ig8bxnp5;
 export 'greeting.dart';
 export 'client.dart';

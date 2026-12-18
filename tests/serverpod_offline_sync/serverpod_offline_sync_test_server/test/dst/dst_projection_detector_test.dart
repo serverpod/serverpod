@@ -131,8 +131,7 @@ void main() {
       additionalVisibleParent: dstDefaultTownId,
     ),
     (
-      given:
-          'a hidden child preserving an unrepairable town claim with no available default',
+      given: 'a hidden child preserving an unrepairable town claim with no available default',
       table: DstTable.uniqueSetDefaultChild,
       column: 'parentId',
       domain: null,

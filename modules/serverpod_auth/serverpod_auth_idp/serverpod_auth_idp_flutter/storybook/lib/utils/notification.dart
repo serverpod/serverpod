@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ContextShowSnackBar on BuildContext {
   /// Shows an error snack bar with the given message.

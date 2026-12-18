@@ -39,8 +39,7 @@ void main() {
           throwsA(isA<DatabaseException>()),
         );
       },
-      skip:
-          'This call is not atomic but should be, reenable this test when bug is fixed.',
+      skip: 'This call is not atomic but should be, reenable this test when bug is fixed.',
     );
 
     test(

@@ -17,6 +17,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+
 import 'legacy_authentication_fail_reason.dart' as _ijl7odiy;
 import 'legacy_authentication_response.dart' as _i1vkno9i;
 import 'legacy_email_password.dart' as _isu9lcrg;

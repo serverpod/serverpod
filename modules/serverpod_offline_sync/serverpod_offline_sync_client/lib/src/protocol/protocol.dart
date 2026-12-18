@@ -17,6 +17,7 @@ import 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     as _icw2tu00;
 export 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     hide Protocol;
+
 export 'client.dart';
 
 class Protocol extends _isd.DatabaseSerializationManager

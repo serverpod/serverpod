@@ -26,8 +26,7 @@ class _TableWithManyRelation extends Table<int?> {
     var relationTable = createRelationTable(
       relationFieldName: _relationAlias,
       field: id,
-      foreignField:
-          id /* This should really be something different than the "id" column but by reusing it we are saved from creating a different table. */,
+      foreignField: id /* This should really be something different than the "id" column but by reusing it we are saved from creating a different table. */,
       tableRelation: tableRelation,
       createTable: (foreignTableRelation) => _TableWithManyRelation(
         relationAlias: _relationAlias,
@@ -311,59 +310,62 @@ void main() {
       },
     );
 
-    test('when all properties configured is built then output is valid SQL.', () {
-      var manyRelationTable = Table<int?>(
-        tableName: companyTable.tableName,
-        tableRelation: TableRelation([
-          TableRelationEntry(
-            relationAlias: 'companiesOwned',
-            field: ColumnInt('id', citizenTable),
-            foreignField: ColumnInt(
-              'id' /* This should be 'companyOwnerId' but by using id this saves us from creating a test class */,
-              companyTable,
+    test(
+      'when all properties configured is built then output is valid SQL.',
+      () {
+        var manyRelationTable = Table<int?>(
+          tableName: companyTable.tableName,
+          tableRelation: TableRelation([
+            TableRelationEntry(
+              relationAlias: 'companiesOwned',
+              field: ColumnInt('id', citizenTable),
+              foreignField: ColumnInt(
+                'id' /* This should be 'companyOwnerId' but by using id this saves us from creating a test class */,
+                companyTable,
+              ),
             ),
-          ),
-        ]),
-      );
-      var relationTable = Table<int?>(
-        tableName: companyTable.tableName,
-        tableRelation: TableRelation([
-          TableRelationEntry(
-            relationAlias: 'company',
-            field: ColumnInt('companyId', citizenTable),
-            foreignField: ColumnInt('id', companyTable),
-          ),
-        ]),
-      );
+          ]),
+        );
+        var relationTable = Table<int?>(
+          tableName: companyTable.tableName,
+          tableRelation: TableRelation([
+            TableRelationEntry(
+              relationAlias: 'company',
+              field: ColumnInt('companyId', citizenTable),
+              foreignField: ColumnInt('id', companyTable),
+            ),
+          ]),
+        );
 
-      var query = SelectQueryBuilder(table: citizenTable)
-          .withSelectFields([
-            ColumnString('id', citizenTable),
-            ColumnString('name', citizenTable),
-            ColumnString('age', citizenTable),
-          ])
-          .withWhere(
-            ColumnString(
-              'name',
-              relationTable,
-            ).equals('Serverpod'),
-          )
-          .withOrderBy([
-            ColumnString('id', citizenTable).desc(),
-            ColumnCount(
-              manyRelationTable.id.equals(5),
-              manyRelationTable.id,
-            ).asc(),
-          ])
-          .withLimit(10)
-          .withOffset(5)
-          .build();
+        var query = SelectQueryBuilder(table: citizenTable)
+            .withSelectFields([
+              ColumnString('id', citizenTable),
+              ColumnString('name', citizenTable),
+              ColumnString('age', citizenTable),
+            ])
+            .withWhere(
+              ColumnString(
+                'name',
+                relationTable,
+              ).equals('Serverpod'),
+            )
+            .withOrderBy([
+              ColumnString('id', citizenTable).desc(),
+              ColumnCount(
+                manyRelationTable.id.equals(5),
+                manyRelationTable.id,
+              ).asc(),
+            ])
+            .withLimit(10)
+            .withOffset(5)
+            .build();
 
-      expect(
-        query,
-        'WITH "order_by_citizen_companiesOwned_company_1" AS (SELECT "citizen"."id" AS "citizen.id", COUNT("citizen_companiesOwned_company"."id") AS "count" FROM "citizen" LEFT JOIN "company" AS "citizen_companiesOwned_company" ON "citizen"."id" = "citizen_companiesOwned_company"."id" WHERE "citizen_companiesOwned_company"."id" = 5 GROUP BY "citizen"."id") SELECT "citizen"."id" AS "citizen.id", "citizen"."name" AS "citizen.name", "citizen"."age" AS "citizen.age" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."companyId" = "citizen_company_company"."id" LEFT JOIN "order_by_citizen_companiesOwned_company_1" ON "citizen"."id" = "order_by_citizen_companiesOwned_company_1"."citizen.id" WHERE "citizen_company_company"."name" = \'Serverpod\' ORDER BY "citizen"."id" DESC NULLS FIRST, "order_by_citizen_companiesOwned_company_1"."count" ASC NULLS FIRST LIMIT 10 OFFSET 5',
-      );
-    });
+        expect(
+          query,
+          'WITH "order_by_citizen_companiesOwned_company_1" AS (SELECT "citizen"."id" AS "citizen.id", COUNT("citizen_companiesOwned_company"."id") AS "count" FROM "citizen" LEFT JOIN "company" AS "citizen_companiesOwned_company" ON "citizen"."id" = "citizen_companiesOwned_company"."id" WHERE "citizen_companiesOwned_company"."id" = 5 GROUP BY "citizen"."id") SELECT "citizen"."id" AS "citizen.id", "citizen"."name" AS "citizen.name", "citizen"."age" AS "citizen.age" FROM "citizen" LEFT JOIN "company" AS "citizen_company_company" ON "citizen"."companyId" = "citizen_company_company"."id" LEFT JOIN "order_by_citizen_companiesOwned_company_1" ON "citizen"."id" = "order_by_citizen_companiesOwned_company_1"."citizen.id" WHERE "citizen_company_company"."name" = \'Serverpod\' ORDER BY "citizen"."id" DESC NULLS FIRST, "order_by_citizen_companiesOwned_company_1"."count" ASC NULLS FIRST LIMIT 10 OFFSET 5',
+        );
+      },
+    );
 
     test(
       'when column where expression has different table as base then exception is thrown.',

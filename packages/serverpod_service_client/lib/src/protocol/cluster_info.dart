@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_service_client/src/protocol/protocol.dart'
     as _ian793c4;
+
 import 'cluster_server_info.dart' as _i0iseagh;
 
 /// Information about a cluster of servers.

@@ -111,32 +111,28 @@ abstract interface class _StreamContext {
   StreamController get controller;
 }
 
-typedef _OnOutputStreamValue =
-    void Function(
-      UuidValue methodStreamId,
-      Object? value,
-      MethodStreamCallContext methodStreamCallContext,
-    );
-typedef _OnOutputStreamError =
-    void Function(
-      UuidValue methodStreamId,
-      Object error,
-      StackTrace stackTrace,
-      MethodStreamCallContext methodStreamCallContext,
-    );
-typedef _OnOutputStreamClosed =
-    void Function(
-      UuidValue methodStreamId,
-      CloseReason? closeReason,
-      MethodStreamCallContext callContext,
-    );
-typedef _OnInputStreamClosed =
-    void Function(
-      UuidValue methodStreamId,
-      String parameterName,
-      CloseReason? closeReason,
-      MethodStreamCallContext callContext,
-    );
+typedef _OnOutputStreamValue = void Function(
+  UuidValue methodStreamId,
+  Object? value,
+  MethodStreamCallContext methodStreamCallContext,
+);
+typedef _OnOutputStreamError = void Function(
+  UuidValue methodStreamId,
+  Object error,
+  StackTrace stackTrace,
+  MethodStreamCallContext methodStreamCallContext,
+);
+typedef _OnOutputStreamClosed = void Function(
+  UuidValue methodStreamId,
+  CloseReason? closeReason,
+  MethodStreamCallContext callContext,
+);
+typedef _OnInputStreamClosed = void Function(
+  UuidValue methodStreamId,
+  String parameterName,
+  CloseReason? closeReason,
+  MethodStreamCallContext callContext,
+);
 
 /// Manages the streams for an endpoint method call.
 /// Should only be used by Serverpod packages.

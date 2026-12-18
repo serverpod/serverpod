@@ -131,8 +131,7 @@ void main() {
             name: 'getRelationTable',
           ),
           isFalse,
-          reason:
-              'Declaration for getRelationTable method should not be generated.',
+          reason: 'Declaration for getRelationTable method should not be generated.',
         );
       });
 
@@ -789,8 +788,7 @@ void main() {
             expect(
               recordMethod!.toSource(),
               contains('ColumnValue<(String, int), Map<String, dynamic>?>'),
-              reason:
-                  'record method should return ColumnValue with Map<String, dynamic>? as second type parameter.',
+              reason: 'record method should return ColumnValue with Map<String, dynamic>? as second type parameter.',
             );
           },
         );
@@ -805,8 +803,7 @@ void main() {
           expect(
             recordMethod!.toSource(),
             contains('mapRecordToJson(value)'),
-            reason:
-                'record method should use mapRecordToJson for value conversion.',
+            reason: 'record method should use mapRecordToJson for value conversion.',
           );
         });
       });

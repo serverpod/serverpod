@@ -1,5 +1,5 @@
 import 'package:animations/animations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../localization/sign_in_localization_provider.dart';
 import 'email_otp_auth_controller.dart';

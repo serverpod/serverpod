@@ -8,16 +8,16 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_driver:
     sdk: flutter
-  http: '>=1.1.0 <2.0.0'
-  path: ^1.8.3
+  http: ^1.1.0
+  path: ^1.9.1
   path_provider: ^2.1.5
   serverpod_database: 4.2.0
   serverpod_offline_sync_client:

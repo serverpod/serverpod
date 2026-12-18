@@ -1,11 +1,10 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:serverpod_cli/src/analyzer/dart/definitions.dart';
 
-typedef AnnotationDefinitionBuilder =
-    AnnotationDefinition Function(
-      ElementAnnotation annotation,
-      String annotationName,
-    );
+typedef AnnotationDefinitionBuilder = AnnotationDefinition Function(
+  ElementAnnotation annotation,
+  String annotationName,
+);
 
 abstract class AnnotationAnalyzer {
   static List<AnnotationDefinition> parseAnnotations(

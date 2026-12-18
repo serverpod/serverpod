@@ -571,16 +571,18 @@ void main() {
           name: 'address',
         );
 
-        test('has the input params with proper camelCase for multi-word class', () {
-          expect(
-            method?.parameters?.toSource(),
-            matches(
-              r'\(_i[a-z0-9]+\.DatabaseSession session, CitizenInt citizenInt, AddressUuid address, \{_i[a-z0-9]+\.Transaction\? transaction\}\)',
-            ),
-            reason:
-                'The parameter name should be "citizenInt" (proper camelCase), not "citizenint" (all lowercase).',
-          );
-        });
+        test(
+          'has the input params with proper camelCase for multi-word class',
+          () {
+            expect(
+              method?.parameters?.toSource(),
+              matches(
+                r'\(_i[a-z0-9]+\.DatabaseSession session, CitizenInt citizenInt, AddressUuid address, \{_i[a-z0-9]+\.Transaction\? transaction\}\)',
+              ),
+              reason: 'The parameter name should be "citizenInt" (proper camelCase), not "citizenint" (all lowercase).',
+            );
+          },
+        );
       }, skip: attachRowRepository == null);
 
       group('then the detach method for address', () {
@@ -589,16 +591,18 @@ void main() {
           name: 'address',
         );
 
-        test('has the input params with proper camelCase for multi-word class', () {
-          expect(
-            method?.parameters?.toSource(),
-            matches(
-              r'\(_i[a-z0-9]+\.DatabaseSession session, CitizenInt citizenInt, \{_i[a-z0-9]+\.Transaction\? transaction\}\)',
-            ),
-            reason:
-                'The parameter name should be "citizenInt" (proper camelCase), not "citizenint" (all lowercase).',
-          );
-        });
+        test(
+          'has the input params with proper camelCase for multi-word class',
+          () {
+            expect(
+              method?.parameters?.toSource(),
+              matches(
+                r'\(_i[a-z0-9]+\.DatabaseSession session, CitizenInt citizenInt, \{_i[a-z0-9]+\.Transaction\? transaction\}\)',
+              ),
+              reason: 'The parameter name should be "citizenInt" (proper camelCase), not "citizenint" (all lowercase).',
+            );
+          },
+        );
       }, skip: detachRowRepository == null);
     },
   );

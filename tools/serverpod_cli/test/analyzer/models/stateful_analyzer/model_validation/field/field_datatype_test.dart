@@ -809,8 +809,7 @@ fields:
         expect(
           definition.fields.first.type.generics.last.className,
           'CustomClass',
-          reason:
-              'Expected the last generic type to be CustomClass, but it was not.',
+          reason: 'Expected the last generic type to be CustomClass, but it was not.',
         );
 
         expect(
@@ -873,8 +872,7 @@ fields:
         expect(
           definition.fields.first.type.generics.last.className,
           'CustomClass',
-          reason:
-              'Expected the last generic type to be CustomClass, but it was not.',
+          reason: 'Expected the last generic type to be CustomClass, but it was not.',
         );
       },
     );

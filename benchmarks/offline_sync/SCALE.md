@@ -1,6 +1,6 @@
 # Deployed offline-sync benchmark
 
-Run against the dedicated benchmark server with Dart 3.12.2 or newer:
+Run against the dedicated benchmark server with Dart 3.13.3 or newer:
 
 ```sh
 dart pub get

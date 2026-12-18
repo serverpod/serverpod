@@ -130,8 +130,7 @@ void main() {
           expect(
             initializerSources,
             isNot(contains(contains('serverOnlyStringField'))),
-            reason:
-                'serverOnly string field should not have initializer in client code',
+            reason: 'serverOnly string field should not have initializer in client code',
           );
         });
 

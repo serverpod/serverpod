@@ -12,12 +12,14 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+
 import 'greeting.dart' as _ig8bxnp5;
 export 'greeting.dart';
 
@@ -87,12 +89,11 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<({_idt.ByteData challenge, _is.UuidValue id})>()) {
       return (
-            challenge: deserialize<_idt.ByteData>(
-              ((data as Map)['n'] as Map)['challenge'],
-            ),
-            id: deserialize<_is.UuidValue>(data['n']['id']),
-          )
-          as T;
+        challenge: deserialize<_idt.ByteData>(
+          ((data as Map)['n'] as Map)['challenge'],
+        ),
+        id: deserialize<_is.UuidValue>(data['n']['id']),
+      ) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

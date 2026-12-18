@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../common/widgets/buttons/text_button.dart';
 import '../../localization/sign_in_localization_provider.dart';

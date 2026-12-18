@@ -139,8 +139,7 @@ void main() {
           expect(
             toJsonForProtocolCode,
             contains("'$noJsonKeyFieldName'"),
-            reason:
-                'toJsonForProtocol should use the field name when jsonKey is not set.',
+            reason: 'toJsonForProtocol should use the field name when jsonKey is not set.',
           );
         });
       });

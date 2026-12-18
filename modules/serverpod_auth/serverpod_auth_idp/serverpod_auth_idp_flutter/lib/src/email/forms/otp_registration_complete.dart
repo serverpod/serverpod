@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../common/widgets/buttons/action_button.dart';
 import '../../common/widgets/buttons/text_button.dart';

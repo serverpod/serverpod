@@ -5,8 +5,8 @@ description: Auth module client-side tests.
 version: 0.0.1
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 resolution: workspace
 
@@ -25,6 +25,6 @@ dev_dependencies:
   flutter_lints: '>=3.0.0 <7.0.0'
   flutter_test:
     sdk: flutter
-  http: '>=1.1.0 <2.0.0'
+  http: ^1.1.0
   integration_test:
     sdk: flutter

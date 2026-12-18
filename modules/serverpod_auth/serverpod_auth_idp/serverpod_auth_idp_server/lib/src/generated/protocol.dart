@@ -12,10 +12,12 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
+
 import 'common/rate_limited_request_attempt/models/rate_limited_request_attempt.dart'
     as _iddjx2hh;
 import 'common/secret_challenge/models/secret_challenge.dart' as _ihjuvfpt;
@@ -1626,9 +1628,8 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, String>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+      ) as T;
     }
     if (t == _is.getType<Map<String, String>?>()) {
       return (data != null
@@ -1641,12 +1642,11 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<({_idt.ByteData challenge, _is.UuidValue id})>()) {
       return (
-            challenge: deserialize<_idt.ByteData>(
-              ((data as Map)['n'] as Map)['challenge'],
-            ),
-            id: deserialize<_is.UuidValue>(data['n']['id']),
-          )
-          as T;
+        challenge: deserialize<_idt.ByteData>(
+          ((data as Map)['n'] as Map)['challenge'],
+        ),
+        id: deserialize<_is.UuidValue>(data['n']['id']),
+      ) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

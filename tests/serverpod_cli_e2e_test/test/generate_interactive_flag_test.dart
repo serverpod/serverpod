@@ -94,8 +94,7 @@ void main() async {
         expect(
           result.exitCode,
           equals(0),
-          reason:
-              'Generate should succeed even in CI when --interactive is explicitly set',
+          reason: 'Generate should succeed even in CI when --interactive is explicitly set',
         );
 
         var allOutput = '${result.stdout}${result.stderr}';
@@ -135,8 +134,7 @@ void main() async {
       expect(
         result.exitCode,
         isNot(equals(0)),
-        reason:
-            'Generate should fail with multiple servers in non-interactive mode',
+        reason: 'Generate should fail with multiple servers in non-interactive mode',
       );
 
       var allOutput = '${result.stdout}${result.stderr}';

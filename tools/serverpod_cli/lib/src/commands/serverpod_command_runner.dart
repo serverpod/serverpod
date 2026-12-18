@@ -453,8 +453,7 @@ enum GlobalOption<V> implements OptionDefinition<V> {
     FlagOption(
       argName: 'interactive',
       negatable: true,
-      helpText:
-          'Enable interactive prompts. Automatically disabled in CI environments.',
+      helpText: 'Enable interactive prompts. Automatically disabled in CI environments.',
     ),
   ),
   version(VersionOption()),
@@ -463,8 +462,7 @@ enum GlobalOption<V> implements OptionDefinition<V> {
       multiParser: MultiParser(EnumParser(ExperimentalFeature.values)),
       argName: 'experimental-features',
       defaultsTo: [],
-      helpText:
-          'Enable experimental features. Experimental features might be removed at any time.',
+      helpText: 'Enable experimental features. Experimental features might be removed at any time.',
     ),
   ),
   ;

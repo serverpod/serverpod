@@ -100,10 +100,12 @@ class OfflineSyncCancellation {
       _transaction = null;
       final rollback = _rollback;
       if (rollback != null) await rollback;
-      if (_rollbackError case (
-        final error,
-        final stack,
-      ) when failure == null || failure is OfflineSyncCancelledException) {
+      if (_rollbackError
+          case (
+            final error,
+            final stack,
+          )
+          when failure == null || failure is OfflineSyncCancelledException) {
         Error.throwWithStackTrace(error, stack);
       }
     }

@@ -102,13 +102,11 @@ void main() {
           endpointList = await File(
             p.join(output, 'benchmark/lib/src/generated/protocol.yaml'),
           ).readAsString();
-          passwords =
-              loadYaml(
-                    await File(
-                      p.join(output, 'benchmark/config/passwords.yaml'),
-                    ).readAsString(),
-                  )
-                  as Map;
+          passwords = loadYaml(
+            await File(
+              p.join(output, 'benchmark/config/passwords.yaml'),
+            ).readAsString(),
+          ) as Map;
           metadataText = await File(p.join(output, 'PREPARED.json')).readAsString();
           metadata = jsonDecode(metadataText) as Map<String, dynamic>;
           resolvedPasswordName = benchmarkPasswordName(p.join(output, 'benchmark'));

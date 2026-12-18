@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'package:serverpod_serialization/serverpod_serialization.dart' as _iss;
+
 import 'shared/enum.dart' as _i1mrs6ww;
 import 'shared/model.dart' as _iwajn61k;
 import 'shared/shared_table_record.dart' as _itms6rpy;

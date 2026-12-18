@@ -7,12 +7,13 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   provider: ^6.1.5
   serverpod_auth_idp_flutter:
     path: ../

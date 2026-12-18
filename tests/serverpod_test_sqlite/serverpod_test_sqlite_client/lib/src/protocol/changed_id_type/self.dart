@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../changed_id_type/self.dart' as _iqjmn1nu;
 
 abstract class ChangedIdTypeSelf

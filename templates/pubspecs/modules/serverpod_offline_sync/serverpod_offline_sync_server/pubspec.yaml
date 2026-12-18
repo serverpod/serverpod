@@ -11,7 +11,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  meta: ^1.15.0
+  meta: ^1.18.3
   postgres: ^3.6.0
   serverpod: SERVERPOD_VERSION
   serverpod_database: SERVERPOD_VERSION

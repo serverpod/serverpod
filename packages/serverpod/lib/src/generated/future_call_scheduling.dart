@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import 'protocol.dart' as _il2as5qe;
 part 'cron_future_call_scheduling.dart';
 part 'interval_future_call_scheduling.dart';

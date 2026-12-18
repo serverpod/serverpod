@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:test/test.dart';
 import 'package:web_socket/web_socket.dart';
+
 import 'websocket_extensions.dart';
 
 import '../test_utils/test_web_socket_server.dart';

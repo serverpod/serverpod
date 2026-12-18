@@ -9,7 +9,7 @@ homepage: https://serverpod.dev
 issue_tracker: https://github.com/serverpod/serverpod/issues
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 
@@ -17,9 +17,9 @@ dependencies:
   archive: ^4.0.0
   config: ^1.0.0
   crypto: ^3.0.2
-  http: '>=1.1.0 <2.0.0'
-  meta: ^1.15.0
-  path: ^1.8.3
+  http: ^1.1.0
+  meta: ^1.18.3
+  path: ^1.9.1
   postgres: ^3.6.0
   pub_semver: ^2.1.4
   serverpod_shared: 4.2.0

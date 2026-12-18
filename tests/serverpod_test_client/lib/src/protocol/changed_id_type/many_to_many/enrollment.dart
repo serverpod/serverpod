@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_client/src/protocol/protocol.dart' as _iza9lbb5;
+
 import '../../changed_id_type/many_to_many/course.dart' as _irfj8gqh;
 import '../../changed_id_type/many_to_many/student.dart' as _iu6t4rw4;
 

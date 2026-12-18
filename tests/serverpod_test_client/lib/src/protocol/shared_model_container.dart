@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_client/src/protocol/protocol.dart' as _iza9lbb5;
 import 'package:serverpod_test_shared/serverpod_test_shared.dart' as _ilwf0zl1;
+
 import 'shared_model_subclass.dart' as _iu5vt3uc;
 
 abstract class SharedModelContainer

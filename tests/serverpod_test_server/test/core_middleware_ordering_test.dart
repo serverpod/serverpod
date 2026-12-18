@@ -64,8 +64,7 @@ void main() {
         expect(
           response.headers['access-control-allow-origin'],
           '*',
-          reason:
-              'Core _headers middleware should apply CORS headers even when user middleware returns early',
+          reason: 'Core _headers middleware should apply CORS headers even when user middleware returns early',
         );
       },
     );
@@ -113,8 +112,7 @@ void main() {
         expect(
           response.statusCode,
           500,
-          reason:
-              'Core _reportException middleware should catch exceptions and return 500',
+          reason: 'Core _reportException middleware should catch exceptions and return 500',
         );
       },
     );
@@ -131,8 +129,7 @@ void main() {
         expect(
           response.headers['access-control-allow-origin'],
           '*',
-          reason:
-              'Core _headers middleware should apply headers to error responses',
+          reason: 'Core _headers middleware should apply headers to error responses',
         );
       },
     );
@@ -184,8 +181,7 @@ void main() {
         expect(
           response.statusCode,
           400,
-          reason:
-              'Core _reportException middleware should convert SerializableException to 400',
+          reason: 'Core _reportException middleware should convert SerializableException to 400',
         );
       },
     );

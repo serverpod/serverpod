@@ -440,91 +440,95 @@ void main() {
     });
   });
 
-  group('Given a deleted row containing dates, binary data, and other scalar values, ', () {
-    late DstReplica source;
-    late DstReplica peer;
-    late DstReplica fresh;
-    late UuidValue space;
-    late Types row;
-    late Types replacement;
+  group(
+    'Given a deleted row containing dates, binary data, and other scalar values, ',
+    () {
+      late DstReplica source;
+      late DstReplica peer;
+      late DstReplica fresh;
+      late UuidValue space;
+      late Types row;
+      late Types replacement;
 
-    setUpAll(() async {
-      final ids = DstIds(DstRandom(48));
-      space = ids.next();
-      source = await _replica(ids, space);
-      peer = await _replica(ids, space);
-      fresh = await _replica(ids, space);
-      row = Types(
-        id: ids.next(),
-        aBool: true,
-        aDateTime: DateTime.utc(2025, 1),
-        aText: 'before',
-        anInt: 1,
-        anInt64: BigInt.parse('9223372036854775806'),
-        aReal: 1.5,
-        aBlob: ByteData.sublistView(Uint8List.fromList([1, 2, 3])),
-        anEnum: TypesEnum.alpha,
-        optionalText: 'before',
-        optionalUuid: ids.next(),
-      );
-      replacement = row.copyWith(
-        aBool: false,
-        aDateTime: DateTime.utc(2026, 9, 17, 1, 2, 3, 456),
-        aText: 'restored',
-        anInt: -2,
-        anInt64: BigInt.parse('-9223372036854775807'),
-        aReal: 2.75,
-        aBlob: ByteData.sublistView(Uint8List.fromList([0, 255, 128, 39])),
-        anEnum: TypesEnum.gamma,
-        optionalText: null,
-        optionalUuid: ids.next(),
-      );
-      await source.withReplicaClock(
-        () => source.session.db.transactionForUser(space, (tx) async {
-          await Types.db.insertRow(source.session, row, transaction: tx);
-          await Types.db.deleteRow(source.session, row, transaction: tx);
-        }),
-      );
-      await peer.merge(await source.collect(space), space);
-    });
-
-    group(
-      'when it is reinserted with new values and downloaded by existing and fresh peers, ',
-      () {
-        late DstSnapshot after;
-        late DstSnapshot resumed;
-        late DstSnapshot downloaded;
-        late Types onPeer;
-        late CrdtMergeSet exported;
-        setUpAll(() async {
-          await source.withReplicaClock(
-            () => source.session.db.transactionForUser(
-              space,
-              (tx) => Types.db.insertRow(source.session, replacement, transaction: tx),
-            ),
-          );
-          after = await DstSnapshot.capture(source);
-          exported = await source.collect(space);
-          await peer.merge(exported, space);
-          await fresh.merge(exported, space);
-          resumed = await DstSnapshot.capture(peer);
-          downloaded = await DstSnapshot.capture(fresh);
-          onPeer = (await Types.db.findById(peer.session, row.id!))!;
-        });
-
-        test(
-          'then every value is reconstructed with its correct type from the row snapshot.',
-          () {
-            expect(exported.updates, isEmpty);
-            final expected = replacement.toJson()..remove('spaceId');
-            expect(onPeer.toJson()..remove('spaceId'), expected);
-            expect(resumed.renderSpace(space), after.renderSpace(space));
-            expect(downloaded.renderSpace(space), after.renderSpace(space));
-          },
+      setUpAll(() async {
+        final ids = DstIds(DstRandom(48));
+        space = ids.next();
+        source = await _replica(ids, space);
+        peer = await _replica(ids, space);
+        fresh = await _replica(ids, space);
+        row = Types(
+          id: ids.next(),
+          aBool: true,
+          aDateTime: DateTime.utc(2025, 1),
+          aText: 'before',
+          anInt: 1,
+          anInt64: BigInt.parse('9223372036854775806'),
+          aReal: 1.5,
+          aBlob: ByteData.sublistView(Uint8List.fromList([1, 2, 3])),
+          anEnum: TypesEnum.alpha,
+          optionalText: 'before',
+          optionalUuid: ids.next(),
         );
-      },
-    );
-  });
+        replacement = row.copyWith(
+          aBool: false,
+          aDateTime: DateTime.utc(2026, 9, 17, 1, 2, 3, 456),
+          aText: 'restored',
+          anInt: -2,
+          anInt64: BigInt.parse('-9223372036854775807'),
+          aReal: 2.75,
+          aBlob: ByteData.sublistView(Uint8List.fromList([0, 255, 128, 39])),
+          anEnum: TypesEnum.gamma,
+          optionalText: null,
+          optionalUuid: ids.next(),
+        );
+        await source.withReplicaClock(
+          () => source.session.db.transactionForUser(space, (tx) async {
+            await Types.db.insertRow(source.session, row, transaction: tx);
+            await Types.db.deleteRow(source.session, row, transaction: tx);
+          }),
+        );
+        await peer.merge(await source.collect(space), space);
+      });
+
+      group(
+        'when it is reinserted with new values and downloaded by existing and fresh peers, ',
+        () {
+          late DstSnapshot after;
+          late DstSnapshot resumed;
+          late DstSnapshot downloaded;
+          late Types onPeer;
+          late CrdtMergeSet exported;
+          setUpAll(() async {
+            await source.withReplicaClock(
+              () => source.session.db.transactionForUser(
+                space,
+                (tx) =>
+                    Types.db.insertRow(source.session, replacement, transaction: tx),
+              ),
+            );
+            after = await DstSnapshot.capture(source);
+            exported = await source.collect(space);
+            await peer.merge(exported, space);
+            await fresh.merge(exported, space);
+            resumed = await DstSnapshot.capture(peer);
+            downloaded = await DstSnapshot.capture(fresh);
+            onPeer = (await Types.db.findById(peer.session, row.id!))!;
+          });
+
+          test(
+            'then every value is reconstructed with its correct type from the row snapshot.',
+            () {
+              expect(exported.updates, isEmpty);
+              final expected = replacement.toJson()..remove('spaceId');
+              expect(onPeer.toJson()..remove('spaceId'), expected);
+              expect(resumed.renderSpace(space), after.renderSpace(space));
+              expect(downloaded.renderSpace(space), after.renderSpace(space));
+            },
+          );
+        },
+      );
+    },
+  );
 
   group('Given a deleted unique record with retained authored metadata, ', () {
     late DstReplica source;

@@ -9,30 +9,29 @@ import 'microsoft_idp_utils.dart';
 
 /// Function to be called to check whether a Microsoft account details match the
 /// requirements during registration.
-typedef MicrosoftAccountDetailsValidation =
-    void Function(MicrosoftAccountDetails accountDetails);
+typedef MicrosoftAccountDetailsValidation = void Function(
+  MicrosoftAccountDetails accountDetails,
+);
 
 /// Function to be called to extract additional information from Microsoft APIs
 /// using the access token. The [session] and [transaction] can be used to
 /// store additional information in the database.
-typedef GetExtraMicrosoftInfoCallback =
-    Future<void> Function(
-      Session session, {
-      required MicrosoftAccountDetails accountDetails,
-      required String accessToken,
-      required Transaction? transaction,
-    });
+typedef GetExtraMicrosoftInfoCallback = Future<void> Function(
+  Session session, {
+  required MicrosoftAccountDetails accountDetails,
+  required String accessToken,
+  required Transaction? transaction,
+});
 
 /// Callback to be invoked after a new Microsoft account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterMicrosoftAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      MicrosoftAccount microsoftAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterMicrosoftAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  MicrosoftAccount microsoftAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the Microsoft identity provider.
 class MicrosoftIdpConfig extends IdentityProviderBuilder<MicrosoftIdp> {

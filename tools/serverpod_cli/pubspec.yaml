@@ -7,7 +7,7 @@ description: Command line tools for Serverpod, for creating projects and generat
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 
@@ -17,7 +17,7 @@ dependencies:
   async: ^2.11.0
   ci: ^0.1.0
   cli_tools: ^0.15.0
-  code_assets: '>=1.1.0 <3.0.0'
+  code_assets: ^2.2.0
   # 4.12.0 reorders the generated `ignore_for_file` comments and deprecates
   # `Expression.expression`, breaking `serverpod generate` verification and
   # `dart analyze`. Unpin once the generator is updated for it.
@@ -33,7 +33,7 @@ dependencies:
   file: ^7.0.1
   hooks: ^2.0.0
   hooks_runner: ^1.5.0
-  http: '>=1.1.0 <2.0.0'
+  http: ^1.1.0
   intl: '>=0.19.0 <0.21.0'
   isolated_object: ^0.2.0
   json_rpc_2: ^4.0.0
@@ -42,10 +42,10 @@ dependencies:
   # forward their records to the serverpod CLI logger.
   logging: ^1.2.0
   lsp_server: ^0.4.0
-  meta: ^1.15.0
+  meta: ^1.18.3
   nocterm: ^0.9.0
   package_config: ^2.1.0
-  path: ^1.8.3
+  path: ^1.9.1
   pub_api_client: '>=2.4.0 <4.0.0'
   pub_semver: ^2.1.4
   pubspec_parse: ^1.5.0
@@ -61,7 +61,7 @@ dependencies:
   serverpod_tui: ^0.15.0
   skills: ^1.0.6
   source_span: ^1.10.0
-  stream_channel: ^2.1.1
+  stream_channel: ^2.1.4
   stream_transform: ^2.1.0
   uuid: ^4.5.3
   vm_service: '>=13.0.0 <16.0.0'

@@ -132,8 +132,7 @@ void main() {
       () {
         var import = CompilationUnitHelpers.tryFindImportDirective(
           compilationUnit,
-          uri:
-              'package:serverpod_auth_core_server/serverpod_auth_core_server.dart',
+          uri: 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart',
         );
 
         expect(import, isNotNull);

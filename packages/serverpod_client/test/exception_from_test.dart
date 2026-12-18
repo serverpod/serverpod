@@ -39,8 +39,7 @@ class TestException extends SerializableException {
 void main() {
   group('Given a serializable exception when parsing the exception', () {
     var exception = getExceptionFrom(
-      data:
-          '{"className": "TestException", "data": {"message": "A custom exception"}}',
+      data: '{"className": "TestException", "data": {"message": "A custom exception"}}',
       serializationManager: TestSerializationImpl(),
       statusCode: 400,
     );

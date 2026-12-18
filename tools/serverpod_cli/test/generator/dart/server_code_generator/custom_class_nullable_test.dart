@@ -87,15 +87,13 @@ void main() {
           expect(
             correctPatternRegex.hasMatch(toJsonForProtocolCode),
             isTrue,
-            reason:
-                'The toJsonForProtocol method should cast nullable custom class field without null-aware operator after the cast.',
+            reason: 'The toJsonForProtocol method should cast nullable custom class field without null-aware operator after the cast.',
           );
 
           expect(
             incorrectPatternRegex.hasMatch(toJsonForProtocolCode),
             isFalse,
-            reason:
-                'The toJsonForProtocol method should NOT use null-aware operator (?.) after type cast.',
+            reason: 'The toJsonForProtocol method should NOT use null-aware operator (?.) after type cast.',
           );
         },
       );
@@ -120,8 +118,7 @@ void main() {
           expect(
             nullSafeToJsonRegex.hasMatch(toJsonForProtocolCode),
             isTrue,
-            reason:
-                'The toJsonForProtocol method should use null-aware operator for toJson() fallback on nullable fields.',
+            reason: 'The toJsonForProtocol method should use null-aware operator for toJson() fallback on nullable fields.',
           );
         },
       );
@@ -146,8 +143,7 @@ void main() {
           expect(
             nullCheckRegex.hasMatch(toJsonForProtocolCode),
             isTrue,
-            reason:
-                'The toJsonForProtocol method should check if nullable field is not null before adding to map.',
+            reason: 'The toJsonForProtocol method should check if nullable field is not null before adding to map.',
           );
         },
       );

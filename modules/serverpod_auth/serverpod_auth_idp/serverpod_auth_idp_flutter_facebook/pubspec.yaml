@@ -7,8 +7,8 @@ version: 4.2.0
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 resolution: workspace
 
@@ -16,6 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_facebook_auth: ^7.1.5
+  material_ui: ^1.4.0
   serverpod_auth_idp_client: 4.2.0
   serverpod_auth_idp_flutter: 4.2.0
 

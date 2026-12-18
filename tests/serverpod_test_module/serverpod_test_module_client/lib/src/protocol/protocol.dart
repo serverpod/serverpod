@@ -14,6 +14,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_module_client/src/protocol/module_streaming_class.dart'
     as _ie8x2k8p;
+
 import 'dynamic_on_module.dart' as _ircaal6o;
 import 'generated/polymorphism/child.dart' as _in13ph1t;
 import 'generated/polymorphism/grandchild.dart' as _i3gtzugh;
@@ -198,14 +199,13 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<(int?, _ie8x2k8p.ModuleStreamingClass?)>()) {
       return (
-            ((data as Map)['p'] as List)[0] == null
-                ? null
-                : deserialize<int>(data['p'][0]),
-            ((data)['p'] as List)[1] == null
-                ? null
-                : deserialize<_ie8x2k8p.ModuleStreamingClass>(data['p'][1]),
-          )
-          as T;
+        ((data as Map)['p'] as List)[0] == null
+            ? null
+            : deserialize<int>(data['p'][0]),
+        ((data)['p'] as List)[1] == null
+            ? null
+            : deserialize<_ie8x2k8p.ModuleStreamingClass>(data['p'][1]),
+      ) as T;
     }
     if (t == _isc.getType<(bool,)?>()) {
       return (data == null)
@@ -214,14 +214,13 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<(int?, _ie8x2k8p.ModuleStreamingClass?)>()) {
       return (
-            ((data as Map)['p'] as List)[0] == null
-                ? null
-                : deserialize<int>(data['p'][0]),
-            ((data)['p'] as List)[1] == null
-                ? null
-                : deserialize<_ie8x2k8p.ModuleStreamingClass>(data['p'][1]),
-          )
-          as T;
+        ((data as Map)['p'] as List)[0] == null
+            ? null
+            : deserialize<int>(data['p'][0]),
+        ((data)['p'] as List)[1] == null
+            ? null
+            : deserialize<_ie8x2k8p.ModuleStreamingClass>(data['p'][1]),
+      ) as T;
     }
     return super.deserialize<T>(data, t);
   }

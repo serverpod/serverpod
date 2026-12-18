@@ -20,7 +20,7 @@ dependencies:
 dev_dependencies:
   clock: ^1.1.1
   lints: '>=3.0.0 <7.0.0'
-  path: ^1.8.3
+  path: ^1.9.1
   serverpod_cli: SERVERPOD_VERSION
   serverpod_database: SERVERPOD_VERSION
   serverpod_offline_sync_client: SERVERPOD_VERSION

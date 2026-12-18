@@ -11,8 +11,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_client/src/protocol/protocol.dart' as _iza9lbb5;
+
 import 'test_enum.dart' as _ionapfu9;
 import 'test_enum_stringified.dart' as _i7liykk2;
 import 'types.dart' as _iwxwszsz;

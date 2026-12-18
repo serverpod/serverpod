@@ -17,12 +17,11 @@ const _scloudAuthEmailKey = 'scloudAuthEmailKey';
 ///
 /// Used internally by [ServerpodCloudEmailIdpConfig] to share the
 /// registration, password-reset and OTP login sending logic.
-typedef _SendCodeFunction =
-    FutureOr<void> Function(
-      Session session, {
-      required String email,
-      required String code,
-    });
+typedef _SendCodeFunction = FutureOr<void> Function(
+  Session session, {
+  required String email,
+  required String code,
+});
 
 /// {@template serverpod_cloud_email_idp_config}
 /// An [EmailIdpConfig] that works with Serverpod Cloud without configuration.

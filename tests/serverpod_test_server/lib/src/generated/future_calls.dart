@@ -12,12 +12,14 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:clock/clock.dart' as _io0w16m8;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/my_trigger_type.dart'
     as _icum80ls;
 import 'package:serverpod_test_server/src/generated/simple_data.dart'
     as _i685tvwm;
+
 import '../futureCalls/test_call.dart' as _i3varv2q;
 import '../futureCalls/test_exception_call.dart' as _i6a94ofc;
 import '../futureCalls/test_generated_call.dart' as _iwn8y0ww;
@@ -34,12 +36,11 @@ import 'future_calls_generated_models/test_retry_call_fail_model.dart'
     as _iu5opqcr;
 
 /// Invokes a future call.
-typedef _InvokeFutureCall =
-    Future<void> Function(
-      String name,
-      _is.SerializableModel? object, {
-      _is.FutureCallRetryPolicy? retryPolicy,
-    });
+typedef _InvokeFutureCall = Future<void> Function(
+  String name,
+  _is.SerializableModel? object, {
+  _is.FutureCallRetryPolicy? retryPolicy,
+});
 
 extension ServerpodFutureCallsGetter on _is.Serverpod {
   /// Generated future calls.

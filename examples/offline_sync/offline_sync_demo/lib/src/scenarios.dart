@@ -94,8 +94,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'SetNull projection',
-        summary:
-            'A Town mayor reference on B is nulled when the mayor is deleted on A.',
+        summary: 'A Town mayor reference on B is nulled when the mayor is deleted on A.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           final relation = childRelation('person', 'town');
@@ -153,8 +152,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'Cascade hides children',
-        summary:
-            'Deleting an Organization on A cascade-hides the Person attached on B.',
+        summary: 'Deleting an Organization on A cascade-hides the Person attached on B.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           final relation = childRelation('organization', 'person');
@@ -212,8 +210,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'Concurrent unique insert',
-        summary:
-            'Both replicas insert a Unique row with the same name; one loses on merge.',
+        summary: 'Both replicas insert a Unique row with the same name; one loses on merge.',
         build: (c) {
           final name = 'shared-${c._counter.next('unique')}';
           return [
@@ -247,8 +244,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'Concurrent field edits',
-        summary:
-            'A and B edit different Person columns offline; both values survive merge.',
+        summary: 'A and B edit different Person columns offline; both values survive merge.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           return [
@@ -307,8 +303,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'Unique update conflict',
-        summary:
-            'Two Unique rows are renamed to the same value; the older claim keeps it.',
+        summary: 'Two Unique rows are renamed to the same value; the older claim keeps it.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           final shared = 'shared-${c._counter.next('unique-update')}';
@@ -383,8 +378,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'Delete and restore',
-        summary:
-            'A deletes a Person; B reinserts it with a newer restore that wins on merge.',
+        summary: 'A deletes a Person; B reinserts it with a newer restore that wins on merge.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           return [
@@ -448,8 +442,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'SetDefault projection',
-        summary:
-            'Deleting a Town on A resets a Company on B to the schema default town.',
+        summary: 'Deleting a Town on A resets a Company on B to the schema default town.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           const defaultTownId = protocol.UuidValue.raw(
@@ -531,8 +524,7 @@ extension on DemoController {
       ),
       Scenario(
         title: 'FK chain cascade',
-        summary:
-            'Deleting the chain root on A cascade-hides grandchildren built on B.',
+        summary: 'Deleting the chain root on A cascade-hides grandchildren built on B.',
         build: (c) {
           final ctx = <String, DemoRowRef?>{};
           final middleRelation = childRelation(

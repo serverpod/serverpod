@@ -17,6 +17,7 @@ import 'package:serverpod_test_shared_module_shared/serverpod_test_shared_module
     as _ivdm85cg;
 export 'package:serverpod_test_shared_module_shared/serverpod_test_shared_module_shared.dart'
     hide Protocol;
+
 export 'client.dart';
 
 class Protocol extends _isd.DatabaseSerializationManager

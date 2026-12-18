@@ -11,22 +11,20 @@ import '../../../../../core.dart';
 /// to be created for any reason, or return void otherwise. This mechanism is how
 /// an application would prevent abuse of the anonymous account creation process.
 /// {@endtemplate}
-typedef BeforeAnonymousAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session, {
-      String? token,
-      required Transaction? transaction,
-    });
+typedef BeforeAnonymousAccountCreatedFunction = FutureOr<void> Function(
+  Session session, {
+  String? token,
+  required Transaction? transaction,
+});
 
 /// {@template after_anonymous_account_created_function}
 /// Function to be called after a new anonymous account has been created.
 /// {@endtemplate}
-typedef AfterAnonymousAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session, {
-      required UuidValue authUserId,
-      required Transaction? transaction,
-    });
+typedef AfterAnonymousAccountCreatedFunction = FutureOr<void> Function(
+  Session session, {
+  required UuidValue authUserId,
+  required Transaction? transaction,
+});
 
 /// {@template anonymous_idp_config}
 /// Configuration for the anonymous identity provider.
