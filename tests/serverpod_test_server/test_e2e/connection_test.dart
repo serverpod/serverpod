@@ -40,6 +40,29 @@ void main() {
       expect(result, equals(true));
     });
 
+    test(
+      'Non-nullable named parameter uses default value when omitted',
+      () async {
+        var result = await client.namedParameters.echoIntWithDefaultValue();
+        expect(result, 42);
+      },
+    );
+
+    test('Nullable named parameter uses default value when omitted', () async {
+      var result = await client.namedParameters
+          .echoNullableIntWithDefaultValue();
+      expect(result, 42);
+    });
+
+    test(
+      'Nullable named parameter with default can be explicitly set to null',
+      () async {
+        var result = await client.namedParameters
+            .echoNullableIntWithDefaultValue(value: null);
+        expect(result, isNull);
+      },
+    );
+
     test('Named parameters equal', () async {
       var result = await client.namedParameters.namedParametersMethodEqualInts(
         namedInt: 42,

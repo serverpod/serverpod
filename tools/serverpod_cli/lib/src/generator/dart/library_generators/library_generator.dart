@@ -1298,6 +1298,9 @@ return deserializeByClassName(value);
                         (p) => p
                           ..named = false
                           ..name = parameterDef.name
+                          ..defaultTo = parameterDef.defaultValue != null
+                              ? Code(parameterDef.defaultValue!)
+                              : null
                           ..type = parameterDef.type.reference(
                             false,
                             config: config,
@@ -1312,6 +1315,9 @@ return deserializeByClassName(value);
                           ..named = true
                           ..required = parameterDef.required
                           ..name = parameterDef.name
+                          ..defaultTo = parameterDef.defaultValue != null
+                              ? Code(parameterDef.defaultValue!)
+                              : null
                           ..type = parameterDef.type.reference(
                             false,
                             config: config,
