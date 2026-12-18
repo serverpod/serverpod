@@ -109,6 +109,7 @@ class TestServerpod<T extends InternalTestEndpoints> {
   final RuntimeParametersListBuilder? _runtimeParametersBuilder;
   final DatabaseInterceptor? _databaseInterceptor;
   final ServerpodConfig Function(ServerpodConfig)? _configOverride;
+  final void Function(Serverpod serverpod)? _beforeServerpodStart;
 
   Serverpod? _serverpodInstance;
   Serverpod get _serverpod => _serverpodInstance ??= _constructServerpod();
@@ -155,6 +156,7 @@ class TestServerpod<T extends InternalTestEndpoints> {
     RuntimeParametersListBuilder? runtimeParametersBuilder,
     DatabaseInterceptor? databaseInterceptor,
     ServerpodConfig Function(ServerpodConfig)? configOverride,
+    void Function(Serverpod serverpod)? beforeServerpodStart,
     bool? ephemeralDatabase,
   }) : _applyMigrations = applyMigrations,
        _endpoints = endpoints,
@@ -166,6 +168,7 @@ class TestServerpod<T extends InternalTestEndpoints> {
        _runtimeParametersBuilder = runtimeParametersBuilder,
        _databaseInterceptor = databaseInterceptor,
        _configOverride = configOverride,
+       _beforeServerpodStart = beforeServerpodStart,
        ephemeralDatabase = ephemeralDatabase ?? true,
        testServerOutputMode =
            testServerOutputMode ?? TestServerOutputMode.normal;
@@ -244,8 +247,10 @@ class TestServerpod<T extends InternalTestEndpoints> {
     }
   }
 
-  /// Starts the underlying serverpod instance.
+  /// Starts the underlying serverpod instance, after passing it to the
+  /// `beforeServerpodStart` callback.
   Future<void> start() async {
+    _beforeServerpodStart?.call(_serverpod);
     try {
       await _withOutputMode(() async {
         // Provision this group's database before the server connects.

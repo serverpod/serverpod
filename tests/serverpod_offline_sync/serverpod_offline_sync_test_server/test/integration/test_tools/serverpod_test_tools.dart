@@ -88,6 +88,10 @@ export 'package:serverpod_test/serverpod_test_public_exports.dart';
 /// and before it is used to start the server. Use this to override particular
 /// settings in the server configuration.
 ///
+/// [beforeServerpodStart] A function called with the [Serverpod] instance after it is created and
+/// before it starts. Use this for configuration that Serverpod only accepts
+/// before startup.
+///
 /// [databaseInterceptor] Optional interceptor that replaces the default database for each session.
 /// See [Serverpod.databaseInterceptor] for more information.
 ///
@@ -108,6 +112,7 @@ void withServerpod(
   String testGroupName,
   _ist.TestClosure<TestEndpoints> testClosure, {
   bool? applyMigrations,
+  void Function(_is.Serverpod)? beforeServerpodStart,
   _is.ServerpodConfig Function(_is.ServerpodConfig)? configOverride,
   _is.DatabaseInterceptor? databaseInterceptor,
   bool? enableSessionLogging,
@@ -137,6 +142,7 @@ void withServerpod(
       serverDirectory: serverDirectory,
       experimentalFeatures: experimentalFeatures,
       configOverride: configOverride,
+      beforeServerpodStart: beforeServerpodStart,
       runtimeParametersBuilder: runtimeParametersBuilder,
       databaseInterceptor: databaseInterceptor,
     ),

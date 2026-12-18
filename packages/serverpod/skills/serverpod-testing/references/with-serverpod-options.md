@@ -5,6 +5,7 @@ Reference for the [Serverpod Testing](../SKILL.md) skill. The generated test too
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `applyMigrations` | `true` | Apply pending migrations on start |
+| `beforeServerpodStart` | `null` | Called with the Serverpod instance before it starts, for configuration it only accepts before startup |
 | `configOverride` | - | Override loaded server config for tests |
 | `databaseInterceptor` | `null` | Replace the default database for each session |
 | `enableSessionLogging` | `false` | Enable session logging |
