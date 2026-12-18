@@ -44,6 +44,7 @@ jobs:
         include:
           - { runner: ubuntu-latest, platform: linux-x64 }
           - { runner: macos-15, platform: macos-arm64 }
+          - { runner: macos-15-intel, platform: macos-x64 }
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/use-dart-only-workspace
@@ -57,7 +58,7 @@ jobs:
           name: release-${{ matrix.platform }}
           path: ${{ runner.temp }}/release/*
 
-  # One release for both platforms: a missing platform would strand its users
+  # One release for every platform: a missing platform would strand its users
   # on a 404, so one failed build fails the whole publish.
   publish:
     name: Publish GitHub Release
@@ -79,7 +80,7 @@ jobs:
       - name: Verify the release set is complete and self-consistent
         run: |
           cd release || exit 1
-          for platform in linux-x64 macos-arm64; do
+          for platform in linux-x64 macos-arm64 macos-x64; do
             archive="serverpod-bootstrap-$platform.tar.gz"
             [ -f "$archive" ] && [ -f "$archive.sha256" ] || { echo "::error::missing $archive or its sidecar"; exit 1; }
             echo "$(cat "$archive.sha256")  $archive" | sha256sum --check --quiet - \

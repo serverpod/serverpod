@@ -73,7 +73,20 @@ void main() {
   );
 
   test(
-    'Given Windows, when picking the archive, then there is none',
+    'Given macOS on Intel, when picking the archive, '
+    'then it is the stable zip for the pinned version.',
+    () {
+      final archive = pinnedFlutterArchiveFor(Abi.macosX64);
+
+      expect(
+        archive?.url.path,
+        endsWith('/macos/flutter_macos_$pinnedFlutterVersion-stable.zip'),
+      );
+    },
+  );
+
+  test(
+    'Given Windows, when picking the archive, then there is none.',
     () {
       expect(pinnedFlutterArchiveFor(Abi.windowsX64), isNull);
     },

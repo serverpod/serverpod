@@ -4,7 +4,7 @@
 # serverpod_cli built with `dart build cli` in production mode, packed as
 # serverpod-bootstrap-<platform>.tar.gz with a sha256 sidecar.
 #
-#   tools/serverpod_cli/install/build_bootstrap.sh <linux-x64|macos-arm64> <out-dir>
+#   tools/serverpod_cli/install/build_bootstrap.sh <linux-x64|macos-arm64|macos-x64> <out-dir>
 #
 # Run from the repository root with a Dart SDK on PATH. Rewrites the
 # workspace pubspecs for production mode, as the publish workflow does.
