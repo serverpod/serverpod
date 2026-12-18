@@ -18,7 +18,7 @@ set -eu
 
 # The bootstrap release this script downloads. The release workflow checks
 # that the tag it publishes matches.
-BOOTSTRAP_TAG="install-v1"
+BOOTSTRAP_TAG="install-v2"
 BOOTSTRAP_RELEASE="https://github.com/serverpod/serverpod/releases/download/$BOOTSTRAP_TAG"
 
 INSTALL_DIR="$HOME/.serverpod"
