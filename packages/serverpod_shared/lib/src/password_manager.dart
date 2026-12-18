@@ -26,6 +26,11 @@ class PasswordManager {
   /// 2. Run mode specific passwords from the config map
   /// 3. Serverpod password environment variables
   /// 4. Custom passwords from the SERVERPOD_PASSWORD_ prefix environment variable (e.g. SERVERPOD_PASSWORD_myApiKey=secret becomes a password with key 'myApiKey')
+  ///
+  /// Windows reports the names of environment variables in upper case, so a
+  /// key that matches a known password key without case is restored to the
+  /// casing the config uses. A key that is not known keeps the case of the
+  /// variable name.
   Map<String, String> loadPasswordsFromMap(
     Map passwordConfig, {
     Map<String, String> environment = const {},
@@ -45,6 +50,11 @@ class PasswordManager {
 
     final userDefinedEnvPasswords = _findUserDefinedPasswordsFromEnv(
       environment,
+      knownKeys: {
+        ...ServerpodPassword.values.map((password) => password.configKey),
+        ...sharedPasswords.keys,
+        ...runModePasswords.keys,
+      },
     );
 
     envPasswords.addAll(userDefinedEnvPasswords);
@@ -56,9 +66,19 @@ class PasswordManager {
     };
   }
 
+  /// Extracts the passwords from the variables with the
+  /// [SERVERPOD_PASSWORD_] prefix.
+  ///
+  /// The key is the variable name without the prefix. Windows reports the
+  /// names of environment variables in upper case, so the case the user wrote
+  /// is lost there. A key that matches one of the [knownKeys] without case is
+  /// therefore restored to the casing the config uses, which lets
+  /// `SERVERPOD_PASSWORD_database` load the `database` password on Windows.
+  /// Keys that are not known keep the case of the variable name.
   Map<String, String> _findUserDefinedPasswordsFromEnv(
-    Map<String, String> environment,
-  ) {
+    Map<String, String> environment, {
+    Set<String> knownKeys = const {},
+  }) {
     final userDefinedEnvPasswords = environment.entries
         .where(
           (entry) {
@@ -68,12 +88,26 @@ class PasswordManager {
         )
         .map(
           (entry) => MapEntry(
-            entry.key.substring(_userDefinedPasswordPrefix.length),
+            _restoreKeyCase(
+              entry.key.substring(_userDefinedPasswordPrefix.length),
+              knownKeys,
+            ),
             entry.value,
           ),
         );
 
     return Map.fromEntries(userDefinedEnvPasswords);
+  }
+
+  String _restoreKeyCase(String key, Set<String> knownKeys) {
+    if (knownKeys.contains(key)) return key;
+
+    final lowerCaseKey = key.toLowerCase();
+    for (final knownKey in knownKeys) {
+      if (knownKey.toLowerCase() == lowerCaseKey) return knownKey;
+    }
+
+    return key;
   }
 
   Map<String, String> _extractPasswords(Map data, String key) {
