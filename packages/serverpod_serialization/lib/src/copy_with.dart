@@ -27,7 +27,7 @@ extension CloneVector on Vector {
   /// Creates a deep copy of the Vector, mutations to the original will
   /// not affect the copy.
   Vector clone() {
-    return Vector.fromBinary(toBinary());
+    return Vector(toList());
   }
 }
 
@@ -36,7 +36,7 @@ extension CloneHalfVector on HalfVector {
   /// Creates a deep copy of the HalfVector, mutations to the original will
   /// not affect the copy.
   HalfVector clone() {
-    return HalfVector.fromBinary(toBinary());
+    return HalfVector(toList());
   }
 }
 
@@ -45,7 +45,10 @@ extension CloneSparseVector on SparseVector {
   /// Creates a deep copy of the SparseVector, mutations to the original will
   /// not affect the copy.
   SparseVector clone() {
-    return SparseVector.fromBinary(toBinary());
+    // fromMap takes 1-based keys, like pgvector's text format.
+    return SparseVector.fromMap({
+      for (var i = 0; i < indices.length; i++) indices[i] + 1: values[i],
+    }, dimensions);
   }
 }
 
