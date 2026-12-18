@@ -37,11 +37,18 @@ done
 
 # --- Platform -----------------------------------------------------------------
 
-case "$(uname -s)/$(uname -m)" in
+os="$(uname -s)"
+arch="$(uname -m)"
+# Under Rosetta, uname reports x86_64 on Apple silicon.
+if [ "$os" = "Darwin" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ]; then
+  arch="arm64"
+fi
+
+case "$os/$arch" in
   Linux/x86_64) PLATFORM="linux-x64" ;;
   Darwin/arm64) PLATFORM="macos-arm64" ;;
   Darwin/x86_64) PLATFORM="macos-x64" ;;
-  *) fail "$(uname -s) on $(uname -m) is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
+  *) fail "$os on $arch is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
 esac
 
 # --- Host prerequisites -------------------------------------------------------
