@@ -5,9 +5,9 @@
 #   curl -fsSL https://serverpod.dev/install.sh | sh
 #   curl -fsSL https://serverpod.dev/install.sh | sh -s -- --yes
 #
-# Supports macOS on Apple silicon and Linux on x86_64 (Ubuntu LTS is what we
-# test). Nothing outside ~/.serverpod is written except one line in your
-# shell startup files, and that is asked about first.
+# Supports macOS on Apple silicon and Intel, and Linux on x86_64 (Ubuntu LTS
+# is what we test). Nothing outside ~/.serverpod is written except one line in
+# your shell startup files, and that is asked about first.
 #
 # Environment overrides, mainly for CI:
 #   SERVERPOD_INSTALL_YES=1          same as --yes
@@ -40,6 +40,7 @@ done
 case "$(uname -s)/$(uname -m)" in
   Linux/x86_64) PLATFORM="linux-x64" ;;
   Darwin/arm64) PLATFORM="macos-arm64" ;;
+  Darwin/x86_64) PLATFORM="macos-x64" ;;
   *) fail "$(uname -s) on $(uname -m) is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
 esac
 
