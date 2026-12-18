@@ -17,7 +17,7 @@ import '../test_tools/serverpod_test_tools.dart';
 
 void main() {
   withServerpod(
-    'Custom-ID Insights export',
+    '[Custom-ID Insights export]',
     configOverride: (config) =>
         config.copyWith(insightsDatabaseAccessEnabled: true),
     (sessionBuilder, endpoints) {
@@ -132,6 +132,34 @@ void main() {
             session,
             table: 'int_id_model',
             startingId: int.parse(_lastId(first)),
+            limit: 2,
+          );
+
+          expect(_values(first), ['first', 'second']);
+          expect(_values(second), ['third']);
+        },
+      );
+
+      test(
+        'Given caller-supplied integer IDs including negative and zero values, '
+        'when exporting the first page and using its exported ID as a text cursor, '
+        'then every row is returned exactly once.',
+        () async {
+          await IntIdModel.db.insert(session, [
+            IntIdModel(id: -1, value: 'first'),
+            IntIdModel(id: 0, value: 'second'),
+            IntIdModel(id: 1, value: 'third'),
+          ]);
+
+          final first = await endpoint.fetchDatabaseBulkData(
+            session,
+            table: 'int_id_model',
+            limit: 2,
+          );
+          final second = await endpoint.fetchDatabaseBulkData(
+            session,
+            table: 'int_id_model',
+            startingIdText: _lastId(first),
             limit: 2,
           );
 

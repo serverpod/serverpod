@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 import '../test_tools/serverpod_test_tools.dart';
 
 void main() {
-  withServerpod('Ordered custom-ID deletes', (sessionBuilder, endpoints) {
+  withServerpod('[Ordered custom-ID deletes]', (sessionBuilder, endpoints) {
     late Session session;
 
     setUp(() {

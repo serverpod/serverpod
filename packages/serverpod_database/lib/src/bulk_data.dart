@@ -75,6 +75,7 @@ class DatabaseBulkData {
         );
         cursor = switch (idColumn.columnType) {
           ColumnType.text => lastIdText,
+          // Both int IDs and Duration IDs use bigint; durations are milliseconds.
           ColumnType.bigint => int.parse(lastIdText),
           ColumnType.timestampWithoutTimeZone => DateTime.parse(lastIdText),
           ColumnType.uuid => UuidValue.withFormatValidation(lastIdText),

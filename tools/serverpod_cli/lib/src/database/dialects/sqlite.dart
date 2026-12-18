@@ -215,8 +215,11 @@ extension SqliteColumnDefinitionSqlGeneration on ColumnDefinition {
       }
 
       if (type == 'INTEGER' && columnDefault != defaultIntSerial) {
-        // Inline DESC prevents the primary key from aliasing SQLite's rowid,
-        // so caller-supplied IDs and timestamp defaults retain their semantics.
+        // INTEGER PRIMARY KEY aliases rowid: omitting the ID generates a rowid,
+        // even with NOT NULL or an explicit timestamp default. Inline DESC
+        // disables that alias, so required IDs reject missing values and
+        // timestamp IDs use their default. This documented SQLite exception
+        // does not apply to a table-level PRIMARY KEY(id DESC).
         // Keep a rowid table: WITHOUT ROWID suppresses the update hooks used
         // by database watches. Non-rowid primary keys need explicit NOT NULL.
         type = '$type PRIMARY KEY DESC';

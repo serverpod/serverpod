@@ -1692,8 +1692,8 @@ class Restrictions {
         SourceSpanSeverityException(
           'The "now" default does not guarantee unique IDs. Batched inserts '
           'can collide, and PostgreSQL database defaults reuse the same '
-          'timestamp within a transaction. Use caller-supplied IDs or a UUID '
-          'generator to avoid timestamp collisions.',
+          'timestamp within a transaction. Use distinct caller-supplied timestamps '
+          'or change the ID type to UuidValue with a random or random_v7 default.',
           span,
           severity: SourceSpanSeverity.info,
         ),

@@ -8,7 +8,7 @@ import '../test_tools/serverpod_test_tools.dart';
 
 void main() {
   withServerpod(
-    'Custom primary key watches',
+    '[Custom primary key watches]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, endpoints) {
       late Session session;
