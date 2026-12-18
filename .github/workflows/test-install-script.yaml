@@ -42,6 +42,38 @@ jobs:
             tools/serverpod_cli/install/build_bootstrap.sh \
             tools/serverpod_cli/install/test/linux_container.sh
 
+  # serverpod.dev serves install.sh from main, so the release it pins has to
+  # be published before a change to BOOTSTRAP_TAG merges.
+  pinned-release:
+    name: Check the pinned bootstrap release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Verify the release holds a bundle for every platform install.sh picks
+        run: |
+          script=tools/serverpod_cli/install/install.sh
+          tag="$(sed -n 's/^BOOTSTRAP_TAG="\(.*\)"$/\1/p' "$script")"
+          platforms="$(sed -n 's/.*) PLATFORM="\(.*\)" ;;$/\1/p' "$script")"
+          if [ -z "$tag" ] || [ -z "$platforms" ]; then
+            echo "::error::could not read the tag or the platforms from $script"
+            exit 1
+          fi
+          # install.sh downloads from serverpod/serverpod wherever this runs.
+          if ! assets="$(gh release view "$tag" --repo serverpod/serverpod --json assets --jq '.assets[].name')"; then
+            echo "::error::install.sh pins $tag, which is not published. Push the tag on the last commit of the pull request and merge after the release is out."
+            exit 1
+          fi
+          for platform in $platforms; do
+            for asset in "serverpod-bootstrap-$platform.tar.gz" "serverpod-bootstrap-$platform.tar.gz.sha256"; do
+              if ! grep -qxF "$asset" <<<"$assets"; then
+                echo "::error::release $tag has no $asset"
+                exit 1
+              fi
+            done
+          done
+
   build:
     name: Build bootstrap bundle (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
