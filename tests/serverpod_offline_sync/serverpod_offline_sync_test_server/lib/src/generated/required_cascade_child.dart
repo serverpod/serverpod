@@ -338,6 +338,7 @@ class RequiredCascadeChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where?.call(RequiredCascadeChild.t),
       orderBy: orderBy?.call(RequiredCascadeChild.t),
       orderByList: orderByList?.call(RequiredCascadeChild.t),
@@ -404,6 +405,7 @@ class RequiredCascadeChildRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where?.call(RequiredCascadeChild.t),
       orderBy: orderBy?.call(RequiredCascadeChild.t),
       orderByList: orderByList?.call(RequiredCascadeChild.t),
@@ -444,6 +446,7 @@ class RequiredCascadeChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where?.call(RequiredCascadeChild.t),
       orderBy: orderBy?.call(RequiredCascadeChild.t),
       orderByList: orderByList?.call(RequiredCascadeChild.t),
@@ -466,6 +469,7 @@ class RequiredCascadeChildRepository {
   }) async {
     return session.db.findById<RequiredCascadeChild>(
       id,
+      table: RequiredCascadeChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -636,6 +640,7 @@ class RequiredCascadeChildRepository {
   }) async {
     return session.db.updateById<RequiredCascadeChild>(
       id,
+      table: RequiredCascadeChild.t,
       columnValues: columnValues(RequiredCascadeChild.t.updateTable),
       transaction: transaction,
     );
@@ -660,6 +665,7 @@ class RequiredCascadeChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       columnValues: columnValues(RequiredCascadeChild.t.updateTable),
       where: where(RequiredCascadeChild.t),
       limit: limit,
@@ -728,6 +734,7 @@ class RequiredCascadeChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where(RequiredCascadeChild.t),
       orderBy: orderBy?.call(RequiredCascadeChild.t),
       orderByList: orderByList?.call(RequiredCascadeChild.t),
@@ -745,6 +752,7 @@ class RequiredCascadeChildRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where?.call(RequiredCascadeChild.t),
       limit: limit,
       transaction: transaction,
@@ -760,6 +768,7 @@ class RequiredCascadeChildRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<RequiredCascadeChild>(
+      table: RequiredCascadeChild.t,
       where: where(RequiredCascadeChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

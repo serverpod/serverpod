@@ -297,6 +297,7 @@ class NullsDistinctDataRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where?.call(NullsDistinctData.t),
       orderBy: orderBy?.call(NullsDistinctData.t),
       orderByList: orderByList?.call(NullsDistinctData.t),
@@ -361,6 +362,7 @@ class NullsDistinctDataRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where?.call(NullsDistinctData.t),
       orderBy: orderBy?.call(NullsDistinctData.t),
       orderByList: orderByList?.call(NullsDistinctData.t),
@@ -399,6 +401,7 @@ class NullsDistinctDataRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where?.call(NullsDistinctData.t),
       orderBy: orderBy?.call(NullsDistinctData.t),
       orderByList: orderByList?.call(NullsDistinctData.t),
@@ -419,6 +422,7 @@ class NullsDistinctDataRepository {
   }) async {
     return session.db.findById<NullsDistinctData>(
       id,
+      table: NullsDistinctData.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -588,6 +592,7 @@ class NullsDistinctDataRepository {
   }) async {
     return session.db.updateById<NullsDistinctData>(
       id,
+      table: NullsDistinctData.t,
       columnValues: columnValues(NullsDistinctData.t.updateTable),
       transaction: transaction,
     );
@@ -612,6 +617,7 @@ class NullsDistinctDataRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<NullsDistinctData>(
+      table: NullsDistinctData.t,
       columnValues: columnValues(NullsDistinctData.t.updateTable),
       where: where(NullsDistinctData.t),
       limit: limit,
@@ -680,6 +686,7 @@ class NullsDistinctDataRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where(NullsDistinctData.t),
       orderBy: orderBy?.call(NullsDistinctData.t),
       orderByList: orderByList?.call(NullsDistinctData.t),
@@ -697,6 +704,7 @@ class NullsDistinctDataRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where?.call(NullsDistinctData.t),
       limit: limit,
       transaction: transaction,
@@ -712,6 +720,7 @@ class NullsDistinctDataRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<NullsDistinctData>(
+      table: NullsDistinctData.t,
       where: where(NullsDistinctData.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

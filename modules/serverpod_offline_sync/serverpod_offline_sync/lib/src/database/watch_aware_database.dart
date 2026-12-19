@@ -92,6 +92,7 @@ class WatchAwareDatabase {
   Future<List<T>> updateWhere<T extends TableRow>({
     required List<ColumnValue> columnValues,
     required Expression where,
+    Table? table,
     int? limit,
     int? offset,
     Column? orderBy,
@@ -99,9 +100,10 @@ class WatchAwareDatabase {
     Transaction? transaction,
     bool noReturn = false,
   }) => _write(
-    _delegate.serializationManager.getTableForType(T),
+    table ?? _delegate.serializationManager.getTableForType(T),
     transaction,
     () => _delegate.updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: where,
       limit: limit,
@@ -116,14 +118,16 @@ class WatchAwareDatabase {
   /// Forwards [Database.deleteWhere].
   Future<List<T>> deleteWhere<T extends TableRow>({
     required Expression where,
+    Table? table,
     Column? orderBy,
     List<Column>? orderByList,
     Transaction? transaction,
     bool noReturn = false,
   }) => _write(
-    _delegate.serializationManager.getTableForType(T),
+    table ?? _delegate.serializationManager.getTableForType(T),
     transaction,
     () => _delegate.deleteWhere<T>(
+      table: table,
       where: where,
       orderBy: orderBy,
       orderByList: orderByList,

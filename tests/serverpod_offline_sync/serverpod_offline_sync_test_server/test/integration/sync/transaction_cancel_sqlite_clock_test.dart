@@ -130,9 +130,11 @@ class _HoldUserClock extends QueryCountingDatabase {
     Include? include,
     LockMode? lockMode,
     LockBehavior? lockBehavior,
+    Table? table,
   }) async {
     final result = await super.findById<T>(
       id,
+      table: table,
       transaction: transaction,
       include: include,
       lockMode: lockMode,

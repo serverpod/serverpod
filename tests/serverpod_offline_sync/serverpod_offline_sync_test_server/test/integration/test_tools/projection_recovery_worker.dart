@@ -107,8 +107,10 @@ class _CheckpointDatabase extends QueryCountingDatabase {
     List<Column>? orderByList,
     Transaction? transaction,
     bool noReturn = false,
+    Table? table,
   }) async {
     final rows = await super.updateWhere<T>(
+      table: table,
       where: where,
       columnValues: columnValues,
       limit: limit,

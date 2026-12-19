@@ -602,6 +602,7 @@ class CrdtDataDeletedRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where?.call(CrdtDataDeleted.t),
       orderBy: orderBy?.call(CrdtDataDeleted.t),
       orderByList: orderByList?.call(CrdtDataDeleted.t),
@@ -668,6 +669,7 @@ class CrdtDataDeletedRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where?.call(CrdtDataDeleted.t),
       orderBy: orderBy?.call(CrdtDataDeleted.t),
       orderByList: orderByList?.call(CrdtDataDeleted.t),
@@ -708,6 +710,7 @@ class CrdtDataDeletedRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where?.call(CrdtDataDeleted.t),
       orderBy: orderBy?.call(CrdtDataDeleted.t),
       orderByList: orderByList?.call(CrdtDataDeleted.t),
@@ -730,6 +733,7 @@ class CrdtDataDeletedRepository {
   }) async {
     return session.db.findById<CrdtDataDeleted>(
       id,
+      table: CrdtDataDeleted.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -900,6 +904,7 @@ class CrdtDataDeletedRepository {
   }) async {
     return session.db.updateById<CrdtDataDeleted>(
       id,
+      table: CrdtDataDeleted.t,
       columnValues: columnValues(CrdtDataDeleted.t.updateTable),
       transaction: transaction,
     );
@@ -924,6 +929,7 @@ class CrdtDataDeletedRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       columnValues: columnValues(CrdtDataDeleted.t.updateTable),
       where: where(CrdtDataDeleted.t),
       limit: limit,
@@ -992,6 +998,7 @@ class CrdtDataDeletedRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where(CrdtDataDeleted.t),
       orderBy: orderBy?.call(CrdtDataDeleted.t),
       orderByList: orderByList?.call(CrdtDataDeleted.t),
@@ -1009,6 +1016,7 @@ class CrdtDataDeletedRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where?.call(CrdtDataDeleted.t),
       limit: limit,
       transaction: transaction,
@@ -1024,6 +1032,7 @@ class CrdtDataDeletedRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<CrdtDataDeleted>(
+      table: CrdtDataDeleted.t,
       where: where(CrdtDataDeleted.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

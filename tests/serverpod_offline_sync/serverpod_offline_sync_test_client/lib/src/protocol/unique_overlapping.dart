@@ -298,6 +298,7 @@ class UniqueOverlappingRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where?.call(UniqueOverlapping.t),
       orderBy: orderBy?.call(UniqueOverlapping.t),
       orderByList: orderByList?.call(UniqueOverlapping.t),
@@ -362,6 +363,7 @@ class UniqueOverlappingRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where?.call(UniqueOverlapping.t),
       orderBy: orderBy?.call(UniqueOverlapping.t),
       orderByList: orderByList?.call(UniqueOverlapping.t),
@@ -400,6 +402,7 @@ class UniqueOverlappingRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where?.call(UniqueOverlapping.t),
       orderBy: orderBy?.call(UniqueOverlapping.t),
       orderByList: orderByList?.call(UniqueOverlapping.t),
@@ -420,6 +423,7 @@ class UniqueOverlappingRepository {
   }) async {
     return session.db.findById<UniqueOverlapping>(
       id,
+      table: UniqueOverlapping.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -589,6 +593,7 @@ class UniqueOverlappingRepository {
   }) async {
     return session.db.updateById<UniqueOverlapping>(
       id,
+      table: UniqueOverlapping.t,
       columnValues: columnValues(UniqueOverlapping.t.updateTable),
       transaction: transaction,
     );
@@ -613,6 +618,7 @@ class UniqueOverlappingRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       columnValues: columnValues(UniqueOverlapping.t.updateTable),
       where: where(UniqueOverlapping.t),
       limit: limit,
@@ -681,6 +687,7 @@ class UniqueOverlappingRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where(UniqueOverlapping.t),
       orderBy: orderBy?.call(UniqueOverlapping.t),
       orderByList: orderByList?.call(UniqueOverlapping.t),
@@ -698,6 +705,7 @@ class UniqueOverlappingRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where?.call(UniqueOverlapping.t),
       limit: limit,
       transaction: transaction,
@@ -713,6 +721,7 @@ class UniqueOverlappingRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueOverlapping>(
+      table: UniqueOverlapping.t,
       where: where(UniqueOverlapping.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

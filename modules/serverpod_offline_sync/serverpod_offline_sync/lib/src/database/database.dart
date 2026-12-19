@@ -369,6 +369,7 @@ class OfflineSyncDatabase implements Database {
   /// continue to reflect those changes.
   @override
   Stream<List<T>> watch<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     int? offset,
@@ -378,6 +379,7 @@ class OfflineSyncDatabase implements Database {
     Duration? throttle = const Duration(milliseconds: 30),
     Iterable<Table>? alsoTriggerOnTables,
   }) => _watch<T>(
+    table: table,
     where: where,
     limit: limit,
     offset: offset,
@@ -405,6 +407,7 @@ class OfflineSyncDatabase implements Database {
 
   @override
   Future<List<T>> find<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     int? offset,
@@ -418,6 +421,7 @@ class OfflineSyncDatabase implements Database {
     final queryInclude = copyInclude(include);
     await _ensureInitialized();
     final result = await _delegate.find<T>(
+      table: table,
       where: await _whereVisibleWithTombstone<T>(
         where,
         queryInclude,
@@ -439,6 +443,7 @@ class OfflineSyncDatabase implements Database {
   @override
   Future<T?> findById<T extends TableRow>(
     Object id, {
+    Table? table,
     Transaction? transaction,
     Include? include,
     LockMode? lockMode,
@@ -446,9 +451,10 @@ class OfflineSyncDatabase implements Database {
   }) async {
     final queryInclude = copyInclude(include);
     await _ensureInitialized();
-    final table = serializationManager.getTableForType(T);
+    table ??= serializationManager.getTableForType(T);
     final where = table?.id.equals(id);
     final result = await _delegate.findFirstRow<T>(
+      table: table,
       where: await _whereVisibleWithTombstone<T>(
         where,
         queryInclude,
@@ -466,6 +472,7 @@ class OfflineSyncDatabase implements Database {
 
   @override
   Future<T?> findFirstRow<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? offset,
     Column? orderBy,
@@ -478,6 +485,7 @@ class OfflineSyncDatabase implements Database {
     final queryInclude = copyInclude(include);
     await _ensureInitialized();
     final result = await _delegate.findFirstRow<T>(
+      table: table,
       where: await _whereVisibleWithTombstone<T>(
         where,
         queryInclude,
@@ -969,13 +977,15 @@ class OfflineSyncDatabase implements Database {
   Future<T?> updateById<T extends TableRow>(
     Object id, {
     required List<ColumnValue> columnValues,
+    Table? table,
     Transaction? transaction,
   }) async {
     await _ensureInitialized();
-    final table = serializationManager.getTableForType(T);
+    table ??= serializationManager.getTableForType(T);
     if (table == null) return null;
 
     final updatedRows = await updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: table.id.equals(id),
       transaction: transaction,
@@ -989,6 +999,7 @@ class OfflineSyncDatabase implements Database {
   Future<List<T>> updateWhere<T extends TableRow>({
     required List<ColumnValue> columnValues,
     required Expression where,
+    Table? table,
     int? limit,
     int? offset,
     Column? orderBy,
@@ -999,6 +1010,7 @@ class OfflineSyncDatabase implements Database {
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>()) {
       return _passThrough.updateWhere<T>(
+        table: table,
         columnValues: columnValues,
         where: where,
         limit: limit,
@@ -1032,8 +1044,11 @@ class OfflineSyncDatabase implements Database {
         );
         final selectedWhere = plan == null
             ? scopedWhere
-            : serializationManager.getTableForType(T)!.id.inSet(plan.rowIds);
+            : (table ?? serializationManager.getTableForType(T)!).id.inSet(
+                plan.rowIds,
+              );
         final result = await _delegate.updateWhere<T>(
+          table: table,
           columnValues: columnValues,
           where: selectedWhere,
           limit: plan == null ? limit : null,
@@ -1102,6 +1117,7 @@ class OfflineSyncDatabase implements Database {
   @override
   Future<List<T>> deleteWhere<T extends TableRow>({
     required Expression where,
+    Table? table,
     Column? orderBy,
     List<Column>? orderByList,
     Transaction? transaction,
@@ -1110,6 +1126,7 @@ class OfflineSyncDatabase implements Database {
     await _ensureInitialized();
     if (!_recorder.isCrdtTracked<T>()) {
       return _passThrough.deleteWhere<T>(
+        table: table,
         where: where,
         orderBy: orderBy,
         orderByList: orderByList,
@@ -1122,6 +1139,7 @@ class OfflineSyncDatabase implements Database {
       transaction,
       (tx) async {
         final rows = await _delegate.find<T>(
+          table: table,
           where: await _whereVisibleWithTombstone<T>(
             where,
             null,
@@ -1142,6 +1160,7 @@ class OfflineSyncDatabase implements Database {
 
   @override
   Future<int> count<T extends TableRow>({
+    Table? table,
     Expression? where,
     int? limit,
     bool useCache = true,
@@ -1149,6 +1168,7 @@ class OfflineSyncDatabase implements Database {
   }) async {
     await _ensureInitialized();
     return _delegate.count<T>(
+      table: table,
       where: await _whereVisibleWithTombstone<T>(
         where,
         null,
@@ -1166,10 +1186,12 @@ class OfflineSyncDatabase implements Database {
     required Expression where,
     required LockMode lockMode,
     required Transaction transaction,
+    Table? table,
     LockBehavior lockBehavior = LockBehavior.wait,
   }) async {
     await _ensureInitialized();
     return _delegate.lockRows<T>(
+      table: table,
       where: (await _whereVisibleWithTombstone<T>(
         where,
         null,
