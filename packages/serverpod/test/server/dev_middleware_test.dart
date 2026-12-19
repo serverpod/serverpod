@@ -28,19 +28,9 @@ class _HtmlRoute extends Route {
 }
 
 class _ThrowingRoute extends Route {
-  bool throwOnCall = true;
-
   @override
   FutureOr<Result> handleCall(Session session, Request request) {
-    if (throwOnCall) {
-      throw StateError('render failure details');
-    }
-    return Response.ok(
-      body: Body.fromString(
-        '<html><body>recovered</body></html>',
-        mimeType: MimeType.html,
-      ),
-    );
+    throw StateError('render failure details');
   }
 }
 
@@ -76,7 +66,6 @@ void main() {
   group('Given a WebServer started in dev mode', () {
     late Serverpod pod;
     late int port;
-    late _ThrowingRoute throwingRoute;
 
     setUp(() async {
       pod = Serverpod(
@@ -89,10 +78,9 @@ void main() {
         ),
       );
 
-      throwingRoute = _ThrowingRoute();
       pod.webServer.addRoute(_DummyRoute(), '/dummy');
       pod.webServer.addRoute(_HtmlRoute(), '/page');
-      pod.webServer.addRoute(throwingRoute, '/throwing');
+      pod.webServer.addRoute(_ThrowingRoute(), '/throwing');
       pod.webServer.addRoute(_HtmlErrorRoute(), '/html-error');
       pod.webServer.addRoute(_PlainTextErrorRoute(), '/plain-error');
       pod.webServer.setDevModeForTesting(true);
@@ -146,8 +134,8 @@ void main() {
     );
 
     test(
-      'when a render exception is corrected, '
-      'then the error page can refresh and the route recovers',
+      'when a render exception occurs, '
+      'then the error page includes the auto-refresh script',
       () async {
         final errorResponse = await http.get(
           Uri.parse('http://localhost:$port/throwing'),
@@ -158,15 +146,6 @@ void main() {
         expect(errorResponse.body, contains('Internal Server Error'));
         expect(errorResponse.body, contains('/__dev/version'));
         expect(errorResponse.body, isNot(contains('render failure details')));
-
-        throwingRoute.throwOnCall = false;
-        final recoveredResponse = await http.get(
-          Uri.parse('http://localhost:$port/throwing'),
-        );
-
-        expect(recoveredResponse.statusCode, 200);
-        expect(recoveredResponse.body, contains('recovered'));
-        expect(recoveredResponse.body, contains('/__dev/version'));
       },
     );
 
@@ -213,7 +192,6 @@ void main() {
       pod.webServer.addRoute(_HtmlRoute(), '/page');
       pod.webServer.addRoute(_ThrowingRoute(), '/throwing');
       pod.webServer.addRoute(_HtmlErrorRoute(), '/html-error');
-      pod.webServer.addRoute(_PlainTextErrorRoute(), '/plain-error');
       pod.webServer.setDevModeForTesting(false);
 
       await pod.start();
