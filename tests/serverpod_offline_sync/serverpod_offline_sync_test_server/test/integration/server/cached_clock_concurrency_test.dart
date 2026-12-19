@@ -16,7 +16,8 @@ void main() {
     'Server session node clock serialization',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final raw = sessionBuilder.build();
+      late Session raw;
+      setUpAll(() => raw = sessionBuilder.build());
 
       group('Given two server wrappers with cached clocks sharing a node,', () {
         late OfflineSyncDatabaseSession first;

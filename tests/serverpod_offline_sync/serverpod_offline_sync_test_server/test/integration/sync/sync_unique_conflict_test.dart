@@ -1,4 +1,5 @@
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/server/server.dart' show ServerInternalMethods;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart'
@@ -22,17 +23,21 @@ void main() {
     '[CRDT Sync Unique Conflict]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(
           syncTables: server.syncTables,
-        )
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
         );
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
+        );
+      });
 
       setUp(() async {
         syncHttpClient = client.Client(
