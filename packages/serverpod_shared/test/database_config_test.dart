@@ -894,6 +894,151 @@ database:
     },
   );
 
+  group('Given a Serverpod config without a database section', () {
+    ServerpodConfig loadWith(Map<String, String> environment) =>
+        ServerpodConfig.loadFromMap(
+          runMode,
+          serverId,
+          passwords,
+          {
+            'apiServer': {
+              'port': 8080,
+              'publicHost': 'localhost',
+              'publicPort': 8080,
+              'publicScheme': 'http',
+            },
+          },
+          environment: environment,
+        );
+
+    test(
+      'when the environment sets the SQLite file path, '
+      'then the database config is a SQLite config with that path.',
+      () {
+        final config = loadWith({
+          'SERVERPOD_DATABASE_FILE_PATH': '/var/lib/app.db',
+        });
+
+        expect(
+          config.database,
+          isA<SqliteDatabaseConfig>().having(
+            (c) => c.filePath,
+            'filePath',
+            '/var/lib/app.db',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the environment sets the dialect to sqlite and a file path, '
+      'then the database config is a SQLite config with that path.',
+      () {
+        final config = loadWith({
+          'SERVERPOD_DATABASE_DIALECT': 'sqlite',
+          'SERVERPOD_DATABASE_FILE_PATH': '/var/lib/app.db',
+        });
+
+        expect(
+          config.database,
+          isA<SqliteDatabaseConfig>().having(
+            (c) => c.filePath,
+            'filePath',
+            '/var/lib/app.db',
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the environment sets the dialect to sqlite without a file path, '
+      'then an ArgumentError is thrown.',
+      () {
+        expect(
+          () => loadWith({'SERVERPOD_DATABASE_DIALECT': 'sqlite'}),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid SQLite database configuration'),
+            ),
+          ),
+        );
+      },
+    );
+  });
+
+  test(
+    'Given a Serverpod config with a SQLite database, '
+    'when the environment sets the file path, '
+    'then the environment variable overrides the config file.',
+    () {
+      final config = ServerpodConfig.loadFromMap(
+        runMode,
+        serverId,
+        passwords,
+        loadYaml('''
+apiServer:
+  port: 8080
+  publicHost: localhost
+  publicPort: 8080
+  publicScheme: http
+database:
+  dialect: sqlite
+  filePath: /tmp/serverpod.sqlite
+'''),
+        environment: {'SERVERPOD_DATABASE_FILE_PATH': '/var/lib/app.db'},
+      );
+
+      expect(
+        config.database,
+        isA<SqliteDatabaseConfig>().having(
+          (c) => c.filePath,
+          'filePath',
+          '/var/lib/app.db',
+        ),
+      );
+    },
+  );
+
+  test(
+    'Given a Serverpod config with a Postgres database, '
+    'when the environment sets the dialect to sqlite and a file path, '
+    'then the database config is a SQLite config with that path.',
+    () {
+      final config = ServerpodConfig.loadFromMap(
+        runMode,
+        serverId,
+        {...passwords, 'database': 'password'},
+        loadYaml('''
+apiServer:
+  port: 8080
+  publicHost: localhost
+  publicPort: 8080
+  publicScheme: http
+database:
+  host: localhost
+  port: 5432
+  name: testDb
+  user: test
+'''),
+        environment: {
+          'SERVERPOD_DATABASE_DIALECT': 'sqlite',
+          'SERVERPOD_DATABASE_FILE_PATH': '/var/lib/app.db',
+        },
+      );
+
+      expect(
+        config.database,
+        isA<SqliteDatabaseConfig>().having(
+          (c) => c.filePath,
+          'filePath',
+          '/var/lib/app.db',
+        ),
+      );
+    },
+  );
+
   test(
     'Given a SqliteDatabaseConfig created directly then filePath and dialect are correct.',
     () {

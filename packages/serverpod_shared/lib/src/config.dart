@@ -1560,6 +1560,8 @@ Map? _databaseConfigMap(Map configMap, Map<String, String> environment) {
     (ServerpodEnv.databaseIsUnixSocket, bool.parse),
     (ServerpodEnv.databaseSearchPaths, null),
     (ServerpodEnv.databaseMaxConnectionCount, int.parse),
+    (ServerpodEnv.databaseDialect, null),
+    (ServerpodEnv.databaseFilePath, null),
     (ServerpodEnv.databaseDataPath, null),
     (ServerpodEnv.databaseIdleCheckAfter, _parseDurationWithValidation),
   ]);
