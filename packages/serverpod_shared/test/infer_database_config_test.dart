@@ -110,4 +110,23 @@ database:
       );
     },
   );
+
+  test(
+    'Given no database section and the SQLite file path in the environment, '
+    'when inferring database config, '
+    'then result is a sqlite config with that path.',
+    () {
+      expect(
+        inferDatabaseConfigFromConfigMap(
+          {},
+          environment: {'SERVERPOD_DATABASE_FILE_PATH': 'app.db'},
+        ),
+        isA<SqliteDatabaseConfig>().having(
+          (c) => c.filePath,
+          'filePath',
+          'app.db',
+        ),
+      );
+    },
+  );
 }
