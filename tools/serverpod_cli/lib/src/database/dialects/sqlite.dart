@@ -221,10 +221,11 @@ extension SqliteColumnDefinitionSqlGeneration on ColumnDefinition {
         // timestamp IDs use their default. This documented SQLite exception
         // does not apply to a table-level PRIMARY KEY(id DESC).
         // Keep a rowid table: WITHOUT ROWID suppresses the update hooks used
-        // by database watches. Non-rowid primary keys need explicit NOT NULL.
+        // by database watches.
         type = '$type PRIMARY KEY DESC';
       } else {
         type = '$type PRIMARY KEY';
+        // Generated tables are STRICT, so primary keys are implicitly NOT NULL.
         nullable = '';
       }
     }
