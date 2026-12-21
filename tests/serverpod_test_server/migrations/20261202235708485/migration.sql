@@ -93,9 +93,9 @@ ALTER TABLE ONLY "custom_id_related"
 -- MIGRATION VERSION FOR serverpod_test
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('serverpod_test', '20261202235708485-custom-id-types', now())
+    VALUES ('serverpod_test', '20261202235708485', now())
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20261202235708485-custom-id-types', "timestamp" = now();
+    DO UPDATE SET "version" = '20261202235708485', "timestamp" = now();
 
 --
 -- MIGRATION VERSION FOR serverpod
