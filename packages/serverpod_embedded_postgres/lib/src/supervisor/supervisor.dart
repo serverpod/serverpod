@@ -110,12 +110,43 @@ class Supervisor implements SupervisedProcess {
       if (projData.existsSync()) 'PROJ_LIB': projData.path,
     };
 
-    var process = await Process.start(
-      executable,
-      ['-D', dataDir.path],
-      mode: ProcessStartMode.normal,
-      environment: environment,
-    );
+    // Hook the signals before spawning. One that arrives during the spawn would
+    // otherwise kill this process and leave the postmaster running without a
+    // pidfile, which blocks every later start on this data directory.
+    var signalSubs = <StreamSubscription<ProcessSignal>>[];
+    var spawned = Completer<Supervisor?>();
+    if (!detach) {
+      void hookSignal(ProcessSignal sig) {
+        signalSubs.add(
+          sig.watch().listen((_) async {
+            var supervisor = await spawned.future;
+            await supervisor?.stop();
+            exit(128 + (sig == ProcessSignal.sigint ? 2 : 15));
+          }),
+        );
+      }
+
+      hookSignal(ProcessSignal.sigint);
+      if (!Platform.isWindows) {
+        hookSignal(ProcessSignal.sigterm);
+      }
+    }
+
+    final Process process;
+    try {
+      process = await Process.start(
+        executable,
+        ['-D', dataDir.path],
+        mode: ProcessStartMode.normal,
+        environment: environment,
+      );
+    } catch (_) {
+      spawned.complete(null);
+      for (var sub in signalSubs) {
+        await sub.cancel();
+      }
+      rethrow;
+    }
 
     // Diagnostic: when SERVERPOD_PG_LOG_STDERR=1, mirror the postmaster log to
     // this process's stderr so a backend crash ("server process ... was
@@ -147,9 +178,6 @@ class Supervisor implements SupervisedProcess {
       executable: executable,
       dataDir: dataDir,
     );
-    ProcessIdentity.writeAtomic(pidFile, identity);
-
-    var signalSubs = <StreamSubscription<ProcessSignal>>[];
     var supervisor = Supervisor._(
       process: process,
       identity: identity,
@@ -160,23 +188,10 @@ class Supervisor implements SupervisedProcess {
       signalSubs: signalSubs,
     );
 
-    if (!detach) {
-      void hookSignal(ProcessSignal sig) {
-        signalSubs.add(
-          sig.watch().listen((_) async {
-            await supervisor.stop();
-            exit(128 + (sig == ProcessSignal.sigint ? 2 : 15));
-          }),
-        );
-      }
-
-      hookSignal(ProcessSignal.sigint);
-      if (!Platform.isWindows) {
-        hookSignal(ProcessSignal.sigterm);
-      }
-    }
+    spawned.complete(supervisor);
 
     try {
+      ProcessIdentity.writeAtomic(pidFile, identity);
       await _waitForReady(supervisor: supervisor, timeout: startTimeout);
     } catch (_) {
       // Best-effort cleanup so a failed start doesn't leave a postmaster
