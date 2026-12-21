@@ -35,8 +35,8 @@ dependencies:
   path: ^1.9.1
   postgres: ^3.6.0
   redis: ^4.0.0
-  relic: 2.0.0
-  relic_native: 2.0.0
+  relic: ^2.1.1
+  relic_native: ^2.1.1
   serverpod_database: 4.2.0
   serverpod_serialization: 4.2.0
   serverpod_shared: 4.2.0
