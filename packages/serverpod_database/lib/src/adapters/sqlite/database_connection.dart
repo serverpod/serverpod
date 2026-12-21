@@ -735,10 +735,9 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
                 transaction: tx,
               )).map((row) {
                 return poolManager.encoder.coerceColumnValue(
-                      table.id,
-                      row.values.first,
-                    )
-                    as Object;
+                  table.id,
+                  row.values.first,
+                ) as Object;
               }).toList();
 
           return await _deleteWhereOrdered<T>(
