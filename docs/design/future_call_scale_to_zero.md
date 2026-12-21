@@ -58,16 +58,13 @@ The scheduler keeps one next due time per project and, at that time, calls the p
 - Stores one next due time per project, and nothing about individual calls.
 - A registration only moves that time earlier. Only a report moves it later, and only a report that carries the id of the project's latest trigger; an older report is ignored. This keeps a late registration or a delayed report from replacing an earlier time with a later one.
 - A registration or report with a time that has already passed fires a trigger at once.
-- Any incoming request wakes the pod, so the trigger is also the wake-up. The scheduler sends one trigger at the due `time` and does not wait for the pod: it waits only for the request to be handed off, with a short timeout. A timeout or a failed hand-off is retried with backoff until the trigger is handed off.
+- Any incoming request wakes the pod, so the trigger is also the wake-up. The scheduler sends one trigger at the due `time` and does not wait for the pod: it waits only for the request to be handed off, with a short timeout. A timeout or a failed hand-off, including a rate-limit response, is retried with backoff until the trigger is handed off.
 - **Lease.** When it sends a trigger, the scheduler re-arms the project at once to a provisional time, the trigger time plus a lease long enough for a cold start and a typical run. The report replaces it. If the trigger or the report is lost, or the pod dies mid-run, the lease fires and the scheduler triggers again. A run that outlasts the lease gets a redundant trigger, which the running pod coalesces.
 - Load is bounded at one pending wake-up per project, however many calls the project schedules.
 
 ### Scanner fallback
 
-The server turns its scanner back on when the scheduler is repeatedly unreachable:
-
-- registrations keep failing after their retries, or the scheduler keeps answering with errors or rate-limit responses;
-- a time this server registered is past due by more than a grace period (for example twice the expected cold start) and no trigger has arrived.
+The server turns its scanner back on when the scheduler is repeatedly unreachable: its registrations or reports keep failing after their retries, or the scheduler keeps answering with errors or rate-limit responses.
 
 The scanner stops again after a successful resync with the scheduler. While it runs, the database cannot sleep, which is the accepted cost of the outage.
 
@@ -82,7 +79,7 @@ Two things follow from not holding the request:
 
 ### Other database traffic
 
-Two things still wake the database while a pod is up: the claim heartbeat (once a minute while a call runs), which is fine, and the health check manager, which inserts metrics every minute on `monolith` servers. Whether Cloud keeps health metrics on decides how often the database can actually sleep.
+Three things still wake the database while a pod is up: the claim heartbeat (once a minute while a call runs), which is fine; the health check manager, which inserts metrics every minute on `monolith` servers; and the `/readyz` endpoint, which queries the database. Whether Cloud keeps health metrics on and polls `/readyz` decides how often the database can actually sleep.
 
 ## Security
 
@@ -91,9 +88,11 @@ Both directions are authenticated with a per-project secret that Cloud injects i
 | Direction | Authentication | Rate limit | Worst case if abused |
 | --- | --- | --- | --- |
 | Server → scheduler (register, resync, report) | Bearer service secret; the scheduler maps it to one project and only accepts requests for that project | Per project, e.g. a token bucket; each project holds one pending wake-up, so storage needs no cap; over the limit returns 429 and the server falls back to its scanner | Extra wake-ups (cold starts) for that project; a forged report can delay that project's calls until the next registration or lease, but needs the project's secret and the latest trigger id |
-| Scheduler → server (trigger) | HMAC signature over endpoint name, body and a timestamp, with a replay window of about 60 s | Per server, small; a trigger while one is running is coalesced | Extra scans; only calls that are already due can run, and each runs once because of the claim |
+| Scheduler → server (trigger) | HMAC signature over endpoint name, body and a timestamp, with a replay window of about 60 s | Per pod, small and in memory; a trigger while one is running is coalesced | Extra scans; only calls that are already due can run, and each runs once because of the claim |
 
-- The trigger endpoint is publicly reachable, so the signature is its only protection. The server checks the rate limit and then the signature before touching the database, so a flood of forged requests cannot wake the database.
+- The trigger endpoint is publicly reachable, so the signature is its only protection. The server checks the signature first and then the rate limit, both before touching the database, so forged requests cannot use up the limit or wake the database while a pod is up.
+- A forged request to a project scaled to zero still starts a pod, and its startup resync queries the database. This is true of any public request to the project.
+- The rate limit is kept in memory so that checking it does not wake the database. It is therefore per pod and resets on restart: a safeguard, not an exact cap. The claims still make each call run once.
 - Secrets rotate without downtime: the scheduler accepts the current and the previous secret during a rotation window.
 - The scheduler never sees call arguments or names, only due times.
 
@@ -148,7 +147,7 @@ In every case below the call is delayed, never lost, because the database row st
 | Situation | What happens | Effect on the call |
 | --- | --- | --- |
 | Scheduler down when a call is scheduled | Registration retries in the background; after repeated failures the server turns its scanner back on | Runs on time if a pod is up; otherwise at the next wake-up or startup resync |
-| Scheduler down at wake or trigger time | Nothing wakes the project | Runs when the project next starts (user traffic, or the scheduler's catch-up after recovery) |
+| Scheduler down at trigger time | No trigger is sent, whether or not a pod is up | Runs on the scheduler's catch-up after recovery, or earlier if a pod starts its scanner after failing to reach the scheduler |
 | Project scaled to zero at the due time | The trigger wakes a pod; if the platform drops the trigger while the pod starts, the startup resync reports a past time and the scheduler triggers again | Late by the cold start |
 | Trigger or report lost | The lease fires and the scheduler triggers again | Late by up to the lease |
 | Pod scaled down while a call runs | Graceful termination gives the call time to finish; past that, the claim goes stale after 3 missed heartbeats, and the lease and the next due time bring a trigger once it can be reclaimed | Docs: calls on Cloud must finish within 100 s and be idempotent |
@@ -165,7 +164,7 @@ On recovery, the scheduler fires every wake-up it missed during the outage at on
 
 One plan, switched on per project by the Cloud environment flag. A server version without support for the flag keeps its scanner, so old and new versions can run side by side.
 
-1. Serverpod: registration hooks (schedule, recurring, retry), startup resync, trigger endpoint, report after a run, scanner off when the Cloud flag is set, and the scanner fallback.
+1. Serverpod: registration hooks (schedule, recurring, retry), startup resync, trigger endpoint, report after a run, scanner off when the Cloud flag is set, and the scanner fallback (`FutureCallScanner` cannot start again after `stop()` today, so this needs changing).
 2. Scheduler service: a Serverpod app on native future calls, configured and deployed as in "What the scheduler needs from Serverpod".
 3. Load-test the scheduler at Cloud's expected peak.
 4. Inject the flag for scale-to-zero projects that run a supporting server version; document the 100 s limit and idempotency for Cloud future calls.
