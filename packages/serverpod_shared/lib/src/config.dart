@@ -755,6 +755,22 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   /// If `null` or [Duration.zero], connections are not checked.
   final Duration? idleCheckAfter;
 
+  /// How long to wait for a connection from the pool, including waiting for
+  /// a free slot when all [maxConnectionCount] connections are in use and
+  /// opening a new connection. When it passes, the operation fails with a
+  /// `TimeoutException`.
+  ///
+  /// If `null`, the default of the `postgres` package (15 seconds) is used.
+  final Duration? connectionTimeout;
+
+  /// How long a single query may run before it is cancelled.
+  ///
+  /// If `null`, [defaultQueryTimeout] is used.
+  final Duration? queryTimeout;
+
+  /// The query timeout used when [queryTimeout] is not set.
+  static const defaultQueryTimeout = Duration(minutes: 1);
+
   /// Creates a new [PostgresDatabaseConfig].
   PostgresDatabaseConfig({
     required super.host,
@@ -768,6 +784,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     super.maxConnectionCount,
     this.dataPath,
     this.idleCheckAfter,
+    this.connectionTimeout,
+    this.queryTimeout,
   }) : super._(dialect: DatabaseDialect.postgres);
 
   /// Creates a config for an embedded PostgreSQL launched in [dataPath].
@@ -804,6 +822,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
     idleCheckAfter: idleCheckAfter,
+    connectionTimeout: connectionTimeout,
+    queryTimeout: queryTimeout,
   );
 
   /// A copy of this config with [port].
@@ -819,6 +839,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
     idleCheckAfter: idleCheckAfter,
+    connectionTimeout: connectionTimeout,
+    queryTimeout: queryTimeout,
   );
 
   /// Returns this config with a relative [dataPath] resolved against
@@ -843,6 +865,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       maxConnectionCount: maxConnectionCount,
       dataPath: path.normalize(path.join(baseDirectory, dataPath)),
       idleCheckAfter: idleCheckAfter,
+      connectionTimeout: connectionTimeout,
+      queryTimeout: queryTimeout,
     );
   }
 
@@ -906,6 +930,12 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       idleCheckAfter: _parseDurationWithValidation(
         dbSetup[ServerpodEnv.databaseIdleCheckAfter.configKey],
       ),
+      connectionTimeout: _parseDurationWithValidation(
+        dbSetup[ServerpodEnv.databaseConnectionTimeout.configKey],
+      ),
+      queryTimeout: _parseDurationWithValidation(
+        dbSetup[ServerpodEnv.databaseQueryTimeout.configKey],
+      ),
     );
   }
 
@@ -915,6 +945,12 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     if (dataPath != null) str += 'database data path: $dataPath\n';
     if (idleCheckAfter != null) {
       str += 'database idle check after: $idleCheckAfter\n';
+    }
+    if (connectionTimeout != null) {
+      str += 'database connection timeout: $connectionTimeout\n';
+    }
+    if (queryTimeout != null) {
+      str += 'database query timeout: $queryTimeout\n';
     }
     return str;
   }
@@ -1562,6 +1598,8 @@ Map? _databaseConfigMap(Map configMap, Map<String, String> environment) {
     (ServerpodEnv.databaseMaxConnectionCount, int.parse),
     (ServerpodEnv.databaseDataPath, null),
     (ServerpodEnv.databaseIdleCheckAfter, _parseDurationWithValidation),
+    (ServerpodEnv.databaseConnectionTimeout, _parseDurationWithValidation),
+    (ServerpodEnv.databaseQueryTimeout, _parseDurationWithValidation),
   ]);
 }
 

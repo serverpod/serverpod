@@ -100,6 +100,14 @@ enum ServerpodEnv {
   /// when it is next used. Postgres-only; ignored for SQLite.
   databaseIdleCheckAfter,
 
+  /// How long to wait for a PostgreSQL connection from the pool, including
+  /// waiting for a free slot. Postgres-only; ignored for SQLite.
+  databaseConnectionTimeout,
+
+  /// How long a single PostgreSQL query may run before it is cancelled.
+  /// Postgres-only; ignored for SQLite.
+  databaseQueryTimeout,
+
   /// The address to the redis broker.
   redisHost,
 
@@ -261,6 +269,8 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseFilePath) => 'filePath',
       (ServerpodEnv.databaseDataPath) => 'dataPath',
       (ServerpodEnv.databaseIdleCheckAfter) => 'idleCheckAfter',
+      (ServerpodEnv.databaseConnectionTimeout) => 'connectionTimeout',
+      (ServerpodEnv.databaseQueryTimeout) => 'queryTimeout',
       (ServerpodEnv.redisHost) => 'host',
       (ServerpodEnv.redisPort) => 'port',
       (ServerpodEnv.redisUser) => 'user',
@@ -334,6 +344,9 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseDataPath) => 'SERVERPOD_DATABASE_DATA_PATH',
       (ServerpodEnv.databaseIdleCheckAfter) =>
         'SERVERPOD_DATABASE_IDLE_CHECK_AFTER',
+      (ServerpodEnv.databaseConnectionTimeout) =>
+        'SERVERPOD_DATABASE_CONNECTION_TIMEOUT',
+      (ServerpodEnv.databaseQueryTimeout) => 'SERVERPOD_DATABASE_QUERY_TIMEOUT',
       (ServerpodEnv.redisHost) => 'SERVERPOD_REDIS_HOST',
       (ServerpodEnv.redisPort) => 'SERVERPOD_REDIS_PORT',
       (ServerpodEnv.redisUser) => 'SERVERPOD_REDIS_USER',

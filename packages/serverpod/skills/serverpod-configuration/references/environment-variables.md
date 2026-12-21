@@ -33,6 +33,8 @@ Reference for the [Serverpod Configuration](../SKILL.md) skill. Environment vari
 | | `SERVERPOD_DATABASE_FILE_PATH` | database.filePath |
 | | `SERVERPOD_DATABASE_DATA_PATH` | database.dataPath (embedded PostgreSQL) |
 | | `SERVERPOD_DATABASE_IDLE_CHECK_AFTER` | database.idleCheckAfter (PostgreSQL, duration e.g. `5min`) / off |
+| | `SERVERPOD_DATABASE_CONNECTION_TIMEOUT` | database.connectionTimeout (PostgreSQL, duration e.g. `2s`) / 15s |
+| | `SERVERPOD_DATABASE_QUERY_TIMEOUT` | database.queryTimeout (PostgreSQL, duration e.g. `5min`) / 1min |
 | Redis | `SERVERPOD_REDIS_HOST`, `_PORT`, `_USER`, `_ENABLED`, `_REQUIRE_SSL` | redis.* |
 | Other | `SERVERPOD_MAX_REQUEST_SIZE` | maxRequestSize / 524288 |
 | | `SERVERPOD_VALIDATE_HEADERS` | validateHeaders |
