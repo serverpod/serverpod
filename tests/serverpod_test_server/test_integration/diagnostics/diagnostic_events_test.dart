@@ -163,7 +163,7 @@ void main() {
       );
 
       test(
-        'when a future call with a retry policy of one retry fails on every run,'
+        'when a future call with a retry policy of one retry fails on every run '
         'then the context of each event has the retry attempt and whether a retry is scheduled.',
         () async {
           await pod.futureCalls
