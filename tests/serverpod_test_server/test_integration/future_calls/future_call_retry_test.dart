@@ -736,7 +736,7 @@ void main() {
                 isA<RangeError>().having(
                   (e) => e.toString(),
                   'toString',
-                  contains('millisecondsSinceEpoch'),
+                  contains('Not in inclusive range'),
                 ),
                 isA<Exception>().having(
                   (e) => e.toString(),
