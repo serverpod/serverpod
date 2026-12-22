@@ -34,13 +34,18 @@ ClientCallOpContext contextFromRequest(
 
 /// Creates a new [OperationEventContext] given a [Session]
 /// and an [Request] if available.
+///
+/// [willRetryFutureCall] is only used for a [FutureCallSession]. See
+/// [FutureCallOpContext.willRetry].
 OperationEventContext contextFromSession(
   Session session, {
   Request? request,
+  bool? willRetryFutureCall,
 }) {
   return switch (session) {
     FutureCallSession futureCall => _fromFutureCall(
       futureCall,
+      willRetryFutureCall,
     ),
     WebCallSession webCall => _fromWebCall(webCall, request),
     MethodCallSession methodCall => _fromMethodCall(
@@ -63,6 +68,7 @@ OperationEventContext contextFromSession(
 
 FutureCallOpContext _fromFutureCall(
   FutureCallSession session,
+  bool? willRetry,
 ) => FutureCallOpContext(
   serverName: session.server.name,
   serverId: session.server.serverId,
@@ -70,6 +76,8 @@ FutureCallOpContext _fromFutureCall(
   userAuthInfo: session.authInfoOrNull,
   sessionId: session.sessionId,
   futureCallName: session.futureCallName,
+  retryAttempt: session.retryAttempt,
+  willRetry: willRetry,
 );
 
 WebCallOpContext _fromWebCall(

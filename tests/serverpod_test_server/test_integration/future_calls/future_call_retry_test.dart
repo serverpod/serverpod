@@ -223,6 +223,13 @@ void main() {
           );
 
           test(
+            'then both failures are reported with a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [true, true]);
+            },
+          );
+
+          test(
             'then the sessions of the runs were built with retry attempts 0, 1 and 2.',
             () {
               expect(harness.retryAttemptsOfSessions, [0, 1, 2]);
@@ -273,6 +280,13 @@ void main() {
             expect(testCall.runs, 3);
           });
 
+          test(
+            'then only the last failure is reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [true, true, false]);
+            },
+          );
+
           test('then the entry is deleted.', () async {
             expect(await harness.findEntries(), isEmpty);
           });
@@ -308,6 +322,13 @@ void main() {
             'then the call ran once.',
             () {
               expect(testCall.runs, 1);
+            },
+          );
+
+          test(
+            'then the failure is reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [false]);
             },
           );
 
@@ -419,6 +440,13 @@ void main() {
             'then the call ran once.',
             () {
               expect(testCall.runs, 1);
+            },
+          );
+
+          test(
+            'then the failure is reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [false]);
             },
           );
 
@@ -578,6 +606,13 @@ void main() {
           );
 
           test(
+            'then both errors are reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [false, false]);
+            },
+          );
+
+          test(
             'then the entry is deleted.',
             () async {
               expect(await harness.findEntries(), isEmpty);
@@ -588,15 +623,15 @@ void main() {
             'then the error of the call and the error of the policy are reported.',
             () {
               expect(harness.diagnostics.callExceptions, [
-                isA<Exception>().having(
-                  (e) => e.toString(),
-                  'toString',
-                  'Exception: FailingTestCall failed on run 1.',
-                ),
                 isA<StateError>().having(
                   (e) => e.message,
                   'message',
                   'TestThrowingRetryPolicy always throws.',
+                ),
+                isA<Exception>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  'Exception: FailingTestCall failed on run 1.',
                 ),
               ]);
             },
@@ -647,11 +682,6 @@ void main() {
             'then the error of the call and the error of saving the policy are reported.',
             () {
               expect(harness.diagnostics.callExceptions, [
-                isA<Exception>().having(
-                  (e) => e.toString(),
-                  'toString',
-                  'Exception: FailingTestCall failed on run 1.',
-                ),
                 isA<JsonUnsupportedObjectError>().having(
                   (e) => e.cause,
                   'cause',
@@ -661,7 +691,140 @@ void main() {
                     'TestUnsavableRetryPolicy cannot be saved anymore.',
                   ),
                 ),
+                isA<Exception>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  'Exception: FailingTestCall failed on run 1.',
+                ),
               ]);
+            },
+          );
+        },
+      );
+    },
+  );
+
+  withServerpod(
+    'Given a failing future call with a retry policy whose delay is too long to represent the time of the retry,',
+    rollbackDatabase: RollbackDatabase.disabled,
+    (sessionBuilder, _) {
+      late _RetryTestHarness harness;
+
+      setUp(() async {
+        harness = _RetryTestHarness(sessionBuilder);
+        await harness.schedule(
+          retryPolicy: const FixedDelayRetryPolicy(
+            maxAttempts: 3,
+            delay: Duration(days: 100000000),
+          ),
+        );
+      });
+
+      tearDown(() => harness.dispose());
+
+      group(
+        'when the due future calls are run once,',
+        () {
+          setUp(() async {
+            await harness.runDueCalls(FailingTestCall(failures: 100));
+          });
+
+          test(
+            'then the error of the delay and the error of the call are reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callExceptions, [
+                isA<RangeError>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  contains('millisecondsSinceEpoch'),
+                ),
+                isA<Exception>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  'Exception: FailingTestCall failed on run 1.',
+                ),
+              ]);
+              expect(harness.diagnostics.callWillRetry, [false, false]);
+            },
+          );
+
+          test(
+            'then the entry is deleted.',
+            () async {
+              expect(await harness.findEntries(), isEmpty);
+            },
+          );
+        },
+      );
+    },
+  );
+
+  withServerpod(
+    'Given a failing future call with a retry policy whose retry cannot be saved to the database,',
+    rollbackDatabase: RollbackDatabase.disabled,
+    (sessionBuilder, _) {
+      late _RetryTestHarness harness;
+
+      setUp(() async {
+        harness = _RetryTestHarness(sessionBuilder);
+        await harness.schedule(
+          retryPolicy: const FixedDelayRetryPolicy(
+            maxAttempts: 3,
+            delay: Duration.zero,
+          ),
+        );
+        await harness.session.db.unsafeExecute(
+          'ALTER TABLE "serverpod_future_call" '
+          'ADD CONSTRAINT "retry_test_no_retries" CHECK ("failedAttempts" = 0)',
+        );
+      });
+
+      tearDown(() async {
+        await harness.session.db.unsafeExecute(
+          'ALTER TABLE "serverpod_future_call" '
+          'DROP CONSTRAINT "retry_test_no_retries"',
+        );
+        await harness.dispose();
+      });
+
+      group(
+        'when the due future calls are run once,',
+        () {
+          setUp(() async {
+            await harness.runDueCalls(FailingTestCall(failures: 100));
+          });
+
+          test(
+            'then the failure is reported without a scheduled retry.',
+            () {
+              expect(
+                harness.diagnostics.callExceptions.map((e) => '$e'),
+                ['Exception: FailingTestCall failed on run 1.'],
+              );
+              expect(harness.diagnostics.callWillRetry, [false]);
+            },
+          );
+
+          test(
+            'then the error of saving the retry is reported.',
+            () {
+              expect(
+                harness.diagnostics.frameworkExceptions.single,
+                isA<DatabaseQueryException>().having(
+                  (e) => e.message,
+                  'message',
+                  contains('retry_test_no_retries'),
+                ),
+              );
+            },
+          );
+
+          test(
+            'then the entry is kept without a failed attempt.',
+            () async {
+              var entries = await harness.findEntries();
+              expect(entries, hasLength(1));
+              expect(entries.single.failedAttempts, 0);
             },
           );
         },

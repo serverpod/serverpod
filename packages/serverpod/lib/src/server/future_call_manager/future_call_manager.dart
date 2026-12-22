@@ -11,9 +11,22 @@ import 'future_call_retry_policy_serialization.dart';
 import 'future_call_scanner.dart';
 import 'serverpod_task_scheduler.dart';
 
-/// A retry of a failed future call: the delay before it and the serialized
+/// A retry of a failed future call: the time it is due and the serialized
 /// retry policy to save with it.
-typedef _Retry = ({Duration delay, String serializedRetryPolicy});
+typedef _Retry = ({DateTime time, String serializedRetryPolicy});
+
+/// What happened to the entry of a failed future call.
+enum _RetryOutcome {
+  /// The call is not retried and its entry can be deleted.
+  notRetried,
+
+  /// A retry was scheduled, so the entry must be kept.
+  scheduled,
+
+  /// Saving the retry failed. The entry must be kept: its claim goes stale and
+  /// the same attempt runs again later.
+  saveFailed,
+}
 
 /// A function that builds a [Session] for a [FutureCall].
 ///
@@ -55,6 +68,7 @@ class FutureCallManager {
   late final ServerpodTaskScheduler _scheduler;
   late final FutureCallScanner _scanner;
   final Duration _heartbeatInterval;
+  final Duration _shouldRetryTimeout;
 
   /// Tracks whether start() was called but the scanner hasn't been started
   /// yet because there were no registered future calls at the time.
@@ -75,6 +89,8 @@ class FutureCallManager {
   /// - [initializeFutureCall]: A function to initialize a [FutureCall] with its name.
   /// - [heartbeatInterval]: The interval for updating future call claims with a heartbeat
   /// to keep them alive. Defaults to 30 seconds.
+  /// - [shouldRetryTimeout]: How long [FutureCall.shouldRetry] may take before
+  /// the failed call is not retried. Defaults to 30 seconds.
   FutureCallManager(
     this._config,
     this._serializationManager, {
@@ -84,12 +100,14 @@ class FutureCallManager {
     required FutureCallSessionBuilder sessionProvider,
     required InitializeFutureCall initializeFutureCall,
     Duration? heartbeatInterval,
+    Duration? shouldRetryTimeout,
   }) : _diagnosticsService = diagnosticsService,
        _internalSession = internalSession,
        _logSession = logSession,
        _sessionBuilder = sessionProvider,
        _initializeFutureCall = initializeFutureCall,
-       _heartbeatInterval = heartbeatInterval ?? const Duration(minutes: 1) {
+       _heartbeatInterval = heartbeatInterval ?? const Duration(minutes: 1),
+       _shouldRetryTimeout = shouldRetryTimeout ?? const Duration(seconds: 30) {
     _scheduler = ServerpodTaskScheduler(
       concurrencyLimit: _config.concurrencyLimit,
     );
@@ -421,19 +439,27 @@ class FutureCallManager {
       await futureCall.invoke(futureCallSession, object);
       await futureCallSession.close();
     } catch (error, stackTrace) {
-      _diagnosticsService.submitCallException(
-        error,
-        stackTrace,
-        session: futureCallSession,
-      );
+      var retryOutcome = _RetryOutcome.notRetried;
+      try {
+        retryOutcome = await _retryIfNeeded(
+          futureCallEntry: futureCallEntry,
+          futureCall: futureCall,
+          futureCallSession: futureCallSession,
+          error: error,
+          stackTrace: stackTrace,
+        );
+      } finally {
+        keepEntry = retryOutcome != _RetryOutcome.notRetried;
 
-      keepEntry = await _retryIfNeeded(
-        futureCallEntry: futureCallEntry,
-        futureCall: futureCall,
-        futureCallSession: futureCallSession,
-        error: error,
-        stackTrace: stackTrace,
-      );
+        // Submitted after the retry decision, so that event handlers can tell
+        // an intermediate failure from the final one.
+        _diagnosticsService.submitCallException(
+          error,
+          stackTrace,
+          session: futureCallSession,
+          willRetry: retryOutcome == _RetryOutcome.scheduled,
+        );
+      }
 
       await futureCallSession.close(error: error, stackTrace: stackTrace);
     } finally {
@@ -449,12 +475,7 @@ class FutureCallManager {
 
   /// Schedules a retry of [futureCallEntry], which failed with [error], if
   /// its retry policy asks for one.
-  ///
-  /// Returns `true` when the entry must be kept: either a retry was scheduled,
-  /// or saving the retry failed, in which case the claim goes stale and the
-  /// same attempt runs again later. Returns `false` when the call is not
-  /// retried and its entry can be deleted.
-  Future<bool> _retryIfNeeded({
+  Future<_RetryOutcome> _retryIfNeeded({
     required FutureCallEntry futureCallEntry,
     required FutureCall futureCall,
     required Session futureCallSession,
@@ -462,7 +483,7 @@ class FutureCallManager {
     required StackTrace stackTrace,
   }) async {
     final serializedRetryPolicy = futureCallEntry.serializedRetryPolicy;
-    if (serializedRetryPolicy == null) return false;
+    if (serializedRetryPolicy == null) return _RetryOutcome.notRetried;
 
     final retry = await _decideRetry(
       futureCallEntry: futureCallEntry,
@@ -475,7 +496,7 @@ class FutureCallManager {
         retryAttempt: futureCallEntry.failedAttempts,
       ),
     );
-    if (retry == null) return false;
+    if (retry == null) return _RetryOutcome.notRetried;
 
     return _saveRetry(
       futureCallEntry: futureCallEntry,
@@ -489,7 +510,9 @@ class FutureCallManager {
   ///
   /// Returns the retry to save, or `null` when the call is not retried. An
   /// error from `shouldRetry` or from the policy, including one when saving
-  /// the policy's state, is reported and means the call is not retried.
+  /// the policy's state, is reported and means the call is not retried. So
+  /// does a `shouldRetry` that takes longer than [_shouldRetryTimeout], since
+  /// the failure of the call is only reported after this decision.
   Future<_Retry?> _decideRetry({
     required FutureCallEntry futureCallEntry,
     required FutureCall futureCall,
@@ -498,7 +521,18 @@ class FutureCallManager {
     required FutureCallRetryContext context,
   }) async {
     try {
-      if (!await futureCall.shouldRetry(futureCallSession, context)) {
+      final shouldRetry =
+          await Future.value(
+            futureCall.shouldRetry(futureCallSession, context),
+          ).timeout(
+            _shouldRetryTimeout,
+            onTimeout: () => throw TimeoutException(
+              'shouldRetry of future call ${futureCallEntry.name} did not complete '
+              'in time.',
+              _shouldRetryTimeout,
+            ),
+          );
+      if (!shouldRetry) {
         futureCallSession.log(
           'Future call ${futureCallEntry.name} failed and is not retried, '
           'because shouldRetry returned false.',
@@ -518,15 +552,19 @@ class FutureCallManager {
         return null;
       }
 
-      // Serialized here rather than when the retry is saved, so that a
-      // policy that can't be serialized stops the retries instead of failing
-      // the same attempt over and over.
-      return (delay: delay, serializedRetryPolicy: _encodeRetryPolicy(policy));
+      // Computed and serialized here rather than when the retry is saved, so
+      // that a delay that is too long, or a policy that can't be serialized,
+      // stops the retries instead of failing the same attempt over and over.
+      return (
+        time: clock.now().toUtc().add(delay),
+        serializedRetryPolicy: _encodeRetryPolicy(policy),
+      );
     } catch (policyError, policyStackTrace) {
       _diagnosticsService.submitCallException(
         policyError,
         policyStackTrace,
         session: futureCallSession,
+        willRetry: false,
       );
       futureCallSession.log(
         'Deciding whether to retry future call ${futureCallEntry.name} '
@@ -541,21 +579,19 @@ class FutureCallManager {
 
   /// Saves [retry] for [futureCallEntry] and releases the entry's claim.
   ///
-  /// Returns `true` when the entry must be kept, which is also the case when
-  /// saving fails: the claim then goes stale and the same attempt runs again
-  /// later. Returns `false` when the entry was cancelled while the call ran.
-  Future<bool> _saveRetry({
+  /// Returns [_RetryOutcome.notRetried] when the entry was cancelled while the
+  /// call ran.
+  Future<_RetryOutcome> _saveRetry({
     required FutureCallEntry futureCallEntry,
     required Session futureCallSession,
     required _Retry retry,
   }) async {
-    final nextTime = clock.now().toUtc().add(retry.delay);
     final retryAttempt = futureCallEntry.failedAttempts + 1;
 
     try {
       final retried = await _rescheduleAndReleaseClaim(
         futureCallEntry: futureCallEntry,
-        nextTime: nextTime,
+        nextTime: retry.time,
         retryAttempt: retryAttempt,
         serializedRetryPolicy: retry.serializedRetryPolicy,
       );
@@ -563,11 +599,11 @@ class FutureCallManager {
       if (retried) {
         futureCallSession.log(
           'Future call ${futureCallEntry.name} failed and is retried at '
-          '$nextTime (retry $retryAttempt).',
+          '${retry.time} (retry $retryAttempt).',
           level: LogLevel.warning,
         );
       }
-      return retried;
+      return retried ? _RetryOutcome.scheduled : _RetryOutcome.notRetried;
     } catch (saveError, saveStackTrace) {
       _diagnosticsService.submitFrameworkException(
         saveError,
@@ -577,7 +613,7 @@ class FutureCallManager {
             '${futureCallEntry.name}. The same attempt runs again once its '
             'claim is stale.',
       );
-      return true;
+      return _RetryOutcome.saveFailed;
     }
   }
 
