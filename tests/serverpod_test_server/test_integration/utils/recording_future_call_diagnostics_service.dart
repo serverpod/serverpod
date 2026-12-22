@@ -7,6 +7,9 @@ class RecordingFutureCallDiagnosticsService
   /// The errors reported for future calls, in order.
   final callExceptions = <Object>[];
 
+  /// Whether a retry was scheduled for each of [callExceptions].
+  final callWillRetry = <bool>[];
+
   /// The errors reported for the framework, in order.
   final frameworkExceptions = <Object>[];
 
@@ -15,8 +18,10 @@ class RecordingFutureCallDiagnosticsService
     Object error,
     StackTrace stackTrace, {
     required Session session,
+    required bool willRetry,
   }) {
     callExceptions.add(error);
+    callWillRetry.add(willRetry);
   }
 
   @override
