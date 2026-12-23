@@ -1,0 +1,6 @@
+class: StringIdModel
+extends: StringIdBase
+table: string_id_model
+fields:
+  value: String
+  related: List<CustomIdRelated>?, relation(name=string_id_model)

@@ -1,0 +1,133 @@
+BEGIN;
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "custom_id_related" (
+    "id" text PRIMARY KEY,
+    "stringId" text NOT NULL,
+    "dateTimeId" timestamp without time zone NOT NULL,
+    "durationId" bigint NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "date_time_id_default_model" (
+    "id" timestamp without time zone PRIMARY KEY DEFAULT CURRENT_TIMESTAMP,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "date_time_id_default_persist" (
+    "id" timestamp without time zone PRIMARY KEY DEFAULT CURRENT_TIMESTAMP,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "date_time_id_model" (
+    "id" timestamp without time zone PRIMARY KEY,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "duration_id_model" (
+    "id" bigint PRIMARY KEY,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "int_id_model" (
+    "id" bigint PRIMARY KEY,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "string_id_model" (
+    "id" text PRIMARY KEY,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE TABLE
+--
+CREATE TABLE "uuid_id_model" (
+    "id" uuid PRIMARY KEY,
+    "value" text NOT NULL
+);
+
+--
+-- ACTION CREATE FOREIGN KEY
+--
+ALTER TABLE ONLY "custom_id_related"
+    ADD CONSTRAINT "custom_id_related_fk_0"
+    FOREIGN KEY("stringId")
+    REFERENCES "string_id_model"("id")
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION;
+ALTER TABLE ONLY "custom_id_related"
+    ADD CONSTRAINT "custom_id_related_fk_1"
+    FOREIGN KEY("dateTimeId")
+    REFERENCES "date_time_id_model"("id")
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION;
+ALTER TABLE ONLY "custom_id_related"
+    ADD CONSTRAINT "custom_id_related_fk_2"
+    FOREIGN KEY("durationId")
+    REFERENCES "duration_id_model"("id")
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION;
+
+
+--
+-- MIGRATION VERSION FOR serverpod_test
+--
+INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
+    VALUES ('serverpod_test', '20261202235708485', now())
+    ON CONFLICT ("module")
+    DO UPDATE SET "version" = '20261202235708485', "timestamp" = now();
+
+--
+-- MIGRATION VERSION FOR serverpod
+--
+INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
+    VALUES ('serverpod', '20261016112037532', now())
+    ON CONFLICT ("module")
+    DO UPDATE SET "version" = '20261016112037532', "timestamp" = now();
+
+--
+-- MIGRATION VERSION FOR serverpod_auth
+--
+INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
+    VALUES ('serverpod_auth', '20261016112127598', now())
+    ON CONFLICT ("module")
+    DO UPDATE SET "version" = '20261016112127598', "timestamp" = now();
+
+--
+-- MIGRATION VERSION FOR serverpod_test_module
+--
+INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
+    VALUES ('serverpod_test_module', '20261016112257306', now())
+    ON CONFLICT ("module")
+    DO UPDATE SET "version" = '20261016112257306', "timestamp" = now();
+
+--
+-- MIGRATION VERSION FOR serverpod_test_shared_module
+--
+INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
+    VALUES ('serverpod_test_shared_module', '20261016112309302', now())
+    ON CONFLICT ("module")
+    DO UPDATE SET "version" = '20261016112309302', "timestamp" = now();
+
+
+COMMIT;
