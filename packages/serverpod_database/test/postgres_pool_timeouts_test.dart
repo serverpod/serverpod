@@ -36,7 +36,7 @@ void main() {
   Future<Database> openDatabase({
     int? maxConnectionCount,
     Duration? connectionTimeout,
-    Duration? queryTimeout,
+    Duration queryTimeout = PostgresDatabaseConfig.defaultQueryTimeout,
   }) async {
     final poolManager = DatabaseProvider.forDialect(DatabaseDialect.postgres)
         .createPoolManager(
@@ -74,7 +74,13 @@ void main() {
 
       await expectLater(
         database.unsafeQuery('SELECT pg_sleep(5)'),
-        throwsA(anything),
+        throwsA(
+          isA<DatabaseQueryException>().having(
+            (e) => e.code,
+            'code',
+            PgErrorCode.queryCanceled,
+          ),
+        ),
       );
 
       expect(stopwatch.elapsed, lessThan(const Duration(seconds: 4)));
@@ -98,7 +104,7 @@ void main() {
 
       await expectLater(
         database.unsafeQuery('SELECT 2'),
-        throwsA(anything),
+        throwsA(isA<TimeoutException>()),
       );
 
       expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));

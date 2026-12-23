@@ -760,15 +760,21 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   /// opening a new connection. When it passes, the operation fails with a
   /// `TimeoutException`.
   ///
+  /// Opening a new connection after waiting for a slot may take up to this long
+  /// again, so an operation can wait for up to about twice this duration.
+  ///
   /// If `null`, the default of the `postgres` package (15 seconds) is used.
   final Duration? connectionTimeout;
 
   /// How long a single query may run before it is cancelled.
   ///
-  /// If `null`, [defaultQueryTimeout] is used.
-  final Duration? queryTimeout;
+  /// Not applied to queries that use the simple query protocol, such as
+  /// `unsafeSimpleQuery` and `unsafeSimpleExecute`.
+  ///
+  /// Defaults to [defaultQueryTimeout].
+  final Duration queryTimeout;
 
-  /// The query timeout used when [queryTimeout] is not set.
+  /// The query timeout used when none is configured.
   static const defaultQueryTimeout = Duration(minutes: 1);
 
   /// Creates a new [PostgresDatabaseConfig].
@@ -785,7 +791,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     this.dataPath,
     this.idleCheckAfter,
     this.connectionTimeout,
-    this.queryTimeout,
+    this.queryTimeout = defaultQueryTimeout,
   }) : super._(dialect: DatabaseDialect.postgres);
 
   /// Creates a config for an embedded PostgreSQL launched in [dataPath].
@@ -930,12 +936,16 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       idleCheckAfter: _parseDurationWithValidation(
         dbSetup[ServerpodEnv.databaseIdleCheckAfter.configKey],
       ),
-      connectionTimeout: _parseDurationWithValidation(
+      connectionTimeout: _parsePositiveDurationWithValidation(
         dbSetup[ServerpodEnv.databaseConnectionTimeout.configKey],
+        ServerpodEnv.databaseConnectionTimeout.configKey,
       ),
-      queryTimeout: _parseDurationWithValidation(
-        dbSetup[ServerpodEnv.databaseQueryTimeout.configKey],
-      ),
+      queryTimeout:
+          _parsePositiveDurationWithValidation(
+            dbSetup[ServerpodEnv.databaseQueryTimeout.configKey],
+            ServerpodEnv.databaseQueryTimeout.configKey,
+          ) ??
+          defaultQueryTimeout,
     );
   }
 
@@ -949,7 +959,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     if (connectionTimeout != null) {
       str += 'database connection timeout: $connectionTimeout\n';
     }
-    if (queryTimeout != null) {
+    if (queryTimeout != defaultQueryTimeout) {
       str += 'database query timeout: $queryTimeout\n';
     }
     return str;
@@ -1668,6 +1678,19 @@ Duration? _parseDurationWithValidation(dynamic value) {
     );
   }
   return parseDuration(value);
+}
+
+Duration? _parsePositiveDurationWithValidation(
+  dynamic value,
+  String configKey,
+) {
+  var duration = _parseDurationWithValidation(value);
+  if (duration != null && duration <= Duration.zero) {
+    throw ArgumentError(
+      'Invalid database $configKey: "$value". Expected a positive duration.',
+    );
+  }
+  return duration;
 }
 
 int? _parseIntWithValidation(dynamic value, String configKey) {

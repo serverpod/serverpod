@@ -1357,11 +1357,26 @@ database:
             ).database!
             as PostgresDatabaseConfig;
 
-    test('when they are omitted then they are null.', () {
+    test('when they are omitted then connectionTimeout is null and '
+        'queryTimeout is the default of 1 minute.', () {
       final config = load();
 
       expect(config.connectionTimeout, isNull);
-      expect(config.queryTimeout, isNull);
+      expect(config.queryTimeout, const Duration(minutes: 1));
+      expect(config.queryTimeout, PostgresDatabaseConfig.defaultQueryTimeout);
+    });
+
+    test('when the config is created in code without queryTimeout then it is '
+        'the default of 1 minute.', () {
+      final config = PostgresDatabaseConfig(
+        host: 'localhost',
+        port: 5432,
+        user: 'test',
+        password: 'password',
+        name: 'testDb',
+      );
+
+      expect(config.queryTimeout, const Duration(minutes: 1));
     });
 
     test('when they are durations then they are parsed.', () {
@@ -1397,6 +1412,45 @@ database:
         'thrown.', () {
       expect(() => load(queryTimeout: 'later'), throwsArgumentError);
     });
+
+    test('when connectionTimeout is zero then ArgumentError naming the key is '
+        'thrown.', () {
+      expect(
+        () => load(connectionTimeout: '0s'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('connectionTimeout'),
+          ),
+        ),
+      );
+    });
+
+    test('when queryTimeout is zero then ArgumentError naming the key is '
+        'thrown.', () {
+      expect(
+        () => load(queryTimeout: '0s'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('queryTimeout'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'when an environment variable sets a timeout to zero then ArgumentError '
+      'is thrown.',
+      () {
+        expect(
+          () => load(environment: {'SERVERPOD_DATABASE_QUERY_TIMEOUT': '0s'}),
+          throwsArgumentError,
+        );
+      },
+    );
 
     test('when the config is copied then the copies keep them.', () {
       final config = PostgresDatabaseConfig(
