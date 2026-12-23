@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:serverpod_shared/src/environment_variables.dart';
@@ -6,6 +7,23 @@ import 'package:yaml/yaml.dart';
 import 'config.dart';
 
 const _userDefinedPasswordPrefix = 'SERVERPOD_PASSWORD_';
+
+/// The map the passwords are collected in.
+///
+/// Windows reports the names of environment variables in upper case, so
+/// `SERVERPOD_PASSWORD_database` arrives as `SERVERPOD_PASSWORD_DATABASE`. On
+/// Windows the keys are therefore compared without case: a value lands under
+/// the spelling it was first set with, and a lookup by the spelling the config
+/// uses finds it, for built-in keys, config keys and custom keys alike. Every
+/// other platform compares exactly, as before.
+Map<String, String> _passwordMap() {
+  if (!Platform.isWindows) return <String, String>{};
+
+  return LinkedHashMap<String, String>(
+    equals: (a, b) => a.toLowerCase() == b.toLowerCase(),
+    hashCode: (key) => key.toLowerCase().hashCode,
+  );
+}
 
 /// Keeps track of passwords used by the server. Passwords are loaded from
 /// the config/passwords.yaml file.
@@ -26,6 +44,9 @@ class PasswordManager {
   /// 2. Run mode specific passwords from the config map
   /// 3. Serverpod password environment variables
   /// 4. Custom passwords from the SERVERPOD_PASSWORD_ prefix environment variable (e.g. SERVERPOD_PASSWORD_myApiKey=secret becomes a password with key 'myApiKey')
+  ///
+  /// Windows reports the names of environment variables in upper case, so the
+  /// returned map compares keys without case there; see [_passwordMap].
   Map<String, String> loadPasswordsFromMap(
     Map passwordConfig, {
     Map<String, String> environment = const {},
@@ -43,19 +64,22 @@ class PasswordManager {
       },
     );
 
-    final userDefinedEnvPasswords = _findUserDefinedPasswordsFromEnv(
-      environment,
-    );
+    envPasswords.addAll(_findUserDefinedPasswordsFromEnv(environment));
 
-    envPasswords.addAll(userDefinedEnvPasswords);
-
-    return {
-      ...sharedPasswords,
-      ...runModePasswords,
-      ...envPasswords,
-    };
+    return _passwordMap()
+      ..addAll(sharedPasswords)
+      ..addAll(runModePasswords)
+      ..addAll(envPasswords);
   }
 
+  /// Extracts the passwords from the variables with the
+  /// [SERVERPOD_PASSWORD_] prefix.
+  ///
+  /// The key is the variable name without the prefix. Windows reports the
+  /// names of environment variables in upper case, so the case the user wrote
+  /// is lost there; the map [loadPasswordsFromMap] returns compares keys
+  /// without case on Windows, which lets `SERVERPOD_PASSWORD_database` load
+  /// the `database` password.
   Map<String, String> _findUserDefinedPasswordsFromEnv(
     Map<String, String> environment,
   ) {
@@ -148,14 +172,15 @@ class PasswordManager {
       );
     }
 
-    return config.fold(
-      passwords,
-      (collection, entry) {
-        var envPassword = environment[entry.envName];
-        if (envPassword is! String) return collection;
+    final merged = _passwordMap()..addAll(passwords);
 
-        return {...collection, entry.alias: envPassword};
-      },
-    );
+    for (final entry in config) {
+      var envPassword = environment[entry.envName];
+      if (envPassword is! String) continue;
+
+      merged[entry.alias] = envPassword;
+    }
+
+    return merged;
   }
 }
