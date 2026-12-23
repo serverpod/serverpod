@@ -109,12 +109,21 @@ void main() {
           expect(endpoints, contains('DemoDebugEndpoint'));
         });
 
+        test('then the server starts as it does in the repository.', () {
+          expect(entrypoint, contains('await run(args);'));
+        });
+
         test(
-          'then the server falls back to a SQLite file and applies migrations at '
-          'startup.',
+          'then the next steps set the variables that give the server a SQLite '
+          'file and apply its migrations at startup.',
           () {
-            expect(entrypoint, contains("SqliteDatabaseConfig(filePath: 'demo.db')"));
-            expect(entrypoint, contains("'--apply-migrations'"));
+            expect(
+              '${prepared.stdout}',
+              allOf(
+                contains('scloud variable set SERVERPOD_DATABASE_FILE_PATH demo.db\n'),
+                contains('scloud variable set SERVERPOD_APPLY_MIGRATIONS true\n'),
+              ),
+            );
           },
         );
 

@@ -16,10 +16,19 @@ import 'prepare_cloud.dart'
 
 const _demoApp = 'examples/offline_sync/offline_sync_demo';
 
+/// The Cloud project variables that give the server a SQLite file in the
+/// instance's temporary storage, which starts empty and so needs its
+/// migrations at every startup.
+const cloudVariables = {
+  'SERVERPOD_DATABASE_FILE_PATH': 'demo.db',
+  'SERVERPOD_APPLY_MIGRATIONS': 'true',
+};
+
 /// Produces a self-contained Serverpod Cloud workspace for the offline sync
-/// demo: the demo server with its passwordless demo endpoints, a SQLite
-/// database in the instance's temporary storage, and the demo app's web build,
-/// served at the project's web domain.
+/// demo: the demo server with its passwordless demo endpoints and the demo
+/// app's web build, served at the project's web domain. With [cloudVariables]
+/// set on the project, the server keeps its data in a SQLite file in the
+/// instance's temporary storage.
 ///
 /// The database starts empty on every deploy and restart, so the deployment
 /// suits a throwaway demo and needs no Cloud database.
@@ -85,7 +94,7 @@ Future<void> prepare(
     name: 'offline_sync_demo_deployment',
     server: 'server',
     copyServer: (source, destination, spec) async {
-      for (final directory in ['lib', 'migrations']) {
+      for (final directory in ['bin', 'lib', 'migrations']) {
         await copyDirectory(
           Directory(p.join(source.path, directory)),
           Directory(p.join(destination.path, directory)),
@@ -99,9 +108,6 @@ Future<void> prepare(
     },
   );
   final server = Directory(p.join(output.path, 'server'));
-  final main = File(p.join(server.path, 'bin/main.dart'));
-  await main.parent.create();
-  await main.writeAsString(_main);
   if (project != null) {
     await File(
       p.join(server.path, 'scloud.yaml'),
@@ -130,9 +136,12 @@ Future<void> prepare(
     ..writeln('Next:')
     ..writeln('  cd ${server.path}');
   final id = project ?? '<project>';
-  stdout
-    ..writeln('  scloud project create $id --plan starter --no-enable-db')
-    ..writeln(project == null ? '  scloud deploy $id' : '  scloud deploy');
+  final projectOption = project == null ? ' --project $id' : '';
+  stdout.writeln('  scloud project create $id --plan starter --no-enable-db');
+  for (final MapEntry(:key, :value) in cloudVariables.entries) {
+    stdout.writeln('  scloud variable set $key $value$projectOption');
+  }
+  stdout.writeln(project == null ? '  scloud deploy $id' : '  scloud deploy');
 }
 
 /// Builds the demo app for the web into [output], with the SQLite WASM module
@@ -182,22 +191,3 @@ extension on Subprocesses {
     }
   }
 }
-
-const _main = '''
-import 'package:serverpod/serverpod.dart';
-import 'package:serverpod_offline_sync_test_server/server.dart';
-
-/// Starts the demo server. Serverpod Cloud configures the server through
-/// environment variables and leaves the config files out of its build, and no
-/// variable selects a SQLite database, so the database is set here: a file in
-/// the instance's temporary storage that starts empty on every deploy and
-/// restart. Migrations are therefore applied at every startup.
-Future<void> main(List<String> args) async {
-  await run(
-    [...args, if (!args.contains('--apply-migrations')) '--apply-migrations'],
-    configOverride: (config) => config.database != null
-        ? config
-        : config.copyWith(database: SqliteDatabaseConfig(filePath: 'demo.db')),
-  );
-}
-''';

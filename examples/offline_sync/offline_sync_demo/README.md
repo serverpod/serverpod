@@ -124,6 +124,8 @@ project's web domain:
 
 ```sh
 scloud project create <project> --plan starter --no-enable-db
+scloud variable set SERVERPOD_DATABASE_FILE_PATH demo.db --project <project>
+scloud variable set SERVERPOD_APPLY_MIGRATIONS true --project <project>
 dart run benchmarks/offline_sync/tool/prepare_demo_cloud.dart \
   --project <project> --output /tmp/offline-sync-demo
 cd /tmp/offline-sync-demo/server
@@ -131,7 +133,7 @@ scloud deploy
 ```
 
 The app opens at `https://<project>.serverpod.space/` and syncs through
-`https://<project>.api.serverpod.space/`. The server keeps its data in a SQLite
+`https://<project>.api.serverpod.space/`. The variables give the server a SQLite
 file in the instance's temporary storage, so it starts empty on every deploy and
 restart, and on the Starter plan also after idling. The replicas in the browser
 keep their data: reload the page so the app logs in again, and their next sync

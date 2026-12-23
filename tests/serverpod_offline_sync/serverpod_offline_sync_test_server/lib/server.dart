@@ -3,15 +3,10 @@ import 'dart:io';
 import 'src/demo_auth.dart';
 import 'src/generated/serverpod.dart';
 
-/// The starting point of the Serverpod server. [configOverride] adjusts the
-/// loaded configuration, as the demo's Cloud export does to pick its database.
-Future<void> run(
-  List<String> args, {
-  ServerpodConfig Function(ServerpodConfig)? configOverride,
-}) async {
+/// The starting point of the Serverpod server.
+Future<void> run(List<String> args) async {
   final pod = Serverpod(
     args,
-    configOverride: configOverride,
     authenticationHandler: demoAuthenticationHandler,
   );
 
