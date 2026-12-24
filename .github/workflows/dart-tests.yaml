@@ -463,6 +463,9 @@ jobs:
           - name: serverpod_test
             scope: serverpod_test
             run: cd packages/serverpod_test && dart test --tags=integration --reporter=failures-only
+          - name: serverpod_database
+            scope: serverpod_database
+            run: cd packages/serverpod_database && dart test --tags=integration --reporter=failures-only
           - name: nonvector
             scope: serverpod_test_nonvector_server
             run: bash util/run_tests_nonvector_integration_embedded
