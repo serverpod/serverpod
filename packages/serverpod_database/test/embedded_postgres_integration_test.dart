@@ -23,9 +23,7 @@ void main() {
       DatabasePoolManager? poolManager;
 
       setUp(() async {
-        serverDir = Directory.systemTemp.createTempSync(
-          'serverpod_database_embedded_postgres_',
-        );
+        serverDir = _createServerDir('sp_password_');
         var portReservation = await ServerSocket.bind(
           InternetAddress.loopbackIPv4,
           0,
@@ -129,9 +127,7 @@ development:
       pg.Connection? connection;
 
       setUp(() {
-        serverDir = Directory.systemTemp.createTempSync(
-          'serverpod_database_empty_password_',
-        );
+        serverDir = _createServerDir('sp_empty_password_');
         databaseConfig = PostgresDatabaseConfig.embedded(
           dataPath: '.serverpod/pgdata',
           name: 'serverpod_test',
@@ -189,10 +185,7 @@ development:
     late Future<void> query;
 
     setUp(() async {
-      // The Unix socket path must fit in 104 bytes, which macOS's temp does not.
-      final serverDir = Directory(
-        Platform.isWindows ? Directory.systemTemp.path : '/tmp',
-      ).createTempSync('sp_busy_pool_');
+      final serverDir = _createServerDir('sp_busy_pool_');
       addTearDown(() => serverDir.deleteSync(recursive: true));
       poolManager = DatabaseProvider.forDialect(DatabaseDialect.postgres)
           .createPoolManager(
@@ -245,6 +238,13 @@ development:
     );
   });
 }
+
+/// Creates a temporary directory for a server with an embedded database.
+///
+/// The Unix socket path must fit in 104 bytes, which macOS's temp does not.
+Directory _createServerDir(String prefix) => Directory(
+  Platform.isWindows ? Directory.systemTemp.path : '/tmp',
+).createTempSync(prefix);
 
 class _TestSerializationManager extends DatabaseSerializationManager {
   @override
