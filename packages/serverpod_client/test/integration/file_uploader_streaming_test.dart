@@ -5,11 +5,12 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:serverpod_client/src/file_uploader.dart';
 import 'package:test/test.dart';
+
+import '../test_utils/test_upload_server.dart';
 
 /// Large enough to pass through dart:io's request output buffer.
 const _firstChunkSize = 256 * 1024;
@@ -20,9 +21,9 @@ final _lastChunk = utf8.encode('last-chunk');
 final _fileLength = _firstChunk.length + _lastChunk.length;
 
 void main() {
-  late _RecordingServer server;
+  late TestUploadServer server;
 
-  setUp(() async => server = await _RecordingServer.start());
+  setUp(() async => server = await TestUploadServer.start());
   tearDown(() async => await server.close());
 
   test(
@@ -198,7 +199,7 @@ void main() {
 /// Uploads the test file through [upload] and fails unless the server
 /// receives the first chunk before the source stream is closed.
 Future<bool> _uploadStreamed(
-  _RecordingServer server,
+  TestUploadServer server,
   Future<bool> Function(Stream<List<int>> stream) upload,
 ) async {
   final source = StreamController<List<int>>();
@@ -244,76 +245,4 @@ String _multipartDescription(
     'file-name': 'file.bin',
     'request-fields': {'key': 'file.bin', 'Policy': policy},
   });
-}
-
-class _RecordingServer {
-  final HttpServer _server;
-  final _body = BytesBuilder();
-  final _waiters = <(int, Completer<void>)>[];
-
-  int statusCode = 200;
-
-  /// When true, the response is sent with a `Content-Encoding: gzip` header
-  /// and a body that is not valid gzip, so the client's response stream
-  /// emits an error while decoding it.
-  bool failResponseStream = false;
-  int? contentLength;
-  bool? chunked;
-
-  _RecordingServer._(this._server) {
-    _server.listen(_handle);
-  }
-
-  static Future<_RecordingServer> start() async => _RecordingServer._(
-    await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
-  );
-
-  Uri get url => Uri.http('${_server.address.host}:${_server.port}', '/');
-
-  List<int> get body => _body.toBytes();
-
-  /// Completes once the client has closed its connection, which `http` only
-  /// does once the response stream has been drained.
-  Future<void> awaitNoOpenConnections() async {
-    final deadline = DateTime.now().add(const Duration(seconds: 5));
-    while (_server.connectionsInfo().total > 0) {
-      if (DateTime.now().isAfter(deadline)) {
-        fail('Connection was not released after the upload completed.');
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    }
-  }
-
-  /// Completes once at least [count] body bytes have been received.
-  Future<void> receivedBytes(int count) {
-    if (_body.length >= count) return Future.value();
-    final completer = Completer<void>();
-    _waiters.add((count, completer));
-    return completer.future.timeout(
-      const Duration(seconds: 5),
-      onTimeout: () => fail('Body was not streamed before the source closed.'),
-    );
-  }
-
-  Future<void> _handle(HttpRequest request) async {
-    contentLength = request.headers.contentLength;
-    chunked = request.headers.chunkedTransferEncoding;
-    await for (final chunk in request) {
-      _body.add(chunk);
-      _waiters.removeWhere((waiter) {
-        final (count, completer) = waiter;
-        if (_body.length < count) return false;
-        completer.complete();
-        return true;
-      });
-    }
-    request.response.statusCode = statusCode;
-    if (failResponseStream) {
-      request.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
-      request.response.add(const [0, 1, 2, 3]);
-    }
-    await request.response.close();
-  }
-
-  Future<void> close() => _server.close(force: true);
 }
