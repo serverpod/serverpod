@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
@@ -98,7 +97,11 @@ class FileUploader {
       switch (_uploadDescription.type) {
         case _UploadType.binary:
           final method = _uploadDescription.method ?? 'POST';
-          final request = http.StreamedRequest(method, _uploadDescription.url);
+          final request = _BinaryUploadRequest(
+            method,
+            _uploadDescription.url,
+            stream,
+          );
 
           // Apply custom headers from description, with defaults
           final headers = {
@@ -109,11 +112,7 @@ class FileUploader {
           request.headers.addAll(headers);
           request.contentLength = length;
 
-          // A failed send leaves the body unread, and the pipe would then never
-          // complete, so only the response decides how long to wait.
-          final piped = stream.pipe(request.sink)..ignore();
           final response = await client.send(request);
-          await piped;
 
           // Accept both 200 and 204 as success (PUT uploads often return 200)
           return await _readResult(
@@ -184,6 +183,24 @@ class FileUploader {
         error: e,
       );
     }
+  }
+}
+
+/// A request that sends the stream of a binary upload as its body.
+///
+/// Unlike [http.StreamedRequest], the stream is only listened to once the
+/// client sends the body, the same way [http.MultipartRequest] reads its files.
+/// A request that cannot be sent therefore never listens to the stream, which
+/// would otherwise keep a source such as `File.openRead()` open.
+class _BinaryUploadRequest extends http.BaseRequest {
+  final http.ByteStream _body;
+
+  _BinaryUploadRequest(super.method, super.url, this._body);
+
+  @override
+  http.ByteStream finalize() {
+    super.finalize();
+    return _body;
   }
 }
 

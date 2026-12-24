@@ -3,6 +3,7 @@
 })
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,12 +12,14 @@ import 'package:http/http.dart' as http;
 import 'package:serverpod_client/src/file_uploader.dart';
 import 'package:test/test.dart';
 
+import '../test_utils/test_upload_server.dart';
+
 const _reason = 'File is larger than the allowed size.';
 
 void main() {
-  late _TestServer server;
+  late TestUploadServer server;
 
-  setUp(() async => server = await _TestServer.start());
+  setUp(() async => server = await TestUploadServer.start());
   tearDown(() async => await server.close());
 
   final file = utf8.encode('file content');
@@ -209,6 +212,22 @@ void main() {
   );
 
   test(
+    'Given an unreachable server '
+    'when uploading a stream with a result '
+    'then nothing is left listening to the stream.',
+    () async {
+      final url = server.url;
+      await server.close();
+      final source = StreamController<List<int>>();
+      final uploader = FileUploader(_binaryDescription(url));
+
+      await uploader.uploadWithResult(source.stream, file.length);
+
+      expect(source.hasListener, isFalse);
+    },
+  );
+
+  test(
     'Given a source stream that fails '
     'when uploading with a result '
     'then a failed result with the error of the stream is returned.',
@@ -256,6 +275,19 @@ void main() {
   );
 
   test(
+    'Given an unreachable server '
+    'when uploading without a result '
+    'then false is returned.',
+    () async {
+      final url = server.url;
+      await server.close();
+      final uploader = FileUploader(_binaryDescription(url));
+
+      expect(await uploader.upload(Stream.value(file), file.length), isFalse);
+    },
+  );
+
+  test(
     'Given a server accepting the upload '
     'when uploading byte data without a result '
     'then true is returned.',
@@ -283,38 +315,3 @@ String _multipartDescription(Uri url) => jsonEncode({
   'file-name': 'test.txt',
   'request-fields': {'key': 'uploads/test.txt'},
 });
-
-class _TestServer {
-  final HttpServer _server;
-
-  int statusCode = 200;
-  List<int>? responseBody;
-
-  /// When true, the response is sent with a `Content-Encoding: gzip` header
-  /// and a body that is not valid gzip, so the client's response stream
-  /// emits an error while decoding it.
-  bool failResponseStream = false;
-
-  _TestServer._(this._server) {
-    _server.listen(_handle);
-  }
-
-  static Future<_TestServer> start() async =>
-      _TestServer._(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
-
-  Uri get url => Uri.http('${_server.address.host}:${_server.port}', '/');
-
-  Future<void> close() => _server.close(force: true);
-
-  Future<void> _handle(HttpRequest request) async {
-    await request.drain<void>();
-    request.response.statusCode = statusCode;
-    if (failResponseStream) {
-      request.response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
-      request.response.add(const [0, 1, 2, 3]);
-    } else if (responseBody case final responseBody?) {
-      request.response.add(responseBody);
-    }
-    await request.response.close();
-  }
-}
