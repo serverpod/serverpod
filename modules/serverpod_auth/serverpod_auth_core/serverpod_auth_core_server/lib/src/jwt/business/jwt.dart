@@ -69,13 +69,19 @@ class Jwt {
   /// Looks up the `AuthenticationInfo` belonging to the [jwtAccessToken].
   ///
   /// In case the session token looks like a JWT, but is not valid a debug-level
-  /// log entry is written.
+  /// log entry is written. A token that is not in JWS Compact Serialization is
+  /// skipped without a log entry, since the tokens of the other token managers
+  /// (such as server-side session keys) are passed to this handler as well.
   ///
   /// Returns `null` in any case where no valid authentication could be derived from the input.
   Future<AuthenticationInfo?> authenticationHandler(
     Session session,
     String jwtAccessToken,
   ) async {
+    if (!_isJwsCompactSerialization(jwtAccessToken)) {
+      return null;
+    }
+
     try {
       final tokenData = jwtUtil.verifyJwt(jwtAccessToken);
 
@@ -380,6 +386,12 @@ class Jwt {
     return generateRandomBytes(
       config.refreshTokenRotatingSecretLength,
     );
+  }
+
+  /// Whether [token] has the three dot-separated parts of a JWS Compact
+  /// Serialization, the only JWT format this module issues.
+  static bool _isJwsCompactSerialization(String token) {
+    return token.split('.').length == 3;
   }
 
   /// Replaces server-side exceptions by client-side exceptions, hiding details

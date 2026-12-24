@@ -47,6 +47,38 @@ void main() {
         expect(authInfo, isNull);
       },
     );
+
+    test(
+      'when calling the authentication handler with a non-JWT String, then no log entry is written.',
+      () async {
+        final loggingSession = _LogRecordingSession(
+          server: Serverpod.instance.server,
+        );
+
+        await jwt.authenticationHandler(
+          loggingSession,
+          'sas_not-a-jwt',
+        );
+
+        expect(loggingSession.logMessages, isEmpty);
+      },
+    );
+
+    test(
+      'when calling the authentication handler with an invalid JWT String, then an invalid token log entry is written.',
+      () async {
+        final loggingSession = _LogRecordingSession(
+          server: Serverpod.instance.server,
+        );
+
+        await jwt.authenticationHandler(
+          loggingSession,
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+        );
+
+        expect(loggingSession.logMessages, ['Invalid JWT access token']);
+      },
+    );
   });
 
   withServerpod(
@@ -208,4 +240,21 @@ void main() {
       );
     },
   );
+}
+
+class _LogRecordingSession extends InternalSession {
+  final List<String> logMessages = [];
+
+  _LogRecordingSession({required super.server}) : super(enableLogging: false);
+
+  @override
+  void log(
+    String message, {
+    LogLevel? level,
+    dynamic exception,
+    StackTrace? stackTrace,
+    Map<String, Object?>? metadata,
+  }) {
+    logMessages.add(message);
+  }
 }
