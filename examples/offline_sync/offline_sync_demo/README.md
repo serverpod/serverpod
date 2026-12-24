@@ -35,8 +35,9 @@ simulate going offline — the local database is untouched either way.
 The rest of `lib/src` layers a UI on top: `demo_controller.dart` (a
 `ChangeNotifier` orchestrating users, replicas, and the server panel),
 `snapshot.dart` / `relationships.dart` / `table_ops.dart` (the metadata-driven
-view of the synced schema), `demo_view.dart` / `sheets.dart` (widgets), and
-`scenarios.dart` (guided scripts).
+view of the synced schema), `demo_view.dart` / `sheets.dart` (widgets),
+`scenarios.dart` (guided scripts), and `platform.dart` (where replica databases
+live on native platforms and in the browser).
 
 ## What the UI shows
 
@@ -58,7 +59,9 @@ panel, with a global toolbar on top and a status line at the bottom.
   server space at once.
 - The **i** button explains replica isolation.
 - The app bar carries a light/dark toggle and an avatar menu for switching
-  between or creating demo users.
+  between or creating demo users. In the browser, the default users get a
+  suffix kept in local storage (`alice-x7k2`), so visitors of a shared demo
+  server don't meet each other's data.
 
 **Per replica**
 
@@ -98,3 +101,45 @@ Simply run the serverpod server and the app will be started together:
 cd tests/serverpod_offline_sync/serverpod_offline_sync_test_server
 serverpod start
 ```
+
+### In the browser
+
+The client-side database runs SQLite as WebAssembly in a web worker. Provision
+the WASM module and the worker into `web/` once, after `flutter pub get`:
+
+```sh
+cd examples/offline_sync/offline_sync_demo
+tool/setup_web_assets.sh
+flutter run -d chrome
+```
+
+Each replica is a database in the browser's storage, named after its user and
+slot. Clearing the site data removes them.
+
+### On Serverpod Cloud
+
+`benchmarks/offline_sync/tool/prepare_demo_cloud.dart` exports the demo server
+as a self-contained Cloud project, with the app's web build served at the
+project's web domain:
+
+```sh
+scloud project create <project> --plan starter --no-enable-db
+scloud variable set SERVERPOD_DATABASE_FILE_PATH demo.db --project <project>
+scloud variable set SERVERPOD_APPLY_MIGRATIONS true --project <project>
+dart run benchmarks/offline_sync/tool/prepare_demo_cloud.dart \
+  --project <project> --output /tmp/offline-sync-demo
+cd /tmp/offline-sync-demo/server
+scloud deploy
+```
+
+The app opens at `https://<project>.serverpod.space/` and syncs through
+`https://<project>.api.serverpod.space/`. The variables give the server a SQLite
+file in the instance's temporary storage, so it starts empty on every deploy and
+restart, and on the Starter plan also after idling. The replicas in the browser
+keep their data: reload the page so the app logs in again, and their next sync
+pushes it back. The demo login has no password: anyone who types a username can
+read and reset that user's data, so keep real data out of it.
+
+The tool refuses an existing output directory, so prepare each export into a
+new one. Pass `--no-web` to deploy only the server, for example to point the
+desktop app at it with `--dart-define=SERVERPOD_URL=<API URL>`.

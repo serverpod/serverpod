@@ -22,3 +22,6 @@ sp_test_*.db*
 # SQLite web assets provisioned for the browser suite
 test/**/sqlite3.wasm
 test/**/db_worker.js
+
+# Web build of the demo app, served by lib/server.dart
+/web/app/

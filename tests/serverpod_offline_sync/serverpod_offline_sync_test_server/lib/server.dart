@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'src/demo_auth.dart';
 import 'src/generated/serverpod.dart';
 
@@ -7,6 +9,10 @@ Future<void> run(List<String> args) async {
     args,
     authenticationHandler: demoAuthenticationHandler,
   );
+
+  // Serves a web build of the demo app placed here, as the Cloud export does.
+  final app = Directory('web/app');
+  if (app.existsSync()) pod.webServer.addRoute(FlutterRoute(app), '/');
 
   await pod.start();
 }
