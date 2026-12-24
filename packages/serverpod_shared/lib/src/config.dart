@@ -755,6 +755,28 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   /// If `null` or [Duration.zero], connections are not checked.
   final Duration? idleCheckAfter;
 
+  /// How long to wait for a connection from the pool, including waiting for
+  /// a free slot when all [maxConnectionCount] connections are in use and
+  /// opening a new connection. When it passes, the operation fails with a
+  /// `TimeoutException`.
+  ///
+  /// Opening a new connection after waiting for a slot may take up to this long
+  /// again, so an operation can wait for up to about twice this duration.
+  ///
+  /// If `null`, the default of the `postgres` package (15 seconds) is used.
+  final Duration? connectionTimeout;
+
+  /// How long a single query may run before it is cancelled.
+  ///
+  /// Not applied to queries that use the simple query protocol, such as
+  /// `unsafeSimpleQuery` and `unsafeSimpleExecute`.
+  ///
+  /// Defaults to [defaultQueryTimeout].
+  final Duration queryTimeout;
+
+  /// The query timeout used when none is configured.
+  static const defaultQueryTimeout = Duration(minutes: 1);
+
   /// Creates a new [PostgresDatabaseConfig].
   PostgresDatabaseConfig({
     required super.host,
@@ -768,6 +790,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     super.maxConnectionCount,
     this.dataPath,
     this.idleCheckAfter,
+    this.connectionTimeout,
+    this.queryTimeout = defaultQueryTimeout,
   }) : super._(dialect: DatabaseDialect.postgres);
 
   /// Creates a config for an embedded PostgreSQL launched in [dataPath].
@@ -804,6 +828,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
     idleCheckAfter: idleCheckAfter,
+    connectionTimeout: connectionTimeout,
+    queryTimeout: queryTimeout,
   );
 
   /// A copy of this config with [port].
@@ -819,6 +845,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
     idleCheckAfter: idleCheckAfter,
+    connectionTimeout: connectionTimeout,
+    queryTimeout: queryTimeout,
   );
 
   /// Returns this config with a relative [dataPath] resolved against
@@ -843,6 +871,8 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       maxConnectionCount: maxConnectionCount,
       dataPath: path.normalize(path.join(baseDirectory, dataPath)),
       idleCheckAfter: idleCheckAfter,
+      connectionTimeout: connectionTimeout,
+      queryTimeout: queryTimeout,
     );
   }
 
@@ -906,6 +936,16 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       idleCheckAfter: _parseDurationWithValidation(
         dbSetup[ServerpodEnv.databaseIdleCheckAfter.configKey],
       ),
+      connectionTimeout: _parsePositiveDurationWithValidation(
+        dbSetup[ServerpodEnv.databaseConnectionTimeout.configKey],
+        ServerpodEnv.databaseConnectionTimeout.configKey,
+      ),
+      queryTimeout:
+          _parsePositiveDurationWithValidation(
+            dbSetup[ServerpodEnv.databaseQueryTimeout.configKey],
+            ServerpodEnv.databaseQueryTimeout.configKey,
+          ) ??
+          defaultQueryTimeout,
     );
   }
 
@@ -915,6 +955,12 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     if (dataPath != null) str += 'database data path: $dataPath\n';
     if (idleCheckAfter != null) {
       str += 'database idle check after: $idleCheckAfter\n';
+    }
+    if (connectionTimeout != null) {
+      str += 'database connection timeout: $connectionTimeout\n';
+    }
+    if (queryTimeout != defaultQueryTimeout) {
+      str += 'database query timeout: $queryTimeout\n';
     }
     return str;
   }
@@ -1564,6 +1610,8 @@ Map? _databaseConfigMap(Map configMap, Map<String, String> environment) {
     (ServerpodEnv.databaseFilePath, null),
     (ServerpodEnv.databaseDataPath, null),
     (ServerpodEnv.databaseIdleCheckAfter, _parseDurationWithValidation),
+    (ServerpodEnv.databaseConnectionTimeout, _parseDurationWithValidation),
+    (ServerpodEnv.databaseQueryTimeout, _parseDurationWithValidation),
   ]);
 }
 
@@ -1632,6 +1680,19 @@ Duration? _parseDurationWithValidation(dynamic value) {
     );
   }
   return parseDuration(value);
+}
+
+Duration? _parsePositiveDurationWithValidation(
+  dynamic value,
+  String configKey,
+) {
+  var duration = _parseDurationWithValidation(value);
+  if (duration != null && duration <= Duration.zero) {
+    throw ArgumentError(
+      'Invalid database $configKey: "$value". Expected a positive duration.',
+    );
+  }
+  return duration;
 }
 
 int? _parseIntWithValidation(dynamic value, String configKey) {

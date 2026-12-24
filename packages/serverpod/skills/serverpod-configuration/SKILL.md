@@ -40,7 +40,7 @@ database:
   dataPath: .serverpod/development/pgdata  # embedded database, see below
 ```
 
-Password in `passwords.yaml` under run mode or `SERVERPOD_PASSWORD_database`. Optional: `searchPaths`, `maxConnectionCount`, `requireSsl`, `isUnixSocket`, `idleCheckAfter` (e.g. `5min`: checks pooled connections idle for at least that long before reuse, and replaces dropped ones).
+Password in `passwords.yaml` under run mode or `SERVERPOD_PASSWORD_database`. Optional: `searchPaths`, `maxConnectionCount`, `requireSsl`, `isUnixSocket`, `idleCheckAfter` (e.g. `5min`: checks pooled connections idle for at least that long before reuse, and replaces dropped ones), `connectionTimeout` (e.g. `2s`: how long to wait for a pooled connection, including a free slot; defaults to 15s), `queryTimeout` (e.g. `5min`; defaults to `1min`).
 
 **Embedded PostgreSQL:** with `dataPath` set, Serverpod launches and manages a PostgreSQL instance in that directory, so nothing has to be installed or run separately. New projects use it for development and testing. Automatic server and test startup uses only the Unix socket, even when a database password is configured, so the runner does not reserve or move the database TCP port.
 
