@@ -137,6 +137,56 @@ void main() {
       );
     },
   );
+
+  group(
+    'Given two groups with default ephemeral databases in the same isolate, the first with rollbacks disabled,',
+    () {
+      late String firstDatabasePath;
+
+      withServerpod(
+        'when the first group writes SimpleData(333),',
+        rollbackDatabase: RollbackDatabase.disabled,
+        (sessionBuilder, endpoints) {
+          late List<SimpleData> rows;
+
+          setUpAll(() async {
+            firstDatabasePath = await _currentDatabasePath(
+              sessionBuilder.build(),
+            );
+            await endpoints.testTools.createSimpleData(sessionBuilder, 333);
+            rows = await endpoints.testTools.getAllSimpleData(sessionBuilder);
+          });
+
+          test('then it reads its own row back.', () {
+            expect(rows.map((row) => row.num), [333]);
+          });
+        },
+      );
+
+      withServerpod(
+        'when the second group reads SimpleData,',
+        (sessionBuilder, endpoints) {
+          late String activeDatabasePath;
+          late List<SimpleData> rows;
+
+          setUpAll(() async {
+            activeDatabasePath = await _currentDatabasePath(
+              sessionBuilder.build(),
+            );
+            rows = await endpoints.testTools.getAllSimpleData(sessionBuilder);
+          });
+
+          test(
+            'then it starts on a migrated database of its own, without the first group\'s row.',
+            () {
+              expect(activeDatabasePath, isNot(firstDatabasePath));
+              expect(rows, isEmpty);
+            },
+          );
+        },
+      );
+    },
+  );
 }
 
 Future<void> _seedDatabase(String path, SimpleData seed) async {
