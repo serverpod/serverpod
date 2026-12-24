@@ -1864,9 +1864,11 @@ class _MergeMetadataDatabase extends QueryCountingDatabase {
     List<Column>? orderByList,
     Transaction? transaction,
     bool noReturn = false,
+    Table? table,
   }) {
     if (_isMergeMetadata<T>()) separateMetadataWrites++;
     return super.updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: where,
       limit: limit,

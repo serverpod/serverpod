@@ -336,6 +336,7 @@ class UniqueMixedFkRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where?.call(UniqueMixedFk.t),
       orderBy: orderBy?.call(UniqueMixedFk.t),
       orderByList: orderByList?.call(UniqueMixedFk.t),
@@ -402,6 +403,7 @@ class UniqueMixedFkRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where?.call(UniqueMixedFk.t),
       orderBy: orderBy?.call(UniqueMixedFk.t),
       orderByList: orderByList?.call(UniqueMixedFk.t),
@@ -442,6 +444,7 @@ class UniqueMixedFkRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where?.call(UniqueMixedFk.t),
       orderBy: orderBy?.call(UniqueMixedFk.t),
       orderByList: orderByList?.call(UniqueMixedFk.t),
@@ -464,6 +467,7 @@ class UniqueMixedFkRepository {
   }) async {
     return session.db.findById<UniqueMixedFk>(
       id,
+      table: UniqueMixedFk.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -633,6 +637,7 @@ class UniqueMixedFkRepository {
   }) async {
     return session.db.updateById<UniqueMixedFk>(
       id,
+      table: UniqueMixedFk.t,
       columnValues: columnValues(UniqueMixedFk.t.updateTable),
       transaction: transaction,
     );
@@ -656,6 +661,7 @@ class UniqueMixedFkRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       columnValues: columnValues(UniqueMixedFk.t.updateTable),
       where: where(UniqueMixedFk.t),
       limit: limit,
@@ -724,6 +730,7 @@ class UniqueMixedFkRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where(UniqueMixedFk.t),
       orderBy: orderBy?.call(UniqueMixedFk.t),
       orderByList: orderByList?.call(UniqueMixedFk.t),
@@ -741,6 +748,7 @@ class UniqueMixedFkRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where?.call(UniqueMixedFk.t),
       limit: limit,
       transaction: transaction,
@@ -756,6 +764,7 @@ class UniqueMixedFkRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueMixedFk>(
+      table: UniqueMixedFk.t,
       where: where(UniqueMixedFk.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

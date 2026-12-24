@@ -275,6 +275,7 @@ class ObjectWithTrgmRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where?.call(ObjectWithTrgm.t),
       orderBy: orderBy?.call(ObjectWithTrgm.t),
       orderByList: orderByList?.call(ObjectWithTrgm.t),
@@ -339,6 +340,7 @@ class ObjectWithTrgmRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where?.call(ObjectWithTrgm.t),
       orderBy: orderBy?.call(ObjectWithTrgm.t),
       orderByList: orderByList?.call(ObjectWithTrgm.t),
@@ -377,6 +379,7 @@ class ObjectWithTrgmRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where?.call(ObjectWithTrgm.t),
       orderBy: orderBy?.call(ObjectWithTrgm.t),
       orderByList: orderByList?.call(ObjectWithTrgm.t),
@@ -397,6 +400,7 @@ class ObjectWithTrgmRepository {
   }) async {
     return session.db.findById<ObjectWithTrgm>(
       id,
+      table: ObjectWithTrgm.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -565,6 +569,7 @@ class ObjectWithTrgmRepository {
   }) async {
     return session.db.updateById<ObjectWithTrgm>(
       id,
+      table: ObjectWithTrgm.t,
       columnValues: columnValues(ObjectWithTrgm.t.updateTable),
       transaction: transaction,
     );
@@ -588,6 +593,7 @@ class ObjectWithTrgmRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       columnValues: columnValues(ObjectWithTrgm.t.updateTable),
       where: where(ObjectWithTrgm.t),
       limit: limit,
@@ -656,6 +662,7 @@ class ObjectWithTrgmRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where(ObjectWithTrgm.t),
       orderBy: orderBy?.call(ObjectWithTrgm.t),
       orderByList: orderByList?.call(ObjectWithTrgm.t),
@@ -673,6 +680,7 @@ class ObjectWithTrgmRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where?.call(ObjectWithTrgm.t),
       limit: limit,
       transaction: transaction,
@@ -688,6 +696,7 @@ class ObjectWithTrgmRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<ObjectWithTrgm>(
+      table: ObjectWithTrgm.t,
       where: where(ObjectWithTrgm.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

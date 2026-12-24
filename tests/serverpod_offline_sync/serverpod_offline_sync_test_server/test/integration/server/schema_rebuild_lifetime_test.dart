@@ -239,6 +239,7 @@ class _FailingProjectionDatabase extends QueryCountingDatabase {
     Include? include,
     LockMode? lockMode,
     LockBehavior? lockBehavior,
+    Table? table,
   }) {
     if (T == CrdtDataRow && !_failed) {
       _failed = true;
@@ -246,6 +247,7 @@ class _FailingProjectionDatabase extends QueryCountingDatabase {
     }
 
     return super.find<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,

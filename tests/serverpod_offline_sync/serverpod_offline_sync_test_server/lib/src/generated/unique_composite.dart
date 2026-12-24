@@ -274,6 +274,7 @@ class UniqueCompositeRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where?.call(UniqueComposite.t),
       orderBy: orderBy?.call(UniqueComposite.t),
       orderByList: orderByList?.call(UniqueComposite.t),
@@ -338,6 +339,7 @@ class UniqueCompositeRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where?.call(UniqueComposite.t),
       orderBy: orderBy?.call(UniqueComposite.t),
       orderByList: orderByList?.call(UniqueComposite.t),
@@ -376,6 +378,7 @@ class UniqueCompositeRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where?.call(UniqueComposite.t),
       orderBy: orderBy?.call(UniqueComposite.t),
       orderByList: orderByList?.call(UniqueComposite.t),
@@ -396,6 +399,7 @@ class UniqueCompositeRepository {
   }) async {
     return session.db.findById<UniqueComposite>(
       id,
+      table: UniqueComposite.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -565,6 +569,7 @@ class UniqueCompositeRepository {
   }) async {
     return session.db.updateById<UniqueComposite>(
       id,
+      table: UniqueComposite.t,
       columnValues: columnValues(UniqueComposite.t.updateTable),
       transaction: transaction,
     );
@@ -589,6 +594,7 @@ class UniqueCompositeRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueComposite>(
+      table: UniqueComposite.t,
       columnValues: columnValues(UniqueComposite.t.updateTable),
       where: where(UniqueComposite.t),
       limit: limit,
@@ -657,6 +663,7 @@ class UniqueCompositeRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where(UniqueComposite.t),
       orderBy: orderBy?.call(UniqueComposite.t),
       orderByList: orderByList?.call(UniqueComposite.t),
@@ -674,6 +681,7 @@ class UniqueCompositeRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where?.call(UniqueComposite.t),
       limit: limit,
       transaction: transaction,
@@ -689,6 +697,7 @@ class UniqueCompositeRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueComposite>(
+      table: UniqueComposite.t,
       where: where(UniqueComposite.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
