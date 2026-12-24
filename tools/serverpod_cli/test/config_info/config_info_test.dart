@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 
 import '../test_util/file_system_entity_helpers.dart';
 
+const _command = 'creating a repair migration';
+
 void main() {
   group(
     'Given a server package whose insights server binds 8081 while advertising a proxy on 9091,',
@@ -43,7 +45,7 @@ insightsServer:
           final configInfo = ConfigInfo('development', serverDir: serverDir);
 
           expect(
-            configInfo.configuredInsightsAddress,
+            configInfo.configuredInsightsAddress(command: _command),
             'http://localhost:9091/',
           );
         },
@@ -73,7 +75,7 @@ insightsServer:
           final configInfo = ConfigInfo('development', serverDir: serverDir);
 
           expect(
-            configInfo.configuredInsightsAddress,
+            configInfo.configuredInsightsAddress(command: _command),
             'https://insights.example.com:443/',
           );
         },
@@ -103,7 +105,7 @@ insightsServer:
           final configInfo = ConfigInfo('development', serverDir: serverDir);
 
           expect(
-            configInfo.configuredInsightsAddress,
+            configInfo.configuredInsightsAddress(command: _command),
             'http://localhost:9091/',
           );
         },
@@ -126,13 +128,22 @@ apiServer:
 
     test(
       'when the configured insights address is read, '
-      'then it fails rather than naming an address',
+      'then it fails naming the missing section rather than an address',
       () {
         final configInfo = ConfigInfo('development', serverDir: serverDir);
 
         expect(
-          () => configInfo.configuredInsightsAddress,
-          throwsA(isA<StateError>()),
+          () => configInfo.configuredInsightsAddress(command: _command),
+          throwsA(
+            isA<InsightsServerUnavailableException>().having(
+              (e) => '$e',
+              'message',
+              allOf(
+                contains('`insightsServer`'),
+                contains('`config/development.yaml`'),
+              ),
+            ),
+          ),
         );
       },
     );
