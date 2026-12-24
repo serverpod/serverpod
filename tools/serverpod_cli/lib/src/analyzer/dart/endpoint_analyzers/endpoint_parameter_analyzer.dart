@@ -1,3 +1,5 @@
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -24,10 +26,15 @@ abstract class EndpointParameterAnalyzer {
 
     var filteredParameters = parameters.withoutSessionParameter;
     for (var parameter in filteredParameters) {
+      var defaultValue = _clientCompatibleDefaultValue(parameter);
       var definition = ParameterDefinition(
         name: parameter.name!,
-        required: _isRequired(parameter),
+        required: _isRequired(
+          parameter,
+          hasClientCompatibleDefaultValue: defaultValue != null,
+        ),
         type: TypeDefinition.fromDartType(parameter.type),
+        defaultValue: defaultValue,
         annotations: parameter.endpointAnnotations,
       );
 
@@ -154,6 +161,22 @@ abstract class EndpointParameterAnalyzer {
           );
         }
 
+        if (_hasUncopiedDefault(parameter)) {
+          var nullableExplanation =
+              parameter.type.nullabilitySuffix == NullabilitySuffix.question
+              ? ' When the argument is omitted, the client sends null instead '
+                    'of using the server default.'
+              : '';
+          return SourceSpanSeverityException(
+            'The default value for parameter "${parameter.name}" cannot be '
+            'copied to the generated client, so the generated client cannot '
+            'apply the server default.$nullableExplanation',
+            parameter.span,
+            severity: SourceSpanSeverity.warning,
+            isFatal: false,
+          );
+        }
+
         return null;
       }).whereType<SourceSpanSeverityException>(),
     );
@@ -161,7 +184,15 @@ abstract class EndpointParameterAnalyzer {
     return exceptions;
   }
 
-  static bool _isRequired(FormalParameterElement parameter) {
+  static bool _hasUncopiedDefault(FormalParameterElement parameter) {
+    return parameter.defaultValueCode != null &&
+        _clientCompatibleDefaultValue(parameter) == null;
+  }
+
+  static bool _isRequired(
+    FormalParameterElement parameter, {
+    required bool hasClientCompatibleDefaultValue,
+  }) {
     if (parameter.isRequiredPositional) {
       return true;
     }
@@ -171,10 +202,64 @@ abstract class EndpointParameterAnalyzer {
     }
 
     if (parameter.isNamed &&
-        parameter.type.nullabilitySuffix == NullabilitySuffix.none) {
+        parameter.type.nullabilitySuffix == NullabilitySuffix.none &&
+        !hasClientCompatibleDefaultValue) {
       return true;
     }
 
     return false;
+  }
+
+  /// Returns the default value source when it can be emitted verbatim in a
+  /// generated client library.
+  ///
+  /// Client libraries only import core Dart symbols unprefixed. References to
+  /// constants, enums, or classes declared by the server project (or another
+  /// package) would not resolve in the generated client, so those defaults
+  /// keep the previous client-side behavior.
+  static String? _clientCompatibleDefaultValue(
+    FormalParameterElement parameter,
+  ) {
+    var defaultValue = parameter.defaultValueCode;
+    var initializer = parameter.constantInitializer;
+    if (defaultValue == null || initializer == null) return null;
+
+    var visitor = _ClientCompatibleDefaultValueVisitor();
+    initializer.accept(visitor);
+    return visitor.referencesNonCoreSymbol ? null : defaultValue;
+  }
+}
+
+class _ClientCompatibleDefaultValueVisitor extends RecursiveAstVisitor<void> {
+  bool referencesNonCoreSymbol = false;
+
+  @override
+  void visitImportPrefixReference(ImportPrefixReference node) {
+    referencesNonCoreSymbol = true;
+    super.visitImportPrefixReference(node);
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.parent is! Label) {
+      var element = node.element;
+      if (element == null || element.library?.isDartCore != true) {
+        referencesNonCoreSymbol = true;
+      }
+    }
+    super.visitSimpleIdentifier(node);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    var element = node.element;
+    if (element == null) {
+      if (node.name.lexeme != 'dynamic' && node.name.lexeme != 'void') {
+        referencesNonCoreSymbol = true;
+      }
+    } else if (element.library?.isDartCore != true) {
+      referencesNonCoreSymbol = true;
+    }
+    super.visitNamedType(node);
   }
 }

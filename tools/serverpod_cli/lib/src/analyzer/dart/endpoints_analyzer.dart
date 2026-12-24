@@ -11,6 +11,7 @@ import 'package:serverpod_cli/analyzer.dart';
 import 'package:serverpod_cli/src/analyzer/code_analysis_collector.dart';
 import 'package:serverpod_cli/src/analyzer/dart/definition_hash.dart';
 import 'package:serverpod_cli/src/analyzer/dart/endpoint_analyzers/endpoint_class_analyzer.dart';
+import 'package:serverpod_cli/src/analyzer/dart/endpoint_analyzers/endpoint_inheritance_default_normalizer.dart';
 import 'package:serverpod_cli/src/analyzer/dart/endpoint_analyzers/endpoint_method_analyzer.dart';
 import 'package:serverpod_cli/src/analyzer/dart/endpoint_analyzers/endpoint_parameter_analyzer.dart';
 import 'package:serverpod_cli/src/generator/code_generation_collector.dart';
@@ -369,7 +370,7 @@ class EndpointsAnalyzer {
     // file declares without being noticed.
     _definitionHashesAtLastUpdate ??= _definitionHashes;
 
-    return endpointDefs;
+    return EndpointInheritanceDefaultNormalizer.normalize(endpointDefs);
   }
 
   /// Returns all Dart file paths known to the analysis context, sorted and
@@ -550,11 +551,9 @@ class EndpointsAnalyzer {
   Map<String, List<SourceSpanSeverityException>> _filterNoFailExceptions(
     Map<String, List<SourceSpanSeverityException>> validationErrors,
   ) {
-    var noFailSeverities = [SourceSpanSeverity.hint, SourceSpanSeverity.info];
-
     var failingErrors = validationErrors.map((key, exceptions) {
       var failingExceptions = exceptions
-          .where((exception) => !noFailSeverities.contains(exception.severity))
+          .where((exception) => exception.isFatal)
           .toList();
 
       return MapEntry(key, failingExceptions);

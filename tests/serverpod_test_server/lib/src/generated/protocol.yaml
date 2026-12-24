@@ -333,6 +333,8 @@ moduleSerialization:
 namedParameters:
   - namedParametersMethod:
   - namedParametersMethodEqualInts:
+  - echoIntWithDefaultValue:
+  - echoNullableIntWithDefaultValue:
 optionalParameters:
   - returnOptionalInt:
 inheritancePolymorphismTest:
