@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 import 'package:serverpod_database/serverpod_database.dart' show ColumnType;
 import 'package:serverpod_serialization/serverpod_serialization.dart';
@@ -349,6 +351,12 @@ String canonicalProjectionValue(Object? value) {
 bool projectionValuesEqual(Object? left, Object? right) {
   if (left == null || right == null) return left == right;
   if (left is String && right is String) return left == right;
+  // Unchanged rows share their buffers with the original domain snapshot.
+  // Compare distinct buffers before the List branch tries UUID parsing per byte.
+  if (_isBinary(left) && _isBinary(right)) {
+    if (identical(left, right)) return true;
+    return _bytesEqual(left as TypedData, right as TypedData);
+  }
   if (left is Map && right is Map) {
     return left.length == right.length &&
         left.entries.every(
@@ -370,6 +378,18 @@ bool projectionValuesEqual(Object? left, Object? right) {
     return leftUuid.sameUuidValue(rightUuid);
   }
   return left == right;
+}
+
+bool _isBinary(Object value) => value is ByteData || value is Uint8List;
+
+bool _bytesEqual(TypedData left, TypedData right) {
+  if (left.lengthInBytes != right.lengthInBytes) return false;
+  final leftBytes = Uint8List.sublistView(left);
+  final rightBytes = Uint8List.sublistView(right);
+  for (var index = 0; index < leftBytes.length; index++) {
+    if (leftBytes[index] != rightBytes[index]) return false;
+  }
+  return true;
 }
 
 /// Parses [value] as a UUID when it is one, otherwise null.
