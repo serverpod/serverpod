@@ -26,6 +26,7 @@ import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
 import 'package:serverpod_cli/src/commands/setup.dart';
 import 'package:serverpod_cli/src/commands/start.dart';
 import 'package:serverpod_cli/src/commands/upgrade.dart';
+import 'package:serverpod_cli/src/commands/upgrade/retired_executable.dart';
 import 'package:serverpod_cli/src/commands/version.dart';
 import 'package:serverpod_cli/src/downloads/resource_manager.dart';
 import 'package:serverpod_cli/src/generated/version.dart';
@@ -93,6 +94,7 @@ Future<void> _main(List<String> args) async {
   // the terminal column width that is accessed through the logger for proper
   // formatted usage messages.
   initializeLogger();
+  if (Platform.isWindows) deleteRetiredExecutables();
   var runner = buildCommandRunner();
   try {
     await runner.run(args, env: Platform.environment);
