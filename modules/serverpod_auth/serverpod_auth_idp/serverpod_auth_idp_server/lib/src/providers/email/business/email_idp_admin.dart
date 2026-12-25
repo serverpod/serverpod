@@ -6,6 +6,11 @@ import 'email_idp_server_exceptions.dart';
 import 'email_idp_utils.dart';
 
 /// Collection of email-account admin methods.
+///
+/// The attempts logged for rate limiting are not cleaned up automatically. Call
+/// [deleteFailedLoginAttempts], [deletePasswordResetAttempts],
+/// [deleteOtpLoginAttempts] and [deleteRegistrationAttempts] regularly to remove
+/// the ones that no longer count towards a limit.
 class EmailIdpAdmin {
   final EmailIdpUtils _utils;
 
@@ -86,13 +91,11 @@ class EmailIdpAdmin {
     );
   }
 
-  /// Deletes all password reset request attempts for an email.
-  ///
-  /// This is useful when you want to allow a user to request a new password
-  /// even though they have hit the rate limit.
-  Future<void> deletePasswordResetRequestsAttemptsForEmail(
+  /// {@macro email_idp_password_reset_util.delete_password_reset_attempts}
+  Future<void> deletePasswordResetAttempts(
     Session session, {
-    required String email,
+    Duration? olderThan,
+    String? email,
     Transaction? transaction,
   }) async {
     return DatabaseUtil.runInTransactionOrSavepoint(
@@ -100,10 +103,30 @@ class EmailIdpAdmin {
       transaction,
       (transaction) => _utils.passwordReset.deletePasswordResetRequestAttempts(
         session,
-        olderThan: Duration.zero,
-        email: email.normalizedEmail,
+        olderThan: olderThan,
+        email: email,
         transaction: transaction,
       ),
+    );
+  }
+
+  /// Deletes all password reset request attempts for an email.
+  ///
+  /// This is useful when you want to allow a user to request a new password
+  /// even though they have hit the rate limit.
+  ///
+  /// Equivalent to calling [deletePasswordResetAttempts] with the [email] and
+  /// `olderThan` set to [Duration.zero].
+  Future<void> deletePasswordResetRequestsAttemptsForEmail(
+    Session session, {
+    required String email,
+    Transaction? transaction,
+  }) async {
+    return deletePasswordResetAttempts(
+      session,
+      olderThan: Duration.zero,
+      email: email,
+      transaction: transaction,
     );
   }
 
@@ -162,6 +185,7 @@ class EmailIdpAdmin {
   Future<void> deleteFailedLoginAttempts(
     Session session, {
     Duration? olderThan,
+    String? email,
     Transaction? transaction,
   }) async {
     return DatabaseUtil.runInTransactionOrSavepoint(
@@ -170,6 +194,7 @@ class EmailIdpAdmin {
       (transaction) => _utils.authentication.deleteFailedLoginAttempts(
         session,
         olderThan: olderThan,
+        email: email,
         transaction: transaction,
       ),
     );

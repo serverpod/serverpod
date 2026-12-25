@@ -6,6 +6,7 @@ import '../../../../../core.dart';
 import '../../util/email_string_extension.dart';
 import '../email_idp_config.dart';
 import '../email_idp_server_exceptions.dart';
+import 'email_rate_limiter_extension.dart';
 import 'secret_challenge_exception_mapping.dart';
 
 /// {@template email_idp_otp_login_util}
@@ -401,13 +402,18 @@ class EmailIdpOtpLoginUtil {
   /// {@template email_idp_otp_login_util.delete_otp_login_attempts}
   /// Deletes the log of one-time password requests.
   ///
+  /// If [olderThan] is [Duration.zero], this removes all matching attempts,
+  /// including those timestamped at or after the current time.
+  ///
   /// If [olderThan] is `null`, this will remove all attempts outside the time
-  /// window checked by [startOtpLogin], as configured in
-  /// [EmailIdpConfig.maxOtpLoginAttempts].
+  /// window that is checked upon one-time password requests, as configured in
+  /// [EmailIdpConfig.maxOtpLoginAttempts].timeframe.
+  ///
+  /// Other durations remove only attempts strictly older than [olderThan].
   ///
   /// If [email] is provided, only attempts for the given email will be deleted.
-  /// This is useful to allow a user to request a new one-time password even
-  /// though they hit the rate limit.
+  /// Passing it with [olderThan] set to [Duration.zero] allows a user to request
+  /// a new one-time password even though they hit the rate limit.
   /// {@endtemplate}
   Future<void> deleteOtpLoginAttempts(
     Session session, {
@@ -415,10 +421,10 @@ class EmailIdpOtpLoginUtil {
     String? email,
     required Transaction transaction,
   }) async {
-    await _rateLimitUtil.deleteAttempts(
+    await _rateLimitUtil.deleteEmailAttempts(
       session,
-      olderThan: olderThan ?? _rateLimitUtil.config.timeframe,
-      key: email?.normalizedEmail,
+      olderThan: olderThan,
+      email: email,
       transaction: transaction,
     );
   }
