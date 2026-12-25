@@ -48,6 +48,37 @@ void main() {
         expect(progress, [_firstChunkSize, _fileLength]);
       },
     );
+
+    test(
+      'Given a ${multipart ? 'multipart' : 'binary'} upload, '
+      'when onProgress throws, the zone receives the error and the file uploads.',
+      () async {
+        server.statusCode = 204;
+        final error = StateError('Progress callback failed');
+        final errors = <Object>[];
+        final first = utf8.encode('first-chunk');
+        final uploader = FileUploader(
+          multipart
+              ? _multipartDescription(server.url)
+              : _binaryDescription(server.url),
+          onProgress: (bytesSent) {
+            if (bytesSent == first.length) throw error;
+          },
+        );
+
+        final uploaded = await runZonedGuarded(
+          () => uploader.upload(
+            Stream.fromIterable([first, _lastChunk]),
+            first.length + _lastChunk.length,
+          ),
+          (error, stackTrace) => errors.add(error),
+        );
+
+        expect(uploaded, isTrue);
+        expect(errors, [same(error)]);
+        expect(utf8.decode(server.body), contains('first-chunklast-chunk'));
+      },
+    );
   }
 
   test(

@@ -20,6 +20,8 @@ class FileUploader {
   /// [onProgress] receives the cumulative number of file bytes read by the
   /// HTTP client, excluding headers and multipart fields. Updates occur per
   /// chunk, so [uploadByteData] and buffered uploads may report only once.
+  /// Errors thrown by [onProgress] are reported to the current [Zone] and
+  /// do not interrupt the upload stream.
   /// Await the upload result to determine whether the server accepted it.
   FileUploader(
     String uploadDescription, {
@@ -50,7 +52,7 @@ class FileUploader {
     return http.ByteStream(
       stream.map((chunk) {
         bytesSent += chunk.length;
-        onProgress(bytesSent);
+        Zone.current.runUnaryGuarded(onProgress, bytesSent);
         return chunk;
       }),
     );
