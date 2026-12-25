@@ -437,9 +437,11 @@ shared_preload_libraries = ''
 ```
 
 `initdb` flags: `--username=postgres --encoding=UTF8 --no-locale
---auth-local=trust --auth-host=scram-sha-256 --no-sync`. `--no-locale`
-yields byte-wise-stable collation across machines and avoids host-locale
-availability surprises.
+--auth-local=trust --auth-host=scram-sha-256`. `--no-locale` yields
+byte-wise-stable collation across machines and avoids host-locale
+availability surprises. `initdb` flushes the new cluster to disk before it
+exits, since `--no-sync` can leave its files zero-filled after a system
+crash.
 
 ## 11. Out of scope for v1
 

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:serverpod_shared/process_io.dart';
+import 'package:serverpod_shared/serverpod_shared.dart' show FileWriteEx;
 
 /// Snapshot of a postmaster's identity at supervisor-start time.
 ///
@@ -100,12 +101,10 @@ class ProcessIdentity {
     );
   }
 
-  /// Atomically writes [identity] to [pidFile] (write `.tmp`, then rename).
+  /// Atomically writes [identity] to [pidFile].
   static void writeAtomic(File pidFile, ProcessIdentity identity) {
-    var tmp = File('${pidFile.path}.tmp');
-    tmp.parent.createSync(recursive: true);
-    tmp.writeAsStringSync(jsonEncode(identity.toJson()));
-    tmp.renameSync(pidFile.path);
+    pidFile.parent.createSync(recursive: true);
+    pidFile.writeAsStringAtomicallySync(jsonEncode(identity.toJson()));
   }
 
   /// Returns the identity recorded in [pidFile], or null if the file is

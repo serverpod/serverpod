@@ -9,7 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 import 'package:serverpod_shared/process_io.dart' show StaleLockPolicy;
-import 'package:serverpod_shared/serverpod_shared.dart' show FileEx;
+import 'package:serverpod_shared/serverpod_shared.dart'
+    show FileEx, FileWriteEx;
 
 import '../exceptions.dart';
 import 'binary_artifact.dart';
@@ -161,9 +162,9 @@ class BinaryStore {
   ///
   /// On cache miss this elects exactly one caller (across processes and
   /// isolates) to fetch the archive, verify it against its `.sha256`
-  /// sidecar, and extract into a staging dir before atomically renaming
-  /// into place. Concurrent callers wait for the winner's `.meta.json` to
-  /// appear and then return the same install dir.
+  /// sidecar, extract into a staging dir, flush its files to disk and
+  /// rename it into place. Concurrent callers wait for the winner's
+  /// `.meta.json` to appear and then return the same install dir.
   ///
   /// [onProgress] receives `(fraction, stage)` where `stage` is one of
   /// `'download'` or `'extract'`. The `fraction` ramps 0->1 within each
@@ -205,7 +206,6 @@ class BinaryStore {
     while (true) {
       try {
         claim.createSync(exclusive: true);
-        claim.writeAsStringSync('$pid');
       } on PathExistsException {
         // Someone else is extracting (or crashed mid-extract). Wait for
         // them, or steal a stale claim and retry.
@@ -226,6 +226,8 @@ class BinaryStore {
       }
 
       try {
+        claim.writeAsStringSync('$pid', flush: true);
+
         // A previous winner may have completed between our fast-path check
         // and our claim acquisition (e.g. it released its claim, we raced
         // through PathExistsException -> stale-steal -> re-create). Re-check
@@ -350,6 +352,14 @@ class BinaryStore {
       // into the cache, where it would satisfy every future lookup.
       artifact.validateExtracted(stagingDir);
 
+      // A file system may persist the rename below before the data it
+      // points at, so a crash would leave zero-filled binaries in place.
+      await flushFiles(
+        stagingDir
+            .listSync(recursive: true, followLinks: false)
+            .whereType<File>(),
+      );
+
       // Move into place. Parent must exist; any prior install at the
       // canonical path is removed first (we hold the claim, so this is
       // safe - no concurrent reader could be inside it).
@@ -359,7 +369,7 @@ class BinaryStore {
       }
       stagingDir.renameSync(installDir.path);
 
-      meta.writeAsStringSync(
+      meta.writeAsStringAtomicallySync(
         jsonEncode({
           'bom': artifact.bom,
           'bundle_id': artifact.cacheKey,
@@ -567,6 +577,38 @@ String _formatDuration(Duration d) {
 }
 
 enum _LoserOutcome { metaAppeared, staleStolen, timedOut }
+
+/// Flushes each of [files] to disk, [_flushConcurrency] at a time.
+///
+/// Completes once every flush has finished and its file is closed, with the
+/// first error if any failed.
+@visibleForTesting
+Future<void> flushFiles(Iterable<File> files) async {
+  var pending = files.iterator;
+  Future<void> flushPending() async {
+    while (pending.moveNext()) {
+      // Windows flushes only through a handle with write access. Append mode
+      // has it and leaves the contents alone.
+      var handle = await pending.current.open(mode: FileMode.append);
+      try {
+        await handle.flush();
+      } finally {
+        await handle.close();
+      }
+    }
+  }
+
+  await Future.wait([
+    for (var i = 0; i < _flushConcurrency; i++) flushPending(),
+  ]);
+}
+
+/// The number of files [flushFiles] keeps open and flushing at once.
+///
+/// Dart runs at most 32 async file operations at a time
+/// (`IOService::max_concurrency_` in the SDK's `runtime/bin/io_service.cc`),
+/// so more would only queue with their files open.
+const int _flushConcurrency = 32;
 
 /// Cap on the SHA-256 sidecar fetch (~80 bytes over HTTPS). Generous so
 /// transient mirror latency doesn't fail an otherwise-healthy fetch.
