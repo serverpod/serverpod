@@ -11,11 +11,22 @@ import 'package:http/http.dart' as http;
 /// by calling `verifyUpload` on the current Session object.
 class FileUploader {
   late final _UploadDescription _uploadDescription;
+  final void Function(int bytesSent)? _onProgress;
   bool _attemptedUpload = false;
 
   /// Creates a new FileUploader from an [uploadDescription] created by the
   /// server.
-  FileUploader(String uploadDescription) {
+  ///
+  /// [onProgress] receives the cumulative number of file bytes read by the
+  /// HTTP client, excluding headers and multipart fields. Updates occur per
+  /// chunk, so [uploadByteData] and buffered uploads may report only once.
+  /// Errors thrown by [onProgress] are reported to the current [Zone] and
+  /// do not interrupt the upload stream.
+  /// Await the upload result to determine whether the server accepted it.
+  FileUploader(
+    String uploadDescription, {
+    void Function(int bytesSent)? onProgress,
+  }) : _onProgress = onProgress {
     _uploadDescription = _UploadDescription(uploadDescription);
   }
 
@@ -32,6 +43,20 @@ class FileUploader {
   /// file will be buffered in memory.
   Future<bool> upload(Stream<List<int>> stream, [int? length]) =>
       _upload(stream.toByteStream(), length);
+
+  http.ByteStream _trackProgress(http.ByteStream stream) {
+    final onProgress = _onProgress;
+    if (onProgress == null) return stream;
+
+    var bytesSent = 0;
+    return http.ByteStream(
+      stream.map((chunk) {
+        bytesSent += chunk.length;
+        Zone.current.runUnaryGuarded(onProgress, bytesSent);
+        return chunk;
+      }),
+    );
+  }
 
   Future<bool> _upload(http.ByteStream stream, int? length) async {
     if (_attemptedUpload) {
@@ -60,7 +85,7 @@ class FileUploader {
           request.contentLength = length;
 
           final (_, response) = await (
-            stream.pipe(request.sink),
+            _trackProgress(stream).pipe(request.sink),
             client.send(request),
           ).wait;
           await response.stream.drain();
@@ -72,19 +97,17 @@ class FileUploader {
           // Multipart providers require a Content-Length, so a file size
           // pinned by the server's policy lets the stream be sent unbuffered.
           length ??= _uploadDescription.contentLength;
-          var multipartFile = switch (length) {
-            null => http.MultipartFile.fromBytes(
-              _uploadDescription.field!,
-              await stream.toBytes(),
-              filename: _uploadDescription.fileName,
-            ),
-            _ => http.MultipartFile(
-              _uploadDescription.field!,
-              stream,
-              length,
-              filename: _uploadDescription.fileName,
-            ),
-          };
+          if (length == null) {
+            final bytes = await stream.toBytes();
+            length = bytes.length;
+            stream = http.ByteStream.fromBytes(bytes);
+          }
+          final multipartFile = http.MultipartFile(
+            _uploadDescription.field!,
+            _trackProgress(stream),
+            length,
+            filename: _uploadDescription.fileName,
+          );
 
           var request = http.MultipartRequest('POST', _uploadDescription.url);
           request.files.add(multipartFile);
