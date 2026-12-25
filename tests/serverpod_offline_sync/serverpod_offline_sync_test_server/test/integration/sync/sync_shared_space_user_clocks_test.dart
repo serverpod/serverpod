@@ -21,8 +21,14 @@ void main() {
     '[Shared space user clocks]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
-      rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+      late Session rawServerSession;
+
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(
+          syncTables: server.syncTables,
+        );
+      });
 
       group(
         'Given a shared space with a read-only member and facts written by a writer device, a server user, and the writer on the server,',

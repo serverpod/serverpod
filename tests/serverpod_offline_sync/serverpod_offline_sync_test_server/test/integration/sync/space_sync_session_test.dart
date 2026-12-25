@@ -11,7 +11,11 @@ void main() {
   withServerpod(
     'Given a database-backed CRDT space sync session,',
     (sessionBuilder, _) {
-      sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: syncTables);
+      setUpAll(
+        () => sessionBuilder.build().serverpod.initializeOfflineSync(
+          syncTables: syncTables,
+        ),
+      );
 
       late Session session;
       setUp(() async {

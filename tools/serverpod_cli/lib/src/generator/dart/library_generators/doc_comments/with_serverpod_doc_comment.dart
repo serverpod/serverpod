@@ -51,6 +51,10 @@ A function to override the server configuration. This function is called with
 the default server configuration after it is loaded from the config/ directory
 and before it is used to start the server. Use this to override particular
 settings in the server configuration.''',
+  'beforeServerpodStart': '''
+A function called with the [Serverpod] instance after it is created and
+before it starts. Use this for configuration that Serverpod only accepts
+before startup.''',
   'databaseInterceptor': '''
 Optional interceptor that replaces the default database for each session.
 See [Serverpod.databaseInterceptor] for more information.''',
