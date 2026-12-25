@@ -117,6 +117,10 @@ class EmailIdpAdmin {
   ///
   /// Equivalent to calling [deletePasswordResetAttempts] with the [email] and
   /// `olderThan` set to [Duration.zero].
+  @Deprecated(
+    'Use deletePasswordResetAttempts with the email and olderThan set to '
+    'Duration.zero. Will be removed in a future release.',
+  )
   Future<void> deletePasswordResetRequestsAttemptsForEmail(
     Session session, {
     required String email,
