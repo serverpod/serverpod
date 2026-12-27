@@ -26,6 +26,25 @@ import '../config/aws_endpoint_config.dart';
 ///   ),
 /// );
 /// ```
+///
+/// ## Overwrite protection
+///
+/// The default [MultipartPostUploadStrategy] does not support preventing
+/// overwrites. To use [StoreFileOptions.preventOverwrite] or
+/// [UploadOptions.preventOverwrite], pass a [PresignedPutUploadStrategy]:
+///
+/// ```dart
+/// pod.addCloudStorage(
+///   S3CloudStorage(
+///     serverpod: pod,
+///     storageId: 'private',
+///     public: false,
+///     region: 'us-east-1',
+///     bucket: 'my-bucket',
+///     uploadStrategy: PresignedPutUploadStrategy(),
+///   ),
+/// );
+/// ```
 class S3CloudStorage extends S3CompatCloudStorage {
   /// Creates a new AWS S3 cloud storage.
   ///
@@ -35,6 +54,14 @@ class S3CloudStorage extends S3CompatCloudStorage {
   /// [region] is the AWS region (e.g., 'us-east-1').
   /// [bucket] is the S3 bucket name.
   /// [publicHost] optionally overrides the public URL host (e.g., for CDN).
+  /// [uploadStrategy] determines how files are uploaded. Defaults to
+  /// [MultipartPostUploadStrategy].
+  ///
+  /// Unlike the default, [PresignedPutUploadStrategy] does not set an object
+  /// ACL, so files in a [public] storage are only publicly readable if the
+  /// bucket policy allows it. It also only enforces the size of direct uploads
+  /// when [UploadOptions.contentLength] is set, not
+  /// [UploadOptions.maxFileSize].
   S3CloudStorage({
     required Serverpod serverpod,
     required super.storageId,
@@ -42,6 +69,7 @@ class S3CloudStorage extends S3CompatCloudStorage {
     required super.region,
     required super.bucket,
     String? publicHost,
+    S3UploadStrategy? uploadStrategy,
   }) : super(
          accessKey: _loadAccessKey(serverpod),
          secretKey: _loadSecretKey(serverpod),
@@ -50,7 +78,7 @@ class S3CloudStorage extends S3CompatCloudStorage {
                ? Uri.parse('https://$publicHost')
                : null,
          ),
-         uploadStrategy: MultipartPostUploadStrategy(),
+         uploadStrategy: uploadStrategy ?? MultipartPostUploadStrategy(),
        );
 
   static String _loadAccessKey(Serverpod serverpod) {
