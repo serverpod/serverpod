@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:test/test.dart';
 
 void main() {
@@ -37,35 +38,39 @@ void main() {
     );
   });
 
-  group('Given a serverpod config with session logs but no database support', () {
-    setUpAll(() async {
-      result = await Process.run(
-        'dart',
-        ['run', 'session_logs_no_db_runner.dart'],
-        environment: {},
-        workingDirectory: 'test_integration/assets/load_config',
-      );
-      stderr.writeln(result.stderr);
-    });
+  group(
+    'Given a serverpod config with session logs but no database support',
+    () {
+      setUpAll(() async {
+        result = await Process.run(
+          'dart',
+          ['run', 'session_logs_no_db_runner.dart'],
+          environment: {},
+          workingDirectory: 'test_integration/assets/load_config',
+        );
+        stderr.writeln(result.stderr);
+      });
 
-    test(
-      'when persistent logging is enabled but no database is supported, a StateError should be thrown and the process should terminate',
-      () async {
-        expect(
-          result.exitCode,
-          isNot(0),
-          reason: 'The process should fail with a non-zero exit code',
-        );
-        expect(
-          result.stderr,
-          contains(
-            'Bad state: The `persistentEnabled` setting was enabled in the configuration',
-          ),
-          reason: 'The stderr should contain the StateError exception message',
-        );
-      },
-    );
-  });
+      test(
+        'when persistent logging is enabled but no database is supported, a StateError should be thrown and the process should terminate',
+        () async {
+          expect(
+            result.exitCode,
+            isNot(0),
+            reason: 'The process should fail with a non-zero exit code',
+          );
+          expect(
+            result.stderr,
+            contains(
+              'Bad state: The `persistentEnabled` setting was enabled in the configuration',
+            ),
+            reason:
+                'The stderr should contain the StateError exception message',
+          );
+        },
+      );
+    },
+  );
 
   group(
     'Given a serverpod config with environment variables overriding session logs',

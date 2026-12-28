@@ -13,6 +13,7 @@
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_bridge_server/src/generated/protocol.dart'
     as _isg9n5v0;
+
 import 'legacy_authentication_fail_reason.dart' as _ijl7odiy;
 import 'legacy_user_info.dart' as _izh8x5we;
 

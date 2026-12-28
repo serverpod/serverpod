@@ -7,6 +7,7 @@ import 'package:cli_tools/cli_tools.dart';
 import 'package:logging/logging.dart' as logging;
 import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart';
+import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:serverpod_cli/src/analytics/cli_analytics.dart';
 import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/config/flutter_app_config.dart';
@@ -776,6 +777,8 @@ Future<List<String>> _copyFlutterUpgrade(
   );
   final writtenPaths = [...copier.copyFiles()];
 
+  _addMaterialUiToFlutterPubspec(serverpodDirs.flutterDir);
+
   if (context.auth) {
     log.debug(
       'Adding auth dependencies to Flutter pubspec',
@@ -827,6 +830,39 @@ Future<List<String>> _copyFlutterUpgrade(
     );
   }
   return writtenPaths;
+}
+
+/// Adds the `material_ui` dependency that the Flutter upgrade files import,
+/// with the constraint of the Flutter template. New projects already get it from
+/// the template, but the pubspec of a project being upgraded may lack it.
+void _addMaterialUiToFlutterPubspec(Directory flutterDir) {
+  const packageName = 'material_ui';
+  final pubspecFile = File(p.join(flutterDir.path, 'pubspec.yaml'));
+  if (!pubspecFile.existsSync()) return;
+  if (parsePubspec(pubspecFile).dependencies.containsKey(packageName)) return;
+
+  final templatePubspec = parsePubspec(
+    File(
+      p.join(
+        resourceManager.templateDirectory.path,
+        'projectname_flutter',
+        'pubspec.yaml',
+      ),
+    ),
+  );
+  final dependency = templatePubspec.dependencies[packageName];
+  if (dependency is! HostedDependency) return;
+
+  _addDependenciesToPubspec(
+    pubspecFile: pubspecFile,
+    additions: [
+      (
+        name: packageName,
+        source: DependencySource.version(dependency.version),
+        type: DependencyType.normal,
+      ),
+    ],
+  );
 }
 
 Future<List<String>> _copyServerUpgrade(

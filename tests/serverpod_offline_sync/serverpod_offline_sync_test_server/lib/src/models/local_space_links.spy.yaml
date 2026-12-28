@@ -1,0 +1,8 @@
+class: LocalSpaceLinks
+table: local_space_links
+database: all
+fields:
+  preferredSpaceId: int?, relation(parent=offline_sync_spaces, onDelete=SetNull)
+  activeSpaceId: int?, relation(parent=offline_sync_spaces, onDelete=Restrict)
+  sourceSpaceId: int?, relation(parent=offline_sync_spaces, onDelete=NoAction)
+  targetSpaceId: int?, relation(parent=offline_sync_spaces, onDelete=NoAction, deferred)

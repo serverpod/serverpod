@@ -49,13 +49,12 @@ void main() {
         () async {
           userProfiles = UserProfiles(
             config: UserProfileConfig(
-              onBeforeUserProfileCreated:
-                  (
-                    session,
-                    authUserId,
-                    userProfile, {
-                    required transaction,
-                  }) => userProfile.copyWith(fullName: 'overwritten full name'),
+              onBeforeUserProfileCreated: (
+                session,
+                authUserId,
+                userProfile, {
+                required transaction,
+              }) => userProfile.copyWith(fullName: 'overwritten full name'),
             ),
           );
 

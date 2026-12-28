@@ -108,6 +108,17 @@ void main() {
     );
   });
 
+  test(
+    'Given a Vector holding a value float32 cannot represent, '
+    'when cloned, '
+    'then the clone equals the original',
+    () {
+      const original = Vector([0.1]);
+
+      expect(original.clone(), original);
+    },
+  );
+
   group('Given a HalfVector', () {
     test(
       'when both the original and copy are serialized then they produce identical results.',
@@ -133,6 +144,17 @@ void main() {
       },
     );
   });
+
+  test(
+    'Given a HalfVector holding a value half precision cannot represent, '
+    'when cloned, '
+    'then the clone equals the original',
+    () {
+      const original = HalfVector([0.1]);
+
+      expect(original.clone(), original);
+    },
+  );
 
   group('Given a SparseVector', () {
     test(
@@ -166,6 +188,17 @@ void main() {
       },
     );
   });
+
+  test(
+    'Given a SparseVector holding a value float32 cannot represent, '
+    'when cloned, '
+    'then the clone equals the original',
+    () {
+      var original = SparseVector([0.0, 0.1, 0.0]);
+
+      expect(original.clone(), original);
+    },
+  );
 
   group('Given a Bit vector', () {
     test(

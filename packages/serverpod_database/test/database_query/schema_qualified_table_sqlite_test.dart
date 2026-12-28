@@ -106,32 +106,37 @@ void main() {
     );
   });
 
-  group('Given a relation to a table with a schema qualified name on SQLite', () {
-    var citizenTable = Table<int?>(tableName: 'citizen');
-    var companyTable = Table<int?>(tableName: 'auth.company');
-    var relationTable = Table<int?>(
-      tableName: companyTable.tableName,
-      tableRelation: TableRelation([
-        TableRelationEntry(
-          relationAlias: 'company',
-          field: ColumnInt('companyId', citizenTable),
-          foreignField: ColumnInt('id', companyTable),
-        ),
-      ]),
-    );
+  group(
+    'Given a relation to a table with a schema qualified name on SQLite',
+    () {
+      var citizenTable = Table<int?>(tableName: 'citizen');
+      var companyTable = Table<int?>(tableName: 'auth.company');
+      var relationTable = Table<int?>(
+        tableName: companyTable.tableName,
+        tableRelation: TableRelation([
+          TableRelationEntry(
+            relationAlias: 'company',
+            field: ColumnInt('companyId', citizenTable),
+            foreignField: ColumnInt('id', companyTable),
+          ),
+        ]),
+      );
 
-    test(
-      'when building a select query filtering on the relation then the join uses one identifier.',
-      () {
-        var query = SelectQueryBuilder(table: citizenTable)
-            .withWhere(ColumnString('name', relationTable).equals('Serverpod'))
-            .build();
+      test(
+        'when building a select query filtering on the relation then the join uses one identifier.',
+        () {
+          var query = SelectQueryBuilder(table: citizenTable)
+              .withWhere(
+                ColumnString('name', relationTable).equals('Serverpod'),
+              )
+              .build();
 
-        expect(
-          query,
-          'SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "auth.company" AS "citizen_company_auth.company" ON "citizen"."companyId" = "citizen_company_auth.company"."id" WHERE "citizen_company_auth.company"."name" = \'Serverpod\'',
-        );
-      },
-    );
-  });
+          expect(
+            query,
+            'SELECT "citizen"."id" AS "citizen.id" FROM "citizen" LEFT JOIN "auth.company" AS "citizen_company_auth.company" ON "citizen"."companyId" = "citizen_company_auth.company"."id" WHERE "citizen_company_auth.company"."name" = \'Serverpod\'',
+          );
+        },
+      );
+    },
+  );
 }

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'context_menu.dart';
 import 'password_requirements/requirements.dart';
 
 /// A password input field with visibility toggle.
@@ -44,6 +45,7 @@ class _PasswordFieldState extends State<PasswordField> {
   @override
   Widget build(BuildContext context) {
     return TextField(
+      contextMenuBuilder: buildTextContextMenu,
       controller: widget.controller,
       enabled: !widget.isLoading,
       obscureText: !_passwordVisible,

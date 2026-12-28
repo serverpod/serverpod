@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'utils.dart';
 
 /// Represents a vector of double values.

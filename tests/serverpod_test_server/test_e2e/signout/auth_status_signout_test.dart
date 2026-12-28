@@ -50,8 +50,7 @@ void main() {
         expect(
           await secondaryClient.modules.auth.status.isSignedIn(),
           isTrue,
-          reason:
-              'Secondary client should remain signed in after primary client signOutCurrentDevice()',
+          reason: 'Secondary client should remain signed in after primary client signOutCurrentDevice()',
         );
       });
     });

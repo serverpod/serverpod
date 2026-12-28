@@ -31,6 +31,7 @@ dependencies:
   cupertino_icons: ^1.0.5
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   middleware_client:
     path: ../middleware_client
   serverpod_flutter: SERVERPOD_VERSION

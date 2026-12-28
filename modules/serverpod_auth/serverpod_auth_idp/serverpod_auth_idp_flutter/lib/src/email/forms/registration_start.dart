@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../localization/sign_in_localization_provider.dart';
 import '../../common/widgets/buttons/action_button.dart';

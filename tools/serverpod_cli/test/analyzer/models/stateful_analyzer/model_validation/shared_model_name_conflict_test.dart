@@ -46,8 +46,7 @@ fields:
       expect(
         collector.errors,
         isNotEmpty,
-        reason:
-            'Expected an error when server model reuses shared model class name',
+        reason: 'Expected an error when server model reuses shared model class name',
       );
       expect(
         collector.errors.first.message,
@@ -223,8 +222,7 @@ fields:
       expect(
         collector.errors,
         isNotEmpty,
-        reason:
-            'Expected an error when server exception reuses shared exception name',
+        reason: 'Expected an error when server exception reuses shared exception name',
       );
       expect(
         collector.errors.first.message,

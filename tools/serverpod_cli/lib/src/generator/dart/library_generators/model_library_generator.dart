@@ -224,13 +224,11 @@ class SerializableModelLibraryGenerator {
         ]);
 
         if (_shouldGenerateTableCode(classDefinition)) {
-          var idTypeReference =
-              classDefinition.idField.type.reference(
-                    serverCode,
-                    subDirParts: classDefinition.subDirParts,
-                    config: config,
-                  )
-                  as TypeReference;
+          var idTypeReference = classDefinition.idField.type.reference(
+            serverCode,
+            subDirParts: classDefinition.subDirParts,
+            config: config,
+          ) as TypeReference;
 
           libraryBuilder.body.addAll([
             _buildModelUpdateTableClass(
@@ -358,6 +356,7 @@ class SerializableModelLibraryGenerator {
           subDirParts: classDefinition.subDirParts,
           inheritedFields: classDefinition.inheritedFields,
           isImmutable: false,
+          isIdRedeclared: false,
         ),
         if (!classDefinition.isParentClass)
           _buildModelClassFactoryConstructor(
@@ -486,13 +485,11 @@ class SerializableModelLibraryGenerator {
       }
 
       if (_shouldGenerateTableCode(classDefinition)) {
-        var idTypeReference =
-            classDefinition.idField.type.reference(
-                  serverCode,
-                  subDirParts: classDefinition.subDirParts,
-                  config: config,
-                )
-                as TypeReference;
+        var idTypeReference = classDefinition.idField.type.reference(
+          serverCode,
+          subDirParts: classDefinition.subDirParts,
+          config: config,
+        ) as TypeReference;
 
         classBuilder.implements.add(
           TypeReference(
@@ -556,6 +553,9 @@ class SerializableModelLibraryGenerator {
           subDirParts: classDefinition.subDirParts,
           inheritedFields: classDefinition.inheritedFields,
           isImmutable: classDefinition.isImmutable,
+          isIdRedeclared:
+              classDefinition.tableName != null &&
+              classDefinition.isIdInherited,
         ),
         if (!classDefinition.isParentClass)
           _buildModelClassFactoryConstructor(
@@ -2076,6 +2076,7 @@ class SerializableModelLibraryGenerator {
     List<SerializableModelFieldDefinition> fields,
     String? tableName, {
     required bool isImmutable,
+    required bool isIdRedeclared,
     required bool isParentClass,
     required List<String> subDirParts,
     required List<SerializableModelFieldDefinition> inheritedFields,
@@ -2139,6 +2140,12 @@ class SerializableModelLibraryGenerator {
             literalNull.code,
           ]),
         );
+      }
+
+      if (isIdRedeclared) {
+        // Table models redeclare the ID, but the parent constructor still
+        // needs its value when the inherited ID has no default.
+        c.initializers.add(refer('super').call([], {'id': refer('id')}).code);
       }
     });
   }
@@ -2448,7 +2455,9 @@ class SerializableModelLibraryGenerator {
           ..types.add(idTypeReference),
       );
 
-      c.constructors.add(_buildModelTableClassConstructor(tableName));
+      c.constructors.add(
+        _buildModelTableClassConstructor(tableName, classDefinition),
+      );
 
       c.fields.add(
         Field(
@@ -2806,23 +2815,19 @@ class SerializableModelLibraryGenerator {
       String relationFieldName = '';
       String relationForeignFieldName = '';
       String fieldName = '';
-      TypeReference fieldType =
-          field.type.reference(
-                serverCode,
-                subDirParts: subDirParts,
-                config: config,
-                nullable: false,
-              )
-              as TypeReference;
-      TypeReference tableType =
-          field.type.reference(
-                serverCode,
-                subDirParts: subDirParts,
-                config: config,
-                nullable: false,
-                typeSuffix: 'Table',
-              )
-              as TypeReference;
+      TypeReference fieldType = field.type.reference(
+        serverCode,
+        subDirParts: subDirParts,
+        config: config,
+        nullable: false,
+      ) as TypeReference;
+      TypeReference tableType = field.type.reference(
+        serverCode,
+        subDirParts: subDirParts,
+        config: config,
+        nullable: false,
+        typeSuffix: 'Table',
+      ) as TypeReference;
 
       var relation = field.relation;
       if (relation is ObjectRelationDefinition) {
@@ -2833,23 +2838,19 @@ class SerializableModelLibraryGenerator {
         relationFieldName = relation.fieldName;
         relationForeignFieldName = createForeignFieldName(relation);
         fieldName = '__${field.name}';
-        fieldType =
-            field.type.generics.first.reference(
-                  serverCode,
-                  subDirParts: subDirParts,
-                  config: config,
-                  nullable: false,
-                )
-                as TypeReference;
-        tableType =
-            (field.type.generics.first).reference(
-                  serverCode,
-                  subDirParts: subDirParts,
-                  config: config,
-                  nullable: false,
-                  typeSuffix: 'Table',
-                )
-                as TypeReference;
+        fieldType = field.type.generics.first.reference(
+          serverCode,
+          subDirParts: subDirParts,
+          config: config,
+          nullable: false,
+        ) as TypeReference;
+        tableType = (field.type.generics.first).reference(
+          serverCode,
+          subDirParts: subDirParts,
+          config: config,
+          nullable: false,
+          typeSuffix: 'Table',
+        ) as TypeReference;
       }
 
       // Add getter method for relation table that creates the table
@@ -3037,7 +3038,10 @@ class SerializableModelLibraryGenerator {
     return getters;
   }
 
-  Constructor _buildModelTableClassConstructor(String tableName) {
+  Constructor _buildModelTableClassConstructor(
+    String tableName,
+    ModelClassDefinition classDefinition,
+  ) {
     return Constructor((constructorBuilder) {
       constructorBuilder.optionalParameters.add(
         Parameter(
@@ -3048,7 +3052,11 @@ class SerializableModelLibraryGenerator {
         ),
       );
       constructorBuilder.initializers.add(
-        refer('super').call([], {'tableName': literalString(tableName)}).code,
+        refer('super').call([], {
+          'tableName': literalString(tableName),
+          if (!classDefinition.idField.hasDefaults)
+            'idHasDefault': literalFalse,
+        }).code,
       );
     });
   }

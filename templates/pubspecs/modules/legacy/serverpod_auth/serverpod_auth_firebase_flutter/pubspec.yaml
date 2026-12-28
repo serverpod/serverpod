@@ -18,6 +18,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_design_icons_flutter: ^7.0.0
+  material_ui: ^1.4.0
   serverpod_auth_client: SERVERPOD_VERSION
   serverpod_auth_shared_flutter: SERVERPOD_VERSION
 

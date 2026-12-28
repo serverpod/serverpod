@@ -128,8 +128,7 @@ void main() {
             expect(
               fromJsonSource.contains('GeographyPointJsonExtension.fromJson'),
               isTrue,
-              reason:
-                  'fromJson should use GeographyPointJsonExtension.fromJson to deserialize location',
+              reason: 'fromJson should use GeographyPointJsonExtension.fromJson to deserialize location',
             );
           },
         );
@@ -362,8 +361,7 @@ void main() {
                 'GeographyLineStringJsonExtension.fromJson',
               ),
               isTrue,
-              reason:
-                  'fromJson should use GeographyLineStringJsonExtension.fromJson',
+              reason: 'fromJson should use GeographyLineStringJsonExtension.fromJson',
             );
           },
         );
@@ -468,8 +466,7 @@ void main() {
           expect(
             fieldSource.contains("ColumnGeographyLineString('route', this)"),
             isTrue,
-            reason:
-                'Should initialize nullable route with ColumnGeographyLineString',
+            reason: 'Should initialize nullable route with ColumnGeographyLineString',
           );
         },
       );
@@ -791,8 +788,7 @@ void main() {
                 "ColumnGeographyGeometryCollection('shapes', this)",
               ),
               isTrue,
-              reason:
-                  'Should initialize shapes with ColumnGeographyGeometryCollection',
+              reason: 'Should initialize shapes with ColumnGeographyGeometryCollection',
             );
           },
         );
@@ -827,8 +823,7 @@ void main() {
                 'GeographyGeometryCollectionJsonExtension.fromJson',
               ),
               isTrue,
-              reason:
-                  'fromJson should use GeographyGeometryCollectionJsonExtension.fromJson',
+              reason: 'fromJson should use GeographyGeometryCollectionJsonExtension.fromJson',
             );
           },
         );
@@ -922,8 +917,7 @@ void main() {
           expect(
             field!.fields.type?.toString(),
             contains('GeographyGeometryCollection?'),
-            reason:
-                'shapes field should be nullable (GeographyGeometryCollection?)',
+            reason: 'shapes field should be nullable (GeographyGeometryCollection?)',
           );
         },
       );
@@ -942,8 +936,7 @@ void main() {
               "ColumnGeographyGeometryCollection('shapes', this)",
             ),
             isTrue,
-            reason:
-                'Should initialize nullable shapes with ColumnGeographyGeometryCollection',
+            reason: 'Should initialize nullable shapes with ColumnGeographyGeometryCollection',
           );
         },
       );

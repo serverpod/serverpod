@@ -96,4 +96,65 @@ void main() {
       );
     });
   });
+
+  group('Given a client whose host has a base path', () {
+    late TestServerpodClient client;
+    late Future<void> Function() closeServer;
+    late List<Uri> requestUrls;
+    late Completer<void> openCommandReceived;
+
+    setUp(() async {
+      requestUrls = [];
+      openCommandReceived = Completer<void>();
+
+      late Uri webSocketHost;
+      closeServer = await TestWebSocketServer.startServer(
+        webSocketHandler: (webSocket) {
+          webSocket.textEvents.listen((event) {
+            var message = WebSocketMessage.fromJsonString(
+              event,
+              TestSerializationManager(),
+            );
+            if (message is OpenMethodStreamCommand) {
+              webSocket.sendText(
+                OpenMethodStreamResponse.buildMessage(
+                  connectionId: message.connectionId,
+                  endpoint: message.endpoint,
+                  method: message.method,
+                  responseType: OpenMethodStreamResponseType.success,
+                ),
+              );
+              openCommandReceived.complete();
+            }
+          });
+        },
+        onConnected: (host) => webSocketHost = host,
+        onRequest: requestUrls.add,
+      );
+
+      client = TestServerpodClient(
+        host: webSocketHost.replace(scheme: 'http', path: '/api/'),
+      );
+    });
+
+    tearDown(() async {
+      client.close();
+      await closeServer();
+    });
+
+    test(
+      'when opening a method stream then the WebSocket connects under the base path.',
+      () async {
+        client.callStreamingServerEndpoint<Stream<String>, String>(
+          'test',
+          'method',
+          {},
+          {},
+        );
+        await openCommandReceived.future;
+
+        expect(requestUrls.single.path, '/api/v1/websocket');
+      },
+    );
+  });
 }

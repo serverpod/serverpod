@@ -13,6 +13,7 @@
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_shared_module_server/src/generated/future_calls.dart'
     as _in8bpk14;
+
 export 'future_calls.dart' show ServerpodTestSharedModuleFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {

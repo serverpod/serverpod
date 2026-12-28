@@ -115,9 +115,9 @@ void main() {
       'then it contains the bucket',
       () {
         final encoded = policy.encode();
-        final decoded =
-            jsonDecode(utf8.decode(base64.decode(encoded)))
-                as Map<String, dynamic>;
+        final decoded = jsonDecode(
+          utf8.decode(base64.decode(encoded)),
+        ) as Map<String, dynamic>;
         final conditions = decoded['conditions'] as List<dynamic>;
 
         expect(conditions, contains(equals({'bucket': 'bucket'})));
@@ -129,9 +129,9 @@ void main() {
       'then it contains private ACL',
       () {
         final encoded = policy.encode();
-        final decoded =
-            jsonDecode(utf8.decode(base64.decode(encoded)))
-                as Map<String, dynamic>;
+        final decoded = jsonDecode(
+          utf8.decode(base64.decode(encoded)),
+        ) as Map<String, dynamic>;
         final conditions = decoded['conditions'] as List<dynamic>;
 
         expect(conditions, contains(equals({'acl': 'private'})));

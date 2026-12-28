@@ -84,14 +84,12 @@ void main() {
             config: config,
           );
 
-          databaseDefinition =
-              jsonDecode(
-                    MigrationConstants.databaseDefinitionJSONPath(
-                      serverDirectory,
-                      _consumerMigrationVersion,
-                    ).readAsStringSync(),
-                  )
-                  as Map<String, dynamic>;
+          databaseDefinition = jsonDecode(
+            MigrationConstants.databaseDefinitionJSONPath(
+              serverDirectory,
+              _consumerMigrationVersion,
+            ).readAsStringSync(),
+          ) as Map<String, dynamic>;
         });
 
         test('then generation succeeds.', () {

@@ -27,6 +27,8 @@ class FutureCallManagerBuilder {
 
   Duration? _heartbeatInterval;
 
+  Duration? _shouldRetryTimeout;
+
   Protocol _protocol = Protocol();
 
   FutureCallDiagnosticsService _diagnosticsService = _MockDiagnosticsService();
@@ -58,6 +60,7 @@ class FutureCallManagerBuilder {
     sessionProvider: _sessionBuilder,
     initializeFutureCall: _initializeFutureCall,
     heartbeatInterval: _heartbeatInterval,
+    shouldRetryTimeout: _shouldRetryTimeout,
   );
 
   FutureCallManagerBuilder withConfig(FutureCallConfig config) {
@@ -102,6 +105,13 @@ class FutureCallManagerBuilder {
     _heartbeatInterval = heartbeatInterval;
     return this;
   }
+
+  FutureCallManagerBuilder withShouldRetryTimeout(
+    Duration shouldRetryTimeout,
+  ) {
+    _shouldRetryTimeout = shouldRetryTimeout;
+    return this;
+  }
 }
 
 class _MockDiagnosticsService implements FutureCallDiagnosticsService {
@@ -110,6 +120,7 @@ class _MockDiagnosticsService implements FutureCallDiagnosticsService {
     Object error,
     StackTrace stackTrace, {
     required Session session,
+    required bool willRetry,
   }) {
     throw StateError('Diagnostics service not implemented');
   }

@@ -12,6 +12,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_server/serverpod_auth_server.dart' as _i1n3uhu0;
 import 'package:serverpod_test_module_server/serverpod_test_module_server.dart'
@@ -49,6 +50,7 @@ import 'package:serverpod_test_server/src/generated/types_record.dart'
 import 'package:serverpod_test_shared/serverpod_test_shared.dart' as _ilwf0zl1;
 import 'package:serverpod_test_shared_module_server/serverpod_test_shared_module_server.dart'
     as _iyx9etqn;
+
 import '../endpoints/async_tasks.dart' as _iyams8ur;
 import '../endpoints/authentication.dart' as _iqzgn7n3;
 import '../endpoints/basic_types.dart' as _i795tvcb;
@@ -7130,8 +7132,7 @@ class Endpoints extends _is.EndpointDispatch {
         ),
         'returnNestedNonStringKeyedMapInsideRecordInsideMapInsideRecord':
             _is.MethodConnector(
-              name:
-                  'returnNestedNonStringKeyedMapInsideRecordInsideMapInsideRecord',
+              name: 'returnNestedNonStringKeyedMapInsideRecordInsideMapInsideRecord',
               params: {
                 'map': _is.ParameterDescription(
                   name: 'map',

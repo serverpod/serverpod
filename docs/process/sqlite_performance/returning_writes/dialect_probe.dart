@@ -202,33 +202,36 @@ int runDialectChecks() {
     );
   });
 
-  probe('Repeated upsert targets return each change while predicates skip rows', (
-    db,
-  ) {
-    db.execute(
-      "CREATE TABLE t(id INTEGER PRIMARY KEY, k TEXT UNIQUE, v INTEGER); INSERT INTO t(k,v) VALUES('a',0)",
-    );
-    equal(
-      rows(
-        db,
-        "INSERT INTO t(k,v) VALUES('a',1),('a',2),('b',3) ON CONFLICT(k) DO UPDATE SET v=excluded.v RETURNING id,k,v",
-      ),
-      [
-        [1, 'a', 1],
-        [1, 'a', 2],
-        [2, 'b', 3],
-      ],
-    );
-    equal(
-      rows(
-        db,
-        "INSERT INTO t(k,v) VALUES('a',4),('a',5) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE excluded.v<5 RETURNING id,k,v",
-      ),
-      [
-        [1, 'a', 4],
-      ],
-    );
-  });
+  probe(
+    'Repeated upsert targets return each change while predicates skip rows',
+    (
+      db,
+    ) {
+      db.execute(
+        "CREATE TABLE t(id INTEGER PRIMARY KEY, k TEXT UNIQUE, v INTEGER); INSERT INTO t(k,v) VALUES('a',0)",
+      );
+      equal(
+        rows(
+          db,
+          "INSERT INTO t(k,v) VALUES('a',1),('a',2),('b',3) ON CONFLICT(k) DO UPDATE SET v=excluded.v RETURNING id,k,v",
+        ),
+        [
+          [1, 'a', 1],
+          [1, 'a', 2],
+          [2, 'b', 3],
+        ],
+      );
+      equal(
+        rows(
+          db,
+          "INSERT INTO t(k,v) VALUES('a',4),('a',5) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE excluded.v<5 RETURNING id,k,v",
+        ),
+        [
+          [1, 'a', 4],
+        ],
+      );
+    },
+  );
 
   probe('UPDATE FROM cannot return a source ordinal', (db) {
     db.execute(

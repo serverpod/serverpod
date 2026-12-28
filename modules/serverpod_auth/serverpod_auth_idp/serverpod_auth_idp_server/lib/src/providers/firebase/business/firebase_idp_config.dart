@@ -11,21 +11,19 @@ import 'firebase_service_account_credentials.dart';
 
 /// Function to be called to check whether Firebase account details match the
 /// requirements during registration.
-typedef FirebaseAccountDetailsValidation =
-    void Function(
-      FirebaseAccountDetails accountDetails,
-    );
+typedef FirebaseAccountDetailsValidation = void Function(
+  FirebaseAccountDetails accountDetails,
+);
 
 /// Callback to be invoked after a new Firebase account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterFirebaseAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      FirebaseAccount firebaseAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterFirebaseAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  FirebaseAccount firebaseAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the Firebase identity provider.
 class FirebaseIdpConfig extends IdentityProviderBuilder<FirebaseIdp> {

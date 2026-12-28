@@ -12,8 +12,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/protocol.dart' as _igqrxdcj;
+
 import '../inheritance/child_with_inherited_id.dart' as _id412n1c;
 import '../protocol.dart' as _iv35mfmj;
 
@@ -26,7 +28,8 @@ abstract class ChildWithInheritedId extends _iv35mfmj.ParentWithChangedId
     this.parentId,
     super.createdAt,
     super.updatedAt,
-  }) : id = id ?? const _is.Uuid().v7obj();
+  }) : id = id ?? const _is.Uuid().v7obj(),
+       super(id: id);
 
   factory ChildWithInheritedId({
     _is.UuidValue? id,

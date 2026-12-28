@@ -1,0 +1,1 @@
+- feat: Adds `String`, `DateTime`, and `Duration` primary keys and caller-supplied `int` and `UuidValue` IDs.

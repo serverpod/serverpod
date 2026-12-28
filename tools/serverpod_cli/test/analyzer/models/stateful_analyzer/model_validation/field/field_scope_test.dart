@@ -540,50 +540,53 @@ void main() {
     );
   });
 
-  group('Given server only class referenced from Map in an all scoped field', () {
-    var models = [
-      ModelSourceBuilder().withFileName('server_only_class').withYaml(
-        '''
+  group(
+    'Given server only class referenced from Map in an all scoped field',
+    () {
+      var models = [
+        ModelSourceBuilder().withFileName('server_only_class').withYaml(
+          '''
         class: ServerOnlyClass
         serverOnly: true
         fields:
           name: String
         ''',
-      ).build(),
-      ModelSourceBuilder().withYaml(
-        '''
+        ).build(),
+        ModelSourceBuilder().withYaml(
+          '''
         class: Example
         fields:
           fieldOfServerOnlyClass: Map<String, ServerOnlyClass>, scope=all
         ''',
-      ).build(),
-    ];
+        ).build(),
+      ];
 
-    late var collector = CodeGenerationCollector();
+      late var collector = CodeGenerationCollector();
 
-    setUpAll(() {
-      StatefulAnalyzer(
-        config,
-        models,
-        onErrorsCollector(collector),
-      ).validateAll();
-    });
+      setUpAll(() {
+        StatefulAnalyzer(
+          config,
+          models,
+          onErrorsCollector(collector),
+        ).validateAll();
+      });
 
-    test('then an error is collected.', () {
-      expect(collector.errors, isNotEmpty);
-    });
+      test('then an error is collected.', () {
+        expect(collector.errors, isNotEmpty);
+      });
 
-    test(
-      'then error informs that scope must be compatible with server only scoped classes.',
-      () {
-        var error = collector.errors.first;
-        expect(
-          error.message,
-          'The type "ServerOnlyClass" is a server only class and can only be used fields with scope (serverOnly, none) (e.g fieldOfServerOnlyClass: ServerOnlyClass, scope=serverOnly).',
-        );
-      },
-    );
-  });
+      test(
+        'then error informs that scope must be compatible with server only scoped classes.',
+        () {
+          var error = collector.errors.first;
+          expect(
+            error.message,
+            'The type "ServerOnlyClass" is a server only class and can only be used fields with scope (serverOnly, none) (e.g fieldOfServerOnlyClass: ServerOnlyClass, scope=serverOnly).',
+          );
+        },
+      );
+    },
+  );
 
   test(
     'Given server only class referenced from server only scoped field then field is defined.',

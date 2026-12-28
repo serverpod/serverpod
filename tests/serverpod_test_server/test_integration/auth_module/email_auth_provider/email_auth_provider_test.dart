@@ -150,50 +150,43 @@ void main() async {
           userId: 1,
           email: 'test1@serverpod.dev',
           // This is the hash of the password 'hunter0'
-          hash:
-              '8be0c8699ff49f0f0edaa3a69e9e175504e2b7909a1b9cb24b5fd448171da49f',
+          hash: '8be0c8699ff49f0f0edaa3a69e9e175504e2b7909a1b9cb24b5fd448171da49f',
         ),
         EmailAuth(
           userId: 2,
           email: 'test2@serverpod.dev',
           // This is the hash of the password 'hunter1'
-          hash:
-              '51c7c7e0c3e275b1c6a9076701bf3234d7a60da111cf0ee719a6fe2884c4cf89',
+          hash: '51c7c7e0c3e275b1c6a9076701bf3234d7a60da111cf0ee719a6fe2884c4cf89',
         ),
         EmailAuth(
           userId: 3,
           email: 'test3@serverpod.dev',
           // This is the hash of the password 'hunter2'
-          hash:
-              '0713234b3cb6a6f98f6978f17a55a54578c580698dc1d56371502be6abb457eb',
+          hash: '0713234b3cb6a6f98f6978f17a55a54578c580698dc1d56371502be6abb457eb',
         ),
         EmailAuth(
           userId: 4,
           email: 'test4@serverpod.dev',
           // This is the hash of the password 'hunter3'
-          hash:
-              'e0bbc3d67336323cfdaf616ca1a4cbc68aee7fdb1cf107349ff7328fcaace081',
+          hash: 'e0bbc3d67336323cfdaf616ca1a4cbc68aee7fdb1cf107349ff7328fcaace081',
         ),
         EmailAuth(
           userId: 5,
           email: 'test5@serverpod.dev',
           // This is the hash of the password 'hunter4'
-          hash:
-              '2ee3dc6432300eabf9630ac7827d6dd23fd23cc9120ec4cd58f8f66bd3ce2db9',
+          hash: '2ee3dc6432300eabf9630ac7827d6dd23fd23cc9120ec4cd58f8f66bd3ce2db9',
         ),
         EmailAuth(
           userId: 6,
           email: 'test6@serverpod.dev',
           // This is the hash from the password 'hunter2'
-          hash:
-              r'$migratedLegacy$c2VydmVycG9kIHBhc3N3b3JkIHNhbHQ=$zr46HulgsH9Kv8dZR/oNKPkltWHz5axYpINct5ZSRM7mgk7DMXeHI4vyPZkAvICQJPG50OKQdRAnIxaIyitIXvQBhQhcdHYZTAc2wOZfXEwDQGFJahy+N8xLwiT2FFlcaR7rorYKIEwpxZ+haihLauN4G4hFPVoftVbHz6KCY0ZzLbrHxbZtHCRWDy/dmlA0OegUu0Q1cwAXTCOZjobWOUn6uEM0/JbRJ26Mhe2UqTOFdSY/SSVIXyYuDrGDuOtm1OhOTcaLFA68FHANSOzlYPPUy6JHOvTeGfcsjdDWF720uVYUSxP5VDb4MvWWRoB212VXasswtNc2xwBOLO++4Q==',
+          hash: r'$migratedLegacy$c2VydmVycG9kIHBhc3N3b3JkIHNhbHQ=$zr46HulgsH9Kv8dZR/oNKPkltWHz5axYpINct5ZSRM7mgk7DMXeHI4vyPZkAvICQJPG50OKQdRAnIxaIyitIXvQBhQhcdHYZTAc2wOZfXEwDQGFJahy+N8xLwiT2FFlcaR7rorYKIEwpxZ+haihLauN4G4hFPVoftVbHz6KCY0ZzLbrHxbZtHCRWDy/dmlA0OegUu0Q1cwAXTCOZjobWOUn6uEM0/JbRJ26Mhe2UqTOFdSY/SSVIXyYuDrGDuOtm1OhOTcaLFA68FHANSOzlYPPUy6JHOvTeGfcsjdDWF720uVYUSxP5VDb4MvWWRoB212VXasswtNc2xwBOLO++4Q==',
         ),
         EmailAuth(
           userId: 7,
           email: 'test7@serverpod.dev',
           // This is the hash from the password 'hunter2'
-          hash:
-              r'$argon2id$c2VydmVycG9kIHBhc3N3b3JkIHNhbHQ=$lratTXSlVuxb6xwzHQzMu4Ra0pPVl1YLDdR8AwPY0gRlvF/5M7jxf6tODW9+KOgowfbP1tSGFHQebAjEOsmvL5NvAOrFDI3u0mD/414W8wR0Cni1KpATP7p5MHr5OZ2O4gEtOWfSJfgPTcq0X/uWZjRi1m4mc40TkyIFbMOfyO05JtoX0hi6r/4fTlIgIp1s7KgXEwF7B8IrmEb5zdnDgUs4qUifUM+SEH2S59fNBAt5CIviCOK7VreBztQw+L5S58ZHYSWWyB7bHJLcg1pDV9uiBb+q7qmXWJqDUBQjeJMH4nePzDmy7zarA04zQFhd6d5wIfZilJxJb8XXVGKZrQ==',
+          hash: r'$argon2id$c2VydmVycG9kIHBhc3N3b3JkIHNhbHQ=$lratTXSlVuxb6xwzHQzMu4Ra0pPVl1YLDdR8AwPY0gRlvF/5M7jxf6tODW9+KOgowfbP1tSGFHQebAjEOsmvL5NvAOrFDI3u0mD/414W8wR0Cni1KpATP7p5MHr5OZ2O4gEtOWfSJfgPTcq0X/uWZjRi1m4mc40TkyIFbMOfyO05JtoX0hi6r/4fTlIgIp1s7KgXEwF7B8IrmEb5zdnDgUs4qUifUM+SEH2S59fNBAt5CIviCOK7VreBztQw+L5S58ZHYSWWyB7bHJLcg1pDV9uiBb+q7qmXWJqDUBQjeJMH4nePzDmy7zarA04zQFhd6d5wIfZilJxJb8XXVGKZrQ==',
         ),
       ]),
     );
@@ -271,8 +264,7 @@ void main() async {
         expect(
           hashes,
           everyElement(contains('migratedLegacy')),
-          reason:
-              'Not all legacy hashes where migrated to migratedLegacy algorithm',
+          reason: 'Not all legacy hashes where migrated to migratedLegacy algorithm',
         );
       },
     );

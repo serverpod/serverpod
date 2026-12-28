@@ -2,7 +2,7 @@ name: modulename
 publish_to: none
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 #workspace: #--UNCOMMENT_LINE--#
 #  - modulename_client #--UNCOMMENT_LINE--#

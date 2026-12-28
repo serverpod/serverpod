@@ -24,8 +24,9 @@ enum OAuth2CredentialsLocation {
 /// Should extract the access token, optional fields, and validate for errors.
 /// Throws [OAuth2InvalidResponseException] or [OAuth2MissingAccessTokenException]
 /// on validation failures.
-typedef ParseTokenResponse =
-    OAuth2PkceTokenResponse Function(Map<String, dynamic> responseBody);
+typedef ParseTokenResponse = OAuth2PkceTokenResponse Function(
+  Map<String, dynamic> responseBody,
+);
 
 /// Configuration for OAuth2 token exchange (server-side).
 class OAuth2PkceServerConfig {
