@@ -354,54 +354,46 @@ class PersonUpdateTable extends _isd.UpdateTable<PersonTable> {
 }
 
 class PersonTable extends _isd.Table<_isc.UuidValue?> {
-  PersonTable({super.tableRelation}) : super(tableName: 'person') {
-    updateTable = PersonUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    surname = _isd.ColumnString(
-      'surname',
-      this,
-    );
-    organizationId = _isd.ColumnUuid(
-      'organizationId',
-      this,
-    );
-    oldCompanyId = _isd.ColumnUuid(
-      'oldCompanyId',
-      this,
-    );
-    cityId = _isd.ColumnUuid(
-      'cityId',
-      this,
-    );
-  }
+  PersonTable({super.tableRelation}) : super(tableName: 'person');
 
-  late final PersonUpdateTable updateTable;
+  late final PersonUpdateTable updateTable = PersonUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnString surname;
+  late final _isd.ColumnString surname = _isd.ColumnString(
+    'surname',
+    this,
+  );
 
   _ilb4pipw.AddressTable? _address;
 
-  late final _isd.ColumnUuid organizationId;
+  late final _isd.ColumnUuid organizationId = _isd.ColumnUuid(
+    'organizationId',
+    this,
+  );
 
   _irjtvpke.OrganizationTable? _organization;
 
-  late final _isd.ColumnUuid oldCompanyId;
+  late final _isd.ColumnUuid oldCompanyId = _isd.ColumnUuid(
+    'oldCompanyId',
+    this,
+  );
 
   _i6pnc270.CompanyTable? _oldCompany;
 
-  late final _isd.ColumnUuid cityId;
+  late final _isd.ColumnUuid cityId = _isd.ColumnUuid(
+    'cityId',
+    this,
+  );
 
   _ior3absd.CityTable? _city;
 

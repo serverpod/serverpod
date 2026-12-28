@@ -202,33 +202,28 @@ class CompanyUpdateTable extends _is.UpdateTable<CompanyTable> {
 }
 
 class CompanyTable extends _is.Table<_is.UuidValue?> {
-  CompanyTable({super.tableRelation}) : super(tableName: 'company') {
-    updateTable = CompanyUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    townId = _is.ColumnUuid(
-      'townId',
-      this,
-      hasDefault: true,
-    );
-  }
+  CompanyTable({super.tableRelation}) : super(tableName: 'company');
 
-  late final CompanyUpdateTable updateTable;
+  late final CompanyUpdateTable updateTable = CompanyUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iytblq2r.TownTable? _town;
 
-  late final _is.ColumnUuid townId;
+  late final _is.ColumnUuid townId = _is.ColumnUuid(
+    'townId',
+    this,
+    hasDefault: true,
+  );
 
   _iytblq2r.TownTable get town {
     if (_town != null) return _town!;

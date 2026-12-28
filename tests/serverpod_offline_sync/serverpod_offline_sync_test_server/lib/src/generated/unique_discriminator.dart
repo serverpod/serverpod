@@ -173,30 +173,26 @@ class UniqueDiscriminatorUpdateTable
 
 class UniqueDiscriminatorTable extends _is.Table<_is.UuidValue?> {
   UniqueDiscriminatorTable({super.tableRelation})
-    : super(tableName: 'unique_discriminator') {
-    updateTable = UniqueDiscriminatorUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    categoryId = _is.ColumnInt(
-      'categoryId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'unique_discriminator');
 
-  late final UniqueDiscriminatorUpdateTable updateTable;
+  late final UniqueDiscriminatorUpdateTable updateTable =
+      UniqueDiscriminatorUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnInt categoryId;
+  late final _is.ColumnInt categoryId = _is.ColumnInt(
+    'categoryId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

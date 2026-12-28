@@ -205,30 +205,26 @@ class UniqueCascadeChildUpdateTable
 
 class UniqueCascadeChildTable extends _is.Table<_is.UuidValue?> {
   UniqueCascadeChildTable({super.tableRelation})
-    : super(tableName: 'unique_cascade_child') {
-    updateTable = UniqueCascadeChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'unique_cascade_child');
 
-  late final UniqueCascadeChildUpdateTable updateTable;
+  late final UniqueCascadeChildUpdateTable updateTable =
+      UniqueCascadeChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _parent;
 

@@ -368,63 +368,40 @@ class CrdtDataDeletedUpdateTable
 
 class CrdtDataDeletedTable extends _isd.Table<int?> {
   CrdtDataDeletedTable({super.tableRelation})
-    : super(tableName: 'crdt_data_tombstone') {
-    updateTable = CrdtDataDeletedUpdateTable(this);
-    hlcDatetime = _isd.ColumnDateTime(
-      'hlcDatetime',
-      this,
-    );
-    hlcCounter = _isd.ColumnInt(
-      'hlcCounter',
-      this,
-    );
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    syncRevision = _isd.ColumnInt(
-      'syncRevision',
-      this,
-      hasDefault: true,
-    );
-    sourcePeerId = _isd.ColumnInt(
-      'sourcePeerId',
-      this,
-    );
-    rowId = _isd.ColumnInt(
-      'rowId',
-      this,
-    );
-    nodeId = _isd.ColumnInt(
-      'nodeId',
-      this,
-    );
-    clFlag = _isd.ColumnInt(
-      'clFlag',
-      this,
-    );
-    reason = _isd.ColumnEnum(
-      'reason',
-      this,
-      _isd.EnumSerialization.byIndex,
-    );
-  }
+    : super(tableName: 'crdt_data_tombstone');
 
-  late final CrdtDataDeletedUpdateTable updateTable;
+  late final CrdtDataDeletedUpdateTable updateTable =
+      CrdtDataDeletedUpdateTable(this);
 
   /// The datetime component of the HLC timestamp.
-  late final _isd.ColumnDateTime hlcDatetime;
+  late final _isd.ColumnDateTime hlcDatetime = _isd.ColumnDateTime(
+    'hlcDatetime',
+    this,
+  );
 
   /// The counter component of the HLC timestamp.
-  late final _isd.ColumnInt hlcCounter;
+  late final _isd.ColumnInt hlcCounter = _isd.ColumnInt(
+    'hlcCounter',
+    this,
+  );
 
   /// Owning space, copied from the immutable row identity for indexed capture.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// Local revision of this authored visibility fact, independent of its HLC.
-  late final _isd.ColumnInt syncRevision;
+  late final _isd.ColumnInt syncRevision = _isd.ColumnInt(
+    'syncRevision',
+    this,
+    hasDefault: true,
+  );
 
-  late final _isd.ColumnInt sourcePeerId;
+  late final _isd.ColumnInt sourcePeerId = _isd.ColumnInt(
+    'sourcePeerId',
+    this,
+  );
 
   /// Authenticated immediate peer that supplied this fact.
   _icw2tu00.OfflineSyncPeerTable? _sourcePeer;
@@ -432,18 +409,32 @@ class CrdtDataDeletedTable extends _isd.Table<int?> {
   /// Row whose visibility is tracked.
   _icw2tu00.CrdtDataRowTable? _row;
 
-  late final _isd.ColumnInt rowId;
+  late final _isd.ColumnInt rowId = _isd.ColumnInt(
+    'rowId',
+    this,
+  );
 
-  late final _isd.ColumnInt nodeId;
+  late final _isd.ColumnInt nodeId = _isd.ColumnInt(
+    'nodeId',
+    this,
+  );
 
   /// The node that updated the field.
   _icw2tu00.CrdtNodeTable? _node;
 
   /// Monotone causal-length flag. Odd values are visible and even values are deleted.
-  late final _isd.ColumnInt clFlag;
+  late final _isd.ColumnInt clFlag = _isd.ColumnInt(
+    'clFlag',
+    this,
+  );
 
   /// Why the row entered its current visibility generation.
-  late final _isd.ColumnEnum<_icw2tu00.CrdtDataDeletedReason> reason;
+  late final _isd.ColumnEnum<_icw2tu00.CrdtDataDeletedReason> reason =
+      _isd.ColumnEnum(
+        'reason',
+        this,
+        _isd.EnumSerialization.byIndex,
+      );
 
   _icw2tu00.OfflineSyncPeerTable get sourcePeer {
     if (_sourcePeer != null) return _sourcePeer!;

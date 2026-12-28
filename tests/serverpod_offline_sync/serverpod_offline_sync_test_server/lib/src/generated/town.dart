@@ -248,38 +248,32 @@ class TownUpdateTable extends _is.UpdateTable<TownTable> {
 }
 
 class TownTable extends _is.Table<_is.UuidValue?> {
-  TownTable({super.tableRelation}) : super(tableName: 'town') {
-    updateTable = TownUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    cityId = _is.ColumnUuid(
-      'cityId',
-      this,
-    );
-    mayorId = _is.ColumnUuid(
-      'mayorId',
-      this,
-    );
-  }
+  TownTable({super.tableRelation}) : super(tableName: 'town');
 
-  late final TownUpdateTable updateTable;
+  late final TownUpdateTable updateTable = TownUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid cityId;
+  late final _is.ColumnUuid cityId = _is.ColumnUuid(
+    'cityId',
+    this,
+  );
 
   _ior3absd.CityTable? _city;
 
-  late final _is.ColumnUuid mayorId;
+  late final _is.ColumnUuid mayorId = _is.ColumnUuid(
+    'mayorId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _mayor;
 

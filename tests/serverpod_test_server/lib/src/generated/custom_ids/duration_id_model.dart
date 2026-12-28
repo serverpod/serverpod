@@ -164,17 +164,15 @@ class DurationIdModelTable extends _is.Table<Duration> {
     : super(
         tableName: 'duration_id_model',
         idHasDefault: false,
-      ) {
-    updateTable = DurationIdModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+      );
 
-  late final DurationIdModelUpdateTable updateTable;
+  late final DurationIdModelUpdateTable updateTable =
+      DurationIdModelUpdateTable(this);
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   _i2m035mh.CustomIdRelatedTable? ___related;
 

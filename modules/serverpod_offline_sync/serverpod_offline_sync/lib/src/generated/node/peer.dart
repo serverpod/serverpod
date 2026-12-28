@@ -163,23 +163,20 @@ class OfflineSyncPeerUpdateTable
 
 class OfflineSyncPeerTable extends _isd.Table<int?> {
   OfflineSyncPeerTable({super.tableRelation})
-    : super(tableName: 'offline_sync_peers') {
-    updateTable = OfflineSyncPeerUpdateTable(this);
-    userUuid = _isd.ColumnUuid(
-      'userUuid',
-      this,
-    );
-    peerUuid = _isd.ColumnUuid(
-      'peerUuid',
-      this,
-    );
-  }
+    : super(tableName: 'offline_sync_peers');
 
-  late final OfflineSyncPeerUpdateTable updateTable;
+  late final OfflineSyncPeerUpdateTable updateTable =
+      OfflineSyncPeerUpdateTable(this);
 
-  late final _isd.ColumnUuid userUuid;
+  late final _isd.ColumnUuid userUuid = _isd.ColumnUuid(
+    'userUuid',
+    this,
+  );
 
-  late final _isd.ColumnUuid peerUuid;
+  late final _isd.ColumnUuid peerUuid = _isd.ColumnUuid(
+    'peerUuid',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

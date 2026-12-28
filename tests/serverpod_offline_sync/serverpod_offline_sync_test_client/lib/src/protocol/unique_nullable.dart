@@ -156,24 +156,22 @@ class UniqueNullableUpdateTable extends _isd.UpdateTable<UniqueNullableTable> {
 
 class UniqueNullableTable extends _isd.Table<_isc.UuidValue?> {
   UniqueNullableTable({super.tableRelation})
-    : super(tableName: 'unique_nullable') {
-    updateTable = UniqueNullableUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    value = _isd.ColumnInt(
-      'value',
-      this,
-    );
-  }
+    : super(tableName: 'unique_nullable');
 
-  late final UniqueNullableUpdateTable updateTable;
+  late final UniqueNullableUpdateTable updateTable = UniqueNullableUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnInt value;
+  late final _isd.ColumnInt value = _isd.ColumnInt(
+    'value',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

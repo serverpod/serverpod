@@ -456,79 +456,63 @@ class CrdtDataRowUpdateTable extends _isd.UpdateTable<CrdtDataRowTable> {
 }
 
 class CrdtDataRowTable extends _isd.Table<int?> {
-  CrdtDataRowTable({super.tableRelation}) : super(tableName: 'crdt_data_rows') {
-    updateTable = CrdtDataRowUpdateTable(this);
-    hlcDatetime = _isd.ColumnDateTime(
-      'hlcDatetime',
-      this,
-    );
-    hlcCounter = _isd.ColumnInt(
-      'hlcCounter',
-      this,
-    );
-    syncRevision = _isd.ColumnInt(
-      'syncRevision',
-      this,
-      hasDefault: true,
-    );
-    sourcePeerId = _isd.ColumnInt(
-      'sourcePeerId',
-      this,
-    );
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    tblId = _isd.ColumnInt(
-      'tblId',
-      this,
-    );
-    uuidRowId = _isd.ColumnUuid(
-      'uuidRowId',
-      this,
-    );
-    nodeId = _isd.ColumnInt(
-      'nodeId',
-      this,
-    );
-    visibility = _isd.ColumnEnum(
-      'visibility',
-      this,
-      _isd.EnumSerialization.byIndex,
-      hasDefault: true,
-    );
-  }
+  CrdtDataRowTable({super.tableRelation}) : super(tableName: 'crdt_data_rows');
 
-  late final CrdtDataRowUpdateTable updateTable;
+  late final CrdtDataRowUpdateTable updateTable = CrdtDataRowUpdateTable(this);
 
   /// The datetime component of the HLC timestamp.
-  late final _isd.ColumnDateTime hlcDatetime;
+  late final _isd.ColumnDateTime hlcDatetime = _isd.ColumnDateTime(
+    'hlcDatetime',
+    this,
+  );
 
   /// The counter component of the HLC timestamp.
-  late final _isd.ColumnInt hlcCounter;
+  late final _isd.ColumnInt hlcCounter = _isd.ColumnInt(
+    'hlcCounter',
+    this,
+  );
 
   /// Local revision of this authored insertion fact, independent of its HLC.
-  late final _isd.ColumnInt syncRevision;
+  late final _isd.ColumnInt syncRevision = _isd.ColumnInt(
+    'syncRevision',
+    this,
+    hasDefault: true,
+  );
 
-  late final _isd.ColumnInt sourcePeerId;
+  late final _isd.ColumnInt sourcePeerId = _isd.ColumnInt(
+    'sourcePeerId',
+    this,
+  );
 
   /// Authenticated immediate peer that supplied this fact.
   _icw2tu00.OfflineSyncPeerTable? _sourcePeer;
 
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// Identifier for the space that owns the data.
   _icw2tu00.OfflineSyncSpaceTable? _space;
 
-  late final _isd.ColumnInt tblId;
+  late final _isd.ColumnInt tblId = _isd.ColumnInt(
+    'tblId',
+    this,
+  );
 
   /// Reference to the table this row belongs to.
   _icw2tu00.CrdtSchemaTableTable? _tbl;
 
   /// Row identifier.
-  late final _isd.ColumnUuid uuidRowId;
+  late final _isd.ColumnUuid uuidRowId = _isd.ColumnUuid(
+    'uuidRowId',
+    this,
+  );
 
-  late final _isd.ColumnInt nodeId;
+  late final _isd.ColumnInt nodeId = _isd.ColumnInt(
+    'nodeId',
+    this,
+  );
 
   /// The node that inserted the row with the HLC timestamp.
   _icw2tu00.CrdtNodeTable? _node;
@@ -537,7 +521,13 @@ class CrdtDataRowTable extends _isd.Table<int?> {
   ///
   /// Updated by user tombstone writes and foreign key projection. Visible
   /// states are listed before hidden states in CrdtDataRowVisibility.
-  late final _isd.ColumnEnum<_icw2tu00.CrdtDataRowVisibility> visibility;
+  late final _isd.ColumnEnum<_icw2tu00.CrdtDataRowVisibility> visibility =
+      _isd.ColumnEnum(
+        'visibility',
+        this,
+        _isd.EnumSerialization.byIndex,
+        hasDefault: true,
+      );
 
   /// The synced user tombstone for this row.
   ///

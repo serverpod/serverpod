@@ -190,35 +190,30 @@ class LocalSpaceLinksUpdateTable
 
 class LocalSpaceLinksTable extends _isd.Table<int?> {
   LocalSpaceLinksTable({super.tableRelation})
-    : super(tableName: 'local_space_links') {
-    updateTable = LocalSpaceLinksUpdateTable(this);
-    preferredSpaceId = _isd.ColumnInt(
-      'preferredSpaceId',
-      this,
-    );
-    activeSpaceId = _isd.ColumnInt(
-      'activeSpaceId',
-      this,
-    );
-    sourceSpaceId = _isd.ColumnInt(
-      'sourceSpaceId',
-      this,
-    );
-    targetSpaceId = _isd.ColumnInt(
-      'targetSpaceId',
-      this,
-    );
-  }
+    : super(tableName: 'local_space_links');
 
-  late final LocalSpaceLinksUpdateTable updateTable;
+  late final LocalSpaceLinksUpdateTable updateTable =
+      LocalSpaceLinksUpdateTable(this);
 
-  late final _isd.ColumnInt preferredSpaceId;
+  late final _isd.ColumnInt preferredSpaceId = _isd.ColumnInt(
+    'preferredSpaceId',
+    this,
+  );
 
-  late final _isd.ColumnInt activeSpaceId;
+  late final _isd.ColumnInt activeSpaceId = _isd.ColumnInt(
+    'activeSpaceId',
+    this,
+  );
 
-  late final _isd.ColumnInt sourceSpaceId;
+  late final _isd.ColumnInt sourceSpaceId = _isd.ColumnInt(
+    'sourceSpaceId',
+    this,
+  );
 
-  late final _isd.ColumnInt targetSpaceId;
+  late final _isd.ColumnInt targetSpaceId = _isd.ColumnInt(
+    'targetSpaceId',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

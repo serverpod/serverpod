@@ -191,36 +191,31 @@ class UniqueOverlappingUpdateTable
 
 class UniqueOverlappingTable extends _isd.Table<_isc.UuidValue?> {
   UniqueOverlappingTable({super.tableRelation})
-    : super(tableName: 'unique_overlapping') {
-    updateTable = UniqueOverlappingUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    first = _isd.ColumnString(
-      'first',
-      this,
-    );
-    second = _isd.ColumnString(
-      'second',
-      this,
-    );
-    third = _isd.ColumnString(
-      'third',
-      this,
-    );
-  }
+    : super(tableName: 'unique_overlapping');
 
-  late final UniqueOverlappingUpdateTable updateTable;
+  late final UniqueOverlappingUpdateTable updateTable =
+      UniqueOverlappingUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString first;
+  late final _isd.ColumnString first = _isd.ColumnString(
+    'first',
+    this,
+  );
 
-  late final _isd.ColumnString second;
+  late final _isd.ColumnString second = _isd.ColumnString(
+    'second',
+    this,
+  );
 
-  late final _isd.ColumnString third;
+  late final _isd.ColumnString third = _isd.ColumnString(
+    'third',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

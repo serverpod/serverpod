@@ -459,105 +459,91 @@ class TypesUpdateTable extends _is.UpdateTable<TypesTable> {
 }
 
 class TypesTable extends _is.Table<_is.UuidValue?> {
-  TypesTable({super.tableRelation}) : super(tableName: 'types') {
-    updateTable = TypesUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    aBool = _is.ColumnBool(
-      'aBool',
-      this,
-    );
-    aDateTime = _is.ColumnDateTime(
-      'aDateTime',
-      this,
-    );
-    aText = _is.ColumnString(
-      'aText',
-      this,
-    );
-    anInt = _is.ColumnInt(
-      'anInt',
-      this,
-    );
-    anInt64 = _is.ColumnBigInt(
-      'anInt64',
-      this,
-    );
-    aReal = _is.ColumnDouble(
-      'aReal',
-      this,
-    );
-    aBlob = _is.ColumnByteData(
-      'aBlob',
-      this,
-    );
-    anEnum = _is.ColumnEnum(
-      'anEnum',
-      this,
-      _is.EnumSerialization.byIndex,
-    );
-    optionalText = _is.ColumnString(
-      'optionalText',
-      this,
-    );
-    optionalUuid = _is.ColumnUuid(
-      'optionalUuid',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-    jsonDocument = _is.ColumnSerializable<_ix6xayzv.SyncDocument>(
-      'jsonDocument',
-      this,
-    );
-    jsonbDocument = _is.ColumnStructured<_ix6xayzv.SyncDocument>(
-      'jsonbDocument',
-      this,
-    );
-    jsonbNumbers = _is.ColumnStructured<List<int>>(
-      'jsonbNumbers',
-      this,
-    );
-  }
+  TypesTable({super.tableRelation}) : super(tableName: 'types');
 
-  late final TypesUpdateTable updateTable;
+  late final TypesUpdateTable updateTable = TypesUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnBool aBool;
+  late final _is.ColumnBool aBool = _is.ColumnBool(
+    'aBool',
+    this,
+  );
 
-  late final _is.ColumnDateTime aDateTime;
+  late final _is.ColumnDateTime aDateTime = _is.ColumnDateTime(
+    'aDateTime',
+    this,
+  );
 
-  late final _is.ColumnString aText;
+  late final _is.ColumnString aText = _is.ColumnString(
+    'aText',
+    this,
+  );
 
-  late final _is.ColumnInt anInt;
+  late final _is.ColumnInt anInt = _is.ColumnInt(
+    'anInt',
+    this,
+  );
 
-  late final _is.ColumnBigInt anInt64;
+  late final _is.ColumnBigInt anInt64 = _is.ColumnBigInt(
+    'anInt64',
+    this,
+  );
 
-  late final _is.ColumnDouble aReal;
+  late final _is.ColumnDouble aReal = _is.ColumnDouble(
+    'aReal',
+    this,
+  );
 
-  late final _is.ColumnByteData aBlob;
+  late final _is.ColumnByteData aBlob = _is.ColumnByteData(
+    'aBlob',
+    this,
+  );
 
-  late final _is.ColumnEnum<_ire5m5mj.TypesEnum> anEnum;
+  late final _is.ColumnEnum<_ire5m5mj.TypesEnum> anEnum = _is.ColumnEnum(
+    'anEnum',
+    this,
+    _is.EnumSerialization.byIndex,
+  );
 
-  late final _is.ColumnString optionalText;
+  late final _is.ColumnString optionalText = _is.ColumnString(
+    'optionalText',
+    this,
+  );
 
-  late final _is.ColumnUuid optionalUuid;
+  late final _is.ColumnUuid optionalUuid = _is.ColumnUuid(
+    'optionalUuid',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iwxwszsz.TypesTable? _parent;
 
-  late final _is.ColumnSerializable<_ix6xayzv.SyncDocument> jsonDocument;
+  late final _is.ColumnSerializable<_ix6xayzv.SyncDocument> jsonDocument =
+      _is.ColumnSerializable<_ix6xayzv.SyncDocument>(
+        'jsonDocument',
+        this,
+      );
 
-  late final _is.ColumnStructured<_ix6xayzv.SyncDocument> jsonbDocument;
+  late final _is.ColumnStructured<_ix6xayzv.SyncDocument> jsonbDocument =
+      _is.ColumnStructured<_ix6xayzv.SyncDocument>(
+        'jsonbDocument',
+        this,
+      );
 
-  late final _is.ColumnStructured<List<int>> jsonbNumbers;
+  late final _is.ColumnStructured<List<int>> jsonbNumbers =
+      _is.ColumnStructured<List<int>>(
+        'jsonbNumbers',
+        this,
+      );
 
   _iwxwszsz.TypesTable get parent {
     if (_parent != null) return _parent!;

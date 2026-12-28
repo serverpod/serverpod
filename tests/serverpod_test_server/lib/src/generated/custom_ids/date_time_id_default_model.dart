@@ -138,17 +138,15 @@ class DateTimeIdDefaultModelUpdateTable
 
 class DateTimeIdDefaultModelTable extends _is.Table<DateTime> {
   DateTimeIdDefaultModelTable({super.tableRelation})
-    : super(tableName: 'date_time_id_default_model') {
-    updateTable = DateTimeIdDefaultModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+    : super(tableName: 'date_time_id_default_model');
 
-  late final DateTimeIdDefaultModelUpdateTable updateTable;
+  late final DateTimeIdDefaultModelUpdateTable updateTable =
+      DateTimeIdDefaultModelUpdateTable(this);
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

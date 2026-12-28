@@ -229,38 +229,32 @@ class SharedChildUpdateTable extends _isd.UpdateTable<SharedChildTable> {
 }
 
 class SharedChildTable extends _isd.Table<_iss.UuidValue?> {
-  SharedChildTable({super.tableRelation}) : super(tableName: 'shared_child') {
-    updateTable = SharedChildUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    flavor = _isd.ColumnEnum(
-      'flavor',
-      this,
-      _isd.EnumSerialization.byName,
-      hasDefault: true,
-    );
-    parentId = _isd.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+  SharedChildTable({super.tableRelation}) : super(tableName: 'shared_child');
 
-  late final SharedChildUpdateTable updateTable;
+  late final SharedChildUpdateTable updateTable = SharedChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnEnum<_i2ap9bqs.SharedFlavor> flavor;
+  late final _isd.ColumnEnum<_i2ap9bqs.SharedFlavor> flavor = _isd.ColumnEnum(
+    'flavor',
+    this,
+    _isd.EnumSerialization.byName,
+    hasDefault: true,
+  );
 
-  late final _isd.ColumnUuid parentId;
+  late final _isd.ColumnUuid parentId = _isd.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _i2ap9bqs.SharedParentTable? _parent;
 

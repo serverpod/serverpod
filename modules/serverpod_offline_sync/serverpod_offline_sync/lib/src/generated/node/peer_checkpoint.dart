@@ -229,33 +229,29 @@ class OfflineSyncPeerCheckpointUpdateTable
 
 class OfflineSyncPeerCheckpointTable extends _isd.Table<int?> {
   OfflineSyncPeerCheckpointTable({super.tableRelation})
-    : super(tableName: 'offline_sync_peer_checkpoints') {
-    updateTable = OfflineSyncPeerCheckpointUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    peerId = _isd.ColumnInt(
-      'peerId',
-      this,
-    );
-    revision = _isd.ColumnInt(
-      'revision',
-      this,
-    );
-  }
+    : super(tableName: 'offline_sync_peer_checkpoints');
 
-  late final OfflineSyncPeerCheckpointUpdateTable updateTable;
+  late final OfflineSyncPeerCheckpointUpdateTable updateTable =
+      OfflineSyncPeerCheckpointUpdateTable(this);
 
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   _icw2tu00.OfflineSyncSpaceTable? _space;
 
-  late final _isd.ColumnInt peerId;
+  late final _isd.ColumnInt peerId = _isd.ColumnInt(
+    'peerId',
+    this,
+  );
 
   _icw2tu00.OfflineSyncPeerTable? _peer;
 
-  late final _isd.ColumnInt revision;
+  late final _isd.ColumnInt revision = _isd.ColumnInt(
+    'revision',
+    this,
+  );
 
   _icw2tu00.OfflineSyncSpaceTable get space {
     if (_space != null) return _space!;

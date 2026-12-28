@@ -208,30 +208,25 @@ class AddressUpdateTable extends _isd.UpdateTable<AddressTable> {
 }
 
 class AddressTable extends _isd.Table<_isc.UuidValue?> {
-  AddressTable({super.tableRelation}) : super(tableName: 'address') {
-    updateTable = AddressUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    street = _isd.ColumnString(
-      'street',
-      this,
-    );
-    inhabitantId = _isd.ColumnUuid(
-      'inhabitantId',
-      this,
-    );
-  }
+  AddressTable({super.tableRelation}) : super(tableName: 'address');
 
-  late final AddressUpdateTable updateTable;
+  late final AddressUpdateTable updateTable = AddressUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString street;
+  late final _isd.ColumnString street = _isd.ColumnString(
+    'street',
+    this,
+  );
 
-  late final _isd.ColumnUuid inhabitantId;
+  late final _isd.ColumnUuid inhabitantId = _isd.ColumnUuid(
+    'inhabitantId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _inhabitant;
 

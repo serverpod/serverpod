@@ -204,30 +204,27 @@ class UniqueMixedFkUpdateTable extends _is.UpdateTable<UniqueMixedFkTable> {
 
 class UniqueMixedFkTable extends _is.Table<_is.UuidValue?> {
   UniqueMixedFkTable({super.tableRelation})
-    : super(tableName: 'unique_mixed_fk') {
-    updateTable = UniqueMixedFkUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'unique_mixed_fk');
 
-  late final UniqueMixedFkUpdateTable updateTable;
+  late final UniqueMixedFkUpdateTable updateTable = UniqueMixedFkUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _parent;
 

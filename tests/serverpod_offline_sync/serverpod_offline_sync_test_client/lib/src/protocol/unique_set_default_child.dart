@@ -208,31 +208,27 @@ class UniqueSetDefaultChildUpdateTable
 
 class UniqueSetDefaultChildTable extends _isd.Table<_isc.UuidValue?> {
   UniqueSetDefaultChildTable({super.tableRelation})
-    : super(tableName: 'unique_set_default_child') {
-    updateTable = UniqueSetDefaultChildUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _isd.ColumnUuid(
-      'parentId',
-      this,
-      hasDefault: true,
-    );
-  }
+    : super(tableName: 'unique_set_default_child');
 
-  late final UniqueSetDefaultChildUpdateTable updateTable;
+  late final UniqueSetDefaultChildUpdateTable updateTable =
+      UniqueSetDefaultChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnUuid parentId;
+  late final _isd.ColumnUuid parentId = _isd.ColumnUuid(
+    'parentId',
+    this,
+    hasDefault: true,
+  );
 
   _iytblq2r.TownTable? _parent;
 

@@ -212,24 +212,20 @@ class CityUpdateTable extends _is.UpdateTable<CityTable> {
 }
 
 class CityTable extends _is.Table<_is.UuidValue?> {
-  CityTable({super.tableRelation}) : super(tableName: 'city') {
-    updateTable = CityUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-  }
+  CityTable({super.tableRelation}) : super(tableName: 'city');
 
-  late final CityUpdateTable updateTable;
+  late final CityUpdateTable updateTable = CityUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iensfz4m.PersonTable? ___citizens;
 

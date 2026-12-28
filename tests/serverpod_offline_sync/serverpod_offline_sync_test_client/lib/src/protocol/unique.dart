@@ -155,24 +155,20 @@ class UniqueUpdateTable extends _isd.UpdateTable<UniqueTable> {
 }
 
 class UniqueTable extends _isd.Table<_isc.UuidValue?> {
-  UniqueTable({super.tableRelation}) : super(tableName: 'unique') {
-    updateTable = UniqueUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+  UniqueTable({super.tableRelation}) : super(tableName: 'unique');
 
-  late final UniqueUpdateTable updateTable;
+  late final UniqueUpdateTable updateTable = UniqueUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

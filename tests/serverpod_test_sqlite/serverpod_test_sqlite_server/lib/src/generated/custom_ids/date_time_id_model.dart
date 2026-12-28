@@ -165,17 +165,15 @@ class DateTimeIdModelTable extends _is.Table<DateTime> {
     : super(
         tableName: 'date_time_id_model',
         idHasDefault: false,
-      ) {
-    updateTable = DateTimeIdModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+      );
 
-  late final DateTimeIdModelUpdateTable updateTable;
+  late final DateTimeIdModelUpdateTable updateTable =
+      DateTimeIdModelUpdateTable(this);
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   _i2m035mh.CustomIdRelatedTable? ___related;
 

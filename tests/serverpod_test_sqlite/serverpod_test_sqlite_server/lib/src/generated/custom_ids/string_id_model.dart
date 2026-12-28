@@ -167,17 +167,16 @@ class StringIdModelTable extends _is.Table<String> {
     : super(
         tableName: 'string_id_model',
         idHasDefault: false,
-      ) {
-    updateTable = StringIdModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+      );
 
-  late final StringIdModelUpdateTable updateTable;
+  late final StringIdModelUpdateTable updateTable = StringIdModelUpdateTable(
+    this,
+  );
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   _i2m035mh.CustomIdRelatedTable? ___related;
 

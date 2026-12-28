@@ -219,30 +219,26 @@ class FkChainMiddleCascadeChildUpdateTable
 
 class FkChainMiddleCascadeChildTable extends _is.Table<_is.UuidValue?> {
   FkChainMiddleCascadeChildTable({super.tableRelation})
-    : super(tableName: 'fk_chain_middle_cascade_child') {
-    updateTable = FkChainMiddleCascadeChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    restrictBlockerId = _is.ColumnUuid(
-      'restrictBlockerId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_chain_middle_cascade_child');
 
-  late final FkChainMiddleCascadeChildUpdateTable updateTable;
+  late final FkChainMiddleCascadeChildUpdateTable updateTable =
+      FkChainMiddleCascadeChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid restrictBlockerId;
+  late final _is.ColumnUuid restrictBlockerId = _is.ColumnUuid(
+    'restrictBlockerId',
+    this,
+  );
 
   _iavpmkia.FkChainRestrictBlockerTable? _restrictBlocker;
 

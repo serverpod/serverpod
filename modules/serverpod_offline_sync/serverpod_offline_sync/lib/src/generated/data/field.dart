@@ -398,73 +398,65 @@ class CrdtDataFieldUpdateTable extends _isd.UpdateTable<CrdtDataFieldTable> {
 
 class CrdtDataFieldTable extends _isd.Table<int?> {
   CrdtDataFieldTable({super.tableRelation})
-    : super(tableName: 'crdt_data_fields') {
-    updateTable = CrdtDataFieldUpdateTable(this);
-    hlcDatetime = _isd.ColumnDateTime(
-      'hlcDatetime',
-      this,
-    );
-    hlcCounter = _isd.ColumnInt(
-      'hlcCounter',
-      this,
-    );
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    syncRevision = _isd.ColumnInt(
-      'syncRevision',
-      this,
-      hasDefault: true,
-    );
-    sourcePeerId = _isd.ColumnInt(
-      'sourcePeerId',
-      this,
-    );
-    rowId = _isd.ColumnInt(
-      'rowId',
-      this,
-    );
-    columnId = _isd.ColumnInt(
-      'columnId',
-      this,
-    );
-    nodeId = _isd.ColumnInt(
-      'nodeId',
-      this,
-    );
-  }
+    : super(tableName: 'crdt_data_fields');
 
-  late final CrdtDataFieldUpdateTable updateTable;
+  late final CrdtDataFieldUpdateTable updateTable = CrdtDataFieldUpdateTable(
+    this,
+  );
 
   /// The datetime component of the HLC timestamp.
-  late final _isd.ColumnDateTime hlcDatetime;
+  late final _isd.ColumnDateTime hlcDatetime = _isd.ColumnDateTime(
+    'hlcDatetime',
+    this,
+  );
 
   /// The counter component of the HLC timestamp.
-  late final _isd.ColumnInt hlcCounter;
+  late final _isd.ColumnInt hlcCounter = _isd.ColumnInt(
+    'hlcCounter',
+    this,
+  );
 
   /// Owning space, copied from the immutable row identity for indexed capture.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// Local revision of this authored field fact, independent of its HLC.
-  late final _isd.ColumnInt syncRevision;
+  late final _isd.ColumnInt syncRevision = _isd.ColumnInt(
+    'syncRevision',
+    this,
+    hasDefault: true,
+  );
 
-  late final _isd.ColumnInt sourcePeerId;
+  late final _isd.ColumnInt sourcePeerId = _isd.ColumnInt(
+    'sourcePeerId',
+    this,
+  );
 
   /// Authenticated immediate peer that supplied this fact.
   _icw2tu00.OfflineSyncPeerTable? _sourcePeer;
 
-  late final _isd.ColumnInt rowId;
+  late final _isd.ColumnInt rowId = _isd.ColumnInt(
+    'rowId',
+    this,
+  );
 
   /// Row that the field belongs to.
   _icw2tu00.CrdtDataRowTable? _row;
 
-  late final _isd.ColumnInt columnId;
+  late final _isd.ColumnInt columnId = _isd.ColumnInt(
+    'columnId',
+    this,
+  );
 
   /// Column that the field belongs to.
   _icw2tu00.CrdtSchemaColumnTable? _column;
 
-  late final _isd.ColumnInt nodeId;
+  late final _isd.ColumnInt nodeId = _isd.ColumnInt(
+    'nodeId',
+    this,
+  );
 
   /// The node that updated the field.
   _icw2tu00.CrdtNodeTable? _node;

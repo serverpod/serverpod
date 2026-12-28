@@ -139,18 +139,16 @@ class CrdtSchemaTableUpdateTable
 
 class CrdtSchemaTableTable extends _isd.Table<int?> {
   CrdtSchemaTableTable({super.tableRelation})
-    : super(tableName: 'crdt_schema_tables') {
-    updateTable = CrdtSchemaTableUpdateTable(this);
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+    : super(tableName: 'crdt_schema_tables');
 
-  late final CrdtSchemaTableUpdateTable updateTable;
+  late final CrdtSchemaTableUpdateTable updateTable =
+      CrdtSchemaTableUpdateTable(this);
 
   /// Name of the synchronized table.
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

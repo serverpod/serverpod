@@ -219,30 +219,26 @@ class FkChainMiddleSetNullChildUpdateTable
 
 class FkChainMiddleSetNullChildTable extends _is.Table<_is.UuidValue?> {
   FkChainMiddleSetNullChildTable({super.tableRelation})
-    : super(tableName: 'fk_chain_middle_set_null_child') {
-    updateTable = FkChainMiddleSetNullChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    restrictBlockerId = _is.ColumnUuid(
-      'restrictBlockerId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_chain_middle_set_null_child');
 
-  late final FkChainMiddleSetNullChildUpdateTable updateTable;
+  late final FkChainMiddleSetNullChildUpdateTable updateTable =
+      FkChainMiddleSetNullChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid restrictBlockerId;
+  late final _is.ColumnUuid restrictBlockerId = _is.ColumnUuid(
+    'restrictBlockerId',
+    this,
+  );
 
   _iavpmkia.FkChainRestrictBlockerTable? _restrictBlocker;
 

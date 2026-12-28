@@ -155,24 +155,20 @@ class FkChainRootUpdateTable extends _isd.UpdateTable<FkChainRootTable> {
 }
 
 class FkChainRootTable extends _isd.Table<_isc.UuidValue?> {
-  FkChainRootTable({super.tableRelation}) : super(tableName: 'fk_chain_root') {
-    updateTable = FkChainRootUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+  FkChainRootTable({super.tableRelation}) : super(tableName: 'fk_chain_root');
 
-  late final FkChainRootUpdateTable updateTable;
+  late final FkChainRootUpdateTable updateTable = FkChainRootUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [
