@@ -1,0 +1,6 @@
+demoAuth:
+  - loginOrCreateUser:
+demoDebug:
+  - fetchSpaceSnapshot:
+  - resetSpace:
+  - seedSpace:

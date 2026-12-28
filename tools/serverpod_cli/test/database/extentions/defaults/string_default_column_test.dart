@@ -249,64 +249,70 @@ void main() {
       );
     });
 
-    group('with nullable column and "defaultPersist" including single quotes', () {
-      ColumnDefinition defaultColumn = ColumnDefinition(
-        name: 'stringDefaultSingleQuote',
-        columnType: ColumnType.text,
-        isNullable: true,
-        columnDefault: '\'This is a \'\'default\'\' value\'',
-        dartType: 'String',
-      );
+    group(
+      'with nullable column and "defaultPersist" including single quotes',
+      () {
+        ColumnDefinition defaultColumn = ColumnDefinition(
+          name: 'stringDefaultSingleQuote',
+          columnType: ColumnType.text,
+          isNullable: true,
+          columnDefault: '\'This is a \'\'default\'\' value\'',
+          dartType: 'String',
+        );
 
-      test(
-        'when converting to PostgreSQL SQL code, then it should be nullable and include the single quotes in the default value',
-        () {
-          expect(
-            defaultColumn.toPgSqlFragment(),
-            '"stringDefaultSingleQuote" text DEFAULT \'This is a \'\'default\'\' value\'::text',
-          );
-        },
-      );
+        test(
+          'when converting to PostgreSQL SQL code, then it should be nullable and include the single quotes in the default value',
+          () {
+            expect(
+              defaultColumn.toPgSqlFragment(),
+              '"stringDefaultSingleQuote" text DEFAULT \'This is a \'\'default\'\' value\'::text',
+            );
+          },
+        );
 
-      test(
-        'when converting to SQLite SQL code, then it should be nullable and include the single quotes in the default value',
-        () {
-          expect(
-            defaultColumn.toSqlFragment(),
-            '"stringDefaultSingleQuote" TEXT DEFAULT (\'This is a \'\'default\'\' value\')',
-          );
-        },
-      );
-    });
+        test(
+          'when converting to SQLite SQL code, then it should be nullable and include the single quotes in the default value',
+          () {
+            expect(
+              defaultColumn.toSqlFragment(),
+              '"stringDefaultSingleQuote" TEXT DEFAULT (\'This is a \'\'default\'\' value\')',
+            );
+          },
+        );
+      },
+    );
 
-    group('with nullable column and "defaultPersist" including double quotes', () {
-      ColumnDefinition defaultColumn = ColumnDefinition(
-        name: 'stringDefaultDoubleQuote',
-        columnType: ColumnType.text,
-        isNullable: true,
-        columnDefault: '\'This is a "default" value\'',
-        dartType: 'String',
-      );
+    group(
+      'with nullable column and "defaultPersist" including double quotes',
+      () {
+        ColumnDefinition defaultColumn = ColumnDefinition(
+          name: 'stringDefaultDoubleQuote',
+          columnType: ColumnType.text,
+          isNullable: true,
+          columnDefault: '\'This is a "default" value\'',
+          dartType: 'String',
+        );
 
-      test(
-        'when converting to PostgreSQL SQL code, then it should be nullable and include the double quotes in the default value',
-        () {
-          expect(
-            defaultColumn.toPgSqlFragment(),
-            '"stringDefaultDoubleQuote" text DEFAULT \'This is a "default" value\'::text',
-          );
-        },
-      );
+        test(
+          'when converting to PostgreSQL SQL code, then it should be nullable and include the double quotes in the default value',
+          () {
+            expect(
+              defaultColumn.toPgSqlFragment(),
+              '"stringDefaultDoubleQuote" text DEFAULT \'This is a "default" value\'::text',
+            );
+          },
+        );
 
-      test(
-        'when converting to SQLite SQL code, then it should be nullable and include the double quotes in the default value',
-        () {
-          expect(
-            defaultColumn.toSqlFragment(),
-            '"stringDefaultDoubleQuote" TEXT DEFAULT (\'This is a "default" value\')',
-          );
-        },
-      );
-    });
+        test(
+          'when converting to SQLite SQL code, then it should be nullable and include the double quotes in the default value',
+          () {
+            expect(
+              defaultColumn.toSqlFragment(),
+              '"stringDefaultDoubleQuote" TEXT DEFAULT (\'This is a "default" value\')',
+            );
+          },
+        );
+      },
+    );
   });
 }

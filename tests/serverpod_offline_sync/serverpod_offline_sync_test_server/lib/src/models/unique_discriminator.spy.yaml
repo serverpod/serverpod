@@ -1,0 +1,6 @@
+class: UniqueDiscriminator
+table: unique_discriminator
+database: sync
+fields:
+  categoryId: int
+  name: String, unique(per=[spaceId, categoryId])

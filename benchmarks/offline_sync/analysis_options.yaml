@@ -1,0 +1,13 @@
+include: ../../modules/serverpod_offline_sync/analysis_options.yaml
+
+linter:
+  rules:
+    - public_member_api_docs: false
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+
+formatter:
+  trailing_commas: preserve

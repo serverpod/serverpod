@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The gap between the logo and the label on a centered sign-in button, tuned
 /// to match the native Apple button (whose logo sits in a wider box, leaving

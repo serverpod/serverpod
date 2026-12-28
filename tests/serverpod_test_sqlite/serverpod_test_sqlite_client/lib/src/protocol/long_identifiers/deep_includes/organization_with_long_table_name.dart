@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../../long_identifiers/deep_includes/city_with_long_table_name.dart'
     as _ii8bs4lb;
 import '../../long_identifiers/deep_includes/person_with_long_table_name.dart'

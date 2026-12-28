@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_auth_idp_flutter/widgets.dart';
 import 'package:storybook_toolkit/storybook_toolkit.dart';
@@ -57,8 +57,7 @@ final emailStories = [
     ),
   ),
   Story(
-    name:
-        'Email/Password Only/Forgot Password/Password Reset Verification Screen',
+    name: 'Email/Password Only/Forgot Password/Password Reset Verification Screen',
     description:
         'Password reset verification form with verification code field. The '
         'code is $storyVerificationCode.',

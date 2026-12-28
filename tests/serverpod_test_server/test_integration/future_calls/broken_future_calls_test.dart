@@ -17,6 +17,20 @@ class _SimpleFutureCall extends FutureCall<SimpleData>
   Future<void> invoke(Session session, SimpleData? object) async {}
 }
 
+Future<void> _deleteRemainingCalls(
+  Session session,
+  List<FutureCallEntry> entries,
+) async {
+  // Startup may already have deleted broken calls. Only remove this test's
+  // remaining entries, without requiring every original id to still exist.
+  final ids = entries.map((entry) => entry.id).toSet();
+  await FutureCallEntry.db.deleteWhere(
+    session,
+    where: (entry) => entry.id.inSet(ids),
+  );
+  entries.clear();
+}
+
 void main() {
   group(
     'Given a Serverpod server instance with default config'
@@ -57,7 +71,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -121,7 +135,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -216,7 +230,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -313,7 +327,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -406,7 +420,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -474,7 +488,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -534,7 +548,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -604,7 +618,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -651,7 +665,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });
@@ -729,7 +743,7 @@ void main() {
       });
 
       tearDown(() async {
-        await FutureCallEntry.db.delete(session, futureCallEntries);
+        await _deleteRemainingCalls(session, futureCallEntries);
         await session.close();
         await server.shutdown(exitProcess: false);
       });

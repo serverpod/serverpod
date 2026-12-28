@@ -62,8 +62,7 @@ void main() async {
         expect(
           auth,
           isNull,
-          reason:
-              'Expected session to not be updated with user authentication info.',
+          reason: 'Expected session to not be updated with user authentication info.',
         );
       },
     );
@@ -82,8 +81,7 @@ void main() async {
         expect(
           auth,
           isNotNull,
-          reason:
-              'Expected session to be updated with user authentication info by default.',
+          reason: 'Expected session to be updated with user authentication info by default.',
         );
         expect(
           auth?.userIdentifier,

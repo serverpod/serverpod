@@ -285,8 +285,10 @@ class EndpointConnector {
 }
 
 /// Calls a named method referenced in a [MethodConnector].
-typedef MethodCall =
-    Future Function(Session session, Map<String, dynamic> params);
+typedef MethodCall = Future Function(
+  Session session,
+  Map<String, dynamic> params,
+);
 
 /// The [EndpointMethodConnector] is a base class for connectors that connect
 /// methods their implementation.
@@ -370,12 +372,11 @@ class MethodStreamCallContext {
 }
 
 /// Calls a named method referenced in a [MethodStreamConnector].
-typedef MethodStream =
-    dynamic Function(
-      Session session,
-      Map<String, dynamic> params,
-      Map<String, Stream<dynamic>> streamParams,
-    );
+typedef MethodStream = dynamic Function(
+  Session session,
+  Map<String, dynamic> params,
+  Map<String, Stream<dynamic>> streamParams,
+);
 
 /// The type of return value from a [MethodStreamConnector].
 enum MethodStreamReturnType {

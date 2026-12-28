@@ -11,7 +11,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../protocol.dart' as _iv35mfmj;
 
 abstract class ChildClassWithoutId extends _iv35mfmj.ParentClassWithoutId
@@ -21,7 +23,7 @@ abstract class ChildClassWithoutId extends _iv35mfmj.ParentClassWithoutId
     required super.grandParentField,
     required super.parentField,
     required this.childField,
-  });
+  }) : super(id: id);
 
   factory ChildClassWithoutId({
     _is.UuidValue? id,

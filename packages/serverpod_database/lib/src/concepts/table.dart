@@ -90,6 +90,7 @@ class Table<T_ID> {
   Table({
     required this.tableName,
     this.tableRelation,
+    bool idHasDefault = true,
   }) {
     if (T_ID == dynamic) {
       throw Exception(
@@ -98,9 +99,35 @@ class Table<T_ID> {
       );
     }
     if (equalsType<T_ID, int>()) {
-      id = ColumnInt('id', this, hasDefault: true) as ColumnComparable<T_ID>;
+      id = ColumnInt(
+        'id',
+        this,
+        hasDefault: idHasDefault,
+      ) as ColumnComparable<T_ID>;
     } else if (equalsType<T_ID, UuidValue>()) {
-      id = ColumnUuid('id', this, hasDefault: true) as ColumnComparable<T_ID>;
+      id = ColumnUuid(
+        'id',
+        this,
+        hasDefault: idHasDefault,
+      ) as ColumnComparable<T_ID>;
+    } else if (equalsType<T_ID, String>()) {
+      id = ColumnString(
+        'id',
+        this,
+        hasDefault: idHasDefault,
+      ) as ColumnComparable<T_ID>;
+    } else if (equalsType<T_ID, DateTime>()) {
+      id = ColumnDateTime(
+        'id',
+        this,
+        hasDefault: idHasDefault,
+      ) as ColumnComparable<T_ID>;
+    } else if (equalsType<T_ID, Duration>()) {
+      id = ColumnDuration(
+        'id',
+        this,
+        hasDefault: idHasDefault,
+      ) as ColumnComparable<T_ID>;
     } else {
       throw Exception('Unsupported id type: $T_ID');
     }

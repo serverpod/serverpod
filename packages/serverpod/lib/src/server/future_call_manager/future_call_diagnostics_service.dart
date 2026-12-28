@@ -16,10 +16,13 @@ abstract interface class FutureCallDiagnosticsService {
 
   /// Submits a diagnostics event for an exception occurred when processing a
   /// call.
+  ///
+  /// [willRetry] is whether a retry of the call has been scheduled.
   void submitCallException(
     Object error,
     StackTrace stackTrace, {
     required Session session,
+    required bool willRetry,
   });
 }
 
@@ -50,11 +53,12 @@ final class ServerpodFutureCallDiagnosticsService
     Object error,
     StackTrace stackTrace, {
     required Session session,
+    required bool willRetry,
   }) {
     _server.serverpod.internalSubmitEvent(
       ExceptionEvent(error, stackTrace),
       space: OriginSpace.application,
-      context: contextFromSession(session),
+      context: contextFromSession(session, willRetryFutureCall: willRetry),
     );
   }
 }

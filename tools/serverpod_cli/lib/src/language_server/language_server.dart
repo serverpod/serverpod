@@ -375,8 +375,7 @@ void _sendModulesNotFoundNotification(Connection connection) {
   connection.sendNotification(
     'window/showMessage',
     ShowMessageParams(
-      message:
-          'Serverpod model validation disabled. Unable to locate necessary modules, have you run "dart pub get"?',
+      message: 'Serverpod model validation disabled. Unable to locate necessary modules, have you run "dart pub get"?',
       type: MessageType.Warning,
     ).toJson(),
   );

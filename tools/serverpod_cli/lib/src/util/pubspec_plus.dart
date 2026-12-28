@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:pubspec_parse/pubspec_parse.dart';
 
 import 'package:source_span/source_span.dart';
@@ -74,20 +75,19 @@ class Dep<T extends Dependency> {
   ) {
     // trick to get the correct wrapped static type runtime
     return switch (dependency) {
-          (HostedDependency dep) => Dep<HostedDependency>._(
-            name,
-            dep,
-            kind,
-            span,
-          ),
-          (PathDependency dep) => Dep<PathDependency>._(name, dep, kind, span),
-          (GitDependency dep) => Dep<GitDependency>._(name, dep, kind, span),
-          (SdkDependency dep) => Dep<SdkDependency>._(name, dep, kind, span),
-          // Prior to pubspec_parse 1.4.0 the Dependency class was not sealed.
-          // ignore: unreachable_switch_case
-          _ => throw StateError('Unknown dependency type: $dependency'),
-        }
-        as Dep<T>;
+      (HostedDependency dep) => Dep<HostedDependency>._(
+        name,
+        dep,
+        kind,
+        span,
+      ),
+      (PathDependency dep) => Dep<PathDependency>._(name, dep, kind, span),
+      (GitDependency dep) => Dep<GitDependency>._(name, dep, kind, span),
+      (SdkDependency dep) => Dep<SdkDependency>._(name, dep, kind, span),
+      // Prior to pubspec_parse 1.4.0 the Dependency class was not sealed.
+      // ignore: unreachable_switch_case
+      _ => throw StateError('Unknown dependency type: $dependency'),
+    } as Dep<T>;
   }
 }
 

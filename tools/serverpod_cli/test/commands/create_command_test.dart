@@ -1,6 +1,8 @@
 import 'package:serverpod_cli/src/commands/create.dart';
 import 'package:test/test.dart';
 
+import '../test_util/resolve_command_config.dart';
+
 void main() {
   group('Given a create command', () {
     late CreateCommand command;
@@ -11,9 +13,11 @@ void main() {
 
     test('when resolving the configuration with a valid --org '
         'then the org is resolved without errors', () {
-      final config = command.resolveConfiguration(
-        command.argParser.parse(['my_project', '--org', 'com.example']),
-      );
+      final config = resolveCommandConfig(command.options, [
+        'my_project',
+        '--org',
+        'com.example',
+      ]);
 
       expect(config.errors, isEmpty);
       expect(config.optionalValue(CreateOption.org), 'com.example');
@@ -21,9 +25,11 @@ void main() {
 
     test('when resolving the configuration with a malformed --org '
         'then an error is reported', () {
-      final config = command.resolveConfiguration(
-        command.argParser.parse(['my_project', '--org', 'com.1example']),
-      );
+      final config = resolveCommandConfig(command.options, [
+        'my_project',
+        '--org',
+        'com.1example',
+      ]);
 
       expect(
         config.errors,

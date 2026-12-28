@@ -11,7 +11,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  meta: ^1.15.0
+  meta: ^1.18.3
   serverpod: SERVERPOD_VERSION
   serverpod_auth_bridge_server: SERVERPOD_VERSION
   serverpod_auth_core_server: SERVERPOD_VERSION

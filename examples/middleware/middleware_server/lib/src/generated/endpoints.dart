@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../greeting_endpoint.dart' as _ikvw90o4;
 
 class Endpoints extends _is.EndpointDispatch {

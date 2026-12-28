@@ -424,8 +424,7 @@ void main() async {
                   expect(
                     pubspec.readAsStringSync(),
                     contains('serverpod_auth_idp_flutter:'),
-                    reason:
-                        'Flutter pubspec file does not have serverpod_auth_idp_flutter dependency.',
+                    reason: 'Flutter pubspec file does not have serverpod_auth_idp_flutter dependency.',
                   );
                 },
               );
@@ -441,15 +440,13 @@ void main() async {
                   expect(
                     content,
                     contains('dependency_overrides:'),
-                    reason:
-                        'Flutter pubspec file does not have dependency overrides.',
+                    reason: 'Flutter pubspec file does not have dependency overrides.',
                   );
 
                   expect(
                     content,
                     contains('flutter_secure_storage: ^10.0.0'),
-                    reason:
-                        'Flutter pubspec file does not have flutter_secure_storage override.',
+                    reason: 'Flutter pubspec file does not have flutter_secure_storage override.',
                   );
                 },
               );
@@ -487,8 +484,7 @@ void main() async {
                 expect(
                   pubspec.readAsStringSync(),
                   contains('serverpod_auth_idp_client:'),
-                  reason:
-                      'Client pubspec file does not have serverpod_auth_idp_client dependency.',
+                  reason: 'Client pubspec file does not have serverpod_auth_idp_client dependency.',
                 );
               },
             );

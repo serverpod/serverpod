@@ -1,0 +1,1 @@
+- fix: Fixes `SERVERPOD_DATABASE_DIALECT` and `SERVERPOD_DATABASE_FILE_PATH` being ignored, so a SQLite database can be configured through environment variables.

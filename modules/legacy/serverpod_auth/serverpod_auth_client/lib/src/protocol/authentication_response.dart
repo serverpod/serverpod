@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_auth_client/src/protocol/protocol.dart' as _i44s17dh;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import 'authentication_fail_reason.dart' as _ika0ufek;
 import 'user_info.dart' as _iliwsvmu;
 

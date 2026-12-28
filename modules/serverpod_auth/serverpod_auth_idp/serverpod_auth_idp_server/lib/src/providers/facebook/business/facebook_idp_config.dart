@@ -9,32 +9,29 @@ import 'facebook_idp_utils.dart';
 
 /// Function to be called to check whether a Facebook account details match the
 /// requirements during registration.
-typedef FacebookAccountDetailsValidation =
-    void Function(
-      FacebookAccountDetails accountDetails,
-    );
+typedef FacebookAccountDetailsValidation = void Function(
+  FacebookAccountDetails accountDetails,
+);
 
 /// Function to be called to extract additional information from Facebook API
 /// using the access token. The [session] and [transaction] can be used to
 /// store additional information in the database.
-typedef GetExtraFacebookInfoCallback =
-    Future<void> Function(
-      Session session, {
-      required FacebookAccountDetails accountDetails,
-      required String accessToken,
-      required Transaction? transaction,
-    });
+typedef GetExtraFacebookInfoCallback = Future<void> Function(
+  Session session, {
+  required FacebookAccountDetails accountDetails,
+  required String accessToken,
+  required Transaction? transaction,
+});
 
 /// Callback to be invoked after a new Facebook account has been created and
 /// linked to an auth user. The [session] and [transaction] can be used to
 /// perform additional database operations.
-typedef AfterFacebookAccountCreatedFunction =
-    FutureOr<void> Function(
-      Session session,
-      AuthUserModel authUser,
-      FacebookAccount facebookAccount, {
-      required Transaction? transaction,
-    });
+typedef AfterFacebookAccountCreatedFunction = FutureOr<void> Function(
+  Session session,
+  AuthUserModel authUser,
+  FacebookAccount facebookAccount, {
+  required Transaction? transaction,
+});
 
 /// Configuration for the Facebook identity provider.
 class FacebookIdpConfig extends IdentityProviderBuilder<FacebookIdp> {

@@ -64,7 +64,11 @@ class _ShouldRetryTestHarness {
   /// The sessions built for the runs, in order.
   final sessionsOfRuns = <Session>[];
 
-  _ShouldRetryTestHarness(this._sessionBuilder)
+  /// How long the future call managers wait for `shouldRetry`, or null for the
+  /// default.
+  final Duration? shouldRetryTimeout;
+
+  _ShouldRetryTestHarness(this._sessionBuilder, {this.shouldRetryTimeout})
     : session = _sessionBuilder.build();
 
   /// Returns the entries of the future call named [name].
@@ -76,14 +80,17 @@ class _ShouldRetryTestHarness {
   }
 
   FutureCallManager _buildManager() {
-    return FutureCallManagerBuilder.fromTestSessionBuilder(_sessionBuilder)
-        .withDiagnosticsService(diagnostics)
-        .withSessionProvider((futureCallName, retryAttempt) {
-          var runSession = _sessionBuilder.build();
-          sessionsOfRuns.add(runSession);
-          return runSession;
-        })
-        .build();
+    var builder =
+        FutureCallManagerBuilder.fromTestSessionBuilder(_sessionBuilder)
+            .withDiagnosticsService(diagnostics)
+            .withSessionProvider((futureCallName, retryAttempt) {
+              var runSession = _sessionBuilder.build();
+              sessionsOfRuns.add(runSession);
+              return runSession;
+            });
+    var timeout = shouldRetryTimeout;
+    if (timeout != null) builder.withShouldRetryTimeout(timeout);
+    return builder.build();
   }
 
   /// Schedules the future call that [runDueCalls] runs to run now.
@@ -221,6 +228,13 @@ void main() {
           );
 
           test(
+            'then the failure is reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callWillRetry, [false]);
+            },
+          );
+
+          test(
             'then the entry is deleted.',
             () async {
               expect(await harness.findEntries(_callName), isEmpty);
@@ -315,17 +329,72 @@ void main() {
             'then the error of the call and the error of shouldRetry are reported.',
             () {
               expect(harness.diagnostics.callExceptions, [
-                isA<Exception>().having(
-                  (e) => e.toString(),
-                  'toString',
-                  'Exception: ShouldRetryTestCall failed on run 1.',
-                ),
                 isA<StateError>().having(
                   (e) => e.message,
                   'message',
                   'shouldRetry failed.',
                 ),
+                isA<Exception>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  'Exception: ShouldRetryTestCall failed on run 1.',
+                ),
               ]);
+            },
+          );
+        },
+      );
+    },
+  );
+
+  withServerpod(
+    'Given a failing future call whose shouldRetry never completes and that is scheduled with a retry policy,',
+    rollbackDatabase: RollbackDatabase.disabled,
+    (sessionBuilder, _) {
+      late _ShouldRetryTestHarness harness;
+      late ShouldRetryTestCall testCall;
+
+      setUp(() async {
+        harness = _ShouldRetryTestHarness(
+          sessionBuilder,
+          shouldRetryTimeout: const Duration(milliseconds: 100),
+        );
+        testCall = ShouldRetryTestCall(() => Completer<bool>().future);
+        await harness.schedule(retryPolicy: _retryPolicy);
+      });
+
+      tearDown(() => harness.dispose());
+
+      group(
+        'when the due future calls are run once,',
+        () {
+          setUp(() async {
+            await harness.runDueCalls(testCall);
+          });
+
+          test(
+            'then the timeout and the error of the call are reported without a scheduled retry.',
+            () {
+              expect(harness.diagnostics.callExceptions, [
+                isA<TimeoutException>().having(
+                  (e) => e.message,
+                  'message',
+                  'shouldRetry of future call $_callName did not complete in time.',
+                ),
+                isA<Exception>().having(
+                  (e) => e.toString(),
+                  'toString',
+                  'Exception: ShouldRetryTestCall failed on run 1.',
+                ),
+              ]);
+              expect(harness.diagnostics.callWillRetry, [false, false]);
+            },
+          );
+
+          test(
+            'then the entry is deleted.',
+            () async {
+              expect(await harness.findEntries(_callName), isEmpty);
             },
           );
         },

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact text-styled button typically used for secondary actions.
 class HyperlinkTextButton extends StatelessWidget {

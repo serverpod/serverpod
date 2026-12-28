@@ -145,6 +145,7 @@ A future call fails when it throws. A call that returns normally has succeeded a
 | The call fails, has a policy, and the policy returns a delay | The failure is reported and the call runs again after at least that delay. |
 | The call fails, has a policy, and the policy returns no delay | The failure is reported and the call is dropped. A separate error is logged saying the call gave up and after how many retries. |
 | `shouldRetry` or the policy itself throws | That error is reported and the call is not retried. |
+| `shouldRetry` takes longer than 30 seconds | A timeout error is reported and the call is not retried. |
 
 Every failure is reported the way failures are reported today, with the attempt number added.
 

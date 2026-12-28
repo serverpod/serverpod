@@ -5,9 +5,9 @@
 #   curl -fsSL https://serverpod.dev/install.sh | sh
 #   curl -fsSL https://serverpod.dev/install.sh | sh -s -- --yes
 #
-# Supports macOS on Apple silicon and Linux on x86_64 (Ubuntu LTS is what we
-# test). Nothing outside ~/.serverpod is written except one line in your
-# shell startup files, and that is asked about first.
+# Supports macOS on Apple silicon and Intel, and Linux on x86_64 (Ubuntu LTS
+# is what we test). Nothing outside ~/.serverpod is written except one line in
+# your shell startup files, and that is asked about first.
 #
 # Environment overrides, mainly for CI:
 #   SERVERPOD_INSTALL_YES=1          same as --yes
@@ -18,7 +18,7 @@ set -eu
 
 # The bootstrap release this script downloads. The release workflow checks
 # that the tag it publishes matches.
-BOOTSTRAP_TAG="install-v1"
+BOOTSTRAP_TAG="install-v2"
 BOOTSTRAP_RELEASE="https://github.com/serverpod/serverpod/releases/download/$BOOTSTRAP_TAG"
 
 INSTALL_DIR="$HOME/.serverpod"
@@ -37,10 +37,18 @@ done
 
 # --- Platform -----------------------------------------------------------------
 
-case "$(uname -s)/$(uname -m)" in
+os="$(uname -s)"
+arch="$(uname -m)"
+# Under Rosetta, uname reports x86_64 on Apple silicon.
+if [ "$os" = "Darwin" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ]; then
+  arch="arm64"
+fi
+
+case "$os/$arch" in
   Linux/x86_64) PLATFORM="linux-x64" ;;
   Darwin/arm64) PLATFORM="macos-arm64" ;;
-  *) fail "$(uname -s) on $(uname -m) is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
+  Darwin/x86_64) PLATFORM="macos-x64" ;;
+  *) fail "$os on $arch is not supported yet. See https://docs.serverpod.dev/installation for manual setup." ;;
 esac
 
 # --- Host prerequisites -------------------------------------------------------
