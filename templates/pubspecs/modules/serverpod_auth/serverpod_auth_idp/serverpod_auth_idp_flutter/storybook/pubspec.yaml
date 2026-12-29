@@ -12,6 +12,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   provider: ^6.1.5
   serverpod_auth_idp_flutter:
     path: ../

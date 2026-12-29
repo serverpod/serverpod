@@ -57,14 +57,13 @@ void main() {
         fixture = EmailIdpTestFixture(
           config: EmailIdpConfig(
             secretHashPepper: 'pepper',
-            sendOtpLoginVerificationCode:
-                (
-                  session, {
-                  required email,
-                  required otpLoginRequestId,
-                  required verificationCode,
-                  required transaction,
-                }) {},
+            sendOtpLoginVerificationCode: (
+              session, {
+              required email,
+              required otpLoginRequestId,
+              required verificationCode,
+              required transaction,
+            }) {},
             otpLoginVerificationCodeGenerator: () => verificationCode,
           ),
         );

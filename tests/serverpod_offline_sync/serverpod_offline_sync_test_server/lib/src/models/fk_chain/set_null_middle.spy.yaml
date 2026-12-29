@@ -1,0 +1,6 @@
+class: FkChainSetNullMiddle
+table: fk_chain_set_null_middle
+database: sync
+fields:
+  name: String
+  cascadeMiddle: FkChainCascadeMiddle?, relation(fk, optional, onDelete=SetNull, deferred)

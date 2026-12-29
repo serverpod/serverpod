@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -22,7 +23,9 @@ import 'package:serverpod_test_shared_module_client/serverpod_test_shared_module
     as _iyerxm0e;
 import 'package:serverpod_test_sqlite_client/src/protocol/simple_data.dart'
     as _ilnisupq;
+
 import 'protocol.dart' as _il2as5qe;
+
 import 'package:serverpod_test_sqlite_client/migrations/migration_registry.dart';
 
 /// {@category Endpoint}
@@ -69,17 +72,15 @@ class EndpointTestTools extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    auth = _iacc.Caller(client);
-    auth_idp = _iaic.Caller(client);
-    shared_module = _iyerxm0e.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iacc.Caller auth;
+  final Client _client;
 
-  late final _iaic.Caller auth_idp;
+  late final _iacc.Caller auth = _iacc.Caller(_client);
 
-  late final _iyerxm0e.Caller shared_module;
+  late final _iaic.Caller auth_idp = _iaic.Caller(_client);
+
+  late final _iyerxm0e.Caller shared_module = _iyerxm0e.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -108,14 +109,11 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    testTools = EndpointTestTools(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointTestTools testTools;
+  late final EndpointTestTools testTools = EndpointTestTools(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

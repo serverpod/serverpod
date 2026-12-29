@@ -140,6 +140,7 @@ Future<void> performCreateWithTui(
   String analyticsMethod = 'create',
   List<ServerpodCreateConfig> configs = ServerpodCreateConfig.values,
   TemplateContext? defaultContext,
+  String? org,
 }) async {
   final result = await getCreateConfigState(
     name: name,
@@ -184,6 +185,7 @@ Future<void> performCreateWithTui(
           createDefaultMigrationForUpgrade: createDefaultMigrationForUpgrade,
           context: state.toTemplateContext(),
           analyticsMethod: analyticsMethod,
+          org: org,
         );
 
         final success = result is CreateSuccess;

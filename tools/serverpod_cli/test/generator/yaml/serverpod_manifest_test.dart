@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/src/analyzer/protocol_definition.dart';
 import 'package:serverpod_cli/src/config/config.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/serverpod_code_generator.dart';
 import 'package:serverpod_cli/src/generator/yaml/serverpod_manifest_generator.dart';
 import 'package:test/test.dart';
@@ -57,14 +56,12 @@ shared_packages:
   );
 
   test(
-    'Given a module with the databaseSync experimental feature and the '
-    'serverpod_offline_sync module, '
+    'Given a module depending on the serverpod_offline_sync module, '
     'when generating its Serverpod manifest, '
     'then the manifest contains the sync tables flag.',
     () {
       var config = GeneratorConfigBuilder()
           .withPackageType(PackageType.module)
-          .withEnabledExperimentalFeatures([ExperimentalFeature.databaseSync])
           .withModules([
             ModuleConfigBuilder(
               'serverpod_offline_sync',

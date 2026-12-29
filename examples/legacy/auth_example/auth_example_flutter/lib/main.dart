@@ -1,7 +1,7 @@
 import 'package:auth_example_flutter/src/widgets/account_page.dart';
 import 'package:auth_example_flutter/src/serverpod_client.dart';
 import 'package:auth_example_flutter/src/widgets/sign_in_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() async {
   // Need to call this as SessionManager is using Flutter bindings before runApp

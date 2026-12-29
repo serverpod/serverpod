@@ -16,8 +16,11 @@ dev_dependencies:
   serverpod_test: SERVERPOD_VERSION
   test: ^1.25.5
 
-# {{#flutterApp}}
 serverpod:
+  # Show local development session alerts as desktop notifications.
+  enable_development_notifications: true
+
+# {{#flutterApp}}
   scripts:
     # Build the Flutter web app and copy it to the server's web directory.
     # Windows uses xcopy since flutter's --output flag doesn't work there.

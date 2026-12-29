@@ -1,6 +1,5 @@
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/src/analyzer/protocol_definition.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/dart/server_code_generator.dart';
 import 'package:test/test.dart';
 
@@ -14,7 +13,7 @@ void main() {
   var expectedFileName = path.join('lib', 'src', 'generated', 'serverpod.dart');
 
   group(
-    'Given the databaseSync experimental feature enabled and the sync module, '
+    'Given the sync module, '
     'when generating the Serverpod class,',
     () {
       late Map<String, String> codeMap;
@@ -26,18 +25,12 @@ void main() {
             models: [],
             futureCalls: [],
           ),
-          config: GeneratorConfigBuilder()
-              .withName(projectName)
-              .withEnabledExperimentalFeatures([
-                ExperimentalFeature.databaseSync,
-              ])
-              .withModules([
-                ModuleConfigBuilder(
-                  'serverpod_offline_sync',
-                  'offline_sync',
-                ).build(),
-              ])
-              .build(),
+          config: GeneratorConfigBuilder().withName(projectName).withModules([
+            ModuleConfigBuilder(
+              'serverpod_offline_sync',
+              'offline_sync',
+            ).build(),
+          ]).build(),
         );
       });
 
@@ -85,7 +78,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled without the sync module, '
+    'Given no sync module, '
     'when generating the Serverpod class,',
     () {
       late Map<String, String> codeMap;
@@ -99,40 +92,8 @@ void main() {
           ),
           config: GeneratorConfigBuilder()
               .withName(projectName)
-              .withEnabledExperimentalFeatures([
-                ExperimentalFeature.databaseSync,
-              ])
               .withAuthModule()
               .build(),
-        );
-      });
-
-      test('then offline sync is not configured.', () {
-        expect(codeMap[expectedFileName], isNot(contains('OfflineSync')));
-        expect(codeMap[expectedFileName], isNot(contains('offlineSync')));
-      });
-    },
-  );
-
-  group(
-    'Given the databaseSync experimental feature disabled with the sync module, '
-    'when generating the Serverpod class,',
-    () {
-      late Map<String, String> codeMap;
-
-      setUpAll(() {
-        codeMap = generator.generateProtocolCode(
-          protocolDefinition: const ProtocolDefinition(
-            endpoints: [],
-            models: [],
-            futureCalls: [],
-          ),
-          config: GeneratorConfigBuilder().withName(projectName).withModules([
-            ModuleConfigBuilder(
-              'serverpod_offline_sync',
-              'offline_sync',
-            ).build(),
-          ]).build(),
         );
       });
 

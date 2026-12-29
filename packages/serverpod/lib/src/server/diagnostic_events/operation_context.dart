@@ -73,6 +73,22 @@ final class FutureCallOpContext extends OperationEventContext {
   /// The name of the future call.
   final String futureCallName;
 
+  /// How many retries of the future call had already run when the event
+  /// occurred.
+  final int retryAttempt;
+
+  /// Whether a retry of the failed future call has been scheduled.
+  ///
+  /// It is `true` for an intermediate failure. It is `false` when no retry was
+  /// scheduled: the call has no retry policy, `shouldRetry` returned `false`,
+  /// the policy gave up, deciding whether to retry failed, the call was
+  /// cancelled while it ran, or saving the retry failed. In that last case the
+  /// same attempt runs again later, and is reported again if it fails.
+  ///
+  /// It is `null` for events that do not report the failure of a run, such as
+  /// events that the future call submits itself while it runs.
+  final bool? willRetry;
+
   /// Creates a new [FutureCallOpContext].
   const FutureCallOpContext({
     required super.serverName,
@@ -81,6 +97,8 @@ final class FutureCallOpContext extends OperationEventContext {
     required super.sessionId,
     super.userAuthInfo,
     required this.futureCallName,
+    this.retryAttempt = 0,
+    this.willRetry,
   }) : super(operationType: OperationType.future);
 
   @override
@@ -88,6 +106,8 @@ final class FutureCallOpContext extends OperationEventContext {
     return {
       ...super.toJson(),
       'futureCallName': futureCallName,
+      'retryAttempt': retryAttempt,
+      'willRetry': willRetry,
     };
   }
 }

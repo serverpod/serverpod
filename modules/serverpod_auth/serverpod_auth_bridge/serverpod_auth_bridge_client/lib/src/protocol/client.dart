@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_bridge_client/src/protocol/legacy_authentication_response.dart'
     as _ipoqf6n1;
 import 'package:serverpod_auth_bridge_client/src/protocol/legacy_user_info.dart'
@@ -248,23 +249,18 @@ class EndpointSessionMigration extends _isc.EndpointRef {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    legacyAdmin = EndpointLegacyAdmin(this);
-    legacyEmail = EndpointLegacyEmail(this);
-    legacyStatus = EndpointLegacyStatus(this);
-    legacyUser = EndpointLegacyUser(this);
-    sessionMigration = EndpointSessionMigration(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointLegacyAdmin legacyAdmin;
+  late final EndpointLegacyAdmin legacyAdmin = EndpointLegacyAdmin(this);
 
-  late final EndpointLegacyEmail legacyEmail;
+  late final EndpointLegacyEmail legacyEmail = EndpointLegacyEmail(this);
 
-  late final EndpointLegacyStatus legacyStatus;
+  late final EndpointLegacyStatus legacyStatus = EndpointLegacyStatus(this);
 
-  late final EndpointLegacyUser legacyUser;
+  late final EndpointLegacyUser legacyUser = EndpointLegacyUser(this);
 
-  late final EndpointSessionMigration sessionMigration;
+  late final EndpointSessionMigration sessionMigration =
+      EndpointSessionMigration(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

@@ -51,10 +51,12 @@ templates/serverpod_templates/modulename_server/lib/src/generated/
 templates/serverpod_templates/modulename_server/test/integration/test_tools/
 .asdf
 .tool-versions
+.agents
 .cursor
 .claude
 .augment
 .openhands
+**/.config/dart_skills/
 
 # Embedded PostgreSQL runtime artifacts (data dir, sockets, pidfiles)
 .serverpod/
@@ -67,3 +69,7 @@ PLAN.md
 # Scratch paths for the migration tests
 **/migration_test_protocol_files/
 **/repair-migration/
+
+# Offline sync benchmark and soak output
+.dst-soak/
+.scale-benchmark/

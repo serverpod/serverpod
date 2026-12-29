@@ -9,7 +9,6 @@ import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/base.d
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/default.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/scope.dart';
 import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/sync.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/util/model_helper.dart';
 import 'package:serverpod_cli/src/util/string_validators.dart';
 import 'package:serverpod_cli/src/util/type_validators.dart';
@@ -301,22 +300,6 @@ class Restrictions {
         SourceSpanSeverityException(
           'The "database" property must be one of: '
           '${ModelDatabaseDefinition.values.map((e) => e.name).join(', ')}.',
-          span,
-        ),
-      ];
-    }
-
-    if (database == ModelDatabaseDefinition.sync &&
-        !config.isExperimentalFeatureEnabled(
-          ExperimentalFeature.databaseSync,
-        )) {
-      return [
-        SourceSpanSeverityException(
-          'The "database: sync" option is experimental. Enable it with the '
-          '"databaseSync" experimental feature, either through the '
-          '"--experimental-features databaseSync" command line flag or by '
-          'setting "databaseSync: true" under "experimental_features" in the '
-          'generator.yaml file.',
           span,
         ),
       ];
@@ -1170,6 +1153,26 @@ class Restrictions {
       ];
     }
 
+    if (index.ginOperatorClass == GinOperatorClass.trgmOps) {
+      var nonStringFields = definition.fieldsIncludingInherited
+          .where(
+            (field) =>
+                index.fields.contains(field.columnName) &&
+                field.type.className != 'String',
+          )
+          .map((field) => field.name)
+          .toList();
+      if (nonStringFields.isNotEmpty) {
+        return [
+          SourceSpanSeverityException(
+            'The "gin" index type with operator class "trgmOps" requires all '
+            'indexed fields to be of type String (fields: ${nonStringFields.join(', ')}).',
+            span,
+          ),
+        ];
+      }
+    }
+
     return [];
   }
 
@@ -1337,6 +1340,22 @@ class Restrictions {
 
     var parentDefinition = parsedModels.findByTableName(content);
     if (parentDefinition is ModelClassDefinition) {
+      var foreignKeyField = definition.findField(parentNodeName);
+      var referenceField = parentDefinition.findField(defaultPrimaryKeyName);
+      if (foreignKeyField != null &&
+          foreignKeyField.type.isIdType &&
+          referenceField != null &&
+          foreignKeyField.type.className != referenceField.type.className) {
+        return [
+          SourceSpanSeverityException(
+            'The field "$parentNodeName" is of type '
+            '"${foreignKeyField.type.className}" but reference field "id" '
+            'on table "$content" is of type "${referenceField.type.className}".',
+            span,
+          ),
+        ];
+      }
+
       var syncBoundaryError = validateSyncRelationBoundary(
         model: definition,
         relatedModel: parentDefinition,
@@ -1560,9 +1579,12 @@ class Restrictions {
     errors = [
       for (var error in errors)
         SourceSpanSeverityException(
-          'The "table" property is not allowed due to invalid "id" field '
-          'defined on parent classes. ${error.message}',
+          error.severity == SourceSpanSeverity.error
+              ? 'The "table" property is not allowed due to invalid "id" field '
+                    'defined on parent classes. ${error.message}'
+              : 'The inherited "id" field: ${error.message}',
           error.span,
+          severity: error.severity,
         ),
     ];
 
@@ -1630,16 +1652,25 @@ class Restrictions {
           span,
         ),
       );
-    } else if (!field.hasDefaults) {
+    } else if (!field.hasDefaults && field.type.nullable) {
+      var hasGenerator = SupportedIdType.all.any(
+        (type) =>
+            type.type.className == typeClassName && type.defaultValue != null,
+      );
       errors.add(
         SourceSpanSeverityException(
-          'The type "$typeClassName" must have a default value. Use '
-          'either the "${Keyword.defaultModelKey}" key or the '
-          '"${Keyword.defaultPersistKey}" key to set it.',
+          hasGenerator
+              ? 'The type "$typeClassName" must have a default value. Use '
+                    'either the "${Keyword.defaultModelKey}" key or the '
+                    '"${Keyword.defaultPersistKey}" key to set it.'
+              : 'The id type "$typeClassName" has no default generator and '
+                    'must be non-nullable. Remove the "?" operator '
+                    '(e.g. ${field.name}: $typeClassName).',
           span,
         ),
       );
-    } else if (field.type.className == 'int' && !field.type.nullable) {
+    } else if (field.defaultPersistValue == defaultIntSerial &&
+        !field.type.nullable) {
       errors.add(
         SourceSpanSeverityException(
           'The type "$typeClassName" must be nullable for the field '
@@ -1652,6 +1683,21 @@ class Restrictions {
 
     if (classDefinition.isSyncTable && !isSyncIdFieldValid(field)) {
       errors.add(SourceSpanSeverityException(syncIdFieldError, span));
+    }
+
+    if (typeClassName == 'DateTime' &&
+        (field.defaultModelValue == defaultDateTimeValueNow ||
+            field.defaultPersistValue == defaultDateTimeValueNow)) {
+      errors.add(
+        SourceSpanSeverityException(
+          'The "now" default does not guarantee unique IDs. Batched inserts '
+          'can collide, and PostgreSQL database defaults reuse the same '
+          'timestamp within a transaction. Use distinct caller-supplied timestamps '
+          'or change the ID type to UuidValue with a random or random_v7 default.',
+          span,
+          severity: SourceSpanSeverity.info,
+        ),
+      );
     }
 
     return errors;
@@ -2272,7 +2318,8 @@ class Restrictions {
         validIndexTypes = {'gist', 'spgist'};
       }
 
-      if (content == 'gin') {
+      if (content == 'gin' &&
+          index.firstOrNull?.ginOperatorClass != GinOperatorClass.trgmOps) {
         var nonJsonbFields = indexFields
             .where((f) => !f.type.isJsonbSerialized)
             .map((f) => f.name)

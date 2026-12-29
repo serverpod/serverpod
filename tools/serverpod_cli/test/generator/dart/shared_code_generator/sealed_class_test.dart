@@ -371,8 +371,7 @@ void main() {
           expect(
             undefinedClass,
             isNotNull,
-            reason:
-                '_Undefined class was not created even though the hierarchy contains a nullable inherited field',
+            reason: '_Undefined class was not created even though the hierarchy contains a nullable inherited field',
           );
         },
       );

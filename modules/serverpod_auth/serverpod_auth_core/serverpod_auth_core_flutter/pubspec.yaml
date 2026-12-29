@@ -3,14 +3,14 @@
 
 name: serverpod_auth_core_flutter
 description: Serverpod core authentication Flutter module, used by serverpod_auth_idp.
-version: 4.1.2
+version: 4.2.0
 repository: https://github.com/serverpod/serverpod
 homepage: https://serverpod.dev
 issue_tracker: https://github.com/serverpod/serverpod/issues
 
 environment:
-  sdk: '^3.12.2'
-  flutter: '^3.44.4'
+  sdk: '^3.13.3'
+  flutter: '^3.47.3'
 
 resolution: workspace
 
@@ -19,10 +19,10 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: '>=10.0.0 <12.0.0'
-  meta: ^1.15.0
-  serverpod_auth_core_client: 4.1.2
+  meta: ^1.18.3
+  serverpod_auth_core_client: 4.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  serverpod_lints: 4.1.2
+  serverpod_lints: 4.2.0

@@ -273,6 +273,7 @@ PostgresDatabaseConfig _embeddedDatabase(PostgresDatabaseConfig database) {
     searchPaths: named.searchPaths,
     maxConnectionCount: named.maxConnectionCount,
     dataPath: _embeddedDataPath,
+    idleCheckAfter: named.idleCheckAfter,
   );
 }
 

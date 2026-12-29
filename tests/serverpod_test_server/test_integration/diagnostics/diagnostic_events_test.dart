@@ -8,6 +8,7 @@ import 'package:serverpod/serverpod.dart';
 
 import 'package:serverpod_test_client/serverpod_test_client.dart';
 import 'package:serverpod_test_server/src/generated/endpoints.dart' as e;
+import 'package:serverpod_test_server/src/generated/future_calls.dart';
 import 'package:serverpod_test_server/src/generated/protocol.dart' as p;
 import 'package:serverpod_test_server/test_util/test_serverpod.dart';
 
@@ -29,13 +30,14 @@ void main() {
     late Serverpod pod;
     late DiagnosticEventRecord<ExceptionEvent> record;
 
+    // Fixed port distinct from other suites' (8080 is held by the
+    // startup/shutdown subprocess) so it is the web server that collides,
+    // deterministically, even when run concurrently.
+    const sharedPort = 8077;
+
     setUpAll(() async {
       exceptionHandler = TestExceptionHandler();
 
-      // Fixed port distinct from other suites' (8080 is held by the
-      // startup/shutdown subprocess) so it is the web server that collides,
-      // deterministically, even when run concurrently.
-      const sharedPort = 8077;
       final config = ServerpodConfig(
         apiServer: ServerConfig(
           port: sharedPort,
@@ -83,11 +85,8 @@ void main() {
       },
     );
 
-    test('then the diagnostic event exception message is correct', () async {
-      expect(
-        (record.event.exception as SocketException).message,
-        contains('Failed to create server socket'),
-      );
+    test('then the diagnostic event exception names the port', () async {
+      expect((record.event.exception as SocketException).port, sharedPort);
     });
 
     test('then the diagnostic event space is framework', () async {
@@ -153,6 +152,68 @@ void main() {
           expect(record.event.exception, isA<Exception>());
           expect(record.space, equals(OriginSpace.application));
           expect(record.context, isA<FutureCallOpContext>());
+          expect(
+            record.context.toJson(),
+            allOf([
+              containsPair('retryAttempt', 0),
+              containsPair('willRetry', false),
+            ]),
+          );
+        },
+      );
+
+      test(
+        'when a future call with a retry policy of one retry fails on every run '
+        'then the context of each event has the retry attempt and whether a retry is scheduled.',
+        () async {
+          await pod.futureCalls
+              .callWithDelay(Duration.zero)
+              .withRetryPolicy(
+                const FixedDelayRetryPolicy(
+                  maxAttempts: 1,
+                  delay: Duration.zero,
+                ),
+              )
+              .testRetryCall
+              .fail('temporary');
+
+          final records = await exceptionHandler.events
+              .take(2)
+              .toList()
+              .timeout(const Duration(seconds: 20));
+          final contexts = records.map(
+            (record) => record.context as FutureCallOpContext,
+          );
+          expect(
+            contexts.map(
+              (context) => (context.retryAttempt, context.willRetry),
+            ),
+            [(0, true), (1, false)],
+          );
+        },
+      );
+
+      test(
+        'when an event is submitted with the session of a running future call '
+        'then the context has the retry attempt and no retry decision.',
+        () async {
+          final session = FutureCallSession(
+            server: pod.server,
+            futureCallName: 'running-call',
+            retryAttempt: 2,
+            enableLogging: false,
+          );
+          addTearDown(session.close);
+
+          pod.experimental.submitDiagnosticEvent(
+            ExceptionEvent(Exception('Handled.'), StackTrace.current),
+            session: session,
+          );
+
+          final record = await exceptionHandler.events.first.timeout(timeout);
+          final context = record.context as FutureCallOpContext;
+          expect(context.retryAttempt, 2);
+          expect(context.willRetry, isNull);
         },
       );
     },

@@ -6,6 +6,7 @@ import 'package:serverpod_test_server/test_util/test_serverpod.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 import 'package:web_socket/web_socket.dart';
+
 import '../websocket_extensions.dart';
 
 void main() {
@@ -110,8 +111,7 @@ void main() {
           await expectLater(
             delayedStreamIsCanceled.future.timeout(Duration(seconds: 5)),
             completes,
-            reason:
-                'Websocket connection was not closed when only stream was closed.',
+            reason: 'Websocket connection was not closed when only stream was closed.',
           );
         },
       );
@@ -243,12 +243,6 @@ void main() {
         MethodStreaming.delayedStreamResponseController =
             delayedStreamResponseCompleter;
 
-        delayedStreamResponseCompleter.future.then(
-          (StreamController controller) => controller.onCancel = () {
-            delayedStreamIsCanceled.complete();
-          },
-        );
-
         await server.startWithDatabase();
         webSocket = await WebSocket.connect(
           Uri.parse(server.methodWebSocketUrl),
@@ -263,6 +257,13 @@ void main() {
             inputStreams: [],
           ),
         );
+
+        // Install the observer before sending close: producer cancellation can
+        // happen synchronously, before a pending future.then callback runs.
+        final controller = await delayedStreamResponseCompleter.future.timeout(
+          const Duration(seconds: 10),
+        );
+        controller.onCancel = delayedStreamIsCanceled.complete;
       });
 
       tearDown(() async {

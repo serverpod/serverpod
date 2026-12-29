@@ -522,8 +522,7 @@ void main() async {
             expect(
               pubspec.readAsStringSync(),
               contains('serverpod_auth_idp_flutter:'),
-              reason:
-                  'Flutter pubspec file does not have serverpod_auth_idp_flutter dependency.',
+              reason: 'Flutter pubspec file does not have serverpod_auth_idp_flutter dependency.',
             );
           },
         );
@@ -546,8 +545,7 @@ void main() async {
             expect(
               content,
               contains('flutter_secure_storage: ^10.0.0'),
-              reason:
-                  'Flutter pubspec file does not have flutter_secure_storage override.',
+              reason: 'Flutter pubspec file does not have flutter_secure_storage override.',
             );
           },
         );
@@ -737,22 +735,24 @@ void main() async {
           );
         });
 
-        test('has a pubspec file with serverpod_auth_idp_client dependency', () {
-          final pubspec = File(
-            path.join(tempPath, clientDir, 'pubspec.yaml'),
-          );
-          expect(
-            pubspec.existsSync(),
-            isTrue,
-            reason: 'Client pubspec file does not exist.',
-          );
-          expect(
-            pubspec.readAsStringSync(),
-            contains('serverpod_auth_idp_client:'),
-            reason:
-                'Client pubspec file does not have serverpod_auth_idp_client dependency.',
-          );
-        });
+        test(
+          'has a pubspec file with serverpod_auth_idp_client dependency',
+          () {
+            final pubspec = File(
+              path.join(tempPath, clientDir, 'pubspec.yaml'),
+            );
+            expect(
+              pubspec.existsSync(),
+              isTrue,
+              reason: 'Client pubspec file does not exist.',
+            );
+            expect(
+              pubspec.readAsStringSync(),
+              contains('serverpod_auth_idp_client:'),
+              reason: 'Client pubspec file does not have serverpod_auth_idp_client dependency.',
+            );
+          },
+        );
 
         test('has a project_client file', () {
           expect(
@@ -1100,8 +1100,7 @@ void main() async {
             contains(
               'flutter-vm-service-info-$projectName.json',
             ),
-            reason:
-                'Flutter configuration does not reference the per-app VM service info file.',
+            reason: 'Flutter configuration does not reference the per-app VM service info file.',
           );
 
           // Verify flutter config appears before server config
@@ -1111,8 +1110,7 @@ void main() async {
           expect(
             flutterIndex,
             lessThan(serverIndex),
-            reason:
-                'Flutter configuration should appear before server configuration.',
+            reason: 'Flutter configuration should appear before server configuration.',
           );
         });
 
@@ -1135,8 +1133,7 @@ void main() async {
           expect(
             launchJson.contains('"${projectName} (full stack)"'),
             isTrue,
-            reason:
-                'launch.json does not contain full stack compound configuration.',
+            reason: 'launch.json does not contain full stack compound configuration.',
           );
         });
       });

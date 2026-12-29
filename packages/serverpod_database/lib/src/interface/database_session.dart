@@ -2,20 +2,18 @@ import '../concepts/transaction.dart';
 import '../database.dart';
 
 /// Function type for logging a query.
-typedef LogQueryFunction =
-    void Function({
-      required String query,
-      required Duration duration,
-      required int? numRowsAffected,
-      required String? error,
-      required StackTrace stackTrace,
-    });
+typedef LogQueryFunction = void Function({
+  required String query,
+  required Duration duration,
+  required int? numRowsAffected,
+  required String? error,
+  required StackTrace stackTrace,
+});
 
 /// Function type for logging a warning during the execution of a query.
-typedef LogWarningFunction =
-    Future<void> Function(
-      String message,
-    );
+typedef LogWarningFunction = Future<void> Function(
+  String message,
+);
 
 /// Interface for accessing the database.
 abstract interface class DatabaseSession {

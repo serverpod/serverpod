@@ -47,6 +47,7 @@ class _RecordingDiagnosticsService implements FutureCallDiagnosticsService {
     Object error,
     StackTrace stackTrace, {
     required Session session,
+    required bool willRetry,
   }) {
     callExceptions.add(error);
   }
@@ -127,7 +128,7 @@ void main() {
           diagnosticsService: diagnostics,
           internalSession: sessionBuilder.build(),
           logSession: sessionBuilder.build(),
-          sessionProvider: (_) => sessionBuilder.build(),
+          sessionProvider: (_, _) => sessionBuilder.build(),
           initializeFutureCall: (_, _) {},
         );
 

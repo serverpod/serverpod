@@ -12,15 +12,18 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:clock/clock.dart' as _io0w16m8;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/my_trigger_type.dart'
     as _icum80ls;
 import 'package:serverpod_test_server/src/generated/simple_data.dart'
     as _i685tvwm;
+
 import '../futureCalls/test_call.dart' as _i3varv2q;
 import '../futureCalls/test_exception_call.dart' as _i6a94ofc;
 import '../futureCalls/test_generated_call.dart' as _iwn8y0ww;
+import '../futureCalls/test_retry_call.dart' as _it4m5thl;
 import 'future_calls_generated_models/test_generated_call_bye_model.dart'
     as _ip57k4t4;
 import 'future_calls_generated_models/test_generated_call_execute_with_trigger_model.dart'
@@ -29,10 +32,15 @@ import 'future_calls_generated_models/test_generated_call_hello_model.dart'
     as _ifspsmem;
 import 'future_calls_generated_models/test_generated_call_invoke_model.dart'
     as _i3yv7lzj;
+import 'future_calls_generated_models/test_retry_call_fail_model.dart'
+    as _iu5opqcr;
 
 /// Invokes a future call.
-typedef _InvokeFutureCall =
-    Future<void> Function(String name, _is.SerializableModel? object);
+typedef _InvokeFutureCall = Future<void> Function(
+  String name,
+  _is.SerializableModel? object, {
+  _is.FutureCallRetryPolicy? retryPolicy,
+});
 
 extension ServerpodFutureCallsGetter on _is.Serverpod {
   /// Generated future calls.
@@ -82,6 +90,7 @@ class FutureCalls extends _is.FutureCallDispatch<_FutureCallRef> {
       'TestGeneratedCallInvokeFutureCall': TestGeneratedCallInvokeFutureCall(),
       'TestGeneratedCallExecuteWithTriggerFutureCall':
           TestGeneratedCallExecuteWithTriggerFutureCall(),
+      'TestRetryCallFailFutureCall': TestRetryCallFailFutureCall(),
     };
     _futureCallManager = futureCallManager;
     _serverId = serverId;
@@ -96,13 +105,14 @@ class FutureCalls extends _is.FutureCallDispatch<_FutureCallRef> {
     String? identifier,
   }) {
     return _FutureCallRef(
-      (name, object) {
+      (name, object, {retryPolicy}) {
         return _effectiveFutureCallManager.scheduleFutureCall(
           name,
           object,
           time,
           _effectiveServerId,
           identifier,
+          retryPolicy: retryPolicy,
         );
       },
     );
@@ -114,13 +124,14 @@ class FutureCalls extends _is.FutureCallDispatch<_FutureCallRef> {
     String? identifier,
   }) {
     return _FutureCallRef(
-      (name, object) {
+      (name, object, {retryPolicy}) {
         return _effectiveFutureCallManager.scheduleFutureCall(
           name,
           object,
           DateTime.now().toUtc().add(delay),
           _effectiveServerId,
           identifier,
+          retryPolicy: retryPolicy,
         );
       },
     );
@@ -160,7 +171,7 @@ class _RecurringFutureCallDispatchImpl
   @override
   _FutureCallRef cron(String cronExpression) {
     return _FutureCallRef(
-      (name, object) {
+      (name, object, {retryPolicy}) {
         return _futureCallManager.scheduleFutureCall(
           name,
           object,
@@ -168,6 +179,7 @@ class _RecurringFutureCallDispatchImpl
           _serverId,
           _identifier,
           scheduling: _is.CronFutureCallScheduling(cron: cronExpression),
+          retryPolicy: retryPolicy,
         );
       },
     );
@@ -180,7 +192,7 @@ class _RecurringFutureCallDispatchImpl
   }) {
     final now = _io0w16m8.clock.now().toUtc();
     return _FutureCallRef(
-      (name, object) {
+      (name, object, {retryPolicy}) {
         return _futureCallManager.scheduleFutureCall(
           name,
           object,
@@ -191,14 +203,15 @@ class _RecurringFutureCallDispatchImpl
             interval: interval,
             start: start,
           ),
+          retryPolicy: retryPolicy,
         );
       },
     );
   }
 }
 
-class _FutureCallRef {
-  _FutureCallRef(this._invokeFutureCall);
+class _FutureCallRefBase {
+  _FutureCallRefBase(this._invokeFutureCall);
 
   final _InvokeFutureCall _invokeFutureCall;
 
@@ -211,6 +224,26 @@ class _FutureCallRef {
   late final testGeneratedCall = _TestGeneratedCallFutureCallDispatcher(
     _invokeFutureCall,
   );
+
+  late final testRetryCall = _TestRetryCallFutureCallDispatcher(
+    _invokeFutureCall,
+  );
+}
+
+class _FutureCallRef extends _FutureCallRefBase {
+  _FutureCallRef(_InvokeFutureCall invokeFutureCall) : super(invokeFutureCall);
+
+  /// Retries the future call according to [retryPolicy] when it fails.
+  _FutureCallRefBase withRetryPolicy(_is.FutureCallRetryPolicy retryPolicy) {
+    final policy = retryPolicy;
+    return _FutureCallRefBase(
+      (name, object, {retryPolicy}) => _invokeFutureCall(
+        name,
+        object,
+        retryPolicy: policy,
+      ),
+    );
+  }
 }
 
 class _TestCallFutureCallDispatcher {
@@ -303,6 +336,20 @@ class _TestGeneratedCallFutureCallDispatcher {
   }
 }
 
+class _TestRetryCallFutureCallDispatcher {
+  _TestRetryCallFutureCallDispatcher(this._invokeFutureCall);
+
+  final _InvokeFutureCall _invokeFutureCall;
+
+  Future<void> fail(String reason) {
+    var object = _iu5opqcr.TestRetryCallFailModel(reason: reason);
+    return _invokeFutureCall(
+      'TestRetryCallFailFutureCall',
+      object,
+    );
+  }
+}
+
 class TestCallRunFutureCall extends _is.FutureCall<_i685tvwm.SimpleData>
     implements _is.InvokableFutureCall<_i685tvwm.SimpleData> {
   @override
@@ -315,6 +362,15 @@ class TestCallRunFutureCall extends _is.FutureCall<_i685tvwm.SimpleData>
       data,
     );
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _i3varv2q.TestCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 class TestExceptionCallRunFutureCall
@@ -330,6 +386,15 @@ class TestExceptionCallRunFutureCall
       data,
     );
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _i6a94ofc.TestExceptionCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 class TestGeneratedCallHelloFutureCall
@@ -347,6 +412,15 @@ class TestGeneratedCallHelloFutureCall
       );
     }
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 class TestGeneratedCallByeFutureCall
@@ -365,6 +439,15 @@ class TestGeneratedCallByeFutureCall
       );
     }
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 /// A sample future call that logs data.
@@ -381,6 +464,15 @@ class TestGeneratedCallLogDataFutureCall
       data!,
     );
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 class TestGeneratedCallDoTaskFutureCall extends _is.FutureCall
@@ -392,6 +484,15 @@ class TestGeneratedCallDoTaskFutureCall extends _is.FutureCall
   ) async {
     await _iwn8y0ww.TestGeneratedCall().doTask(session);
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 /// A future call method named `invoke`, which is not reserved and generates
@@ -411,6 +512,15 @@ class TestGeneratedCallInvokeFutureCall
       );
     }
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
 }
 
 /// Future call with enum parameter.
@@ -433,4 +543,39 @@ class TestGeneratedCallExecuteWithTriggerFutureCall
       );
     }
   }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _iwn8y0ww.TestGeneratedCall().shouldRetry(
+    session,
+    context,
+  );
+}
+
+class TestRetryCallFailFutureCall
+    extends _is.FutureCall<_iu5opqcr.TestRetryCallFailModel>
+    implements _is.InvokableFutureCall<_iu5opqcr.TestRetryCallFailModel> {
+  @override
+  _ida.Future<void> invoke(
+    _is.Session session,
+    _iu5opqcr.TestRetryCallFailModel? object,
+  ) async {
+    if (object != null) {
+      await _it4m5thl.TestRetryCall().fail(
+        session,
+        object.reason,
+      );
+    }
+  }
+
+  @override
+  _ida.FutureOr<bool> shouldRetry(
+    _is.Session session,
+    _is.FutureCallRetryContext context,
+  ) => _it4m5thl.TestRetryCall().shouldRetry(
+    session,
+    context,
+  );
 }

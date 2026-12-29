@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../../changed_id_type/nested_one_to_many/team.dart' as _i9bz1am4;
 
 abstract class PlayerUuid

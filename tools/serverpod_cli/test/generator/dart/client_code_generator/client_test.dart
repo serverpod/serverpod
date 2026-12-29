@@ -71,6 +71,140 @@ void main() {
   );
 
   group(
+    'Given a protocol definition with an endpoint when generating client file',
+    () {
+      var endpointName = 'testing';
+      var protocolDefinition = ProtocolDefinition(
+        endpoints: [
+          EndpointDefinitionBuilder()
+              .withClassName('${endpointName.pascalCase}Endpoint')
+              .withName(endpointName)
+              .build(),
+        ],
+        models: [],
+        futureCalls: [],
+      );
+
+      var codeMap = generator.generateProtocolCode(
+        protocolDefinition: protocolDefinition,
+        config: GeneratorConfigBuilder()
+            .withName(projectName)
+            .withModules([])
+            .build(),
+      );
+
+      late var compilationUnit = parseString(
+        content: codeMap[expectedFileName]!,
+      ).unit;
+
+      late var clientClass = CompilationUnitHelpers.tryFindClassDeclaration(
+        compilationUnit,
+        name: 'Client',
+      );
+
+      test('then the endpoint field is initialized lazily.', () {
+        expect(
+          CompilationUnitHelpers.hasFieldDeclaration(
+            clientClass!,
+            name: endpointName,
+            type: 'EndpointTesting',
+            isFinal: true,
+            isLate: true,
+            initializerMethod: 'EndpointTesting',
+          ),
+          isTrue,
+        );
+      });
+
+      test('then the constructor does not initialize the endpoint field.', () {
+        var constructor = CompilationUnitHelpers.tryFindConstructorDeclaration(
+          clientClass!,
+          name: null,
+        );
+
+        expect(constructor, isNotNull);
+        expect(constructor!.body.toSource(), isNot(contains('testing =')));
+      });
+    },
+  );
+
+  group(
+    'Given a protocol definition with modules when generating client file',
+    () {
+      var codeMap = generator.generateProtocolCode(
+        protocolDefinition: const ProtocolDefinition(
+          endpoints: [],
+          models: [],
+          futureCalls: [],
+        ),
+        config: GeneratorConfigBuilder()
+            .withName(projectName)
+            .withAuthModule()
+            .build(),
+      );
+
+      late var compilationUnit = parseString(
+        content: codeMap[expectedFileName]!,
+      ).unit;
+
+      test('then the modules field is initialized lazily.', () {
+        var clientClass = CompilationUnitHelpers.tryFindClassDeclaration(
+          compilationUnit,
+          name: 'Client',
+        );
+
+        expect(
+          CompilationUnitHelpers.hasFieldDeclaration(
+            clientClass!,
+            name: 'modules',
+            type: 'Modules',
+            isFinal: true,
+            isLate: true,
+            initializerMethod: 'Modules',
+          ),
+          isTrue,
+        );
+      });
+
+      test('then module caller fields are initialized lazily.', () {
+        var modulesClass = CompilationUnitHelpers.tryFindClassDeclaration(
+          compilationUnit,
+          name: 'Modules',
+        );
+
+        expect(
+          CompilationUnitHelpers.hasFieldDeclaration(
+            modulesClass!,
+            name: 'auth',
+            isFinal: true,
+            isLate: true,
+            initializerMethod: 'Caller',
+          ),
+          isTrue,
+        );
+      });
+
+      test(
+        'then the modules constructor does not initialize module callers.',
+        () {
+          var modulesClass = CompilationUnitHelpers.tryFindClassDeclaration(
+            compilationUnit,
+            name: 'Modules',
+          );
+          var constructor =
+              CompilationUnitHelpers.tryFindConstructorDeclaration(
+                modulesClass!,
+                name: null,
+              );
+
+          expect(constructor, isNotNull);
+          expect(constructor!.body.toSource(), isNot(contains('auth =')));
+        },
+      );
+    },
+  );
+
+  group(
     'Given a protocol definition with a method with Stream return value when generating client file',
     () {
       var endpointName = 'testing';

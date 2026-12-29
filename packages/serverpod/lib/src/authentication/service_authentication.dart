@@ -2,6 +2,11 @@ import '../server/session.dart';
 import 'authentication_info.dart';
 import 'scope.dart';
 
+/// Whether [secret] is long enough to be accepted as a service credential.
+bool isValidServiceSecret(String? secret) {
+  return secret != null && secret.length > 20;
+}
+
 /// The [AuthenticationHandler] for the servers service connection.
 Future<AuthenticationInfo?> serviceAuthenticationHandler(
   Session session,

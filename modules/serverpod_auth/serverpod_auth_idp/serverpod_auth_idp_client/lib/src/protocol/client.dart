@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/src/protocol/providers/email/models/email_account_otp_verification_result.dart'
@@ -110,9 +111,14 @@ abstract class EndpointEmailIdpBase extends EndpointIdpBase {
   /// sent to [email] with a verification link, which the user must open to
   /// complete the registration.
   ///
-  /// Always returns a account request ID, which can be used to complete the
+  /// Returns an account request ID, which can be used to complete the
   /// registration. If the email is already registered, the returned ID will not
   /// be valid.
+  ///
+  /// Throws an [EmailAccountRequestException] with reason
+  /// [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
+  /// registrations have been started for [email] within the configured
+  /// timeframe.
   _ida.Future<_isc.UuidValue> startRegistration({required String email});
 
   /// Verifies an account request code and returns a token
@@ -320,9 +326,14 @@ abstract class EndpointEmailOtpIdpBase extends EndpointEmailIdpBase {
   /// sent to [email] with a verification link, which the user must open to
   /// complete the registration.
   ///
-  /// Always returns a account request ID, which can be used to complete the
+  /// Returns an account request ID, which can be used to complete the
   /// registration. If the email is already registered, the returned ID will not
   /// be valid.
+  ///
+  /// Throws an [EmailAccountRequestException] with reason
+  /// [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
+  /// registrations have been started for [email] within the configured
+  /// timeframe.
   @override
   _ida.Future<_isc.UuidValue> startRegistration({required String email});
 
@@ -581,7 +592,7 @@ abstract class EndpointPasskeyIdpBase extends EndpointIdpBase {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {}
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {};

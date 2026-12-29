@@ -55,8 +55,7 @@ void main() {
           await expectLater(
             () async => await auth.verifyIdToken(idToken),
             throwsA(isA<FirebaseInvalidUIIDException>()),
-            reason:
-                'There is no user record corresponding to the provided identifier.',
+            reason: 'There is no user record corresponding to the provided identifier.',
           );
         },
       );

@@ -1,7 +1,6 @@
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/analyzer.dart';
 import 'package:serverpod_cli/src/analyzer/models/definitions.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/dart/client_code_generator.dart';
 import 'package:test/test.dart';
 
@@ -23,7 +22,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled, the sync module and a sync table, '
+    'Given the sync module and a sync table, '
     'when generating the client file,',
     () {
       late Map<String, String> codeMap;
@@ -42,18 +41,12 @@ void main() {
             ],
             futureCalls: [],
           ),
-          config: GeneratorConfigBuilder()
-              .withName(projectName)
-              .withEnabledExperimentalFeatures([
-                ExperimentalFeature.databaseSync,
-              ])
-              .withModules([
-                ModuleConfigBuilder(
-                  'serverpod_offline_sync',
-                  'offline_sync',
-                ).build(),
-              ])
-              .build(),
+          config: GeneratorConfigBuilder().withName(projectName).withModules([
+            ModuleConfigBuilder(
+              'serverpod_offline_sync',
+              'offline_sync',
+            ).build(),
+          ]).build(),
         );
       });
 
@@ -101,7 +94,7 @@ void main() {
   );
 
   group(
-    'Given the databaseSync experimental feature enabled, the sync module and no client database tables, '
+    'Given the sync module and no client database tables, '
     'when generating the client file,',
     () {
       late Map<String, String> codeMap;
@@ -120,88 +113,42 @@ void main() {
             ],
             futureCalls: [],
           ),
-          config: GeneratorConfigBuilder()
-              .withName(projectName)
-              .withEnabledExperimentalFeatures([
-                ExperimentalFeature.databaseSync,
-              ])
-              .withModules([
-                ModuleConfigBuilder(
-                  'serverpod_offline_sync',
-                  'offline_sync',
-                ).build(),
-              ])
-              .build(),
-        );
-      });
-
-      test('then the client contains no createSyncSession method.', () {
-        expect(codeMap[expectedFileName], isNot(contains('createSyncSession')));
-      });
-    },
-  );
-
-  group(
-    'Given the databaseSync experimental feature enabled and a sync table without the sync module, '
-    'when generating the client file,',
-    () {
-      late Map<String, String> codeMap;
-
-      setUpAll(() {
-        codeMap = generator.generateProtocolCode(
-          protocolDefinition: ProtocolDefinition(
-            endpoints: [],
-            models: [
-              ModelClassDefinitionBuilder()
-                  .withClassName('Person')
-                  .withFileName('person')
-                  .withTableName('person')
-                  .withDatabase(ModelDatabaseDefinition.sync)
-                  .build(),
-            ],
-            futureCalls: [],
-          ),
-          config: GeneratorConfigBuilder()
-              .withName(projectName)
-              .withEnabledExperimentalFeatures([
-                ExperimentalFeature.databaseSync,
-              ])
-              .build(),
-        );
-      });
-
-      test('then the client contains no createSyncSession method.', () {
-        expect(codeMap[expectedFileName], isNot(contains('createSyncSession')));
-      });
-    },
-  );
-
-  group(
-    'Given the databaseSync experimental feature disabled with the sync module and a sync table, '
-    'when generating the client file,',
-    () {
-      late Map<String, String> codeMap;
-
-      setUpAll(() {
-        codeMap = generator.generateProtocolCode(
-          protocolDefinition: ProtocolDefinition(
-            endpoints: [],
-            models: [
-              ModelClassDefinitionBuilder()
-                  .withClassName('Person')
-                  .withFileName('person')
-                  .withTableName('person')
-                  .withDatabase(ModelDatabaseDefinition.sync)
-                  .build(),
-            ],
-            futureCalls: [],
-          ),
           config: GeneratorConfigBuilder().withName(projectName).withModules([
             ModuleConfigBuilder(
               'serverpod_offline_sync',
               'offline_sync',
             ).build(),
           ]).build(),
+        );
+      });
+
+      test('then the client contains no createSyncSession method.', () {
+        expect(codeMap[expectedFileName], isNot(contains('createSyncSession')));
+      });
+    },
+  );
+
+  group(
+    'Given a sync table without the sync module, '
+    'when generating the client file,',
+    () {
+      late Map<String, String> codeMap;
+
+      setUpAll(() {
+        codeMap = generator.generateProtocolCode(
+          protocolDefinition: ProtocolDefinition(
+            endpoints: [],
+            models: [
+              ModelClassDefinitionBuilder()
+                  .withClassName('Person')
+                  .withFileName('person')
+                  .withTableName('person')
+                  .withDatabase(ModelDatabaseDefinition.sync)
+                  .build(),
+            ],
+            futureCalls: [],
+          ),
+          config: GeneratorConfigBuilder().withName(projectName).build(),
         );
       });
 

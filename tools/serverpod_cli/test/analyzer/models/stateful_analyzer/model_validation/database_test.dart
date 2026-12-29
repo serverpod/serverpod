@@ -1,6 +1,5 @@
 import 'package:serverpod_cli/src/analyzer/code_analysis_collector.dart';
 import 'package:serverpod_cli/src/analyzer/models/stateful_analyzer.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/code_generation_collector.dart';
 import 'package:test/test.dart';
 
@@ -94,14 +93,10 @@ void main() {
   ];
 
   test(
-    'Given a class with "database: sync" and the databaseSync experimental feature enabled, '
+    'Given a class with "database: sync", '
     'when validating, '
     'then no error is generated.',
     () {
-      var config = GeneratorConfigBuilder().withEnabledExperimentalFeatures([
-        ExperimentalFeature.databaseSync,
-      ]).build();
-
       var collector = CodeGenerationCollector();
       StatefulAnalyzer(
         config,
@@ -110,53 +105,6 @@ void main() {
       ).validateAll();
 
       expect(collector.errors, isEmpty);
-    },
-  );
-
-  test(
-    'Given a class with "database: sync" and all experimental features enabled, '
-    'when validating, '
-    'then no error is generated.',
-    () {
-      var config = GeneratorConfigBuilder().withEnabledExperimentalFeatures([
-        ExperimentalFeature.all,
-      ]).build();
-
-      var collector = CodeGenerationCollector();
-      StatefulAnalyzer(
-        config,
-        syncModels,
-        onErrorsCollector(collector),
-      ).validateAll();
-
-      expect(collector.errors, isEmpty);
-    },
-  );
-
-  test(
-    'Given a class with "database: sync" and the databaseSync experimental feature disabled, '
-    'when validating, '
-    'then an error is generated.',
-    () {
-      var collector = CodeGenerationCollector();
-      StatefulAnalyzer(
-        config,
-        syncModels,
-        onErrorsCollector(collector),
-      ).validateAll();
-
-      expect(collector.errors, hasLength(1));
-
-      var error = collector.errors.first as SourceSpanSeverityException;
-      expect(error.severity, SourceSpanSeverity.error);
-      expect(
-        error.message,
-        'The "database: sync" option is experimental. Enable it with the '
-        '"databaseSync" experimental feature, either through the '
-        '"--experimental-features databaseSync" command line flag or by '
-        'setting "databaseSync: true" under "experimental_features" in the '
-        'generator.yaml file.',
-      );
     },
   );
 }

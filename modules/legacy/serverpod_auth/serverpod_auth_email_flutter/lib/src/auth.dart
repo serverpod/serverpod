@@ -102,6 +102,7 @@ class EmailAuthController {
       return await caller.email.resetPassword(
         verificationCode,
         password,
+        email: email,
       );
     } catch (e) {
       return false;

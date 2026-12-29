@@ -20,35 +20,41 @@ enum UserImageType {
 typedef UserImageGenerator = Future<Image> Function(UserInfo userInfo);
 
 /// Callback for user info being updated.
-typedef UserInfoUpdateCallback =
-    Future<void> Function(Session session, UserInfo userInfo);
+typedef UserInfoUpdateCallback = Future<void> Function(
+  Session session,
+  UserInfo userInfo,
+);
 
 /// Callback for user creation.
-typedef UserInfoCreationCallback =
-    Future<bool> Function(Session session, UserInfo userInfo, String? method);
+typedef UserInfoCreationCallback = Future<bool> Function(
+  Session session,
+  UserInfo userInfo,
+  String? method,
+);
 
 /// Callback for emailing password resets.
-typedef SendPasswordResetEmailCallback =
-    Future<bool> Function(
-      Session session,
-      UserInfo userInfo,
-      String validationCode,
-    );
+typedef SendPasswordResetEmailCallback = Future<bool> Function(
+  Session session,
+  UserInfo userInfo,
+  String validationCode,
+);
 
 /// Callback for emailing validation codes at account setup.
-typedef SendValidationEmailCallback =
-    Future<bool> Function(Session session, String email, String validationCode);
+typedef SendValidationEmailCallback = Future<bool> Function(
+  Session session,
+  String email,
+  String validationCode,
+);
 
 /// Callback for generation of the hash password
 typedef PasswordHashGenerator = Future<String> Function(String password);
 
 /// Callback to validate the hash used by [PasswordHashGenerator]
-typedef PasswordHashValidator =
-    Future<PasswordValidationResult> Function({
-      required String password,
-      required String email,
-      required String hash,
-    });
+typedef PasswordHashValidator = Future<PasswordValidationResult> Function({
+  required String password,
+  required String email,
+  required String hash,
+});
 
 /// Represents the result of validating a plaintext password against a
 /// stored password hash.
@@ -97,7 +103,8 @@ class AuthConfig {
 
   /// Max allowed failed email sign in attempts within the reset period.
   /// Defaults to 5. (By default, a user can make 5 sign in attempts within a
-  /// 5 minute window.)
+  /// 5 minute window.) A password reset with a wrong code and an email counts
+  /// as a failed sign in for that email.
   final int maxAllowedEmailSignInAttempts;
 
   /// The reset period for email sign in attempts. Defaults to 5 minutes.
@@ -200,6 +207,11 @@ class AuthConfig {
   /// generation.
   final bool allowUnsecureRandom;
 
+  /// True if [Emails.resetPassword] rejects a reset without the email of the
+  /// user. Clients built before `resetPassword` took an email cannot reset
+  /// passwords while this is on. Default is false.
+  final bool requireEmailForPasswordReset;
+
   /// Create a custom hash for the password
   final PasswordHashGenerator passwordHashGenerator;
 
@@ -238,6 +250,7 @@ class AuthConfig {
     this.maxPasswordLength = 128,
     this.minPasswordLength = 8,
     this.allowUnsecureRandom = false,
+    this.requireEmailForPasswordReset = false,
     this.passwordHashGenerator = defaultGeneratePasswordHash,
     this.passwordHashValidator = defaultValidatePasswordHash,
   }) {

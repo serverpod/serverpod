@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test_server/src/generated/protocol.dart' as _igqrxdcj;
+
 import '../scopes/scope_server_only_field.dart' as _ijcqyoxk;
 import '../types.dart' as _ih2vh47j;
 

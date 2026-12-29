@@ -16,6 +16,7 @@ export 'src/apple/apple_sign_in_button.dart';
 export 'src/apple/apple_sign_in_service.dart';
 export 'src/apple/apple_sign_in_style.dart';
 export 'src/apple/apple_sign_in_widget.dart';
+export 'src/common/exceptions.dart';
 export 'src/common/external_idp_registry.dart';
 export 'src/common/sign_in_button_base.dart';
 export 'src/common/sign_in_button_style.dart';

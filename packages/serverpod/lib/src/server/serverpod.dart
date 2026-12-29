@@ -27,21 +27,19 @@ import '../generated/endpoints.dart' as internal;
 import '../generated/protocol.dart' as internal;
 
 /// Performs a set of custom health checks on a [Serverpod].
-typedef HealthCheckHandler =
-    Future<List<internal.ServerHealthMetric>> Function(
-      Serverpod pod,
-      DateTime timestamp,
-    );
+typedef HealthCheckHandler = Future<List<internal.ServerHealthMetric>> Function(
+  Serverpod pod,
+  DateTime timestamp,
+);
 
 /// Replaces the default [Database] for a [Session].
 ///
 /// The [inner] database is the framework-provided instance. Return a custom
 /// [Database] implementation to layer behavior on top of it.
-typedef DatabaseInterceptor =
-    Database Function(
-      Session session,
-      Database inner,
-    );
+typedef DatabaseInterceptor = Database Function(
+  Session session,
+  Database inner,
+);
 
 /// The [Serverpod] handles all setup and manages the main [Server]. In addition
 /// to the user managed server, it also runs a server for handling the
@@ -434,6 +432,11 @@ class Serverpod {
   ///     params.vectorIndexQuery(enableSeqScan: false),
   ///   ],
   /// ```
+  ///
+  /// If [DatabaseConfig.searchPaths] is set and the returned list contains no
+  /// [SearchPathsConfig], the configured search paths are applied first, so
+  /// the returned parameters resolve unqualified names against them. The
+  /// returned list is never modified.
   final RuntimeParametersListBuilder? runtimeParametersBuilder;
 
   /// Optional interceptor that replaces the default [Database] for each session.
@@ -695,6 +698,7 @@ class Serverpod {
       httpResponseHeaders: httpResponseHeaders,
       httpOptionsResponseHeaders: httpOptionsResponseHeaders,
       securityContext: _securityContextConfig?.apiServer,
+      certificate: _securityContextConfig?.apiServerCertificate,
     );
 
     endpoints.initializeEndpoints(server);
@@ -718,10 +722,12 @@ class Serverpod {
         diagnosticsService: ServerpodFutureCallDiagnosticsService(server),
         internalSession: internalSession,
         logSession: _internalLoggingSession,
-        sessionProvider: (String futureCallName) => FutureCallSession(
-          server: server,
-          futureCallName: futureCallName,
-        ),
+        sessionProvider: (String futureCallName, int retryAttempt) =>
+            FutureCallSession(
+              server: server,
+              futureCallName: futureCallName,
+              retryAttempt: retryAttempt,
+            ),
         initializeFutureCall: (FutureCall futureCall, String name) {
           futureCall.initialize(
             server,
@@ -743,17 +749,25 @@ class Serverpod {
       _webServer = WebServer(
         serverpod: this,
         securityContext: _securityContextConfig?.webServer,
+        certificate: _securityContextConfig?.webServerCertificate,
       );
     }
 
     if (Features.enableInsights) {
-      if (_isValidSecret(config.serviceSecret)) {
+      if (isValidServiceSecret(config.serviceSecret)) {
         _insightsServer = _configureInsightsServer();
       } else {
         log.warning(
           'Invalid serviceSecret in password file, Insights server disabled.',
         );
       }
+    }
+
+    if (!config.healthCheckSecrets.every(isValidServiceSecret)) {
+      log.warning(
+        'Invalid secret in healthCheckSecrets in password file, it will not '
+        'unlock health check details.',
+      );
     }
   }
 
@@ -1113,8 +1127,9 @@ class Serverpod {
   StreamSubscription<ProcessSignal>? _sigintSubscription;
   StreamSubscription<ProcessSignal>? _sigtermSubscription;
 
-  Stream<ProcessSignal> Function(ProcessSignal signal) _signalStreamFactory =
-      (signal) => signal.watch();
+  Stream<ProcessSignal> Function(ProcessSignal signal) _signalStreamFactory = (
+    signal,
+  ) => signal.watch();
 
   /// Cancels the SIGINT/SIGTERM watchers registered by [start].
   ///
@@ -1169,6 +1184,7 @@ class Serverpod {
       httpResponseHeaders: httpResponseHeaders,
       httpOptionsResponseHeaders: httpOptionsResponseHeaders,
       securityContext: _securityContextConfig?.insightsServer,
+      certificate: _securityContextConfig?.insightsServerCertificate,
     );
     endpoints.initializeEndpoints(insightsServer);
 
@@ -1539,10 +1555,6 @@ class Serverpod {
         await Future.delayed(const Duration(seconds: 10));
       }
     }
-  }
-
-  bool _isValidSecret(String? secret) {
-    return secret != null && secret.isNotEmpty && secret.length > 20;
   }
 
   String _getCommandLineArgsString() {

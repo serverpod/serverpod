@@ -11,9 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_client/serverpod_auth_client.dart' as _i312scxx;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import 'protocol.dart' as _il2as5qe;
 
 /// {@category Endpoint}
@@ -31,11 +33,11 @@ class EndpointExample extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    auth = _i312scxx.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _i312scxx.Caller auth;
+  final Client _client;
+
+  late final _i312scxx.Caller auth = _i312scxx.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -64,14 +66,11 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    example = EndpointExample(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointExample example;
+  late final EndpointExample example = EndpointExample(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {'example': example};

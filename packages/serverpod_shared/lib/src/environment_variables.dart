@@ -96,6 +96,10 @@ enum ServerpodEnv {
   /// postmaster before connecting. Postgres-only; ignored for SQLite.
   databaseDataPath,
 
+  /// How long a pooled PostgreSQL connection may be idle before it is checked
+  /// when it is next used. Postgres-only; ignored for SQLite.
+  databaseIdleCheckAfter,
+
   /// The address to the redis broker.
   redisHost,
 
@@ -213,6 +217,9 @@ enum ServerpodEnv {
   /// required formatting (e.g., unwrapped tokens in Authorization header).
   validateHeaders,
 
+  /// The HTTP server implementation, `native` or `io`.
+  httpAdapter,
+
   /// The interval in seconds between websocket ping messages.
   websocketPingInterval,
 
@@ -253,6 +260,7 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseDialect) => 'dialect',
       (ServerpodEnv.databaseFilePath) => 'filePath',
       (ServerpodEnv.databaseDataPath) => 'dataPath',
+      (ServerpodEnv.databaseIdleCheckAfter) => 'idleCheckAfter',
       (ServerpodEnv.redisHost) => 'host',
       (ServerpodEnv.redisPort) => 'port',
       (ServerpodEnv.redisUser) => 'user',
@@ -296,6 +304,7 @@ enum ServerpodEnv {
       (ServerpodEnv.applyMigrations) => 'applyMigrations',
       (ServerpodEnv.applyRepairMigration) => 'applyRepairMigration',
       (ServerpodEnv.validateHeaders) => 'validateHeaders',
+      (ServerpodEnv.httpAdapter) => 'httpAdapter',
       (ServerpodEnv.websocketPingInterval) => 'websocketPingInterval',
       (ServerpodEnv.allowedOrigins) => 'allowedOrigins',
       (ServerpodEnv.authCookieName) => 'name',
@@ -323,6 +332,8 @@ enum ServerpodEnv {
       (ServerpodEnv.databaseDialect) => 'SERVERPOD_DATABASE_DIALECT',
       (ServerpodEnv.databaseFilePath) => 'SERVERPOD_DATABASE_FILE_PATH',
       (ServerpodEnv.databaseDataPath) => 'SERVERPOD_DATABASE_DATA_PATH',
+      (ServerpodEnv.databaseIdleCheckAfter) =>
+        'SERVERPOD_DATABASE_IDLE_CHECK_AFTER',
       (ServerpodEnv.redisHost) => 'SERVERPOD_REDIS_HOST',
       (ServerpodEnv.redisPort) => 'SERVERPOD_REDIS_PORT',
       (ServerpodEnv.redisUser) => 'SERVERPOD_REDIS_USER',
@@ -376,6 +387,7 @@ enum ServerpodEnv {
       (ServerpodEnv.applyMigrations) => 'SERVERPOD_APPLY_MIGRATIONS',
       (ServerpodEnv.applyRepairMigration) => 'SERVERPOD_APPLY_REPAIR_MIGRATION',
       (ServerpodEnv.validateHeaders) => 'SERVERPOD_VALIDATE_HEADERS',
+      (ServerpodEnv.httpAdapter) => 'SERVERPOD_HTTP_ADAPTER',
       (ServerpodEnv.websocketPingInterval) =>
         'SERVERPOD_WEBSOCKET_PING_INTERVAL',
       (ServerpodEnv.allowedOrigins) => 'SERVERPOD_ALLOWED_ORIGINS',
@@ -398,6 +410,9 @@ enum ServerpodPassword {
   /// The secret used by insights to authenticate the client.
   serviceSecret,
 
+  /// Comma-separated secrets that unlock the health check endpoint bodies.
+  healthCheckSecrets,
+
   /// The password for the redis broker.
   redisPassword,
   ;
@@ -407,6 +422,7 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'database',
       (ServerpodPassword.serviceSecret) => 'serviceSecret',
+      (ServerpodPassword.healthCheckSecrets) => 'healthCheckSecrets',
       (ServerpodPassword.redisPassword) => 'redis',
     };
   }
@@ -416,6 +432,8 @@ enum ServerpodPassword {
     return switch (this) {
       (ServerpodPassword.databasePassword) => 'SERVERPOD_DATABASE_PASSWORD',
       (ServerpodPassword.serviceSecret) => 'SERVERPOD_SERVICE_SECRET',
+      (ServerpodPassword.healthCheckSecrets) =>
+        'SERVERPOD_HEALTH_CHECK_SECRETS',
       (ServerpodPassword.redisPassword) => 'SERVERPOD_REDIS_PASSWORD',
     };
   }

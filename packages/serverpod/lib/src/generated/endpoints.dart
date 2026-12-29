@@ -14,6 +14,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod/src/generated/runtime_settings.dart' as _inixclsf;
 import 'package:serverpod/src/generated/session_log_filter.dart' as _i23rl7tl;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
+
 import '../endpoints/insights.dart' as _iodc3uo0;
 
 class Endpoints extends _is.EndpointDispatch {

@@ -1,5 +1,4 @@
 import 'package:serverpod_cli/src/analyzer/models/stateful_analyzer.dart';
-import 'package:serverpod_cli/src/config/experimental_feature.dart';
 import 'package:serverpod_cli/src/generator/code_generation_collector.dart';
 import 'package:serverpod_cli/src/util/model_helper.dart';
 import 'package:test/test.dart';
@@ -91,10 +90,6 @@ fields:
     'when analyzing model, '
     'then no error is collected.',
     () {
-      var config = GeneratorConfigBuilder().withEnabledExperimentalFeatures([
-        ExperimentalFeature.databaseSync,
-      ]).build();
-
       var models = <ModelSource>[
         ModelSourceBuilder().withOfflineSyncSpaceModel().build(),
         ModelSourceBuilder()

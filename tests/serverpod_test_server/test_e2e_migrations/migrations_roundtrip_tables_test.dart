@@ -61,8 +61,7 @@ void main() {
   group('Given multiple new protocol models with table', () {
     tearDown(() async {
       await MigrationTestUtils.migrationTestCleanup(
-        resetSql:
-            'DROP TABLE IF EXISTS migrated_table, migrated_table_2, migrated_table_3;',
+        resetSql: 'DROP TABLE IF EXISTS migrated_table, migrated_table_2, migrated_table_3;',
         serviceClient: serviceClient,
       );
     });

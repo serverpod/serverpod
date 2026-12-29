@@ -8,12 +8,11 @@ import 'package:yaml/yaml.dart';
 typedef Convert<T> = T Function(String value);
 
 /// Parser for the database configuration.
-typedef DatabaseConfigParser =
-    DatabaseConfig Function(
-      Map<dynamic, dynamic> dbSetup,
-      Map<dynamic, dynamic> passwords,
-      String name,
-    );
+typedef DatabaseConfigParser = DatabaseConfig Function(
+  Map<dynamic, dynamic> dbSetup,
+  Map<dynamic, dynamic> passwords,
+  String name,
+);
 
 const int _defaultMaxRequestSize = 524288;
 
@@ -72,6 +71,11 @@ class ServerpodConfig {
   /// Authentication key for service protocol.
   late final String? serviceSecret;
 
+  /// Secrets that unlock the body of the health check endpoints (`/livez`,
+  /// `/readyz`, `/startupz`) without granting access to the service protocol.
+  /// Several can be valid at once, so a secret can be rotated without a gap.
+  final List<String> healthCheckSecrets;
+
   /// Configuration for Session logs.
   final SessionLogConfig sessionLogs;
 
@@ -95,6 +99,11 @@ class ServerpodConfig {
   /// required formatting (e.g., unwrapped tokens in Authorization header).
   /// Defaults to true.
   final bool validateHeaders;
+
+  /// The HTTP server implementation the servers run on.
+  ///
+  /// Defaults to [ServerpodHttpAdapter.native].
+  final ServerpodHttpAdapter httpAdapter;
 
   /// The interval between websocket ping messages.
   /// Default is 30 seconds.
@@ -143,12 +152,14 @@ class ServerpodConfig {
     this.database,
     this.redis,
     this.serviceSecret,
+    this.healthCheckSecrets = const [],
     SessionLogConfig? sessionLogs,
     this.healthCheckInterval = const Duration(minutes: 1),
     this.experimentalDiagnosticHandlerTimeout = const Duration(seconds: 30),
     this.futureCall = const FutureCallConfig(),
     this.futureCallExecutionEnabled = true,
     this.validateHeaders = true,
+    this.httpAdapter = ServerpodHttpAdapter.native,
     this.websocketPingInterval = const Duration(seconds: 30),
     this.allowedOrigins,
     this.authCookie,
@@ -258,6 +269,12 @@ class ServerpodConfig {
     var maxRequestSize = _readMaxRequestSize(configMap, environment);
 
     var serviceSecret = passwords[ServerpodPassword.serviceSecret.configKey];
+    var healthCheckSecrets =
+        (passwords[ServerpodPassword.healthCheckSecrets.configKey] ?? '')
+            .split(',')
+            .map((secret) => secret.trim())
+            .where((secret) => secret.isNotEmpty)
+            .toList();
 
     var databaseConfig = _databaseConfigMap(configMap, environment);
     var database = databaseConfig != null
@@ -311,6 +328,8 @@ class ServerpodConfig {
 
     var validateHeaders = _readValidateHeaders(configMap, environment);
 
+    var httpAdapter = _readHttpAdapter(configMap, environment);
+
     var websocketPingInterval = _readWebsocketPingInterval(
       configMap,
       environment,
@@ -344,10 +363,12 @@ class ServerpodConfig {
       database: database,
       redis: redis,
       serviceSecret: serviceSecret,
+      healthCheckSecrets: healthCheckSecrets,
       sessionLogs: sessionLogsConfig,
       futureCall: futureCallConfig,
       futureCallExecutionEnabled: futureCallExecutionEnabled,
       validateHeaders: validateHeaders,
+      httpAdapter: httpAdapter,
       websocketPingInterval: websocketPingInterval,
       allowedOrigins: allowedOrigins,
       authCookie: authCookie,
@@ -405,12 +426,14 @@ class ServerpodConfig {
     DatabaseConfig? database,
     RedisConfig? redis,
     String? serviceSecret,
+    List<String>? healthCheckSecrets,
     SessionLogConfig? sessionLogs,
     Duration? healthCheckInterval,
     Duration? experimentalDiagnosticHandlerTimeout,
     FutureCallConfig? futureCall,
     bool? futureCallExecutionEnabled,
     bool? validateHeaders,
+    ServerpodHttpAdapter? httpAdapter,
     Duration? websocketPingInterval,
     List<String>? allowedOrigins,
     WebAuthCookieConfig? authCookie,
@@ -431,6 +454,7 @@ class ServerpodConfig {
       database: database ?? this.database,
       redis: redis ?? this.redis,
       serviceSecret: serviceSecret ?? this.serviceSecret,
+      healthCheckSecrets: healthCheckSecrets ?? this.healthCheckSecrets,
       sessionLogs: sessionLogs ?? this.sessionLogs,
       healthCheckInterval: healthCheckInterval ?? this.healthCheckInterval,
       experimentalDiagnosticHandlerTimeout:
@@ -440,6 +464,7 @@ class ServerpodConfig {
       futureCallExecutionEnabled:
           futureCallExecutionEnabled ?? this.futureCallExecutionEnabled,
       validateHeaders: validateHeaders ?? this.validateHeaders,
+      httpAdapter: httpAdapter ?? this.httpAdapter,
       websocketPingInterval:
           websocketPingInterval ?? this.websocketPingInterval,
       allowedOrigins: allowedOrigins ?? this.allowedOrigins,
@@ -718,6 +743,18 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   /// server boundary before the pool starts.
   final String? dataPath;
 
+  /// How long a pooled connection may be idle before it is checked with a
+  /// round trip to the database when it is next used. A connection that the
+  /// server or a proxy closed in the meantime, for example during a database
+  /// restart, is then replaced instead of failing the query.
+  ///
+  /// A connection that is dropped without a close, such as by a NAT whose
+  /// mapping has expired, is not recovered: the check gets no reply and the
+  /// query fails. Keeping such connections alive needs TCP keep-alive.
+  ///
+  /// If `null` or [Duration.zero], connections are not checked.
+  final Duration? idleCheckAfter;
+
   /// Creates a new [PostgresDatabaseConfig].
   PostgresDatabaseConfig({
     required super.host,
@@ -730,6 +767,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     super.searchPaths,
     super.maxConnectionCount,
     this.dataPath,
+    this.idleCheckAfter,
   }) : super._(dialect: DatabaseDialect.postgres);
 
   /// Creates a config for an embedded PostgreSQL launched in [dataPath].
@@ -765,6 +803,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     searchPaths: searchPaths,
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
+    idleCheckAfter: idleCheckAfter,
   );
 
   /// A copy of this config with [port].
@@ -779,6 +818,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
     searchPaths: searchPaths,
     maxConnectionCount: maxConnectionCount,
     dataPath: dataPath,
+    idleCheckAfter: idleCheckAfter,
   );
 
   /// Returns this config with a relative [dataPath] resolved against
@@ -802,6 +842,7 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       searchPaths: searchPaths,
       maxConnectionCount: maxConnectionCount,
       dataPath: path.normalize(path.join(baseDirectory, dataPath)),
+      idleCheckAfter: idleCheckAfter,
     );
   }
 
@@ -862,6 +903,9 @@ class PostgresDatabaseConfig extends DatabaseConfig {
       ),
       maxConnectionCount: maxConnectionCount,
       dataPath: dataPath,
+      idleCheckAfter: _parseDurationWithValidation(
+        dbSetup[ServerpodEnv.databaseIdleCheckAfter.configKey],
+      ),
     );
   }
 
@@ -869,6 +913,9 @@ class PostgresDatabaseConfig extends DatabaseConfig {
   String toString() {
     var str = super.toString();
     if (dataPath != null) str += 'database data path: $dataPath\n';
+    if (idleCheckAfter != null) {
+      str += 'database idle check after: $idleCheckAfter\n';
+    }
     return str;
   }
 }
@@ -1513,7 +1560,10 @@ Map? _databaseConfigMap(Map configMap, Map<String, String> environment) {
     (ServerpodEnv.databaseIsUnixSocket, bool.parse),
     (ServerpodEnv.databaseSearchPaths, null),
     (ServerpodEnv.databaseMaxConnectionCount, int.parse),
+    (ServerpodEnv.databaseDialect, null),
+    (ServerpodEnv.databaseFilePath, null),
     (ServerpodEnv.databaseDataPath, null),
+    (ServerpodEnv.databaseIdleCheckAfter, _parseDurationWithValidation),
   ]);
 }
 
@@ -1928,6 +1978,27 @@ bool _readValidateHeaders(
 
   validateHeaders ??= true;
   return validateHeaders;
+}
+
+ServerpodHttpAdapter _readHttpAdapter(
+  Map<dynamic, dynamic> configMap,
+  Map<String, String> environment,
+) {
+  final envVariable = ServerpodEnv.httpAdapter.envVariable;
+  final configKey = ServerpodEnv.httpAdapter.configKey;
+  final (value, source) = switch (environment[envVariable]) {
+    final String fromEnv => (fromEnv, 'environment variable $envVariable'),
+    null => (configMap[configKey], 'configuration key $configKey'),
+  };
+  if (value == null) return ServerpodHttpAdapter.native;
+
+  return ServerpodHttpAdapter.values.firstWhere(
+    (e) => e.name == value,
+    orElse: () => throw ArgumentError(
+      'Invalid $source: $value. Valid values are: '
+      '${ServerpodHttpAdapter.values.map((e) => e.name).join(', ')}',
+    ),
+  );
 }
 
 Duration _readWebsocketPingInterval(

@@ -1,0 +1,1 @@
+- fix: Fixes the embedded PostgreSQL staying running, and blocking later starts, when the server is interrupted while starting it.

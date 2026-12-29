@@ -32,10 +32,6 @@ declare -a projectPaths=(
     "packages/serverpod_flutter"
     "packages/serverpod_test"
 
-    "examples/legacy/chat/chat_server"
-    "examples/legacy/chat/chat_client"
-    "examples/legacy/chat/chat_flutter"
-
     "tests/serverpod_test_server"
     "tests/serverpod_test_client"
     "tests/serverpod_test_flutter"
@@ -67,10 +63,6 @@ declare -a projectPaths=(
     "modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_server"
     "modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_flutter"
     "modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_client"
-
-    "modules/legacy/serverpod_chat/serverpod_chat_server"
-    "modules/legacy/serverpod_chat/serverpod_chat_client"
-    "modules/legacy/serverpod_chat/serverpod_chat_flutter"
 
     "templates/serverpod_templates/projectname_flutter"
     "templates/serverpod_templates/projectname_client"

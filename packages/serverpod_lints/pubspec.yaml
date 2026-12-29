@@ -3,11 +3,11 @@
 
 name: serverpod_lints
 description: Lints used by internal Serverpod framework packages.
-version: 4.1.2
+version: 4.2.0
 repository: https://github.com/serverpod/serverpod
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 

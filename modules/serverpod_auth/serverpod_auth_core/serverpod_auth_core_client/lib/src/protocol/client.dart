@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod_auth_core_client/src/protocol/common/models/auth_success.dart'
     as _i0hc49pk;
 import 'package:serverpod_auth_core_client/src/protocol/profile/models/user_profile_model.dart'
@@ -124,14 +125,13 @@ abstract class EndpointUserProfileEditBase extends EndpointUserProfileInfo {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    status = EndpointStatus(this);
-    userProfileInfo = EndpointUserProfileInfo(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointStatus status;
+  late final EndpointStatus status = EndpointStatus(this);
 
-  late final EndpointUserProfileInfo userProfileInfo;
+  late final EndpointUserProfileInfo userProfileInfo = EndpointUserProfileInfo(
+    this,
+  );
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

@@ -133,6 +133,7 @@ development:
           environment: {
             'SERVERPOD_DATABASE_PASSWORD': 'password',
             'SERVERPOD_SERVICE_SECRET': 'secret',
+            'SERVERPOD_HEALTH_CHECK_SECRETS': 'health',
             'SERVERPOD_REDIS_PASSWORD': 'redis',
           },
         );
@@ -143,6 +144,10 @@ development:
 
     test('then the service secret is set.', () {
       expect(passwords['serviceSecret'], 'secret');
+    });
+
+    test('then the health check secrets are set.', () {
+      expect(passwords['healthCheckSecrets'], 'health');
     });
 
     test('then the redis password is set.', () {
@@ -211,6 +216,16 @@ development:
         );
       });
 
+      test('SERVERPOD_HEALTH_CHECK_SECRETS', () {
+        expect(
+          () => passwordManager.mergePasswords(
+            [(envName: 'SERVERPOD_HEALTH_CHECK_SECRETS', alias: 'any')],
+            {},
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+      });
+
       test('SERVERPOD_REDIS_PASSWORD', () {
         expect(
           () => passwordManager.mergePasswords(
@@ -242,6 +257,16 @@ development:
         expect(
           () => passwordManager.mergePasswords(
             [(envName: 'ANY_CUSTOM_ENV', alias: 'serviceSecret')],
+            {},
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+      });
+
+      test('healthCheckSecrets', () {
+        expect(
+          () => passwordManager.mergePasswords(
+            [(envName: 'ANY_CUSTOM_ENV', alias: 'healthCheckSecrets')],
             {},
           ),
           throwsA(isA<ArgumentError>()),
@@ -415,6 +440,111 @@ development:
 
       expect(passwords['database'], 'custom_override_pass');
     },
+  );
+
+  group(
+    'Given an upper-case environment variable on Windows',
+    () {
+      test(
+        'then a built-in password is found by the spelling the config uses',
+        () {
+          final passwords = PasswordManager(runMode: 'development')
+              .loadPasswordsFromMap(
+                {},
+                environment: {
+                  'SERVERPOD_PASSWORD_DATABASE': 'env_value',
+                  'SERVERPOD_PASSWORD_SERVICESECRET': 'secret_value',
+                },
+              );
+
+          expect(passwords['database'], 'env_value');
+          expect(passwords['serviceSecret'], 'secret_value');
+        },
+      );
+
+      test(
+        'then a config password is found by the spelling the config uses',
+        () {
+          final passwords = PasswordManager(runMode: 'development')
+              .loadPasswordsFromMap(
+                loadYaml('''
+development:
+  stripeApiKey: 'config_value'
+'''),
+                environment: {
+                  'SERVERPOD_PASSWORD_STRIPEAPIKEY': 'env_value',
+                },
+              );
+
+          expect(passwords['stripeApiKey'], 'env_value');
+        },
+      );
+
+      test(
+        'then a custom password is found by the spelling the code asks for',
+        () {
+          final passwords = PasswordManager(runMode: 'development')
+              .loadPasswordsFromMap(
+                {},
+                environment: {
+                  'SERVERPOD_PASSWORD_JWTHMACSHA512PRIVATEKEY': 'env_value',
+                },
+              );
+
+          expect(passwords['jwtHmacSha512PrivateKey'], 'env_value');
+        },
+      );
+
+      test('then merged custom passwords keep the case-insensitive lookup', () {
+        final manager = PasswordManager(runMode: 'development');
+        final passwords = manager.loadPasswordsFromMap(
+          {},
+          environment: {'SERVERPOD_PASSWORD_DATABASE': 'env_value'},
+        );
+
+        final merged = manager.mergePasswords(
+          [(envName: 'CUSTOM_SECRET', alias: 'myCustomKey')],
+          passwords,
+          environment: {'CUSTOM_SECRET': 'custom_value'},
+        );
+
+        expect(merged['database'], 'env_value');
+        expect(merged['myCustomKey'], 'custom_value');
+      });
+    },
+    testOn: 'windows',
+  );
+
+  group(
+    'Given an upper-case environment variable on another platform',
+    () {
+      test('then the keys compare exactly, as before', () {
+        final passwords = PasswordManager(runMode: 'development')
+            .loadPasswordsFromMap(
+              {},
+              environment: {
+                'SERVERPOD_PASSWORD_database': 'lower_value',
+                'SERVERPOD_PASSWORD_DATABASE': 'upper_value',
+              },
+            );
+
+        expect(passwords['database'], 'lower_value');
+        expect(passwords['DATABASE'], 'upper_value');
+      });
+
+      test('then an upper-case variable alone leaves the config value', () {
+        final passwords = PasswordManager(runMode: 'development')
+            .loadPasswordsFromMap(
+              loadYaml(_defaultPasswordConfig),
+              environment: {
+                'SERVERPOD_PASSWORD_DATABASE': 'env_value',
+              },
+            );
+
+        expect(passwords['database'], 'development db pass');
+      });
+    },
+    testOn: '!windows',
   );
 
   test(

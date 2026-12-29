@@ -96,8 +96,7 @@ void main() {
                 "ColumnGeographyPoint('location', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize location with ColumnGeographyPoint',
+              reason: 'Constructor should initialize location with ColumnGeographyPoint',
             );
           },
         );
@@ -130,8 +129,7 @@ void main() {
             expect(
               fromJsonSource.contains('GeographyPointJsonExtension.fromJson'),
               isTrue,
-              reason:
-                  'fromJson should use GeographyPointJsonExtension.fromJson to deserialize location',
+              reason: 'fromJson should use GeographyPointJsonExtension.fromJson to deserialize location',
             );
           },
         );
@@ -239,8 +237,7 @@ void main() {
           expect(
             constructorSource.contains('ColumnGeographyPoint'),
             isTrue,
-            reason:
-                'Constructor should initialize nullable location with ColumnGeographyPoint',
+            reason: 'Constructor should initialize nullable location with ColumnGeographyPoint',
           );
         },
       );
@@ -331,8 +328,7 @@ void main() {
                 "ColumnGeographyLineString('route', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize route with ColumnGeographyLineString',
+              reason: 'Constructor should initialize route with ColumnGeographyLineString',
             );
           },
         );
@@ -367,8 +363,7 @@ void main() {
                 'GeographyLineStringJsonExtension.fromJson',
               ),
               isTrue,
-              reason:
-                  'fromJson should use GeographyLineStringJsonExtension.fromJson',
+              reason: 'fromJson should use GeographyLineStringJsonExtension.fromJson',
             );
           },
         );
@@ -474,8 +469,7 @@ void main() {
           expect(
             constructorSource.contains('ColumnGeographyLineString'),
             isTrue,
-            reason:
-                'Constructor should initialize nullable route with ColumnGeographyLineString',
+            reason: 'Constructor should initialize nullable route with ColumnGeographyLineString',
           );
         },
       );
@@ -566,8 +560,7 @@ void main() {
                 "ColumnGeographyPolygon('region', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize region with ColumnGeographyPolygon',
+              reason: 'Constructor should initialize region with ColumnGeographyPolygon',
             );
           },
         );
@@ -709,8 +702,7 @@ void main() {
           expect(
             constructorSource.contains('ColumnGeographyPolygon'),
             isTrue,
-            reason:
-                'Constructor should initialize nullable region with ColumnGeographyPolygon',
+            reason: 'Constructor should initialize nullable region with ColumnGeographyPolygon',
           );
         },
       );
@@ -801,8 +793,7 @@ void main() {
                 "ColumnGeographyGeometryCollection('shapes', this)",
               ),
               isTrue,
-              reason:
-                  'Constructor should initialize shapes with ColumnGeographyGeometryCollection',
+              reason: 'Constructor should initialize shapes with ColumnGeographyGeometryCollection',
             );
           },
         );
@@ -837,8 +828,7 @@ void main() {
                 'GeographyGeometryCollectionJsonExtension.fromJson',
               ),
               isTrue,
-              reason:
-                  'fromJson should use GeographyGeometryCollectionJsonExtension.fromJson',
+              reason: 'fromJson should use GeographyGeometryCollectionJsonExtension.fromJson',
             );
           },
         );
@@ -932,8 +922,7 @@ void main() {
           expect(
             field!.fields.type?.toString(),
             contains('GeographyGeometryCollection?'),
-            reason:
-                'shapes field should be nullable (GeographyGeometryCollection?)',
+            reason: 'shapes field should be nullable (GeographyGeometryCollection?)',
           );
         },
       );
@@ -951,8 +940,7 @@ void main() {
           expect(
             constructorSource.contains('ColumnGeographyGeometryCollection'),
             isTrue,
-            reason:
-                'Constructor should initialize nullable shapes with ColumnGeographyGeometryCollection',
+            reason: 'Constructor should initialize nullable shapes with ColumnGeographyGeometryCollection',
           );
         },
       );

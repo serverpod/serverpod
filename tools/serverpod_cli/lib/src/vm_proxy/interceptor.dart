@@ -41,11 +41,10 @@ final class Drop extends InterceptResult {
 }
 
 /// Hook called for every parsed JSON-RPC frame passing through the proxy.
-typedef RpcInterceptor =
-    FutureOr<InterceptResult> Function(
-      Map<String, Object?> message,
-      Direction direction,
-    );
+typedef RpcInterceptor = FutureOr<InterceptResult> Function(
+  Map<String, Object?> message,
+  Direction direction,
+);
 
 /// An interceptor that always forwards. Useful as a default and as a base
 /// for tests.

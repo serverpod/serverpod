@@ -11,9 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:middleware_client/src/protocol/greeting.dart' as _iu9jras7;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import 'protocol.dart' as _il2as5qe;
 
 /// This is an example endpoint that returns a greeting message through
@@ -60,11 +62,9 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    greeting = EndpointGreeting(this);
-  }
+       );
 
-  late final EndpointGreeting greeting;
+  late final EndpointGreeting greeting = EndpointGreeting(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {'greeting': greeting};

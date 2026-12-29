@@ -210,12 +210,24 @@ extension SqliteColumnDefinitionSqlGeneration on ColumnDefinition {
       if (isNullable) {
         throw const FormatException('The id column must be non-nullable');
       }
-      // SQLite "INTEGER PRIMARY KEY" is an alias for ROWID.
-      if (type == 'INTEGER') {
+      if (columnDefault == defaultIntSerial) {
         defaultValue = '';
       }
-      type = '$type PRIMARY KEY';
-      nullable = '';
+
+      if (type == 'INTEGER' && columnDefault != defaultIntSerial) {
+        // INTEGER PRIMARY KEY aliases rowid: omitting the ID generates a rowid,
+        // even with NOT NULL or an explicit timestamp default. Inline DESC
+        // disables that alias, so required IDs reject missing values and
+        // timestamp IDs use their default. This documented SQLite exception
+        // does not apply to a table-level PRIMARY KEY(id DESC).
+        // Keep a rowid table: WITHOUT ROWID suppresses the update hooks used
+        // by database watches.
+        type = '$type PRIMARY KEY DESC';
+      } else {
+        type = '$type PRIMARY KEY';
+        // Generated tables are STRICT, so primary keys are implicitly NOT NULL.
+        nullable = '';
+      }
     }
 
     return '"$name" $type$nullable$defaultValue';

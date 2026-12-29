@@ -240,9 +240,9 @@ void main() {
           );
 
           expect(result.isError, isNull);
-          final logs =
-              jsonDecode((result.content.single as TextContent).text)
-                  as List<dynamic>;
+          final logs = jsonDecode(
+            (result.content.single as TextContent).text,
+          ) as List<dynamic>;
           expect(logs, hasLength(1));
           expect(
             (logs.single as Map<String, dynamic>)['message'],

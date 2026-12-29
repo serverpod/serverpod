@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_module_client/src/protocol/module_class.dart'
     as _iai9jyhu;
@@ -221,29 +222,28 @@ class EndpointMyModuleFeature extends _isc.EndpointRef {
 }
 
 class Caller extends _isc.ModuleEndpointCaller {
-  Caller(_isc.ServerpodClientShared client) : super(client) {
-    concreteBase = EndpointConcreteBase(this);
-    module = EndpointModule(this);
-    recordStreaming = EndpointRecordStreaming(this);
-    streaming = EndpointStreaming(this);
-    unauthenticated = EndpointUnauthenticated(this);
-    partiallyUnauthenticated = EndpointPartiallyUnauthenticated(this);
-    myModuleFeature = EndpointMyModuleFeature(this);
-  }
+  Caller(_isc.ServerpodClientShared client) : super(client);
 
-  late final EndpointConcreteBase concreteBase;
+  late final EndpointConcreteBase concreteBase = EndpointConcreteBase(this);
 
-  late final EndpointModule module;
+  late final EndpointModule module = EndpointModule(this);
 
-  late final EndpointRecordStreaming recordStreaming;
+  late final EndpointRecordStreaming recordStreaming = EndpointRecordStreaming(
+    this,
+  );
 
-  late final EndpointStreaming streaming;
+  late final EndpointStreaming streaming = EndpointStreaming(this);
 
-  late final EndpointUnauthenticated unauthenticated;
+  late final EndpointUnauthenticated unauthenticated = EndpointUnauthenticated(
+    this,
+  );
 
-  late final EndpointPartiallyUnauthenticated partiallyUnauthenticated;
+  late final EndpointPartiallyUnauthenticated partiallyUnauthenticated =
+      EndpointPartiallyUnauthenticated(this);
 
-  late final EndpointMyModuleFeature myModuleFeature;
+  late final EndpointMyModuleFeature myModuleFeature = EndpointMyModuleFeature(
+    this,
+  );
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

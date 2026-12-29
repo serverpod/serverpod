@@ -55,8 +55,8 @@ When working with pull requests in this repository, **ALWAYS**:
 **CRITICAL**: Install these exact versions to ensure compatibility:
 
 ### Required Tools
-1. **Dart SDK**: `^3.12.2` (required)
-2. **Flutter SDK**: `^3.44.4` (required for Flutter components)
+1. **Dart SDK**: `^3.13.3` (required)
+2. **Flutter SDK**: `^3.47.3` (required for Flutter components)
 3. **Git**: Any recent version
 4. **Docker & Docker Compose**: Required for integration tests and local development
 5. **Melos**: For monorepo management (`dart run melos ...`)
@@ -68,8 +68,8 @@ When working with pull requests in this repository, **ALWAYS**:
 # Install Flutter (choose one method)
 # Method 1: Using FVM (Recommended if you have Dart already)
 dart pub global activate fvm
-fvm install 3.44.4
-fvm use 3.44.4
+fvm install 3.47.3
+fvm use 3.47.3
 
 # Method 2: Manual Flutter installation
 cd /opt
@@ -80,8 +80,8 @@ export PATH="$PATH:/opt/flutter/bin"
 sudo snap install flutter --classic
 
 # Verify installations
-dart --version     # Should be ^3.12.2
-flutter --version  # Should be ^3.44.4
+dart --version     # Should be ^3.13.3
+flutter --version  # Should be ^3.47.3
 docker --version   # Should work
 git --version      # Should work
 ```
@@ -298,13 +298,11 @@ flutter run
 
 - **`legacy/serverpod_auth`**: Legacy authentication module (Google, Apple, Email, Firebase)
 - **`serverpod_auth`**: New authentication system
-- **`legacy/serverpod_chat`**: Legacy real-time chat module (frozen at Serverpod 4.0.0-beta.0, uses hosted dependencies instead of the monorepo overrides)
 
 ### Examples (`/examples/`)
 
 - **`auth`**: New authentication example
 - **`legacy/auth_example`**: Legacy authentication example demonstrating old auth flows
-- **`legacy/chat`**: Legacy real-time chat application
 
 ### Tests (`/tests/`)
 

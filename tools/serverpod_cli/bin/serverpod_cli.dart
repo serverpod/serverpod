@@ -23,6 +23,7 @@ import 'package:serverpod_cli/src/commands/quickstart.dart';
 import 'package:serverpod_cli/src/commands/run.dart';
 import 'package:serverpod_cli/src/commands/runner.dart';
 import 'package:serverpod_cli/src/commands/serverpod_command_runner.dart';
+import 'package:serverpod_cli/src/commands/setup.dart';
 import 'package:serverpod_cli/src/commands/start.dart';
 import 'package:serverpod_cli/src/commands/upgrade.dart';
 import 'package:serverpod_cli/src/commands/version.dart';
@@ -94,9 +95,8 @@ Future<void> _main(List<String> args) async {
   initializeLogger();
   var runner = buildCommandRunner();
   try {
-    await runner.run(args);
-  } on UsageException catch (e) {
-    log.error(e.toString());
+    await runner.run(args, env: Platform.environment);
+  } on UsageException {
     throw ExitException.error();
   }
 }
@@ -124,6 +124,7 @@ ServerpodCommandRunner buildCommandRunner() {
     MigrateCommand(),
     RunCommand(),
     RunnerCommand(),
+    SetupCommand(),
     StartCommand(),
     UpgradeCommand(),
     VersionCommand(version),
