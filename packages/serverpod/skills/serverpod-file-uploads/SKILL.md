@@ -80,7 +80,23 @@ Use `Stream` for large files. Paths: no leading slash, object-store compatible, 
 
 - **Database (default):** `public` and `private` storages. Fine for dev.
 - **Google Cloud Storage:** Add `serverpod_cloud_storage_gcp`, set HMAC keys in `passwords.yaml` or env. Register: `pod.addCloudStorage(GoogleCloudStorage(...))`.
-- **AWS S3:** Add `serverpod_cloud_storage_s3`, set AWS keys. Register: `pod.addCloudStorage(S3CloudStorage(...))`. For `preventOverwrite`, pass `uploadStrategy: PresignedPutUploadStrategy()`; it sets no object ACL, so public files need a bucket policy. It only limits the size of direct uploads when `contentLength` is set (see [Limit the upload size](#limit-the-upload-size)).
+- **AWS S3:** Add `serverpod_cloud_storage_s3`, set AWS keys. Register: `pod.addCloudStorage(S3CloudStorage(...))`. For `preventOverwrite`, pass `uploadStrategy: PresignedPutUploadStrategy()`; it sets no object ACL, so public files need a bucket policy. It only limits the size of direct uploads when `contentLength` is set (see [Limit the upload size](#limit-the-upload-size)). Web apps also need a matching bucket CORS rule (see [CORS for presigned PUT uploads](#cors-for-presigned-put-uploads)).
 - **S3-compatible/R2:** Use the matching integration package when targeting compatible providers.
 
 Use `storageId: 'public'` or `'private'` when replacing defaults.
+
+### CORS for presigned PUT uploads
+
+When a web app uploads with `PresignedPutUploadStrategy`, the bucket needs a CORS rule for the app's origin that allows `PUT` and the headers sent by the browser. A rule that only allows `POST`, as used by the default S3 strategy, blocks the upload at preflight.
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://app.example.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type", "If-None-Match"]
+  }
+]
+```
+
+`If-None-Match` is required with `preventOverwrite`. Also allow the headers of any `metadata` set in `UploadOptions`: `Cache-Control`, `Content-Disposition`, `Content-Encoding` and `x-amz-meta-*`. Keep `POST` in `AllowedMethods` while clients still use multipart uploads.

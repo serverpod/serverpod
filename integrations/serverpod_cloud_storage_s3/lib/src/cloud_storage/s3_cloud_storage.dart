@@ -62,6 +62,10 @@ class S3CloudStorage extends S3CompatCloudStorage {
   /// bucket policy allows it. It also only enforces the size of direct uploads
   /// when [UploadOptions.contentLength] is set, not
   /// [UploadOptions.maxFileSize].
+  ///
+  /// For uploads from web apps, [PresignedPutUploadStrategy] also needs a bucket
+  /// CORS rule that allows `PUT` and the headers of the upload, including
+  /// `If-None-Match` when [UploadOptions.preventOverwrite] is set.
   S3CloudStorage({
     required Serverpod serverpod,
     required super.storageId,
