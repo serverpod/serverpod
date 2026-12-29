@@ -1,0 +1,1 @@
+- docs: Documents how to enable WASM in Safari for Flutter web apps built with `--wasm`.
