@@ -5,7 +5,7 @@ description: Upgrade Serverpod — minor/patch updates, major upgrades (2.x to 3
 
 # Serverpod minor/patch upgrade
 
-Requirements for this Serverpod version: Dart 3.12.2+, Flutter 3.44.4+. Check the release notes for the version being installed.
+Requirements for this Serverpod version: Dart 3.13.3+, Flutter 3.47.3+. Check the release notes for the version being installed.
 
 Use the same pinned Serverpod version across all packages. Use the CLI to do the upgrade. Restart the runner after the upgrade: `serverpod runner stop`, then `serverpod runner start`. NEVER update the CLI tooling, instead STOP and ask the user to do it.
 
@@ -16,7 +16,7 @@ Use the same pinned Serverpod version across all packages. Use the CLI to do the
 5. Run `serverpod generate`.
 6. Run `serverpod create-migration`.
 7. Run `dart analyze` in the root of the project and address any issues.
-8. Ensure that the Dockerfile uses at least `FROM dart:3.12.2 AS build`.
+8. Ensure that the Dockerfile uses at least `FROM dart:3.13.3 AS build`.
 9. Restart the runner with `serverpod runner stop` and `serverpod runner start` in the server package, and inform the user that the upgrade is complete.
 
 ## Major upgrade: Serverpod 3.x to 4.0

@@ -95,31 +95,27 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
   await writeYaml(File(p.join(output.path, 'pubspec.yaml')), {
     'name': 'offline_sync_benchmark_deployment',
     'publish_to': 'none',
-    'environment': {'sdk': '^3.12.2'},
+    'environment': {'sdk': '^3.13.3'},
     'workspace': packages.values.toList(),
     // scloud does not upload pubspec_overrides.yaml. Keep any SDK source
     // overrides in the normal manifest used by every build.
     if (overrides.isNotEmpty) 'dependency_overrides': overrides,
   });
-  final benchmarkSpec =
-      loadYaml(
-            await File(
-              p.join(root, 'benchmarks/offline_sync/pubspec.yaml'),
-            ).readAsString(),
-          )
-          as Map;
+  final benchmarkSpec = loadYaml(
+    await File(
+      p.join(root, 'benchmarks/offline_sync/pubspec.yaml'),
+    ).readAsString(),
+  ) as Map;
   for (final entry in packages.entries) {
     final destination = Directory(p.join(output.path, entry.value));
     await destination.create(recursive: true);
-    final spec =
-        jsonDecode(
-              jsonEncode(
-                loadYaml(
-                  await File(p.join(root, entry.key, 'pubspec.yaml')).readAsString(),
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final spec = jsonDecode(
+      jsonEncode(
+        loadYaml(
+          await File(p.join(root, entry.key, 'pubspec.yaml')).readAsString(),
+        ),
+      ),
+    ) as Map<String, dynamic>;
     for (final section in ['dependencies', 'dev_dependencies']) {
       final dependencies = spec[section] as Map<String, dynamic>?;
       if (dependencies == null) continue;
@@ -161,9 +157,9 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
     await writeYaml(File(p.join(destination.path, 'pubspec.yaml')), spec);
     final generatorFile = File(p.join(root, entry.key, 'config/generator.yaml'));
     if (generatorFile.existsSync()) {
-      final generator =
-          jsonDecode(jsonEncode(loadYaml(await generatorFile.readAsString())))
-              as Map<String, dynamic>;
+      final generator = jsonDecode(
+        jsonEncode(loadYaml(await generatorFile.readAsString())),
+      ) as Map<String, dynamic>;
       String relocated(String path) => p.relative(
         packages[p.normalize(p.join(entry.key, path))]!,
         from: entry.value,

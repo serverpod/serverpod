@@ -74,7 +74,8 @@ abstract class ServerpodClientShared extends EndpointCaller {
     if (methodStreamManager == null) {
       methodStreamManager = ClientMethodStreamManager(
         connectionTimeout: streamingConnectionTimeout,
-        webSocketHost: _webSocketHost.replace(path: '/v1/websocket'),
+        // Resolved relative to the host to keep its base path, if any.
+        webSocketHost: _webSocketHost.resolve('v1/websocket'),
         serializationManager: serializationManager,
       );
       _clientMethodStreamManager = methodStreamManager;
@@ -85,7 +86,7 @@ abstract class ServerpodClientShared extends EndpointCaller {
 
   late bool _disconnectMethodStreamsOnLostInternetConnection;
 
-  /// Host name of the web socket endpoint, without a path.
+  /// Host of the web socket endpoint, including the base path of [host].
   /// E.g. "wss://example.com/"
   Uri get _webSocketHost {
     var uri = Uri.parse(host);

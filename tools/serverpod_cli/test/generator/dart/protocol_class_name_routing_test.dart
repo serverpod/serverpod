@@ -812,11 +812,9 @@ Future<Directory> _generateModules(
 }) async {
   final directory = await root.createTemp('modules_');
   final packageConfigUri = (await Isolate.packageConfig)!;
-  final packageConfig =
-      jsonDecode(
-            await File.fromUri(packageConfigUri).readAsString(),
-          )
-          as Map<String, dynamic>;
+  final packageConfig = jsonDecode(
+    await File.fromUri(packageConfigUri).readAsString(),
+  ) as Map<String, dynamic>;
   final packages = (packageConfig['packages'] as List).cast<Map>();
   for (final package in packages) {
     package['rootUri'] = packageConfigUri

@@ -727,12 +727,18 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
         session.db,
         transaction,
         (tx) async {
-          final orderedIds = (await _mappedResultsQuery(
-            session,
-            selectIdsQuery,
-            readOnly: true,
-            transaction: tx,
-          )).map((row) => row.values.first as Object).toList();
+          final orderedIds =
+              (await _mappedResultsQuery(
+                session,
+                selectIdsQuery,
+                readOnly: true,
+                transaction: tx,
+              )).map((row) {
+                return poolManager.encoder.coerceColumnValue(
+                  table.id,
+                  row.values.first,
+                ) as Object;
+              }).toList();
 
           return await _deleteWhereOrdered<T>(
             session,
@@ -1632,7 +1638,11 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
 
     final out = <_ParsedSqlStatement>[];
     for (final stmt in result.rootNode.statements) {
-      final text = _stripTrailingSemicolon(result.lexemeOfNode(stmt));
+      // Cut from the script itself, as [ParseResult.lexemeOfNode] copies the
+      // whole of it for each statement.
+      final text = _stripTrailingSemicolon(
+        trimmed.substring(stmt.firstPosition, stmt.lastPosition),
+      );
       if (text.isEmpty) continue;
       out.add(_ParsedSqlStatement(text: text, ast: stmt));
     }

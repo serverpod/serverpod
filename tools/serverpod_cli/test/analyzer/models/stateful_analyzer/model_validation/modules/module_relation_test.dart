@@ -47,9 +47,9 @@ void main() {
     });
 
     test('then a relation is created on the local module', () {
-      var classDefinition =
-          entities.firstWhere((e) => e.className == 'Profile')
-              as ClassDefinition;
+      var classDefinition = entities.firstWhere(
+        (e) => e.className == 'Profile',
+      ) as ClassDefinition;
 
       var relation = classDefinition.fields.last.relation;
 
@@ -141,9 +141,9 @@ void main() {
     });
 
     test('then a foreign relation is created to the module', () {
-      var classDefinition =
-          entities.firstWhere((e) => e.className == 'Profile')
-              as ClassDefinition;
+      var classDefinition = entities.firstWhere(
+        (e) => e.className == 'Profile',
+      ) as ClassDefinition;
 
       var relation = classDefinition.fields.last.relation;
 

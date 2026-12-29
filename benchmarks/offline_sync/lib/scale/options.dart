@@ -13,8 +13,7 @@ final scaleParser = ArgParser()
   ..addFlag(
     'sync-diagnostics',
     defaultsTo: true,
-    help:
-        'Collect correlated sync traces; disable for an instrumentation overhead control.',
+    help: 'Collect correlated sync traces; disable for an instrumentation overhead control.',
   )
   ..addOption('target', help: 'Deployed benchmark API URL (http or https).')
   ..addOption('users', defaultsTo: '2')
@@ -27,8 +26,7 @@ final scaleParser = ArgParser()
   ..addOption(
     'duration',
     defaultsTo: '20',
-    help:
-        'Workload seconds, including the network ramp; excludes setup and verification.',
+    help: 'Workload seconds, including the network ramp; excludes setup and verification.',
   )
   ..addOption(
     'interval-ms',
@@ -93,8 +91,7 @@ final scaleParser = ArgParser()
   ..addOption(
     'setup-concurrency',
     defaultsTo: '8',
-    help:
-        'Concurrent provisioning, database opens, seed and verification syncs per worker.',
+    help: 'Concurrent provisioning, database opens, seed and verification syncs per worker.',
   )
   ..addOption(
     'ramp-ms',

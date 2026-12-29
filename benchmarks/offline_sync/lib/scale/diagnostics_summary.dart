@@ -131,8 +131,7 @@ class DiagnosticsSummary {
     'slowestVerifyRounds': _rounds,
     'fanoutDeliveries': fanoutDeliveries,
     'maxCommitToOtherStreamYieldMicros': maxFanoutMicros,
-    'queuePolicy':
-        'Per server instance: serialize same user or space, then a shared global concurrency limit. Different users can wait for capacity.',
+    'queuePolicy': 'Per server instance: serialize same user or space, then a shared global concurrency limit. Different users can wait for capacity.',
     'measurementNotes': [
       'Connection wait includes BEGIN; commit/rollback includes connection release.',
       'SQL durations include driver/network/scheduling. Unattributed transaction body time is outside logged SQL, not necessarily CPU.',

@@ -41,158 +41,9 @@ void main() async {
       generateStreamSearch.cancel();
     });
 
-    test('then the entity files are generated and updated as expected.', () async {
-      generateWatch = await startServerpod(
-        ['generate', '--watch', '--verbose'],
-        workingDirectory: path.join(d.sandbox, serverDir),
-      );
-      killBeforeSandboxCleanup(generateWatch!);
-
-      generateStreamSearch = KeywordSearchInStream(
-        keywords: generateWatchCompletionKeywords,
-      );
-      generateWatch!.stdout
-          .transform(const Utf8Decoder())
-          .transform(const LineSplitter())
-          .listen(generateStreamSearch.onData);
-      generateWatch!.stderr
-          .transform(const Utf8Decoder())
-          .transform(const LineSplitter())
-          .listen(print);
-
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Initial code generation did not complete before timeout was reached.',
-      );
-      // This delay is required to ensure that the generate watch is
-      // ready to receive file changes after the initial generation.
-      await Future.delayed(const Duration(seconds: 1));
-
-      var protocolFileName = 'test_entity';
-      var protocolFile = File(
-        createProtocolFileInModelDirectory(
-          d.sandbox,
-          serverDir,
-          protocolFileName,
-        ),
-      );
-      protocolFile.createSync(recursive: true);
-      protocolFile.writeAsStringSync('''
-class: TestEntity
-fields:
-  name: String
-''', flush: true);
-
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
-      );
-
-      // Validate that entity file is generated
-      var entityFileName = '$protocolFileName.dart';
-      var entityDirectory = Directory(
-        createClientModelDirectoryPath(d.sandbox, clientDir),
-      );
-      var entityFiles = entityDirectory.listSync();
-      expect(
-        entityFiles.map((e) => path.basename(e.path)),
-        contains(entityFileName),
-        reason: 'Entity file not found.',
-      );
-
-      // Validate that entity file contains expected content
-      var entityFile = entityFiles.firstWhereOrNull(
-        (e) => path.basename(e.path) == entityFileName,
-      );
-      expect(
-        entityFile,
-        isA<File>(),
-        reason: 'Entity file did not have expected type.',
-      );
-      var entityFileContents = (entityFile as File).readAsStringSync();
-      expect(
-        entityFileContents,
-        contains('class TestEntity'),
-        reason: 'Entity file did not contain expected class.',
-      );
-
-      // Update model file
-      protocolFile.writeAsStringSync('''
-class: TestEntity
-fields:
-  name: String
-  age: int
-''', flush: true);
-
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
-      );
-
-      // Validate file is changed to reflect update
-      entityFiles = entityDirectory.listSync();
-      expect(
-        entityFiles.map((e) => path.basename(e.path)),
-        contains(entityFileName),
-        reason: 'Entity file not found.',
-      );
-      entityFileContents = entityFile.readAsStringSync();
-      expect(
-        entityFileContents,
-        contains('int age'),
-        reason: 'Entity file did not contain the added field.',
-      );
-
-      protocolFile.deleteSync();
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
-      );
-      await waitForFileDeletion(entityFile);
-
-      entityFiles = entityDirectory.listSync();
-      expect(
-        entityFiles.map((e) => path.basename(e.path)),
-        isNot(contains(entityFileName)),
-        reason: 'Entity file still exists found.',
-      );
-    });
-  });
-
-  group(
-    'Given a model file in the "lib/src/ directory that is changed when generate watch is active',
-    () {
-      var projectName = createRandomProjectName();
-      var (serverDir, _, clientDir) = createProjectFolderPaths(projectName);
-
-      Process? generateWatch;
-      KeywordSearchInStream generateStreamSearch = KeywordSearchInStream(
-        keywords: generateWatchCompletionKeywords,
-      );
-      setUp(() async {
-        var result = await runServerpod(
-          ['create', projectName],
-          workingDirectory: d.sandbox,
-        );
-        assert(
-          result.exitCode == 0,
-          'Failed to create the serverpod project.',
-        );
-      });
-
-      tearDown(() async {
-        generateStreamSearch.cancel();
-      });
-
-      test('then the entity files are generated and updated as expected.', () async {
+    test(
+      'then the entity files are generated and updated as expected.',
+      () async {
         generateWatch = await startServerpod(
           ['generate', '--watch', '--verbose'],
           workingDirectory: path.join(d.sandbox, serverDir),
@@ -214,8 +65,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Initial code generation did not complete before timeout was reached.',
+          reason: 'Initial code generation did not complete before timeout was reached.',
         );
         // This delay is required to ensure that the generate watch is
         // ready to receive file changes after the initial generation.
@@ -223,7 +73,7 @@ fields:
 
         var protocolFileName = 'test_entity';
         var protocolFile = File(
-          createProjectProtocolFile(
+          createProtocolFileInModelDirectory(
             d.sandbox,
             serverDir,
             protocolFileName,
@@ -239,8 +89,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate that entity file is generated
@@ -282,8 +131,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate file is changed to reflect update
@@ -304,8 +152,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
         await waitForFileDeletion(entityFile);
 
@@ -315,7 +162,158 @@ fields:
           isNot(contains(entityFileName)),
           reason: 'Entity file still exists found.',
         );
+      },
+    );
+  });
+
+  group(
+    'Given a model file in the "lib/src/ directory that is changed when generate watch is active',
+    () {
+      var projectName = createRandomProjectName();
+      var (serverDir, _, clientDir) = createProjectFolderPaths(projectName);
+
+      Process? generateWatch;
+      KeywordSearchInStream generateStreamSearch = KeywordSearchInStream(
+        keywords: generateWatchCompletionKeywords,
+      );
+      setUp(() async {
+        var result = await runServerpod(
+          ['create', projectName],
+          workingDirectory: d.sandbox,
+        );
+        assert(
+          result.exitCode == 0,
+          'Failed to create the serverpod project.',
+        );
       });
+
+      tearDown(() async {
+        generateStreamSearch.cancel();
+      });
+
+      test(
+        'then the entity files are generated and updated as expected.',
+        () async {
+          generateWatch = await startServerpod(
+            ['generate', '--watch', '--verbose'],
+            workingDirectory: path.join(d.sandbox, serverDir),
+          );
+          killBeforeSandboxCleanup(generateWatch!);
+
+          generateStreamSearch = KeywordSearchInStream(
+            keywords: generateWatchCompletionKeywords,
+          );
+          generateWatch!.stdout
+              .transform(const Utf8Decoder())
+              .transform(const LineSplitter())
+              .listen(generateStreamSearch.onData);
+          generateWatch!.stderr
+              .transform(const Utf8Decoder())
+              .transform(const LineSplitter())
+              .listen(print);
+
+          await expectLater(
+            generateStreamSearch.keywordFound,
+            completion(isTrue),
+            reason: 'Initial code generation did not complete before timeout was reached.',
+          );
+          // This delay is required to ensure that the generate watch is
+          // ready to receive file changes after the initial generation.
+          await Future.delayed(const Duration(seconds: 1));
+
+          var protocolFileName = 'test_entity';
+          var protocolFile = File(
+            createProjectProtocolFile(
+              d.sandbox,
+              serverDir,
+              protocolFileName,
+            ),
+          );
+          protocolFile.createSync(recursive: true);
+          protocolFile.writeAsStringSync('''
+class: TestEntity
+fields:
+  name: String
+''', flush: true);
+
+          await expectLater(
+            generateStreamSearch.keywordFound,
+            completion(isTrue),
+            reason: 'Incremental code generation did not complete before timeout was reached.',
+          );
+
+          // Validate that entity file is generated
+          var entityFileName = '$protocolFileName.dart';
+          var entityDirectory = Directory(
+            createClientModelDirectoryPath(d.sandbox, clientDir),
+          );
+          var entityFiles = entityDirectory.listSync();
+          expect(
+            entityFiles.map((e) => path.basename(e.path)),
+            contains(entityFileName),
+            reason: 'Entity file not found.',
+          );
+
+          // Validate that entity file contains expected content
+          var entityFile = entityFiles.firstWhereOrNull(
+            (e) => path.basename(e.path) == entityFileName,
+          );
+          expect(
+            entityFile,
+            isA<File>(),
+            reason: 'Entity file did not have expected type.',
+          );
+          var entityFileContents = (entityFile as File).readAsStringSync();
+          expect(
+            entityFileContents,
+            contains('class TestEntity'),
+            reason: 'Entity file did not contain expected class.',
+          );
+
+          // Update model file
+          protocolFile.writeAsStringSync('''
+class: TestEntity
+fields:
+  name: String
+  age: int
+''', flush: true);
+
+          await expectLater(
+            generateStreamSearch.keywordFound,
+            completion(isTrue),
+            reason: 'Incremental code generation did not complete before timeout was reached.',
+          );
+
+          // Validate file is changed to reflect update
+          entityFiles = entityDirectory.listSync();
+          expect(
+            entityFiles.map((e) => path.basename(e.path)),
+            contains(entityFileName),
+            reason: 'Entity file not found.',
+          );
+          entityFileContents = entityFile.readAsStringSync();
+          expect(
+            entityFileContents,
+            contains('int age'),
+            reason: 'Entity file did not contain the added field.',
+          );
+
+          protocolFile.deleteSync();
+          await expectLater(
+            generateStreamSearch.keywordFound,
+            completion(isTrue),
+            reason: 'Incremental code generation did not complete before timeout was reached.',
+          );
+          await waitForFileDeletion(entityFile);
+
+          entityFiles = entityDirectory.listSync();
+          expect(
+            entityFiles.map((e) => path.basename(e.path)),
+            isNot(contains(entityFileName)),
+            reason: 'Entity file still exists found.',
+          );
+        },
+      );
     },
   );
 
@@ -360,8 +358,7 @@ fields:
       await expectLater(
         generateStreamSearch.keywordFound,
         completion(isTrue),
-        reason:
-            'Initial code generation did not complete before timeout was reached.',
+        reason: 'Initial code generation did not complete before timeout was reached.',
       );
       // This delay is required to ensure that the generate watch is
       // ready to receive file changes after the initial generation.
@@ -390,8 +387,7 @@ class TestEndpoint extends Endpoint {
       await expectLater(
         generateStreamSearch.keywordFound,
         completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
+        reason: 'Incremental code generation did not complete before timeout was reached.',
       );
 
       // Validate endpoint client methods are generated
@@ -417,8 +413,7 @@ class TestEndpoint extends Endpoint {
       expect(
         endpointDispatcherFileContents,
         contains('testEndpointMethod'),
-        reason:
-            'Endpoint dispatcher file did not contain the test endpoint method.',
+        reason: 'Endpoint dispatcher file did not contain the test endpoint method.',
       );
 
       // Update endpoint file
@@ -440,8 +435,7 @@ class TestEndpoint extends Endpoint {
       await expectLater(
         generateStreamSearch.keywordFound,
         completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
+        reason: 'Incremental code generation did not complete before timeout was reached.',
       );
 
       // Validate that endpoint changes are reflected in endpoint dispatcher
@@ -459,8 +453,7 @@ class TestEndpoint extends Endpoint {
       await expectLater(
         generateStreamSearch.keywordFound,
         completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
+        reason: 'Incremental code generation did not complete before timeout was reached.',
       );
 
       // Validate that endpoint is removed from endpoint dispatcher
@@ -518,8 +511,7 @@ class TestEndpoint extends Endpoint {
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Initial code generation did not complete before timeout was reached.',
+          reason: 'Initial code generation did not complete before timeout was reached.',
         );
         // This delay is required to ensure that the generate watch is
         // ready to receive file changes after the initial generation.
@@ -547,8 +539,7 @@ class TestEndpoint extends Endpoint {
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate endpoint client methods are generated
@@ -574,8 +565,7 @@ class TestEndpoint extends Endpoint {
         expect(
           endpointDispatcherFileContents,
           contains('testEndpointMethod'),
-          reason:
-              'Endpoint dispatcher file did not contain the test endpoint method.',
+          reason: 'Endpoint dispatcher file did not contain the test endpoint method.',
         );
 
         // Update endpoint file
@@ -597,8 +587,7 @@ class TestEndpoint extends Endpoint {
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate that endpoint changes are reflected in endpoint dispatcher
@@ -607,8 +596,7 @@ class TestEndpoint extends Endpoint {
         expect(
           endpointDispatcherFileContents,
           contains('newTestEndpointMethod'),
-          reason:
-              'Endpoint dispatcher file did not contain the new endpoint method.',
+          reason: 'Endpoint dispatcher file did not contain the new endpoint method.',
         );
 
         endpointFile.deleteSync();
@@ -616,8 +604,7 @@ class TestEndpoint extends Endpoint {
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate that endpoint is removed from endpoint dispatcher
@@ -626,8 +613,7 @@ class TestEndpoint extends Endpoint {
         expect(
           endpointDispatcherFileContents,
           isNot(contains('TestEndpoint')),
-          reason:
-              'Endpoint dispatcher still contained removed endpoint in "lib/src".',
+          reason: 'Endpoint dispatcher still contained removed endpoint in "lib/src".',
         );
       });
     },
@@ -711,8 +697,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Initial code generation did not complete before timeout was reached.',
+          reason: 'Initial code generation did not complete before timeout was reached.',
         );
         // This delay is required to ensure that the generate watch is
         // ready to receive file changes after the initial generation.
@@ -748,8 +733,7 @@ fields:
           contains(
             'import \'package:${projectName}_client/src/protocol/$entityFileName\'',
           ),
-          reason:
-              'Could not find import for entity file in client endpoint dispatcher.',
+          reason: 'Could not find import for entity file in client endpoint dispatcher.',
         );
 
         // Move model file to subfolder
@@ -771,8 +755,7 @@ fields:
         await expectLater(
           generateStreamSearch.keywordFound,
           completion(isTrue),
-          reason:
-              'Incremental code generation did not complete before timeout was reached.',
+          reason: 'Incremental code generation did not complete before timeout was reached.',
         );
 
         // Validate that entity file import is updated
@@ -783,124 +766,123 @@ fields:
           contains(
             'import \'package:${projectName}_client/src/protocol/$subFolderName/$entityFileName\'',
           ),
-          reason:
-              'Could not find import for moved entity file in client endpoint dispatcher.',
+          reason: 'Could not find import for moved entity file in client endpoint dispatcher.',
         );
       });
     },
   );
 
-  group('Given a generated file that is changed when generate watch is active', () {
-    var projectName = createRandomProjectName();
-    var (serverDir, _, clientDir) = createProjectFolderPaths(projectName);
+  group(
+    'Given a generated file that is changed when generate watch is active',
+    () {
+      var projectName = createRandomProjectName();
+      var (serverDir, _, clientDir) = createProjectFolderPaths(projectName);
 
-    Process? generateWatch;
-    KeywordSearchInStream generateStreamSearch = KeywordSearchInStream(
-      keywords: generateWatchCompletionKeywords,
-    );
-    setUp(() async {
-      var result = await runServerpod(
-        ['create', projectName],
-        workingDirectory: d.sandbox,
-      );
-      assert(
-        result.exitCode == 0,
-        'Failed to create the serverpod project.',
-      );
-    });
-
-    tearDown(() async {
-      generateStreamSearch.cancel();
-    });
-
-    test('then generator is not triggered.', () async {
-      generateWatch = await startServerpod(
-        ['generate', '--watch', '--verbose'],
-        workingDirectory: path.join(d.sandbox, serverDir),
-      );
-      killBeforeSandboxCleanup(generateWatch!);
-
-      generateStreamSearch = KeywordSearchInStream(
+      Process? generateWatch;
+      KeywordSearchInStream generateStreamSearch = KeywordSearchInStream(
         keywords: generateWatchCompletionKeywords,
       );
-      generateWatch!.stdout
-          .transform(const Utf8Decoder())
-          .transform(const LineSplitter())
-          .listen(generateStreamSearch.onData);
-      generateWatch!.stderr
-          .transform(const Utf8Decoder())
-          .transform(const LineSplitter())
-          .listen(print);
+      setUp(() async {
+        var result = await runServerpod(
+          ['create', projectName],
+          workingDirectory: d.sandbox,
+        );
+        assert(
+          result.exitCode == 0,
+          'Failed to create the serverpod project.',
+        );
+      });
 
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Initial code generation did not complete before timeout was reached.',
-      );
-      // This delay is required to ensure that the generate watch is
-      // ready to receive file changes after the initial generation.
-      await Future.delayed(const Duration(seconds: 1));
+      tearDown(() async {
+        generateStreamSearch.cancel();
+      });
 
-      var protocolFileName = 'test_entity';
-      var protocolFile = File(
-        createProtocolFileInModelDirectory(
-          d.sandbox,
-          serverDir,
-          protocolFileName,
-        ),
-      );
-      protocolFile.createSync(recursive: true);
-      protocolFile.writeAsStringSync('''
+      test('then generator is not triggered.', () async {
+        generateWatch = await startServerpod(
+          ['generate', '--watch', '--verbose'],
+          workingDirectory: path.join(d.sandbox, serverDir),
+        );
+        killBeforeSandboxCleanup(generateWatch!);
+
+        generateStreamSearch = KeywordSearchInStream(
+          keywords: generateWatchCompletionKeywords,
+        );
+        generateWatch!.stdout
+            .transform(const Utf8Decoder())
+            .transform(const LineSplitter())
+            .listen(generateStreamSearch.onData);
+        generateWatch!.stderr
+            .transform(const Utf8Decoder())
+            .transform(const LineSplitter())
+            .listen(print);
+
+        await expectLater(
+          generateStreamSearch.keywordFound,
+          completion(isTrue),
+          reason: 'Initial code generation did not complete before timeout was reached.',
+        );
+        // This delay is required to ensure that the generate watch is
+        // ready to receive file changes after the initial generation.
+        await Future.delayed(const Duration(seconds: 1));
+
+        var protocolFileName = 'test_entity';
+        var protocolFile = File(
+          createProtocolFileInModelDirectory(
+            d.sandbox,
+            serverDir,
+            protocolFileName,
+          ),
+        );
+        protocolFile.createSync(recursive: true);
+        protocolFile.writeAsStringSync('''
 class: TestEntity
 fields:
   name: String
 ''', flush: true);
 
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isTrue),
-        reason:
-            'Incremental code generation did not complete before timeout was reached.',
-      );
+        await expectLater(
+          generateStreamSearch.keywordFound,
+          completion(isTrue),
+          reason: 'Incremental code generation did not complete before timeout was reached.',
+        );
 
-      // Validate that entity file is generated
-      var entityFileName = '$protocolFileName.dart';
-      var entityDirectory = Directory(
-        createClientModelDirectoryPath(d.sandbox, clientDir),
-      );
-      var entityFiles = entityDirectory.listSync();
-      expect(
-        entityFiles.map((e) => path.basename(e.path)),
-        contains(entityFileName),
-        reason: 'Entity file not found.',
-      );
+        // Validate that entity file is generated
+        var entityFileName = '$protocolFileName.dart';
+        var entityDirectory = Directory(
+          createClientModelDirectoryPath(d.sandbox, clientDir),
+        );
+        var entityFiles = entityDirectory.listSync();
+        expect(
+          entityFiles.map((e) => path.basename(e.path)),
+          contains(entityFileName),
+          reason: 'Entity file not found.',
+        );
 
-      // Read generated file
-      var entityFile = entityFiles.firstWhereOrNull(
-        (e) => path.basename(e.path) == entityFileName,
-      );
-      expect(
-        entityFile,
-        isA<File>(),
-        reason: 'Entity file did not have expected type.',
-      );
+        // Read generated file
+        var entityFile = entityFiles.firstWhereOrNull(
+          (e) => path.basename(e.path) == entityFileName,
+        );
+        expect(
+          entityFile,
+          isA<File>(),
+          reason: 'Entity file did not have expected type.',
+        );
 
-      // Modify generated file
-      var entityFileContents = (entityFile as File).readAsStringSync();
-      var modifiedEntityFileContents = '''$entityFileContents
+        // Modify generated file
+        var entityFileContents = (entityFile as File).readAsStringSync();
+        var modifiedEntityFileContents = '''$entityFileContents
 \n// Modified
       ''';
-      entityFile.writeAsStringSync(modifiedEntityFileContents, flush: true);
+        entityFile.writeAsStringSync(modifiedEntityFileContents, flush: true);
 
-      await expectLater(
-        generateStreamSearch.keywordFound,
-        completion(isFalse),
-        reason:
-            'Incremental code generation was triggered when generated file was modified.',
-      );
-    });
-  });
+        await expectLater(
+          generateStreamSearch.keywordFound,
+          completion(isFalse),
+          reason: 'Incremental code generation was triggered when generated file was modified.',
+        );
+      });
+    },
+  );
 }
 
 String createRandomProjectName() {

@@ -40,6 +40,10 @@ abstract class FutureCall<T extends SerializableModel> {
   /// [session] is the session of the run that failed. [context] describes the
   /// failure. Returns `true` by default.
   ///
+  /// Must complete within 30 seconds. If it takes longer or throws, the error
+  /// is reported and the call is not retried. Keep it fast and avoid I/O where
+  /// possible, since a temporary outage could otherwise prevent the retry.
+  ///
   /// For future calls generated from the methods of a class, this is called on
   /// a different instance of the class than the one that ran the method, so it
   /// can't read state set on the instance during the run. Decide from the

@@ -45,26 +45,24 @@ class DiagnosticClient extends Client {
       );
     }
     OfflineSyncDiagnostics.event('client.requestDispatched');
-    final response =
-        super.callStreamingServerEndpoint<T, G>(
-              endpoint,
-              method,
-              {
-                ...args,
-                'benchmarkRequestId': trace.requestId,
-                'benchmarkRunId': trace.runId,
-                'benchmarkDeviceId': trace.deviceId,
-              },
-              {
-                for (final entry in streams.entries)
-                  entry.key: entry.value.map((dynamic event) {
-                    trace.wire(event as Object, direction: 'sent');
-                    return event;
-                  }),
-              },
-              authenticated: authenticated,
-            )
-            as Stream<G>;
+    final response = super.callStreamingServerEndpoint<T, G>(
+      endpoint,
+      method,
+      {
+        ...args,
+        'benchmarkRequestId': trace.requestId,
+        'benchmarkRunId': trace.runId,
+        'benchmarkDeviceId': trace.deviceId,
+      },
+      {
+        for (final entry in streams.entries)
+          entry.key: entry.value.map((dynamic event) {
+            trace.wire(event as Object, direction: 'sent');
+            return event;
+          }),
+      },
+      authenticated: authenticated,
+    ) as Stream<G>;
     return response.map((event) {
       trace.wire(event as Object, direction: 'received');
       return event;

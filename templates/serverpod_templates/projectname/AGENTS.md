@@ -3,7 +3,9 @@
 
 This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
 <!-- {{#auth}} -->
-Build for multiple users, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`.
+Only add sign-in when the app needs it, such as when users have their own accounts or private data. If that is unclear from the request, ask the user. When the app needs it, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`, and protect the endpoints on the server, not only in the UI.
+
+When you add sign-in, tell the user why the app has it and how to use it during development: no email is sent, the verification code is written to the server log instead. Offer to read the code for them with the `tail_server_logs` MCP tool.
 <!-- {{/auth}} -->
 
 The server and Flutter app run under the Serverpod runner, a background process per server package. The user attaches to it with `serverpod start`. There is no need to check if the server is running: make the changes and call the `serverpod` MCP tools as needed. If the server is not running, an informative error message will be received from the MCP server. Then call `tail_runner_logs` to learn whether it is still starting or why it stopped. If nothing is running, start it with `serverpod runner start` in `projectname_server`, which returns once the server is up and leaves it running for the user to attach to. If it fails, fix the cause it reports (a build error, a port held by another process, Docker) instead of retrying; only a `serverpod runner start` your shell killed on a timeout is run again, since the runner keeps starting. Flutter apps declared with `auto_launch` launch once the user attaches; launch any app before that with the MCP tool `spawn_flutter_app`. Leave the runner running, and run `serverpod runner stop` only when asked.
@@ -15,7 +17,7 @@ While running, the runner watches for file changes to run incremental code gener
 
 This project is a Serverpod server (backend).
 <!-- {{#auth}} -->
-Build for multiple users, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`.
+Only add sign-in when the project needs it, such as when users have their own accounts or private data. If that is unclear from the request, ask the user. When it is needed, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`, and protect the endpoints that need it.
 <!-- {{/auth}} -->
 
 The server runs under the Serverpod runner, a background process per server package. The user attaches to it with `serverpod start`. There is no need to check if the server is running: make the changes and call the `serverpod` MCP tools as needed. If the server is not running, an informative error message will be received from the MCP server. Then call `tail_runner_logs` to learn whether it is still starting or why it stopped. If nothing is running, start it with `serverpod runner start` in `projectname_server`, which returns once the server is up and leaves it running for the user to attach to. If it fails, fix the cause it reports (a build error, a port held by another process, Docker) instead of retrying; only a `serverpod runner start` your shell killed on a timeout is run again, since the runner keeps starting. Leave the runner running, and run `serverpod runner stop` only when asked.

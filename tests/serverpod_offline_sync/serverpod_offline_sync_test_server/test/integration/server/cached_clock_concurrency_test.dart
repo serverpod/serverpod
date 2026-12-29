@@ -62,66 +62,69 @@ void main() {
           await first.clearUserTables();
         });
 
-        group('when a stale wrapper writes while a newer node clock is committing,', () {
-          late Hlc firstClock;
-          late Hlc secondClock;
-          late Hlc persistedClock;
+        group(
+          'when a stale wrapper writes while a newer node clock is committing,',
+          () {
+            late Hlc firstClock;
+            late Hlc secondClock;
+            late Hlc persistedClock;
 
-          setUpAll(() async {
-            final firstWritten = Completer<void>();
-            final releaseFirst = Completer<void>();
+            setUpAll(() async {
+              final firstWritten = Completer<void>();
+              final releaseFirst = Completer<void>();
 
-            final firstRow = server.Unique(
-              id: const Uuid().v7obj(),
-              name: 'future first',
+              final firstRow = server.Unique(
+                id: const Uuid().v7obj(),
+                name: 'future first',
+              );
+              final secondRow = server.Unique(
+                id: const Uuid().v7obj(),
+                name: 'later second',
+              );
+
+              final writingFirst = withClock(
+                Clock.fixed(start.add(const Duration(seconds: 10))),
+                () => first.db.transactionForUser(space, (tx) async {
+                  await server.Unique.db.insertRow(first, firstRow, transaction: tx);
+                  firstWritten.complete();
+                  await releaseFirst.future;
+                }),
+              );
+              await firstWritten.future;
+
+              final writingSecond = withClock(
+                Clock.fixed(start),
+                () => second.db.transactionForUser(space, (tx) async {
+                  await server.Unique.db.insertRow(second, secondRow, transaction: tx);
+                }),
+              );
+
+              releaseFirst.complete();
+              await Future.wait([writingFirst, writingSecond]);
+
+              firstClock = (await CrdtDataRow.db.findFirstRow(
+                raw,
+                where: (t) => t.uuidRowId.equals(firstRow.id),
+                include: CrdtDataRow.include(node: CrdtNode.include()),
+              ))!.hlc;
+              secondClock = (await CrdtDataRow.db.findFirstRow(
+                raw,
+                where: (t) => t.uuidRowId.equals(secondRow.id),
+                include: CrdtDataRow.include(node: CrdtNode.include()),
+              ))!.hlc;
+
+              persistedClock = await persistedUserClock(raw, space);
+            });
+
+            test(
+              'then the later transaction observes the committed clock without regression.',
+              () {
+                expect(secondClock.compareTo(firstClock), greaterThan(0));
+                expect(persistedClock, secondClock);
+              },
             );
-            final secondRow = server.Unique(
-              id: const Uuid().v7obj(),
-              name: 'later second',
-            );
-
-            final writingFirst = withClock(
-              Clock.fixed(start.add(const Duration(seconds: 10))),
-              () => first.db.transactionForUser(space, (tx) async {
-                await server.Unique.db.insertRow(first, firstRow, transaction: tx);
-                firstWritten.complete();
-                await releaseFirst.future;
-              }),
-            );
-            await firstWritten.future;
-
-            final writingSecond = withClock(
-              Clock.fixed(start),
-              () => second.db.transactionForUser(space, (tx) async {
-                await server.Unique.db.insertRow(second, secondRow, transaction: tx);
-              }),
-            );
-
-            releaseFirst.complete();
-            await Future.wait([writingFirst, writingSecond]);
-
-            firstClock = (await CrdtDataRow.db.findFirstRow(
-              raw,
-              where: (t) => t.uuidRowId.equals(firstRow.id),
-              include: CrdtDataRow.include(node: CrdtNode.include()),
-            ))!.hlc;
-            secondClock = (await CrdtDataRow.db.findFirstRow(
-              raw,
-              where: (t) => t.uuidRowId.equals(secondRow.id),
-              include: CrdtDataRow.include(node: CrdtNode.include()),
-            ))!.hlc;
-
-            persistedClock = await persistedUserClock(raw, space);
-          });
-
-          test(
-            'then the later transaction observes the committed clock without regression.',
-            () {
-              expect(secondClock.compareTo(firstClock), greaterThan(0));
-              expect(persistedClock, secondClock);
-            },
-          );
-        });
+          },
+        );
       });
     },
   );

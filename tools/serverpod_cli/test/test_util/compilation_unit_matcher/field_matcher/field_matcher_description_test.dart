@@ -175,16 +175,14 @@ void main() {
   test(
     'Given field matcher for nullable late non-final String field when describing matcher then description is correct',
     () {
-      final matcher =
-          containsClass('User').withField(
-                'name',
-                isFinal: false,
-                isNullable: true,
-                isLate: true,
-                isOverride: true,
-                type: 'String',
-              )
-              as Matcher;
+      final matcher = containsClass('User').withField(
+        'name',
+        isFinal: false,
+        isNullable: true,
+        isLate: true,
+        isOverride: true,
+        type: 'String',
+      ) as Matcher;
       final description = StringDescription();
       matcher.describe(description);
 

@@ -38,6 +38,12 @@ FlutterArchive? pinnedFlutterArchiveFor(Abi abi) => switch (abi) {
     ),
     sha256: 'dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e',
   ),
+  Abi.macosX64 => (
+    url: Uri.parse(
+      '$_flutterReleases/macos/flutter_macos_$pinnedFlutterVersion-stable.zip',
+    ),
+    sha256: '17d39b000a5d0681e3f7b61a105a36f6f31dd41ab9073f625fd466f38035f901',
+  ),
   _ => null,
 };
 

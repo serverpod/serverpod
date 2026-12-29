@@ -251,10 +251,9 @@ class AccountMergeConfig {
 }
 
 /// Callback to be invoked the accounts of two [AuthUser]s are merged.
-typedef AccountMergeHandler =
-    FutureOr<void> Function(
-      Session session, {
-      required UuidValue userToKeepId,
-      required UuidValue userToRemoveId,
-      required Transaction transaction,
-    });
+typedef AccountMergeHandler = FutureOr<void> Function(
+  Session session, {
+  required UuidValue userToKeepId,
+  required UuidValue userToRemoveId,
+  required Transaction transaction,
+});

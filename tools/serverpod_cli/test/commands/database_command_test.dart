@@ -10,9 +10,9 @@ void main() {
 
     setUp(() {
       command = DatabaseCommand();
-      startCommand =
-          command.subcommands.singleWhere((command) => command.name == 'start')
-              as DatabaseStartCommand;
+      startCommand = command.subcommands.singleWhere(
+        (command) => command.name == 'start',
+      ) as DatabaseStartCommand;
     });
 
     test(

@@ -6,7 +6,7 @@ description: Starting point for a Serverpod server.
 publish_to: none
 
 environment:
-  sdk: '^3.12.2'
+  sdk: '^3.13.3'
 
 resolution: workspace
 
@@ -21,7 +21,7 @@ dependencies:
 dev_dependencies:
   clock: ^1.1.1
   lints: '>=3.0.0 <7.0.0'
-  path: ^1.8.3
+  path: ^1.9.1
   serverpod_cli: 4.2.0
   serverpod_database: 4.2.0
   serverpod_offline_sync_client: 4.2.0

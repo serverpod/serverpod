@@ -165,9 +165,8 @@ void main() {
     }
     final definition = DatabaseDefinition.fromJson(
       jsonDecode(
-            await File(p.join(output.path, 'definition.json')).readAsString(),
-          )
-          as Map<String, dynamic>,
+        await File(p.join(output.path, 'definition.json')).readAsString(),
+      ) as Map<String, dynamic>,
     );
     final sql = definition.toPgSql(installedModules: definition.installedModules);
     await File(p.join(output.path, 'definition.sql')).writeAsString(sql);

@@ -15,8 +15,10 @@ import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     as _icw2tu00;
+
 import 'business/commit_hint.dart' as _iyifep2s;
 export 'business/commit_hint.dart';
+
 export 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     hide Protocol;
 
@@ -111,14 +113,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<_is.UuidValue, int>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) => MapEntry(
-                deserialize<_is.UuidValue>(e['k']),
-                deserialize<int>(e['v']),
-              ),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(
+            deserialize<_is.UuidValue>(e['k']),
+            deserialize<int>(e['v']),
+          ),
+        ),
+      ) as T;
     }
     if (t == _icw2tu00.Hlc) {
       return _icw2tu00.Hlc.fromJson(data) as T;

@@ -132,4 +132,41 @@ void main() {
       );
     },
   );
+
+  group(
+    'Given a project whose Flutter pubspec lacks material_ui, '
+    'when performCreate upgrades the project',
+    () {
+      final context = TemplateContext(
+        template: ServerpodTemplateType.fullstack,
+        auth: false,
+        redis: false,
+        postgres: false,
+      );
+      final project = setUpPerformCreateInTempDir(context: context);
+
+      late File pubspec;
+
+      setUpAll(() async {
+        pubspec = File(p.join(project.flutterDir, 'pubspec.yaml'));
+        final lines = await pubspec.readAsLines();
+        await pubspec.writeAsString(
+          lines
+              .where((line) => !line.trimLeft().startsWith('material_ui:'))
+              .join('\n'),
+        );
+        await performCreate(
+          '.',
+          false,
+          interactive: false,
+          context: context,
+          workingDirectory: Directory(project.projectRoot),
+        );
+      });
+
+      test('then the Flutter pubspec contains material_ui', () async {
+        expect(await pubspec.readAsString(), contains('material_ui:'));
+      });
+    },
+  );
 }

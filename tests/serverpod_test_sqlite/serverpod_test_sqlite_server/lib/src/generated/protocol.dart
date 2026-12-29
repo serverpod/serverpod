@@ -12,6 +12,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:typed_data' as _idt;
+
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -24,6 +25,7 @@ import 'package:serverpod_test_sqlite_server/src/generated/simple_data.dart'
     as _ip5dmlum;
 import 'package:serverpod_test_sqlite_shared/serverpod_test_sqlite_shared.dart'
     as _iqfgygbv;
+
 import 'changed_id_type/many_to_many/course.dart' as _ik6ri27s;
 import 'changed_id_type/many_to_many/enrollment.dart' as _icdgc05t;
 import 'changed_id_type/many_to_many/student.dart' as _ibrjea6w;
@@ -39,6 +41,15 @@ import 'changed_id_type/one_to_one/company.dart' as _i5vwm04a;
 import 'changed_id_type/one_to_one/town.dart' as _iu7osokh;
 import 'changed_id_type/self.dart' as _ixc9sah8;
 import 'changed_id_type/server_only.dart' as _irw3jmaq;
+import 'custom_ids/custom_id_related.dart' as _i0xynk61;
+import 'custom_ids/date_time_id_default_model.dart' as _ifrvxa90;
+import 'custom_ids/date_time_id_default_persist.dart' as _ihp4odw2;
+import 'custom_ids/date_time_id_model.dart' as _iczrutgt;
+import 'custom_ids/duration_id_model.dart' as _ipaqbs0q;
+import 'custom_ids/int_id_model.dart' as _irx335o3;
+import 'custom_ids/string_id_base.dart' as _i9zz7sfv;
+import 'custom_ids/string_id_model.dart' as _izy2ul2j;
+import 'custom_ids/uuid_id_model.dart' as _iqx2n66g;
 import 'defaults/bigint/bigint_default.dart' as _icrmubzc;
 import 'defaults/bigint/bigint_default_mix.dart' as _i1xsun18;
 import 'defaults/bigint/bigint_default_model.dart' as _i332rqur;
@@ -197,6 +208,15 @@ export 'changed_id_type/one_to_one/company.dart';
 export 'changed_id_type/one_to_one/town.dart';
 export 'changed_id_type/self.dart';
 export 'changed_id_type/server_only.dart';
+export 'custom_ids/custom_id_related.dart';
+export 'custom_ids/date_time_id_default_model.dart';
+export 'custom_ids/date_time_id_default_persist.dart';
+export 'custom_ids/date_time_id_model.dart';
+export 'custom_ids/duration_id_model.dart';
+export 'custom_ids/int_id_model.dart';
+export 'custom_ids/string_id_model.dart';
+export 'custom_ids/string_id_base.dart';
+export 'custom_ids/uuid_id_model.dart';
 export 'defaults/bigint/bigint_default.dart';
 export 'defaults/bigint/bigint_default_mix.dart';
 export 'defaults/bigint/bigint_default_model.dart';
@@ -354,6 +374,15 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_iu7osokh.TownInt>,
       _is.getType<_ixc9sah8.ChangedIdTypeSelf>,
       _is.getType<_irw3jmaq.ServerOnlyChangedIdFieldClass>,
+      _is.getType<_i0xynk61.CustomIdRelated>,
+      _is.getType<_ifrvxa90.DateTimeIdDefaultModel>,
+      _is.getType<_ihp4odw2.DateTimeIdDefaultPersist>,
+      _is.getType<_iczrutgt.DateTimeIdModel>,
+      _is.getType<_ipaqbs0q.DurationIdModel>,
+      _is.getType<_irx335o3.IntIdModel>,
+      _is.getType<_izy2ul2j.StringIdModel>,
+      _is.getType<_i9zz7sfv.StringIdBase>,
+      _is.getType<_iqx2n66g.UuidIdModel>,
       _is.getType<_icrmubzc.BigIntDefault>,
       _is.getType<_i1xsun18.BigIntDefaultMix>,
       _is.getType<_i332rqur.BigIntDefaultModel>,
@@ -499,6 +528,15 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<_iu7osokh.TownInt?>,
       _is.getType<_ixc9sah8.ChangedIdTypeSelf?>,
       _is.getType<_irw3jmaq.ServerOnlyChangedIdFieldClass?>,
+      _is.getType<_i0xynk61.CustomIdRelated?>,
+      _is.getType<_ifrvxa90.DateTimeIdDefaultModel?>,
+      _is.getType<_ihp4odw2.DateTimeIdDefaultPersist?>,
+      _is.getType<_iczrutgt.DateTimeIdModel?>,
+      _is.getType<_ipaqbs0q.DurationIdModel?>,
+      _is.getType<_irx335o3.IntIdModel?>,
+      _is.getType<_izy2ul2j.StringIdModel?>,
+      _is.getType<_i9zz7sfv.StringIdBase?>,
+      _is.getType<_iqx2n66g.UuidIdModel?>,
       _is.getType<_icrmubzc.BigIntDefault?>,
       _is.getType<_i1xsun18.BigIntDefaultMix?>,
       _is.getType<_i332rqur.BigIntDefaultModel?>,
@@ -639,6 +677,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.getType<List<_i3jtpxta.CommentInt>?>,
       _is.getType<List<_ixc9sah8.ChangedIdTypeSelf>>,
       _is.getType<List<_ixc9sah8.ChangedIdTypeSelf>?>,
+      _is.getType<List<_i0xynk61.CustomIdRelated>>,
+      _is.getType<List<_i0xynk61.CustomIdRelated>?>,
       _is.getType<List<_ikufh0vd.EmptyModelRelationItem>>,
       _is.getType<List<_ikufh0vd.EmptyModelRelationItem>?>,
       _is.getType<List<_ixlcmx78.Employee>>,
@@ -748,6 +788,15 @@ class Protocol extends _is.DatabaseSerializationManager
       'TownInt',
       'ChangedIdTypeSelf',
       'ServerOnlyChangedIdFieldClass',
+      'CustomIdRelated',
+      'DateTimeIdDefaultModel',
+      'DateTimeIdDefaultPersist',
+      'DateTimeIdModel',
+      'DurationIdModel',
+      'IntIdModel',
+      'StringIdModel',
+      'StringIdBase',
+      'UuidIdModel',
       'BigIntDefault',
       'BigIntDefaultMix',
       'BigIntDefaultModel',
@@ -2026,6 +2075,72 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'custom_id_related',
+      dartName: 'CustomIdRelated',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'stringId',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dateTimeId',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'durationId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'Duration',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'custom_id_related_fk_0',
+          columns: ['stringId'],
+          referenceTable: 'string_id_model',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'custom_id_related_fk_1',
+          columns: ['dateTimeId'],
+          referenceTable: 'date_time_id_model',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'custom_id_related_fk_2',
+          columns: ['durationId'],
+          referenceTable: 'duration_id_model',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'customer',
       dartName: 'Customer',
       schema: 'public',
@@ -2064,6 +2179,77 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
         _isp.ColumnDefinition(
           name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'date_time_id_default_model',
+      dartName: 'DateTimeIdDefaultModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'date_time_id_default_persist',
+      dartName: 'DateTimeIdDefaultPersist',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'date_time_id_model',
+      dartName: 'DateTimeIdModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
@@ -2592,6 +2778,29 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'duration_id_model',
+      dartName: 'DurationIdModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'Duration',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'employee',
       dartName: 'Employee',
       schema: 'public',
@@ -3108,6 +3317,29 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: true,
           dartType: 'int?',
           columnDefault: '10',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'int_id_model',
+      dartName: 'IntIdModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
         ),
       ],
       foreignKeys: [],
@@ -5337,6 +5569,29 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'string_id_model',
+      dartName: 'StringIdModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'student',
       dartName: 'Student',
       schema: 'public',
@@ -6369,6 +6624,29 @@ class Protocol extends _is.DatabaseSerializationManager
       indexes: [],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'uuid_id_model',
+      dartName: 'UuidIdModel',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
     ..._iqfgygbv.Protocol() is _is.DatabaseSerializationManager
         ? (_iqfgygbv.Protocol() as _is.DatabaseSerializationManager)
               .getOwnTableDefinitions()
@@ -6443,6 +6721,33 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _irw3jmaq.ServerOnlyChangedIdFieldClass) {
       return _irw3jmaq.ServerOnlyChangedIdFieldClass.fromJson(data) as T;
+    }
+    if (t == _i0xynk61.CustomIdRelated) {
+      return _i0xynk61.CustomIdRelated.fromJson(data) as T;
+    }
+    if (t == _ifrvxa90.DateTimeIdDefaultModel) {
+      return _ifrvxa90.DateTimeIdDefaultModel.fromJson(data) as T;
+    }
+    if (t == _ihp4odw2.DateTimeIdDefaultPersist) {
+      return _ihp4odw2.DateTimeIdDefaultPersist.fromJson(data) as T;
+    }
+    if (t == _iczrutgt.DateTimeIdModel) {
+      return _iczrutgt.DateTimeIdModel.fromJson(data) as T;
+    }
+    if (t == _ipaqbs0q.DurationIdModel) {
+      return _ipaqbs0q.DurationIdModel.fromJson(data) as T;
+    }
+    if (t == _irx335o3.IntIdModel) {
+      return _irx335o3.IntIdModel.fromJson(data) as T;
+    }
+    if (t == _izy2ul2j.StringIdModel) {
+      return _izy2ul2j.StringIdModel.fromJson(data) as T;
+    }
+    if (t == _i9zz7sfv.StringIdBase) {
+      return _i9zz7sfv.StringIdBase.fromJson(data) as T;
+    }
+    if (t == _iqx2n66g.UuidIdModel) {
+      return _iqx2n66g.UuidIdModel.fromJson(data) as T;
     }
     if (t == _icrmubzc.BigIntDefault) {
       return _icrmubzc.BigIntDefault.fromJson(data) as T;
@@ -6883,6 +7188,43 @@ class Protocol extends _is.DatabaseSerializationManager
               ? _irw3jmaq.ServerOnlyChangedIdFieldClass.fromJson(data)
               : null)
           as T;
+    }
+    if (t == _is.getType<_i0xynk61.CustomIdRelated?>()) {
+      return (data != null ? _i0xynk61.CustomIdRelated.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ifrvxa90.DateTimeIdDefaultModel?>()) {
+      return (data != null
+              ? _ifrvxa90.DateTimeIdDefaultModel.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ihp4odw2.DateTimeIdDefaultPersist?>()) {
+      return (data != null
+              ? _ihp4odw2.DateTimeIdDefaultPersist.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iczrutgt.DateTimeIdModel?>()) {
+      return (data != null ? _iczrutgt.DateTimeIdModel.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ipaqbs0q.DurationIdModel?>()) {
+      return (data != null ? _ipaqbs0q.DurationIdModel.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_irx335o3.IntIdModel?>()) {
+      return (data != null ? _irx335o3.IntIdModel.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_izy2ul2j.StringIdModel?>()) {
+      return (data != null ? _izy2ul2j.StringIdModel.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i9zz7sfv.StringIdBase?>()) {
+      return (data != null ? _i9zz7sfv.StringIdBase.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iqx2n66g.UuidIdModel?>()) {
+      return (data != null ? _iqx2n66g.UuidIdModel.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_icrmubzc.BigIntDefault?>()) {
       return (data != null ? _icrmubzc.BigIntDefault.fromJson(data) : null)
@@ -7503,6 +7845,20 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
+    if (t == List<_i0xynk61.CustomIdRelated>) {
+      return (data as List)
+              .map((e) => deserialize<_i0xynk61.CustomIdRelated>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_i0xynk61.CustomIdRelated>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i0xynk61.CustomIdRelated>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_ikufh0vd.EmptyModelRelationItem>) {
       return (data as List)
               .map((e) => deserialize<_ikufh0vd.EmptyModelRelationItem>(e))
@@ -7756,23 +8112,21 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, dynamic>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<dynamic>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<dynamic>(v)),
+      ) as T;
     }
     if (t == Set<dynamic>) {
       return (data as List).map((e) => deserialize<dynamic>(e)).toSet() as T;
     }
     if (t == Map<dynamic, dynamic>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) => MapEntry(
-                deserialize<dynamic>(e['k']),
-                deserialize<dynamic>(e['v']),
-              ),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(
+            deserialize<dynamic>(e['k']),
+            deserialize<dynamic>(e['v']),
+          ),
+        ),
+      ) as T;
     }
     if (t == List<_ionapfu9.TestEnum>) {
       return (data as List)
@@ -7809,9 +8163,8 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, String>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+      ) as T;
     }
     if (t == _is.getType<List<String>?>()) {
       return (data != null
@@ -7821,108 +8174,85 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, _i0zisc0t.SimpleData>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_i0zisc0t.SimpleData>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<_i0zisc0t.SimpleData>(v),
+        ),
+      ) as T;
     }
     if (t == Map<String, int>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+      ) as T;
     }
     if (t == Map<String, DateTime>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<DateTime>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<DateTime>(v)),
+      ) as T;
     }
     if (t == Map<String, _idt.ByteData>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<_idt.ByteData>(v)),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_idt.ByteData>(v)),
+      ) as T;
     }
     if (t == Map<String, Duration>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<Duration>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<Duration>(v)),
+      ) as T;
     }
     if (t == Map<String, _is.UuidValue>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<_is.UuidValue>(v)),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_is.UuidValue>(v)),
+      ) as T;
     }
     if (t == Map<String, _i0zisc0t.SimpleData?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_i0zisc0t.SimpleData?>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<_i0zisc0t.SimpleData?>(v),
+        ),
+      ) as T;
     }
     if (t == Map<String, int?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<int?>(v)),
+      ) as T;
     }
     if (t == Map<String, String?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<String?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<String?>(v)),
+      ) as T;
     }
     if (t == Map<String, DateTime?>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<DateTime?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<DateTime?>(v)),
+      ) as T;
     }
     if (t == Map<String, _idt.ByteData?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_idt.ByteData?>(v),
-            ),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_idt.ByteData?>(v)),
+      ) as T;
     }
     if (t == Map<String, Duration?>) {
       return (data as Map).map(
-            (k, v) =>
-                MapEntry(deserialize<String>(k), deserialize<Duration?>(v)),
-          )
-          as T;
+        (k, v) => MapEntry(deserialize<String>(k), deserialize<Duration?>(v)),
+      ) as T;
     }
     if (t == Map<String, _is.UuidValue?>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<_is.UuidValue?>(v),
-            ),
-          )
-          as T;
+        (k, v) =>
+            MapEntry(deserialize<String>(k), deserialize<_is.UuidValue?>(v)),
+      ) as T;
     }
     if (t == Map<int, int>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) =>
-                  MapEntry(deserialize<int>(e['k']), deserialize<int>(e['v'])),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(deserialize<int>(e['k']), deserialize<int>(e['v'])),
+        ),
+      ) as T;
     }
     if (t == List<_i0zisc0t.SimpleData>) {
       return (data as List)
@@ -7968,12 +8298,11 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, List<List<Map<int, _i0zisc0t.SimpleData>>?>>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<List<List<Map<int, _i0zisc0t.SimpleData>>?>>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<List<List<Map<int, _i0zisc0t.SimpleData>>?>>(v),
+        ),
+      ) as T;
     }
     if (t == List<List<Map<int, _i0zisc0t.SimpleData>>?>) {
       return (data as List)
@@ -7989,14 +8318,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<int, _i0zisc0t.SimpleData>) {
       return Map.fromEntries(
-            (data as List).map(
-              (e) => MapEntry(
-                deserialize<int>(e['k']),
-                deserialize<_i0zisc0t.SimpleData>(e['v']),
-              ),
-            ),
-          )
-          as T;
+        (data as List).map(
+          (e) => MapEntry(
+            deserialize<int>(e['k']),
+            deserialize<_i0zisc0t.SimpleData>(e['v']),
+          ),
+        ),
+      ) as T;
     }
     if (t == _is.getType<List<Map<int, _i0zisc0t.SimpleData>>?>()) {
       return (data != null
@@ -8031,12 +8359,11 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == Map<String, Map<int, _i0zisc0t.SimpleData>>) {
       return (data as Map).map(
-            (k, v) => MapEntry(
-              deserialize<String>(k),
-              deserialize<Map<int, _i0zisc0t.SimpleData>>(v),
-            ),
-          )
-          as T;
+        (k, v) => MapEntry(
+          deserialize<String>(k),
+          deserialize<Map<int, _i0zisc0t.SimpleData>>(v),
+        ),
+      ) as T;
     }
     if (t == _is.getType<Map<String, Map<int, _i0zisc0t.SimpleData>>?>()) {
       return (data != null
@@ -8090,12 +8417,11 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data == null)
           ? null as T
           : (
-                  deserialize<String>(((data as Map)['p'] as List)[0]),
-                  optionalUri: ((data)['n'] as Map)['optionalUri'] == null
-                      ? null
-                      : deserialize<Uri>(data['n']['optionalUri']),
-                )
-                as T;
+              deserialize<String>(((data as Map)['p'] as List)[0]),
+              optionalUri: ((data)['n'] as Map)['optionalUri'] == null
+                  ? null
+                  : deserialize<Uri>(data['n']['optionalUri']),
+            ) as T;
     }
     if (t == List<_ip5dmlum.SimpleData>) {
       return (data as List)
@@ -8107,12 +8433,11 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data == null)
           ? null as T
           : (
-                  deserialize<String>(((data as Map)['p'] as List)[0]),
-                  optionalUri: ((data)['n'] as Map)['optionalUri'] == null
-                      ? null
-                      : deserialize<Uri>(data['n']['optionalUri']),
-                )
-                as T;
+              deserialize<String>(((data as Map)['p'] as List)[0]),
+              optionalUri: ((data)['n'] as Map)['optionalUri'] == null
+                  ? null
+                  : deserialize<Uri>(data['n']['optionalUri']),
+            ) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -8145,6 +8470,15 @@ class Protocol extends _is.DatabaseSerializationManager
       _ixc9sah8.ChangedIdTypeSelf => 'ChangedIdTypeSelf',
       _irw3jmaq.ServerOnlyChangedIdFieldClass =>
         'ServerOnlyChangedIdFieldClass',
+      _i0xynk61.CustomIdRelated => 'CustomIdRelated',
+      _ifrvxa90.DateTimeIdDefaultModel => 'DateTimeIdDefaultModel',
+      _ihp4odw2.DateTimeIdDefaultPersist => 'DateTimeIdDefaultPersist',
+      _iczrutgt.DateTimeIdModel => 'DateTimeIdModel',
+      _ipaqbs0q.DurationIdModel => 'DurationIdModel',
+      _irx335o3.IntIdModel => 'IntIdModel',
+      _izy2ul2j.StringIdModel => 'StringIdModel',
+      _i9zz7sfv.StringIdBase => 'StringIdBase',
+      _iqx2n66g.UuidIdModel => 'UuidIdModel',
       _icrmubzc.BigIntDefault => 'BigIntDefault',
       _i1xsun18.BigIntDefaultMix => 'BigIntDefaultMix',
       _i332rqur.BigIntDefaultModel => 'BigIntDefaultModel',
@@ -8328,6 +8662,24 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ChangedIdTypeSelf';
       case _irw3jmaq.ServerOnlyChangedIdFieldClass():
         return 'ServerOnlyChangedIdFieldClass';
+      case _i0xynk61.CustomIdRelated():
+        return 'CustomIdRelated';
+      case _ifrvxa90.DateTimeIdDefaultModel():
+        return 'DateTimeIdDefaultModel';
+      case _ihp4odw2.DateTimeIdDefaultPersist():
+        return 'DateTimeIdDefaultPersist';
+      case _iczrutgt.DateTimeIdModel():
+        return 'DateTimeIdModel';
+      case _ipaqbs0q.DurationIdModel():
+        return 'DurationIdModel';
+      case _irx335o3.IntIdModel():
+        return 'IntIdModel';
+      case _izy2ul2j.StringIdModel():
+        return 'StringIdModel';
+      case _i9zz7sfv.StringIdBase():
+        return 'StringIdBase';
+      case _iqx2n66g.UuidIdModel():
+        return 'UuidIdModel';
       case _icrmubzc.BigIntDefault():
         return 'BigIntDefault';
       case _i1xsun18.BigIntDefaultMix():
@@ -8670,6 +9022,33 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'ServerOnlyChangedIdFieldClass') {
       return deserialize<_irw3jmaq.ServerOnlyChangedIdFieldClass>(data['data']);
+    }
+    if (dataClassName == 'CustomIdRelated') {
+      return deserialize<_i0xynk61.CustomIdRelated>(data['data']);
+    }
+    if (dataClassName == 'DateTimeIdDefaultModel') {
+      return deserialize<_ifrvxa90.DateTimeIdDefaultModel>(data['data']);
+    }
+    if (dataClassName == 'DateTimeIdDefaultPersist') {
+      return deserialize<_ihp4odw2.DateTimeIdDefaultPersist>(data['data']);
+    }
+    if (dataClassName == 'DateTimeIdModel') {
+      return deserialize<_iczrutgt.DateTimeIdModel>(data['data']);
+    }
+    if (dataClassName == 'DurationIdModel') {
+      return deserialize<_ipaqbs0q.DurationIdModel>(data['data']);
+    }
+    if (dataClassName == 'IntIdModel') {
+      return deserialize<_irx335o3.IntIdModel>(data['data']);
+    }
+    if (dataClassName == 'StringIdModel') {
+      return deserialize<_izy2ul2j.StringIdModel>(data['data']);
+    }
+    if (dataClassName == 'StringIdBase') {
+      return deserialize<_i9zz7sfv.StringIdBase>(data['data']);
+    }
+    if (dataClassName == 'UuidIdModel') {
+      return deserialize<_iqx2n66g.UuidIdModel>(data['data']);
     }
     if (dataClassName == 'BigIntDefault') {
       return deserialize<_icrmubzc.BigIntDefault>(data['data']);
@@ -9175,6 +9554,22 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ixc9sah8.ChangedIdTypeSelf.t;
       case _irw3jmaq.ServerOnlyChangedIdFieldClass:
         return _irw3jmaq.ServerOnlyChangedIdFieldClass.t;
+      case _i0xynk61.CustomIdRelated:
+        return _i0xynk61.CustomIdRelated.t;
+      case _ifrvxa90.DateTimeIdDefaultModel:
+        return _ifrvxa90.DateTimeIdDefaultModel.t;
+      case _ihp4odw2.DateTimeIdDefaultPersist:
+        return _ihp4odw2.DateTimeIdDefaultPersist.t;
+      case _iczrutgt.DateTimeIdModel:
+        return _iczrutgt.DateTimeIdModel.t;
+      case _ipaqbs0q.DurationIdModel:
+        return _ipaqbs0q.DurationIdModel.t;
+      case _irx335o3.IntIdModel:
+        return _irx335o3.IntIdModel.t;
+      case _izy2ul2j.StringIdModel:
+        return _izy2ul2j.StringIdModel.t;
+      case _iqx2n66g.UuidIdModel:
+        return _iqx2n66g.UuidIdModel.t;
       case _icrmubzc.BigIntDefault:
         return _icrmubzc.BigIntDefault.t;
       case _i1xsun18.BigIntDefaultMix:

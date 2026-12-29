@@ -354,79 +354,87 @@ void main() {
         );
       });
 
-      group('when getting foreign field query alias then alias is truncated', () {
-        test('then alias is truncated', () {
-          expect(
-            tableRelation?.foreignFieldQueryAlias,
-            'citizen_citizen_citizen_citizen_citizen_citizen_citizen.emp4790',
-          );
-        });
-
-        test(
-          'then alias is deterministically truncated to same as colum query alias',
-          () {
+      group(
+        'when getting foreign field query alias then alias is truncated',
+        () {
+          test('then alias is truncated', () {
             expect(
               tableRelation?.foreignFieldQueryAlias,
-              truncateIdentifier(
-                joiningForeignColumn.queryAlias,
-                DatabaseConstants.pgsqlMaxNameLimitation,
-              ),
+              'citizen_citizen_citizen_citizen_citizen_citizen_citizen.emp4790',
             );
-          },
+          });
+
+          test(
+            'then alias is deterministically truncated to same as colum query alias',
+            () {
+              expect(
+                tableRelation?.foreignFieldQueryAlias,
+                truncateIdentifier(
+                  joiningForeignColumn.queryAlias,
+                  DatabaseConstants.pgsqlMaxNameLimitation,
+                ),
+              );
+            },
+          );
+        },
+      );
+    },
+  );
+
+  group(
+    'Given a table relation between three tables with long table names',
+    () {
+      var citizenTable = Table<int?>(
+        tableName: 'citizen_citizen_citizen_citizen_citizen_citizen_citizen',
+      );
+      var companyTable = Table<int?>(
+        tableName: 'company_company_company_company_company_company_company',
+      );
+      var addressTable = Table<int?>(
+        tableName: 'address_address_address_address_address_address_address',
+      );
+      Table relationTable = TableRelationBuilder(companyTable)
+          .withRelationsFrom([
+            BuilderRelation(citizenTable, 'customer'),
+            BuilderRelation(addressTable, 'billing_address'),
+          ])
+          .build();
+
+      var tableRelation = relationTable.tableRelation;
+
+      test(
+        'when getting field query alias with joins then alias is truncated',
+        () {
+          expect(
+            tableRelation?.fieldQueryAliasWithJoins,
+            'citizen_citizen_citizen_citizen_citizen_citizen_citizen_cus5b19',
+          );
+        },
+      );
+
+      test('when getting field name with joins then alias is truncated', () {
+        expect(
+          tableRelation?.fieldNameWithJoins,
+          '"citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa803"."id"',
+        );
+      });
+
+      test(
+        'when getting foreign field name with joins then alias is truncated',
+        () {
+          expect(
+            tableRelation?.foreignFieldNameWithJoins,
+            '"citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa968"."id"',
+          );
+        },
+      );
+
+      test('when getting relation query alias then alias is truncated', () {
+        expect(
+          tableRelation?.relationQueryAlias,
+          'citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa968',
         );
       });
     },
   );
-
-  group('Given a table relation between three tables with long table names', () {
-    var citizenTable = Table<int?>(
-      tableName: 'citizen_citizen_citizen_citizen_citizen_citizen_citizen',
-    );
-    var companyTable = Table<int?>(
-      tableName: 'company_company_company_company_company_company_company',
-    );
-    var addressTable = Table<int?>(
-      tableName: 'address_address_address_address_address_address_address',
-    );
-    Table relationTable = TableRelationBuilder(companyTable).withRelationsFrom([
-      BuilderRelation(citizenTable, 'customer'),
-      BuilderRelation(addressTable, 'billing_address'),
-    ]).build();
-
-    var tableRelation = relationTable.tableRelation;
-
-    test(
-      'when getting field query alias with joins then alias is truncated',
-      () {
-        expect(
-          tableRelation?.fieldQueryAliasWithJoins,
-          'citizen_citizen_citizen_citizen_citizen_citizen_citizen_cus5b19',
-        );
-      },
-    );
-
-    test('when getting field name with joins then alias is truncated', () {
-      expect(
-        tableRelation?.fieldNameWithJoins,
-        '"citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa803"."id"',
-      );
-    });
-
-    test(
-      'when getting foreign field name with joins then alias is truncated',
-      () {
-        expect(
-          tableRelation?.foreignFieldNameWithJoins,
-          '"citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa968"."id"',
-        );
-      },
-    );
-
-    test('when getting relation query alias then alias is truncated', () {
-      expect(
-        tableRelation?.relationQueryAlias,
-        'citizen_citizen_citizen_citizen_citizen_citizen_citizen_cusa968',
-      );
-    });
-  });
 }

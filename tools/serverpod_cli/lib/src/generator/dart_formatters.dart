@@ -38,7 +38,7 @@ final class GeneratedDartFormatters {
 
   /// The formatter matching Serverpod's generated-code defaults.
   static final DartFormatter serverpodDefaultFormatter = DartFormatter(
-    languageVersion: Version(3, 12, 2),
+    languageVersion: Version(3, 13, 3),
     trailingCommas: TrailingCommas.preserve,
   );
 

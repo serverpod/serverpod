@@ -261,10 +261,9 @@ class RuntimeParametersBuilder {
 
 /// A function that returns a list of [RuntimeParameters] for configuring
 /// database runtime parameters.
-typedef RuntimeParametersListBuilder =
-    List<RuntimeParameters> Function(
-      RuntimeParametersBuilder params,
-    );
+typedef RuntimeParametersListBuilder = List<RuntimeParameters> Function(
+  RuntimeParametersBuilder params,
+);
 
 /// Extension to add vector specific utilities to the database.
 extension VectorDatabase on Database {

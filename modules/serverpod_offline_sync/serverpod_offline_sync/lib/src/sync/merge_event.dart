@@ -5,8 +5,9 @@ import 'package:uuid/uuid.dart';
 import '../hlc/hlc.dart';
 
 /// Called with each [OfflineSyncMergeEvent] of a sync session.
-typedef OfflineSyncOnMergeSuccess =
-    FutureOr<void> Function(OfflineSyncMergeEvent event);
+typedef OfflineSyncOnMergeSuccess = FutureOr<void> Function(
+  OfflineSyncMergeEvent event,
+);
 
 /// Changes a sync session committed for one space.
 ///

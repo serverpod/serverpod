@@ -259,11 +259,10 @@ class _Serialization extends DatabaseSerializationManager {
     if ((t ?? T) == _Row || (data is Map && data['__className__'] == 'BatchRow')) {
       final json = data as Map<String, dynamic>;
       return _Row(
-            id: UuidValueJsonExtension.fromJson(json['id']),
-            name: json['name'] as String,
-            value: json['value'] as String?,
-          )
-          as T;
+        id: UuidValueJsonExtension.fromJson(json['id']),
+        name: json['name'] as String,
+        value: json['value'] as String?,
+      ) as T;
     }
     return super.deserialize<T>(data, t);
   }

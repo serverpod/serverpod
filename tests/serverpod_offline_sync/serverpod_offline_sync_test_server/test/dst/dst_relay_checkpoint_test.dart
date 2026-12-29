@@ -80,40 +80,43 @@ void main() {
       );
     });
 
-    group('when a stale session echoes a receiver fact before another local write,', () {
-      late CrdtMergeSet echo;
-      late CrdtMergeSet pending;
-      late DstCheckpoint vector;
+    group(
+      'when a stale session echoes a receiver fact before another local write,',
+      () {
+        late CrdtMergeSet echo;
+        late CrdtMergeSet pending;
+        late DstCheckpoint vector;
 
-      setUp(() async {
-        final stale = await receiver.checkpoints(space);
-        clock.advance(const Duration(seconds: 1));
-        await insert(receiver, 'receiver fact one');
-        await relay.merge(
-          await receiver.collect(space, checkpoints: await relay.checkpoints(space)),
-          space,
-        );
-        echo = await relay.collect(space, checkpoints: stale);
-        await receiver.merge(echo, space);
-        clock.advance(const Duration(seconds: 1));
-        await insert(receiver, 'receiver fact two');
-        await relay.merge(
-          await receiver.collect(space, checkpoints: await relay.checkpoints(space)),
-          space,
-        );
-        vector = await receiver.checkpoints(space);
-        pending = await relay.collect(space, checkpoints: vector);
-      });
+        setUp(() async {
+          final stale = await receiver.checkpoints(space);
+          clock.advance(const Duration(seconds: 1));
+          await insert(receiver, 'receiver fact one');
+          await relay.merge(
+            await receiver.collect(space, checkpoints: await relay.checkpoints(space)),
+            space,
+          );
+          echo = await relay.collect(space, checkpoints: stale);
+          await receiver.merge(echo, space);
+          clock.advance(const Duration(seconds: 1));
+          await insert(receiver, 'receiver fact two');
+          await relay.merge(
+            await receiver.collect(space, checkpoints: await relay.checkpoints(space)),
+            space,
+          );
+          vector = await receiver.checkpoints(space);
+          pending = await relay.collect(space, checkpoints: vector);
+        });
 
-      test(
-        'then reconnecting neither resends the relay fact nor echoes either local fact.',
-        () {
-          expect(echo, isEmpty);
-          expect(vector, hasLength(1));
-          expect(vector.single.uuidNodeId, relay.nodeUuidFor(space));
-          expect(pending, isEmpty);
-        },
-      );
-    });
+        test(
+          'then reconnecting neither resends the relay fact nor echoes either local fact.',
+          () {
+            expect(echo, isEmpty);
+            expect(vector, hasLength(1));
+            expect(vector.single.uuidNodeId, relay.nodeUuidFor(space));
+            expect(pending, isEmpty);
+          },
+        );
+      },
+    );
   });
 }

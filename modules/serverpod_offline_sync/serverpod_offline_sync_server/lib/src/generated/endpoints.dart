@@ -13,6 +13,7 @@
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_offline_sync/serverpod_offline_sync.dart'
     as _icw2tu00;
+
 import '../endpoints/offline_sync_endpoint.dart' as _i3x2h4cf;
 
 class Endpoints extends _is.EndpointDispatch {

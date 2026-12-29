@@ -15,6 +15,7 @@ import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'package:serverpod_offline_sync_test_shared/serverpod_offline_sync_test_shared.dart'
     as _i2ap9bqs;
 import 'package:serverpod_serialization/serverpod_serialization.dart' as _iss;
+
 import 'shared_child.dart' as _ipnbm8e1;
 import 'shared_flavor.dart' as _ig8q940r;
 import 'shared_parent.dart' as _ikuzrwo6;

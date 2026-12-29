@@ -186,8 +186,7 @@ class ServerDiagnostics {
         'observationErrors': observationErrors,
         'isolateCount': isolateCount,
         'gcPauses': null,
-        'gcPauseCapability':
-            'Use GC events when the VM service exposes timing; no pause inference from loop lag.',
+        'gcPauseCapability': 'Use GC events when the VM service exposes timing; no pause inference from loop lag.',
         'activeRequests': [
           for (final trace in active.values.take(256))
             {

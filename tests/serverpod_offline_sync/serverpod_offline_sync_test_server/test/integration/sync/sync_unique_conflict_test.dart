@@ -144,110 +144,116 @@ void main() {
         });
       });
 
-      group('Given a newer server update conflicting with an older incoming update,', () {
-        late client.Unique olderUpdatedRow;
-        late client.Unique newerUpdatedRow;
+      group(
+        'Given a newer server update conflicting with an older incoming update,',
+        () {
+          late client.Unique olderUpdatedRow;
+          late client.Unique newerUpdatedRow;
 
-        setUp(() async {
-          olderUpdatedRow = await client.Unique.db.insertRow(
-            firstClientSession,
-            client.Unique(id: const Uuid().v7obj(), name: 'first-name'),
-          );
-          newerUpdatedRow = await client.Unique.db.insertRow(
-            firstClientSession,
-            client.Unique(id: const Uuid().v7obj(), name: 'second-name'),
-          );
-
-          // Ensures the row and update are visible on all nodes.
-          await syncHttpClient.offlineSync.syncOnce(firstClientSession);
-          await syncHttpClient.offlineSync.syncOnce(secondClientSession);
-
-          // The `firstClientSession` holds the older update.
-          await client.Unique.db.updateRow(
-            firstClientSession,
-            olderUpdatedRow.copyWith(name: 'shared-name'),
-          );
-
-          // The `secondClientSession` holds the newer update.
-          await Future<void>.delayed(const Duration(milliseconds: 2));
-          await client.Unique.db.updateRow(
-            secondClientSession,
-            newerUpdatedRow.copyWith(name: 'shared-name'),
-          );
-
-          // The `secondClientSession` syncs first, so the newer update
-          // reaches the server first.
-          await syncHttpClient.offlineSync.syncOnce(secondClientSession);
-        });
-
-        group('when the incoming update synchronizes,', () {
           setUp(() async {
+            olderUpdatedRow = await client.Unique.db.insertRow(
+              firstClientSession,
+              client.Unique(id: const Uuid().v7obj(), name: 'first-name'),
+            );
+            newerUpdatedRow = await client.Unique.db.insertRow(
+              firstClientSession,
+              client.Unique(id: const Uuid().v7obj(), name: 'second-name'),
+            );
+
+            // Ensures the row and update are visible on all nodes.
             await syncHttpClient.offlineSync.syncOnce(firstClientSession);
+            await syncHttpClient.offlineSync.syncOnce(secondClientSession);
+
+            // The `firstClientSession` holds the older update.
+            await client.Unique.db.updateRow(
+              firstClientSession,
+              olderUpdatedRow.copyWith(name: 'shared-name'),
+            );
+
+            // The `secondClientSession` holds the newer update.
+            await Future<void>.delayed(const Duration(milliseconds: 2));
+            await client.Unique.db.updateRow(
+              secondClientSession,
+              newerUpdatedRow.copyWith(name: 'shared-name'),
+            );
+
+            // The `secondClientSession` syncs first, so the newer update
+            // reaches the server first.
             await syncHttpClient.offlineSync.syncOnce(secondClientSession);
           });
 
-          test(
-            'then both rows remain visible and the row with the older unique update keeps the unique value.',
-            () async {
-              await _expectVisibleUniqueRowsOnAllNodes(
-                firstClientSession: firstClientSession,
-                secondClientSession: secondClientSession,
-                serverSession: serverSession,
-                originalValueId: olderUpdatedRow.id!,
-                conflictValueId: newerUpdatedRow.id!,
-              );
-            },
-            timeout: const Timeout(Duration(seconds: 60)),
-          );
-        });
-      });
+          group('when the incoming update synchronizes,', () {
+            setUp(() async {
+              await syncHttpClient.offlineSync.syncOnce(firstClientSession);
+              await syncHttpClient.offlineSync.syncOnce(secondClientSession);
+            });
 
-      group('Given an older incoming insert conflicting with a newer server update,', () {
-        late client.Unique insertedRow;
-        late client.Unique updatedRow;
+            test(
+              'then both rows remain visible and the row with the older unique update keeps the unique value.',
+              () async {
+                await _expectVisibleUniqueRowsOnAllNodes(
+                  firstClientSession: firstClientSession,
+                  secondClientSession: secondClientSession,
+                  serverSession: serverSession,
+                  originalValueId: olderUpdatedRow.id!,
+                  conflictValueId: newerUpdatedRow.id!,
+                );
+              },
+              timeout: const Timeout(Duration(seconds: 60)),
+            );
+          });
+        },
+      );
 
-        setUp(() async {
-          updatedRow = await client.Unique.db.insertRow(
-            firstClientSession,
-            client.Unique(id: const Uuid().v7obj(), name: 'first-name'),
-          );
+      group(
+        'Given an older incoming insert conflicting with a newer server update,',
+        () {
+          late client.Unique insertedRow;
+          late client.Unique updatedRow;
 
-          await Future<void>.delayed(const Duration(milliseconds: 2));
-          insertedRow = await client.Unique.db.insertRow(
-            secondClientSession,
-            client.Unique(id: const Uuid().v7obj(), name: 'shared-name'),
-          );
-
-          await Future<void>.delayed(const Duration(milliseconds: 2));
-          await client.Unique.db.updateRow(
-            firstClientSession,
-            updatedRow.copyWith(name: 'shared-name'),
-          );
-
-          await syncHttpClient.offlineSync.syncOnce(firstClientSession);
-        });
-
-        group('when the incoming insert synchronizes,', () {
           setUp(() async {
-            await syncHttpClient.offlineSync.syncOnce(secondClientSession);
+            updatedRow = await client.Unique.db.insertRow(
+              firstClientSession,
+              client.Unique(id: const Uuid().v7obj(), name: 'first-name'),
+            );
+
+            await Future<void>.delayed(const Duration(milliseconds: 2));
+            insertedRow = await client.Unique.db.insertRow(
+              secondClientSession,
+              client.Unique(id: const Uuid().v7obj(), name: 'shared-name'),
+            );
+
+            await Future<void>.delayed(const Duration(milliseconds: 2));
+            await client.Unique.db.updateRow(
+              firstClientSession,
+              updatedRow.copyWith(name: 'shared-name'),
+            );
+
             await syncHttpClient.offlineSync.syncOnce(firstClientSession);
           });
 
-          test(
-            'then both rows remain visible and the row with the older unique value keeps it on every node.',
-            () async {
-              await _expectVisibleUniqueRowsOnAllNodes(
-                firstClientSession: firstClientSession,
-                secondClientSession: secondClientSession,
-                serverSession: serverSession,
-                originalValueId: insertedRow.id!,
-                conflictValueId: updatedRow.id!,
-              );
-            },
-            timeout: const Timeout(Duration(seconds: 60)),
-          );
-        });
-      });
+          group('when the incoming insert synchronizes,', () {
+            setUp(() async {
+              await syncHttpClient.offlineSync.syncOnce(secondClientSession);
+              await syncHttpClient.offlineSync.syncOnce(firstClientSession);
+            });
+
+            test(
+              'then both rows remain visible and the row with the older unique value keeps it on every node.',
+              () async {
+                await _expectVisibleUniqueRowsOnAllNodes(
+                  firstClientSession: firstClientSession,
+                  secondClientSession: secondClientSession,
+                  serverSession: serverSession,
+                  originalValueId: insertedRow.id!,
+                  conflictValueId: updatedRow.id!,
+                );
+              },
+              timeout: const Timeout(Duration(seconds: 60)),
+            );
+          });
+        },
+      );
     },
   );
 }

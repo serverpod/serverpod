@@ -13,6 +13,7 @@
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_test_sqlite_client/src/protocol/protocol.dart'
     as _i0ntutnq;
+
 import '../../changed_id_type/many_to_many/course.dart' as _irfj8gqh;
 import '../../changed_id_type/many_to_many/student.dart' as _iu6t4rw4;
 

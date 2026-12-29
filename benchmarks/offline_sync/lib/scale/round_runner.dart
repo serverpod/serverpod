@@ -170,14 +170,11 @@ Future<void> runRounds(RoundOptions options) async {
         'workload': options.updates
             ? 'Two-field Person updates on stable seeded rows, alternating writers; exact full-journal verification.'
             : 'Independent Person inserts, one writer per user per round, alternating devices.',
-        'continuousBoundary':
-            'Local transaction start to exact rows observed on every peer; warmup excluded.',
-        'onceBoundary':
-            'Fresh Client construction through syncOnce completion; SQLite stays open. Push then peer pulls.',
+        'continuousBoundary': 'Local transaction start to exact rows observed on every peer; warmup excluded.',
+        'onceBoundary': 'Fresh Client construction through syncOnce completion; SQLite stays open. Push then peer pulls.',
         'observer':
             'Public ORM watch, no throttle; includes local observation query overhead.',
-        'schedule':
-            'Fixed period per user, user phases spread across period, no overlapping rounds for one user; lateness retained.',
+        'schedule': 'Fixed period per user, user phases spread across period, no overlapping rounds for one user; lateness retained.',
         'authentication': 'BENCHMARK_SECRET environment variable (not recorded)',
       }),
     );

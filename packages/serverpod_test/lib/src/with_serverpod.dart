@@ -63,11 +63,10 @@ enum TestServerOutputMode {
 }
 
 /// The test closure that is called by the `withServerpod` test helper.
-typedef TestClosure<T> =
-    void Function(
-      TestSessionBuilder testSession,
-      T endpoints,
-    );
+typedef TestClosure<T> = void Function(
+  TestSessionBuilder testSession,
+  T endpoints,
+);
 
 /// The default integration test tag used by `withServerpod`.
 const String defaultIntegrationTestTag = 'integration';
