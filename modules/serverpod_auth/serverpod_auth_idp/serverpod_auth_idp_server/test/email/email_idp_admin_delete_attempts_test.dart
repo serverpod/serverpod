@@ -50,7 +50,8 @@ void main() {
   for (final MapEntry(key: source, value: deleteAttempts)
       in _deleteAttemptsBySource.entries) {
     withServerpod(
-      'Given expired and current attempts for two emails in every email rate limiter',
+      'Given expired and current $source attempts for two emails '
+      'alongside attempts of the other email rate limiters',
       rollbackDatabase: RollbackDatabase.disabled,
       (sessionBuilder, endpoints) {
         late Session session;
