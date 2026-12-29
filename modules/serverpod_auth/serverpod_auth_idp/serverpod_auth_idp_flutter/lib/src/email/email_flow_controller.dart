@@ -8,6 +8,9 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 import '../common/widgets/password_requirements/requirements.dart';
 import 'email_auth_exceptions.dart';
 
+export 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailAuthState;
+
 /// Base class for the controllers of the email authentication flows, holding
 /// the state, text inputs and requests shared by all of them.
 ///
@@ -348,21 +351,6 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
       }
     }
   }
-}
-
-/// Represents the state of the email authentication flow.
-enum EmailAuthState {
-  /// Initial idle state of each screen.
-  idle,
-
-  /// Loading state while processing any request.
-  loading,
-
-  /// A request ended with error. The error can be retrieved from the controller.
-  error,
-
-  /// Authentication was successful, either by login, registration, or password reset.
-  authenticated,
 }
 
 /// Exception thrown when an email is invalid.

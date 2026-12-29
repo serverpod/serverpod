@@ -1,38 +1,12 @@
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import 'email_flow_controller.dart';
 
+export 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailFlowScreen;
+
 export 'email_flow_controller.dart' show EmailAuthState, InvalidEmailException;
-
-/// Represents the different screens in the email authentication flow.
-enum EmailFlowScreen {
-  /// Login screen - user enters email and password to sign in.
-  login,
-
-  /// Start registration screen - user enters email and terms checkbox to start
-  /// the registration process.
-  startRegistration,
-
-  /// Verify registration code screen - user enters verification code to proceed
-  /// with the registration process.
-  verifyRegistration,
-
-  /// Complete registration screen - user enters password to complete the
-  /// registration process.
-  completeRegistration,
-
-  /// Request password reset screen - user enters email to request password
-  /// reset.
-  requestPasswordReset,
-
-  /// Verify password reset screen - user enters verification code to proceed
-  /// with the password reset process.
-  verifyPasswordReset,
-
-  /// Complete password reset screen - user enters new password to complete the
-  /// password reset process.
-  completePasswordReset,
-}
 
 /// Controller for managing email-based authentication flows.
 ///

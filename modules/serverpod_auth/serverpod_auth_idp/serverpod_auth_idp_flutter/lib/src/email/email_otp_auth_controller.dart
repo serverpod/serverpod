@@ -3,33 +3,8 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import 'email_flow_controller.dart';
 
-/// Represents the screens of the passwordless email authentication flow.
-enum EmailOtpFlowScreen {
-  /// Start screen - user enters email to receive a one-time password, or
-  /// optionally signs in with a password instead.
-  start,
-
-  /// Verify screen - user enters the one-time password received by email to
-  /// sign in.
-  verify,
-
-  /// Complete registration screen - shown after verifying the one-time
-  /// password when no account exists for the email. The user accepts the
-  /// terms and optionally sets a password to create the account.
-  completeRegistration,
-
-  /// Request password reset screen - user enters email to request password
-  /// reset.
-  requestPasswordReset,
-
-  /// Verify password reset screen - user enters verification code to proceed
-  /// with the password reset process.
-  verifyPasswordReset,
-
-  /// Complete password reset screen - user enters new password to complete the
-  /// password reset process.
-  completePasswordReset,
-}
+export 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailOtpFlowScreen, OtpLoginRejectedException;
 
 /// Controller for the passwordless email authentication flow, where users sign
 /// in or sign up with a one-time password (OTP) sent to their email.
@@ -320,19 +295,4 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
       return null;
     });
   }
-}
-
-/// Exception thrown when the server no longer accepts the completion of a
-/// passwordless sign-in, e.g. because the code expired or was already used.
-///
-/// The user has to request a new code to sign in.
-class OtpLoginRejectedException implements Exception {
-  /// The exception with which the server rejected the completion.
-  final EmailAccountRequestException serverException;
-
-  /// Creates a new [OtpLoginRejectedException].
-  const OtpLoginRejectedException(this.serverException);
-
-  @override
-  String toString() => 'OtpLoginRejectedException($serverException)';
 }

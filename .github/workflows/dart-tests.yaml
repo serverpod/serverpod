@@ -642,6 +642,7 @@ jobs:
           - modules/serverpod_auth/serverpod_auth_bridge/serverpod_auth_bridge_server
           - modules/serverpod_auth/serverpod_auth_core/serverpod_auth_core_client
           - modules/serverpod_auth/serverpod_auth_core/serverpod_auth_core_server
+          - modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_client
           - modules/serverpod_auth/serverpod_auth_idp/serverpod_auth_idp_server
           - modules/serverpod_auth/serverpod_auth_migration/serverpod_auth_migration_server
           - modules/serverpod_offline_sync/serverpod_offline_sync
