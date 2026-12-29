@@ -245,6 +245,44 @@ void main() {
     );
 
     test(
+      'when building signed params for a key with a literal percent escape '
+      'then the percent sign is encoded in the URI',
+      () {
+        final params = client.buildSignedParams(
+          key: 'uploads/revenue%20report.pdf',
+        );
+
+        expect(params.uri.path, '/bucket/uploads/revenue%2520report.pdf');
+      },
+    );
+
+    test(
+      'when building a presigned URL for a key with a literal percent escape '
+      'then the percent sign is encoded in the URI',
+      () {
+        final uri = client.buildPresignedUri(
+          key: 'uploads/revenue%20report.pdf',
+          method: 'GET',
+          expiration: const Duration(minutes: 10),
+        );
+
+        expect(uri.path, '/bucket/uploads/revenue%2520report.pdf');
+      },
+    );
+
+    test(
+      'when building signed params for a key with a space '
+      'then the space is encoded once in the URI',
+      () {
+        final params = client.buildSignedParams(
+          key: 'uploads/revenue report.pdf',
+        );
+
+        expect(params.uri.path, '/bucket/uploads/revenue%20report.pdf');
+      },
+    );
+
+    test(
       'when building a presigned URL with a query value containing a space, '
       'then the emitted query uses the encoding that was signed',
       () {
