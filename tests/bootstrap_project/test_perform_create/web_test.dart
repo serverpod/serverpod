@@ -259,6 +259,12 @@ void main() {
               'true and add the --wasm flag to the flutter build command.',
             ),
           );
+          expect(
+            content,
+            contains(
+              'https://docs.serverpod.dev/concepts/web-server/flutter-web#wasm-in-safari',
+            ),
+          );
           expect(content, contains('enableWasmHeaders: false'));
           expect(content, isNot(contains('enableWasmHeaders: true')));
         },

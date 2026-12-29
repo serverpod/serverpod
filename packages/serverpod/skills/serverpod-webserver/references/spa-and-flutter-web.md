@@ -60,6 +60,33 @@ Generated projects set `enableWasmHeaders: false` on the `FlutterRoute` because
 the default build is non-WASM. To opt into Flutter WASM, add `--wasm` to the
 build command and remove the `enableWasmHeaders: false` line.
 
+Up to Flutter 3.50, only Chromium-based browsers get the WASM build by default,
+even with `--wasm`. To also use it in Safari 26.2 and later, add
+`web/flutter_bootstrap.js` to the Flutter app and build again:
+
+```js
+{{flutter_js}}
+{{flutter_build_config}}
+
+// Checks for JS string builtins, which Safari supports since version 26.2.
+const hasJsStringBuiltins = !WebAssembly.validate(
+  new Uint8Array([
+    0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 2, 23, 1, 14, 119, 97, 115,
+    109, 58, 106, 115, 45, 115, 116, 114, 105, 110, 103, 4, 99, 97, 115, 116, 0,
+    0,
+  ]),
+  { builtins: ['js-string'] },
+);
+
+_flutter.loader.load({
+  config: { wasmAllowList: { webkit: hasJsStringBuiltins } },
+});
+```
+
+Don't set `webkit: true` without the check: Flutter 3.47 and earlier would then
+also run WASM in older Safari versions, where it can crash. Flutter turns WASM
+on in Safari by default from the 3.52 beta, so the file is not needed there.
+
 ### Default caching
 
 - **All files**: served with `private, no-cache` by default, so browsers revalidate with ETags and avoid stale Flutter assets after rebuilds.

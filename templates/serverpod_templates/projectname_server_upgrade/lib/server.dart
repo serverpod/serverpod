@@ -93,6 +93,8 @@ void run(List<String> args) async {
         appDir,
         // If building the Flutter app with WASM, set the below parameter to
         // true and add the --wasm flag to the flutter build command.
+        // Safari needs an extra step on older Flutter versions, see:
+        // https://docs.serverpod.dev/concepts/web-server/flutter-web#wasm-in-safari
         enableWasmHeaders: false,
       ),
       // {{#website}}
