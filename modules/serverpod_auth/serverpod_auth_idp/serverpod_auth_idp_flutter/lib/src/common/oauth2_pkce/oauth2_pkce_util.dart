@@ -159,22 +159,16 @@ class OAuth2PkceUtil {
       return (code: code, codeVerifier: codeVerifier);
     } on OAuth2PkceException {
       rethrow;
-    } on PlatformException catch (e, s) {
-      if (e.code.toLowerCase() == 'canceled') {
+    } catch (e, s) {
+      if (e is PlatformException && e.code == 'CANCELED') {
         throw OAuth2PkceUserCancelledException(
           e.message ?? 'User canceled login',
         );
       }
       throw OAuth2PkceUnknownException(
         'Unexpected error during authorization: ${e.toString()}',
-        rawException: e,
-        rawStackTrace: s,
-      );
-    } catch (e, s) {
-      throw OAuth2PkceUnknownException(
-        'Unexpected error during authorization: ${e.toString()}',
-        rawException: e,
-        rawStackTrace: s,
+        originalException: e,
+        stackTrace: s,
       );
     }
   }

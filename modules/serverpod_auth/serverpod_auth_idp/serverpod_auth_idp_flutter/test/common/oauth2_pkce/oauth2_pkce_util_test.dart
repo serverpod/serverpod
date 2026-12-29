@@ -2,26 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
-final class MockException implements Exception {
-  const MockException({required this.message, required this.code});
-
-  final String message;
-  final int code;
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is MockException &&
-        other.runtimeType == runtimeType &&
-        other.message == message &&
-        other.code == code;
-  }
-
-  @override
-  int get hashCode => Object.hash(code, message);
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -43,10 +23,10 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
   });
 
-  group('PlatformExceptionHandler', () {
+  group('Given an OAuth2PkceUtil,', () {
     test(
-      'should throw [OAuth2PkceUserCancelledException] when oauth attempt '
-      "throws [PlatformException(code: 'CANCELED')]",
+      'when the platform reports CANCELED, '
+      'then it throws OAuth2PkceUserCancelledException with the platform message.',
       () async {
         messenger.setMockMethodCallHandler(channel, (call) async {
           if (call.method == 'authenticate') {
@@ -60,14 +40,44 @@ void main() {
 
         await expectLater(
           oauth.authorize(),
-          throwsA(isA<OAuth2PkceUserCancelledException>()),
+          throwsA(
+            isA<OAuth2PkceUserCancelledException>().having(
+              (exception) => exception.message,
+              'message',
+              'User canceled login',
+            ),
+          ),
         );
       },
     );
 
     test(
-      'should throw [OAuth2PkceUnknownException] when '
-      "[PlatformException] is thrown with code not matching 'CANCELED'",
+      'when the platform reports CANCELED without a message, '
+      'then it throws OAuth2PkceUserCancelledException with a default message.',
+      () async {
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'authenticate') {
+            throw PlatformException(code: 'CANCELED');
+          }
+          return null;
+        });
+
+        await expectLater(
+          oauth.authorize(),
+          throwsA(
+            isA<OAuth2PkceUserCancelledException>().having(
+              (exception) => exception.message,
+              'message',
+              'User canceled login',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the platform reports a different error, '
+      'then it preserves the platform error details and stack trace.',
       () async {
         final exception = PlatformException(
           code: 'TIMEOUT',
@@ -85,8 +95,8 @@ void main() {
           throwsA(
             isA<OAuth2PkceUnknownException>()
                 .having(
-                  (exception) => exception.rawException,
-                  'rawException',
+                  (exception) => exception.originalException,
+                  'originalException',
                   isA<PlatformException>()
                       .having(
                         (platformException) => platformException.code,
@@ -100,27 +110,23 @@ void main() {
                       ),
                 )
                 .having(
-                  (exception) => exception.rawStackTrace,
-                  'rawStackTrace',
+                  (exception) => exception.stackTrace,
+                  'stackTrace',
                   isA<StackTrace>(),
                 ),
           ),
         );
       },
     );
-  });
 
-  group('OAuth2PkceUnknownException', () {
     test(
-      'should expose a [rawException] and [rawStackTrace] '
-      'when wrapping an exception into an [OAuth2PkceUnknownException]',
+      'when an unexpected exception is thrown, '
+      'then it preserves the original exception and its stack trace.',
       () async {
-        const exception = MockException(
-          message: 'Something went wrong',
-          code: 911,
-        );
+        final exception = Exception('Something went wrong');
+        final stackTrace = StackTrace.current;
         messenger.setMockMessageHandler(channel.name, (_) {
-          throw exception;
+          Error.throwWithStackTrace(exception, stackTrace);
         });
 
         await expectLater(
@@ -128,17 +134,36 @@ void main() {
           throwsA(
             isA<OAuth2PkceUnknownException>()
                 .having(
-                  (exception) => exception.rawException,
-                  'rawException',
+                  (exception) => exception.originalException,
+                  'originalException',
                   same(exception),
                 )
                 .having(
-                  (exception) => exception.rawStackTrace,
-                  'rawStackTrace',
-                  isA<StackTrace>(),
+                  (exception) => exception.stackTrace,
+                  'stackTrace',
+                  isA<StackTrace>().having(
+                    (trace) => trace.toString(),
+                    'toString()',
+                    stackTrace.toString(),
+                  ),
                 ),
           ),
         );
+      },
+    );
+
+    test(
+      'when an OAuth2PkceException is thrown, '
+      'then it rethrows the same exception without wrapping it.',
+      () async {
+        const exception = OAuth2PkceUserCancelledException(
+          'User canceled login',
+        );
+        messenger.setMockMessageHandler(channel.name, (_) {
+          throw exception;
+        });
+
+        await expectLater(oauth.authorize(), throwsA(same(exception)));
       },
     );
   });

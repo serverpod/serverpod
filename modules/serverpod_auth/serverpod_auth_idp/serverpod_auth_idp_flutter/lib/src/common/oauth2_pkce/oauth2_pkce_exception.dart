@@ -41,13 +41,13 @@ class OAuth2PkceUnknownException extends OAuth2PkceException {
   /// Creates a new [OAuth2PkceUnknownException] object
   const OAuth2PkceUnknownException(
     super.message, {
-    this.rawException,
-    this.rawStackTrace,
+    this.originalException,
+    this.stackTrace,
   });
 
   /// The original exception that was thrown.
-  final Object? rawException;
+  final Object? originalException;
 
   /// The stacktrace accompanying the original exception.
-  final StackTrace? rawStackTrace;
+  final StackTrace? stackTrace;
 }
