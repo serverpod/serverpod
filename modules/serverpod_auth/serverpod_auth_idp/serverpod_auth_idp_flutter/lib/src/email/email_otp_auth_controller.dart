@@ -1,4 +1,3 @@
-import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import 'email_flow_controller.dart';
@@ -55,42 +54,30 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
     super.passwordRequirements,
   }) : super(startScreen: EmailOtpFlowScreen.start);
 
-  bool _isPasswordSignInExpanded = false;
+  late final _flow = _ControllerEmailOtpAuthFlow(
+    this,
+    onError: reportError,
+    onChanged: notifyListeners,
+    onClearInputs: clearInputs,
+  );
 
-  bool _otpAllowPassword = false;
-
-  bool _isRegistrationPasswordExpanded = false;
-
-  /// The token to complete the sign-in of an existing account, kept after the
-  /// one-time password was verified so that [verifyOtpCode] can retry the
-  /// completion if it fails, without verifying the already used code again.
-  String? _otpLoginToken;
+  @override
+  EmailFlow<EmailOtpFlowScreen> createFlow() => _flow;
 
   /// Whether the password sign-in is expanded on the
   /// [EmailOtpFlowScreen.start] screen.
-  bool get isPasswordSignInExpanded =>
-      allowPasswordSignIn && _isPasswordSignInExpanded;
+  bool get isPasswordSignInExpanded => _flow.isPasswordSignInExpanded;
 
   /// Whether the server allows setting a password when creating an account
   /// through the passwordless flow.
   ///
   /// Set when the one-time password is verified for an email without account.
-  bool get otpAllowPassword => _otpAllowPassword;
+  bool get otpAllowPassword => _flow.otpAllowPassword;
 
   /// Whether the optional password field is expanded on the
   /// [EmailOtpFlowScreen.completeRegistration] screen.
   bool get isRegistrationPasswordExpanded =>
-      otpAllowPassword && _isRegistrationPasswordExpanded;
-
-  EndpointEmailOtpIdpBase get _otpEndpoint {
-    final endpoint = emailEndpoint;
-    if (endpoint is EndpointEmailOtpIdpBase) return endpoint;
-    throw StateError(
-      'The email authentication endpoint does not support passwordless '
-      'logins. Make sure your server endpoint extends '
-      '"EmailOtpIdpBaseEndpoint" instead of "EmailIdpBaseEndpoint".',
-    );
-  }
+      _flow.isRegistrationPasswordExpanded;
 
   @override
   EmailOtpFlowScreen get verifyPasswordResetScreen =>
@@ -104,88 +91,36 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
   /// [EmailOtpFlowScreen.start] screen.
   ///
   /// Does nothing if [allowPasswordSignIn] is `false`.
-  void togglePasswordSignIn() {
-    if (!allowPasswordSignIn) return;
-    _isPasswordSignInExpanded = !_isPasswordSignInExpanded;
-    passwordController.clear();
-    setState(EmailAuthState.idle);
-  }
+  void togglePasswordSignIn() => _flow.togglePasswordSignIn();
 
   /// Expands or collapses the optional password field on the
   /// [EmailOtpFlowScreen.completeRegistration] screen.
   ///
   /// Collapsing clears the password, so that a hidden password is not set for
   /// the account. Does nothing if [otpAllowPassword] is `false`.
-  void toggleRegistrationPassword() {
-    if (!otpAllowPassword) return;
-    _isRegistrationPasswordExpanded = !_isRegistrationPasswordExpanded;
-    passwordController.clear();
-    setState(EmailAuthState.idle);
-  }
+  void toggleRegistrationPassword() => _flow.toggleRegistrationPassword();
 
   @override
   void navigateTo(
     EmailOtpFlowScreen screen, {
     UuidValue? requestId,
     String? finishRequestToken,
-  }) {
-    // Leaving or restarting the verification abandons the pending sign-in.
-    _otpLoginToken = null;
-    if (screen == EmailOtpFlowScreen.completeRegistration) {
-      legalNoticeAcceptedNotifier.value = false;
-      _isRegistrationPasswordExpanded = false;
-    }
-    if (screen == EmailOtpFlowScreen.verify ||
-        screen == EmailOtpFlowScreen.verifyPasswordReset) {
-      verificationCodeController.clear();
-    } else {
-      this.requestId = null;
-    }
-    if (screen == EmailOtpFlowScreen.completeRegistration ||
-        screen == EmailOtpFlowScreen.completePasswordReset) {
-      passwordController.clear();
-    } else {
-      this.finishRequestToken = null;
-    }
-
-    if (requestId != null) this.requestId = requestId;
-    if (finishRequestToken != null) {
-      this.finishRequestToken = finishRequestToken;
-    }
-
-    showScreen(screen);
-  }
+  }) => _flow.defaultNavigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
 
   /// Whether it is possible to navigate back to the previous screen.
   ///
   /// Returns `true` if the current screen is not the start screen.
-  bool get canNavigateBack => currentScreen != startScreen;
+  bool get canNavigateBack => _flow.canNavigateBack;
 
   /// Navigates back to the previous screen in the authentication flow.
   ///
   /// Returns `true` if the navigation was successful, and `false` if already on
   /// the start screen and there is no previous screen to navigate back to.
-  bool navigateBack() {
-    if (!canNavigateBack) return false;
-
-    navigateTo(switch (currentScreen) {
-      EmailOtpFlowScreen.start ||
-      EmailOtpFlowScreen.verify ||
-      EmailOtpFlowScreen.completeRegistration ||
-      EmailOtpFlowScreen.requestPasswordReset => EmailOtpFlowScreen.start,
-      EmailOtpFlowScreen.verifyPasswordReset ||
-      EmailOtpFlowScreen.completePasswordReset =>
-        EmailOtpFlowScreen.requestPasswordReset,
-    });
-
-    return true;
-  }
-
-  @override
-  void resetState({bool notify = true}) {
-    _otpLoginToken = null;
-    super.resetState(notify: notify);
-  }
+  bool navigateBack() => _flow.navigateBack();
 
   @override
   Future<void> resendVerificationCode() async {
@@ -201,14 +136,8 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
   ///
   /// On success, transitions to the [EmailOtpFlowScreen.verify] screen.
   /// On failure, transitions to error state with the error message.
-  Future<void> startOtpLogin() async {
-    await runGuarded(() async {
-      final email = emailController.text.trim();
-      emailValidation.call(email);
-      requestId = await _otpEndpoint.startOtpLogin(email: email);
-      return EmailOtpFlowScreen.verify;
-    });
-  }
+  Future<void> startOtpLogin() =>
+      _flow.startOtpLogin(email: emailController.text);
 
   /// Verifies the one-time password from the verification code controller.
   ///
@@ -223,52 +152,8 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
   /// verifying the code again. If the server no longer accepts the completion,
   /// e.g. because its response was lost after it succeeded, the user has to
   /// request a new code.
-  Future<void> verifyOtpCode() async {
-    await runGuarded(() async {
-      final pendingOtpLoginToken = _otpLoginToken;
-      if (pendingOtpLoginToken != null) {
-        await _finishOtpLogin(pendingOtpLoginToken);
-        return null;
-      }
-
-      final otpLoginRequestId = requestId;
-      if (otpLoginRequestId == null) {
-        throw StateError('No login request was found to verify.');
-      }
-
-      final result = await _otpEndpoint.verifyOtpLoginCode(
-        otpLoginRequestId: otpLoginRequestId,
-        verificationCode: verificationCodeController.text.trim(),
-      );
-
-      if (result.accountExists) {
-        _otpLoginToken = result.token;
-        await _finishOtpLogin(result.token);
-        return null;
-      }
-
-      finishRequestToken = result.token;
-      _otpAllowPassword = result.allowPassword;
-      return EmailOtpFlowScreen.completeRegistration;
-    });
-  }
-
-  Future<void> _finishOtpLogin(String otpLoginToken) async {
-    final AuthSuccess authSuccess;
-    try {
-      authSuccess = await _otpEndpoint.finishOtpLogin(
-        otpLoginToken: otpLoginToken,
-      );
-    } on EmailAccountRequestException catch (e) {
-      // The server rejected the token, so retrying can not succeed. This also
-      // happens if a previous completion succeeded but its response was lost.
-      _otpLoginToken = null;
-      throw OtpLoginRejectedException(e);
-    }
-
-    _otpLoginToken = null;
-    await client.auth.updateSignedInUser(authSuccess);
-  }
+  Future<void> verifyOtpCode() =>
+      _flow.verifyOtpCode(verificationCode: verificationCodeController.text);
 
   /// Creates the account for an email verified through the passwordless flow.
   ///
@@ -278,21 +163,45 @@ class EmailOtpAuthController extends EmailFlowController<EmailOtpFlowScreen> {
   ///
   /// On success, updates the session manager and calls [onAuthenticated].
   /// On failure, transitions to error state with the error message.
-  Future<void> finishOtpRegistration() async {
-    await runGuarded(() async {
-      final finishRequestToken = this.finishRequestToken;
-      if (finishRequestToken == null) {
-        throw StateError('No login request was found to finish.');
-      }
+  Future<void> finishOtpRegistration() =>
+      _flow.finishOtpRegistration(password: passwordController.text);
+}
 
-      final password = passwordController.text;
-      final authSuccess = await _otpEndpoint.finishOtpRegistration(
-        otpLoginToken: finishRequestToken,
-        password: _otpAllowPassword && password.isNotEmpty ? password : null,
-      );
+/// The flow of an [EmailOtpAuthController], which navigates through the
+/// controller so that overrides of its `navigateTo` apply.
+class _ControllerEmailOtpAuthFlow extends EmailOtpAuthFlow {
+  _ControllerEmailOtpAuthFlow(
+    this._controller, {
+    required super.onError,
+    required super.onChanged,
+    required super.onClearInputs,
+  }) : super(
+         client: _controller.client,
+         allowPasswordSignIn: _controller.allowPasswordSignIn,
+         onAuthenticated: _controller.onAuthenticated,
+         emailValidation: _controller.emailValidation,
+       );
 
-      await client.auth.updateSignedInUser(authSuccess);
-      return null;
-    });
-  }
+  final EmailOtpAuthController _controller;
+
+  @override
+  void navigateTo(
+    EmailOtpFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) => _controller.navigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
+
+  void defaultNavigateTo(
+    EmailOtpFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) => super.navigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
 }

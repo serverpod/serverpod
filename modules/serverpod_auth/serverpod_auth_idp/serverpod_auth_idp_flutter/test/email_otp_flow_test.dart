@@ -726,6 +726,40 @@ void main() {
     },
   );
 
+  test(
+    'Given an EmailOtpAuthController subclass overriding navigateTo, '
+    'when a one-time password is requested, '
+    'then the override is called with the verification screen.',
+    () async {
+      final controller = _NavigationRecordingOtpController(
+        client: _TestClient(),
+      );
+      addTearDown(controller.dispose);
+      controller.emailController.text = 'user@serverpod.dev';
+
+      await controller.startOtpLogin();
+
+      expect(controller.navigatedTo, [EmailOtpFlowScreen.verify]);
+    },
+  );
+
+  test(
+    'Given a controller extending EmailFlowController directly, '
+    'when a guarded action returns a screen, '
+    'then the controller navigates to it with its own navigateTo.',
+    () async {
+      final controller = _CustomFlowController(client: _TestClient());
+      addTearDown(controller.dispose);
+      controller.verificationCodeController.text = '123456';
+
+      await controller.requestCode();
+
+      expect(controller.currentScreen, _CustomFlowScreen.verify);
+      expect(controller.state, EmailAuthState.idle);
+      expect(controller.verificationCodeController.text, isEmpty);
+    },
+  );
+
   group('Given no account exists for the email', () {
     testWidgets(
       'when the one-time password is submitted, '
@@ -932,6 +966,55 @@ void main() {
       },
     );
   });
+}
+
+class _NavigationRecordingOtpController extends EmailOtpAuthController {
+  _NavigationRecordingOtpController({required super.client});
+
+  final List<EmailOtpFlowScreen> navigatedTo = [];
+
+  @override
+  void navigateTo(
+    EmailOtpFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) {
+    navigatedTo.add(screen);
+    super.navigateTo(
+      screen,
+      requestId: requestId,
+      finishRequestToken: finishRequestToken,
+    );
+  }
+}
+
+enum _CustomFlowScreen { start, verify }
+
+class _CustomFlowController extends EmailFlowController<_CustomFlowScreen> {
+  _CustomFlowController({required super.client})
+    : super(startScreen: _CustomFlowScreen.start);
+
+  @override
+  _CustomFlowScreen get verifyPasswordResetScreen => _CustomFlowScreen.verify;
+
+  @override
+  _CustomFlowScreen get completePasswordResetScreen => _CustomFlowScreen.start;
+
+  @override
+  void navigateTo(
+    _CustomFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) {
+    verificationCodeController.clear();
+    showScreen(screen);
+  }
+
+  @override
+  Future<void> resendVerificationCode() => requestCode();
+
+  Future<void> requestCode() =>
+      runGuarded(() async => _CustomFlowScreen.verify);
 }
 
 class _TestClient extends ServerpodClientShared {
