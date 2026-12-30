@@ -152,6 +152,53 @@ void main() {
         });
       });
 
+      test(
+        'Given siblings with binary data, merging a blob and its unchanged '
+        'parent reference updates only the edited sibling.',
+        () async {
+          final user = const Uuid().v7obj();
+          server.Types row(ByteData blob, {UuidValue? parentId}) => server.Types(
+            id: const Uuid().v7obj(),
+            parentId: parentId,
+            aBool: true,
+            aDateTime: DateTime.utc(2026),
+            aText: 'text',
+            anInt: 1,
+            anInt64: BigInt.one,
+            aReal: 1.5,
+            aBlob: blob,
+          );
+          final parent = row(ByteData(1));
+          final edited = row(ByteData(1), parentId: parent.id);
+          final bytes = Uint8List(50000)..last = 255;
+          final sibling = row(ByteData.sublistView(bytes), parentId: parent.id);
+          await merging.db.transactionForUser(user, (tx) async {
+            await server.Types.db.insertRow(merging, parent, transaction: tx);
+            await server.Types.db.insert(merging, [edited, sibling], transaction: tx);
+          });
+
+          final clock = await _nextClock(raw, user);
+          final changed = ByteData(1)..setUint8(0, 42);
+          await merging.db.mergeChanges([
+            _update(user, 'types', edited.id!, 'aBlob', changed, clock),
+            _update(
+              user,
+              'types',
+              edited.id!,
+              'parentId',
+              parent.id,
+              Hlc(clock.datetime, clock.counter + 1, clock.nodeId),
+            ),
+          ], userId: user);
+
+          final after = (await server.Types.db.findById(raw, edited.id!))!;
+          final untouched = (await server.Types.db.findById(raw, sibling.id!))!;
+          expect(after.parentId, parent.id);
+          expect(Uint8List.sublistView(after.aBlob), [42]);
+          expect(Uint8List.sublistView(untouched.aBlob), bytes);
+        },
+      );
+
       group('Given two rows with structured, binary, UUID and nullable columns,', () {
         late UuidValue user;
         late List<server.Types> before;
