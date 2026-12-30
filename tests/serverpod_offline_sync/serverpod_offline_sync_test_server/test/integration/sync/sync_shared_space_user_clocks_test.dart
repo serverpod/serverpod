@@ -24,6 +24,60 @@ void main() {
       final rawServerSession = sessionBuilder.build();
       rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
 
+      Future<OfflineSyncDatabaseSession> clientFor(UuidValue user) async {
+        final session = OfflineSyncDatabaseSession.wraps(
+          await createAdditionalTestSession(),
+          syncTables: client.syncTables,
+          persistentUserId: user,
+        );
+        await session.db.initialize();
+        return session;
+      }
+
+      Future<SyncRound> syncOnce(
+        OfflineSyncDatabaseSession clientSession,
+        UuidValue user, {
+        List<CrdtMergeChange> splice = const [],
+      }) => syncOnceOverStreams(
+        serverSync: rawServerSession.offlineSync,
+        follower: (inbound) => clientSession.db.sync(
+          inbound: inbound,
+          once: true,
+          mode: OfflineSyncPeerMode.follower,
+        ),
+        userUuid: user,
+        splice: splice,
+      );
+
+      /// Syncs [user]'s client while uploading to [space] a change signed with
+      /// [author] and dated [datedAt], as a modified client could.
+      Future<SyncRound> uploadSignedChange(
+        OfflineSyncDatabaseSession clientSession,
+        UuidValue user, {
+        required UuidValue rowId,
+        required UuidValue space,
+        required UuidValue author,
+        required DateTime datedAt,
+      }) => syncOnce(
+        clientSession,
+        user,
+        splice: [
+          CrdtMergeInsert(
+            uuidSpaceId: space,
+            tableName: client.Person.t.tableName,
+            uuidRowId: rowId,
+            uuidNodeId: author,
+            hlcDatetime: datedAt,
+            hlcCounter: 0,
+            data: client.Person(id: rowId, name: 'signed with a server clock'),
+          ),
+        ],
+      );
+
+      Set<UuidValue> rowIds(List<CrdtMergeChange> changes) => {
+        for (final change in changes) change.uuidRowId,
+      };
+
       group(
         'Given a shared space with a read-only member and facts written by a writer device, a server user, and the writer on the server,',
         () {
@@ -39,31 +93,6 @@ void main() {
           late server.Person serverWriterPerson;
           late Map<UuidValue, UuidValue> expectedAuthors;
 
-          Future<OfflineSyncDatabaseSession> clientFor(UuidValue user) async {
-            final session = OfflineSyncDatabaseSession.wraps(
-              await createAdditionalTestSession(),
-              syncTables: client.syncTables,
-              persistentUserId: user,
-            );
-            await session.db.initialize();
-            return session;
-          }
-
-          Future<SyncRound> syncOnce(
-            OfflineSyncDatabaseSession clientSession,
-            UuidValue user, {
-            List<CrdtMergeChange> splice = const [],
-          }) => syncOnceOverStreams(
-            serverSync: rawServerSession.offlineSync,
-            follower: (inbound) => clientSession.db.sync(
-              inbound: inbound,
-              once: true,
-              mode: OfflineSyncPeerMode.follower,
-            ),
-            userUuid: user,
-            splice: splice,
-          );
-
           Future<UuidValue?> authorIn(
             DatabaseSession databaseSession,
             UuidValue rowId,
@@ -75,32 +104,6 @@ void main() {
             );
             return row?.node?.uuidNodeId;
           }
-
-          /// The upload of a client that signs its own change with [author], the
-          /// server node ID its connection told it.
-          Future<SyncRound> uploadToShared(
-            UuidValue rowId, {
-            required UuidValue author,
-            required DateTime datedAt,
-          }) => syncOnce(
-            writerClient,
-            writer,
-            splice: [
-              CrdtMergeInsert(
-                uuidSpaceId: shared,
-                tableName: client.Person.t.tableName,
-                uuidRowId: rowId,
-                uuidNodeId: author,
-                hlcDatetime: datedAt,
-                hlcCounter: 0,
-                data: client.Person(id: rowId, name: 'signed with a server clock'),
-              ),
-            ],
-          );
-
-          Set<UuidValue> rowIds(List<CrdtMergeChange> changes) => {
-            for (final change in changes) change.uuidRowId,
-          };
 
           setUp(() async {
             writer = const Uuid().v7obj();
@@ -305,99 +308,148 @@ void main() {
               expect(stored, isNull);
             });
           });
+        },
+      );
 
-          group(
-            'when the writer uploads a change dated in the year 2999 under its own server clock,',
-            () {
-              late SyncRound round;
-              late server.Person? stored;
+      group(
+        'Given a shared space where a writer uploaded a change dated in the year 2999 under their own server clock,',
+        () {
+          late UuidValue member;
+          late UuidValue shared;
+          late UuidValue uploadedId;
+          late OfflineSyncDatabaseSession serverSession;
+          late OfflineSyncDatabaseSession memberClient;
+          late SyncRound upload;
 
-              setUp(() async {
-                final forgedId = const Uuid().v7obj();
-                round = await uploadToShared(
-                  forgedId,
-                  author: await serverSession.db.currentNodeId(userId: writer),
-                  datedAt: DateTime.utc(2999),
-                );
-                stored = await server.Person.db.findById(rawServerSession, forgedId);
-              });
+          setUp(() async {
+            final writer = const Uuid().v7obj();
+            member = const Uuid().v7obj();
+            shared = await rawServerSession.offlineSync.spaces.create(
+              grants: {
+                writer: OfflineSyncSpaceRole.readWrite,
+                member: OfflineSyncSpaceRole.readWrite,
+              },
+            );
+            serverSession = OfflineSyncDatabaseSession.wraps(
+              sessionBuilder.build(),
+              syncTables: server.syncTables,
+            );
+            await serverSession.db.initialize();
+            memberClient = await clientFor(member);
 
-              test('then the server rejects it for its clock drift.', () {
-                expect(round.serverError, isA<ClockDriftException>());
-              });
+            uploadedId = const Uuid().v7obj();
+            upload = await uploadSignedChange(
+              await clientFor(writer),
+              writer,
+              rowId: uploadedId,
+              space: shared,
+              author: await serverSession.db.currentNodeId(userId: writer),
+              datedAt: DateTime.utc(2999),
+            );
+          });
 
-              test('then the server does not store it.', () {
-                expect(stored, isNull);
-              });
+          test(
+            'when reading the uploaded change on the server, '
+            'then it was rejected for its clock drift and is not stored.',
+            () async {
+              final stored = await server.Person.db.findById(
+                rawServerSession,
+                uploadedId,
+              );
+
+              expect(upload.serverError, isA<ClockDriftException>());
+              expect(stored, isNull);
             },
           );
 
           group(
-            'when other members write and sync after the writer uploaded a change dated in the year 2999 under its own server clock,',
+            'when another member writes to the shared space and to their personal space on the server and then syncs,',
             () {
               late server.Person sharedPerson;
               late server.Person personalPerson;
-              late SyncRound readerRound;
+              late List<server.Person> stored;
+              late SyncRound round;
 
               setUp(() async {
-                await uploadToShared(
-                  const Uuid().v7obj(),
-                  author: await serverSession.db.currentNodeId(userId: writer),
-                  datedAt: DateTime.utc(2999),
-                );
-
                 sharedPerson = await serverSession.db.transactionForUser(
-                  serverUser,
+                  member,
                   spaceId: shared,
                   (tx) => server.Person.db.insertRow(
                     serverSession,
-                    server.Person(name: 'written to the shared space afterwards'),
+                    server.Person(name: 'written to the shared space'),
                     transaction: tx,
                   ),
                 );
                 personalPerson = await serverSession.db.transactionForUser(
-                  serverUser,
+                  member,
                   (tx) => server.Person.db.insertRow(
                     serverSession,
-                    server.Person(name: 'written to the personal space afterwards'),
+                    server.Person(name: 'written to the personal space'),
                     transaction: tx,
                   ),
                 );
-                readerRound = await syncOnce(readerClient, reader);
+                stored = await server.Person.db.find(
+                  rawServerSession,
+                  where: (t) => t.id.inSet({sharedPerson.id, personalPerson.id}),
+                );
+                round = await syncOnce(memberClient, member);
               });
 
-              test('then the server stores their shared and personal writes.', () {
-                expect(sharedPerson.id, isNotNull);
-                expect(personalPerson.id, isNotNull);
+              test('then the server stores both writes.', () {
+                expect(
+                  stored.map((person) => person.id),
+                  unorderedEquals([sharedPerson.id, personalPerson.id]),
+                );
               });
 
-              test('then their sync downloads the shared write.', () {
-                expect(readerRound.serverError, isNull);
-                expect(rowIds(readerRound.toClient), contains(sharedPerson.id));
+              test('then their client downloads both writes.', () {
+                expect(round.serverError, isNull);
+                expect(rowIds(round.toClient), {sharedPerson.id, personalPerson.id});
               });
             },
           );
+        },
+      );
 
-          group(
-            'when the writer uploads a change dated within the allowed drift under its own server clock,',
-            () {
-              late SyncRound round;
-              late server.Person? stored;
+      group(
+        'Given a shared space where a writer uploaded a change dated within the allowed drift under their own server clock,',
+        () {
+          late UuidValue uploadedId;
+          late SyncRound upload;
 
-              setUp(() async {
-                final aheadId = const Uuid().v7obj();
-                round = await uploadToShared(
-                  aheadId,
-                  author: await serverSession.db.currentNodeId(userId: writer),
-                  datedAt: DateTime.now().toUtc().add(const Duration(seconds: 30)),
-                );
-                stored = await server.Person.db.findById(rawServerSession, aheadId);
-              });
+          setUp(() async {
+            final writer = const Uuid().v7obj();
+            final shared = await rawServerSession.offlineSync.spaces.create(
+              grants: {writer: OfflineSyncSpaceRole.readWrite},
+            );
+            final serverSession = OfflineSyncDatabaseSession.wraps(
+              sessionBuilder.build(),
+              syncTables: server.syncTables,
+            );
+            await serverSession.db.initialize();
 
-              test('then the server stores it.', () {
-                expect(round.serverError, isNull);
-                expect(stored, isNotNull);
-              });
+            uploadedId = const Uuid().v7obj();
+            upload = await uploadSignedChange(
+              await clientFor(writer),
+              writer,
+              rowId: uploadedId,
+              space: shared,
+              author: await serverSession.db.currentNodeId(userId: writer),
+              datedAt: DateTime.now().toUtc().add(const Duration(seconds: 30)),
+            );
+          });
+
+          test(
+            'when reading the uploaded change on the server, '
+            'then it was accepted and is stored.',
+            () async {
+              final stored = await server.Person.db.findById(
+                rawServerSession,
+                uploadedId,
+              );
+
+              expect(upload.serverError, isNull);
+              expect(stored, isNotNull);
             },
           );
         },
