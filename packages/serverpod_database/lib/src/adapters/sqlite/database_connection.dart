@@ -670,13 +670,36 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     }
 
     var table = rows.first.table;
-    return deleteWhere<T>(
-      session,
-      table.id.inSet(rows.map((row) => row.id!).castToIdType().toSet()),
-      orderBy: orderBy,
-      orderByList: orderByList,
-      transaction: transaction,
-      noReturn: noReturn,
+    var ids = rows.map((row) => row.id!).castToIdType().toSet();
+    _castToSqliteTransaction(transaction);
+
+    return DatabaseUtil.runInTransactionOrSavepoint(
+      session.db,
+      transaction,
+      (tx) async {
+        var deletedRows = await deleteWhere<T>(
+          session,
+          table.id.inSet(ids),
+          orderBy: orderBy,
+          orderByList: orderByList,
+          transaction: tx,
+          noReturn: noReturn,
+        );
+
+        var deletedRowCount = noReturn
+            ? await _sqliteChangesFromTransaction(tx)
+            : deletedRows.length;
+
+        if (deletedRowCount != ids.length) {
+          var message = deletedRowCount == 0
+              ? 'Failed to delete rows, no rows deleted.'
+              : 'Failed to delete rows, only $deletedRowCount of '
+                    '${ids.length} rows deleted.';
+          throw DatabaseUnexpectedResultException(message);
+        }
+
+        return deletedRows;
+      },
     );
   }
 
@@ -686,7 +709,14 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     T row, {
     Transaction? transaction,
   }) async {
-    var result = await delete<T>(session, [row], transaction: transaction);
+    List<T> result;
+    try {
+      result = await delete<T>(session, [row], transaction: transaction);
+    } on DatabaseUnexpectedResultException {
+      throw DatabaseUnexpectedResultException(
+        'Failed to delete row, no rows deleted.',
+      );
+    }
 
     if (result.isEmpty) {
       throw DatabaseUnexpectedResultException(
