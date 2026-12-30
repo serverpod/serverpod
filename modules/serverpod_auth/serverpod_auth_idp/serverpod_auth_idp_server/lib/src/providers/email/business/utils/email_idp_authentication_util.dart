@@ -4,6 +4,7 @@ import '../../../../../core.dart';
 import '../../util/email_string_extension.dart';
 import '../email_idp_config.dart';
 import '../email_idp_server_exceptions.dart';
+import 'email_rate_limiter_extension.dart';
 
 /// {@template email_idp_authentication_util}
 /// Authentication utilities for the email identity provider.
@@ -89,13 +90,20 @@ class EmailIdpAuthenticationUtil {
   }
 
   /// {@template email_idp_authentication_utils.delete_failed_login_attempts}
-  /// Cleans up the log of failed login attempts older than [olderThan].
+  /// Deletes the log of failed login attempts.
+  ///
+  /// If [olderThan] is [Duration.zero], this removes all matching attempts,
+  /// including those timestamped at or after the current time.
   ///
   /// If [olderThan] is `null`, this will remove all attempts outside the time
   /// window that is checked upon login, as configured in
-  /// [EmailIdpConfig.failedLoginRateLimit].
+  /// [EmailIdpConfig.failedLoginRateLimit].timeframe.
+  ///
+  /// Other durations remove only attempts strictly older than [olderThan].
   ///
   /// If [email] is provided, only attempts for the given email will be deleted.
+  /// Passing it with [olderThan] set to [Duration.zero] allows a user to log in
+  /// again even though they hit the rate limit.
   /// {@endtemplate}
   Future<void> deleteFailedLoginAttempts(
     Session session, {
@@ -103,10 +111,10 @@ class EmailIdpAuthenticationUtil {
     String? email,
     required Transaction transaction,
   }) async {
-    await _rateLimitUtil.deleteAttempts(
+    await _rateLimitUtil.deleteEmailAttempts(
       session,
-      olderThan: olderThan ?? _rateLimitUtil.config.timeframe,
-      key: email,
+      olderThan: olderThan,
+      email: email,
       transaction: transaction,
     );
   }

@@ -6,6 +6,7 @@ import '../../../../../core.dart';
 import '../../util/email_string_extension.dart';
 import '../email_idp_config.dart';
 import '../email_idp_server_exceptions.dart';
+import 'email_rate_limiter_extension.dart';
 import 'secret_challenge_exception_mapping.dart';
 
 /// {@template email_idp_account_creation_util}
@@ -366,12 +367,10 @@ class EmailIdpAccountCreationUtil {
     required String? email,
     required Transaction transaction,
   }) async {
-    await _rateLimitUtil.deleteAttempts(
+    await _rateLimitUtil.deleteEmailAttempts(
       session,
-      olderThan: olderThan == Duration.zero
-          ? null
-          : olderThan ?? _rateLimitUtil.config.timeframe,
-      key: email?.normalizedEmail,
+      olderThan: olderThan,
+      email: email,
       transaction: transaction,
     );
   }

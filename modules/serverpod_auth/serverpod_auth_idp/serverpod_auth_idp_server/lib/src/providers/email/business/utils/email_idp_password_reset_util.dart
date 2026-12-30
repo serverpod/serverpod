@@ -5,6 +5,7 @@ import '../../../../../core.dart';
 import '../../util/email_string_extension.dart';
 import '../email_idp_config.dart';
 import '../email_idp_server_exceptions.dart';
+import 'email_rate_limiter_extension.dart';
 import 'secret_challenge_exception_mapping.dart';
 
 /// {@template email_idp_password_reset_util}
@@ -274,7 +275,8 @@ class EmailIdpPasswordResetUtil {
     );
   }
 
-  /// Deletes password reset request attempts according to [olderThan].
+  /// {@template email_idp_password_reset_util.delete_password_reset_attempts}
+  /// Deletes the log of password reset attempts.
   ///
   /// If [olderThan] is [Duration.zero], this removes all matching attempts,
   /// including those timestamped at or after the current time.
@@ -286,18 +288,19 @@ class EmailIdpPasswordResetUtil {
   /// Other durations remove only attempts strictly older than [olderThan].
   ///
   /// If [email] is provided, only attempts for the given email will be deleted.
+  /// Passing it with [olderThan] set to [Duration.zero] allows a user to request
+  /// a new password reset even though they hit the rate limit.
+  /// {@endtemplate}
   Future<void> deletePasswordResetRequestAttempts(
     Session session, {
     required Duration? olderThan,
     required String? email,
     required Transaction transaction,
   }) async {
-    await _rateLimitUtil.deleteAttempts(
+    await _rateLimitUtil.deleteEmailAttempts(
       session,
-      olderThan: olderThan == Duration.zero
-          ? null
-          : olderThan ?? _rateLimitUtil.config.timeframe,
-      key: email,
+      olderThan: olderThan,
+      email: email,
       transaction: transaction,
     );
   }
