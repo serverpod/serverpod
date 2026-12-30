@@ -40,6 +40,9 @@ typedef DstProjection = ({
 
 typedef DstTombstone = ({Hlc hlc, int clFlag, CrdtDataDeletedReason reason});
 
+/// Stands in for the author of a field that nobody wrote.
+final dstNobody = Namespace.nil.uuidValue;
+
 /// Canonical JSON also normalizes UUID objects and JSON UUID strings.
 String dstValue(Object? value) => jsonEncode(value is UuidValue ? value.uuid : value);
 
@@ -57,7 +60,11 @@ class DstSnapshot {
     this.rowHlcs = const {},
     this.fieldHlcs = const {},
     this.tombstones = const {},
+    this.unwritten = const {},
+    this.has = _hasEverything,
   });
+
+  static bool _hasEverything(String table, [String? column]) => true;
 
   /// Captures [replica]'s current state through the ordinary read path.
   ///
@@ -75,6 +82,10 @@ class DstSnapshot {
     final rows = <String, Map<UuidValue, DstRow>>{};
 
     for (final table in DstTable.values) {
+      if (!replica.has(table)) {
+        rows[table.tableName] = {};
+        continue;
+      }
       final allRows = await _find(session, table, includeHidden: true);
       final visibleRows = await _find(session, table, includeHidden: false);
       final visibleIds = {for (final row in visibleRows) row.id!};
@@ -83,7 +94,7 @@ class DstSnapshot {
         for (final row in allRows)
           row.id!: (
             spaceUuid: spaceUuidById[_spaceIdOf(row)]!,
-            columns: _comparableColumns(row, table),
+            columns: _comparableColumns(row, table, replica),
             visible: visibleIds.contains(row.id),
           ),
       };
@@ -105,13 +116,16 @@ class DstSnapshot {
     );
     final rowHlcs = <String, Hlc>{};
     final fieldHlcs = <DstFieldKey, Hlc>{};
+    final unwritten = <DstFieldKey>{};
     final tombstones = <String, DstTombstone>{};
     for (final row in metadata) {
       final table = row.tbl!.name;
       final key = '$table/${row.uuidRowId}';
       rowHlcs[key] = row.hlc;
       for (final field in row.fields ?? <CrdtDataField>[]) {
-        fieldHlcs[(table, row.uuidRowId, field.column!.name)] = field.hlc;
+        final key = (table, row.uuidRowId, field.column!.name);
+        fieldHlcs[key] = field.hlc;
+        if (field.isUnwritten) unwritten.add(key);
       }
       final tombstone = row.deleted;
       if (tombstone != null) {
@@ -126,6 +140,8 @@ class DstSnapshot {
       rowHlcs: rowHlcs,
       fieldHlcs: fieldHlcs,
       tombstones: tombstones,
+      unwritten: unwritten,
+      has: replica.version?.has ?? _hasEverything,
       rows: rows,
       projections: await _captureProjections(session),
       causalLengths: await _captureCausalLengths(session),
@@ -154,6 +170,51 @@ class DstSnapshot {
   final Map<DstFieldKey, Hlc> fieldHlcs;
   final Map<String, DstTombstone> tombstones;
 
+  /// Fields that this replica marks as written by nobody.
+  final Set<DstFieldKey> unwritten;
+
+  /// Whether the version of this replica has a table, and a column of it.
+  final bool Function(String table, [String? column]) has;
+
+  /// This snapshot as the replica of [other] should see it.
+  ///
+  /// It leaves out what the version of [other] doesn't have. Only a replica
+  /// that updated marks a field as written by nobody, while others derive a
+  /// clock for it from the row, so such a field has no clock on either side
+  /// until someone writes it.
+  DstSnapshot comparedWith(DstSnapshot other) {
+    bool inheritsClock(DstFieldKey key) =>
+        unwritten.contains(key) || fieldHlc(key) == rowHlcs['${key.$1}/${key.$2}'];
+
+    return DstSnapshot(
+      rows: {
+        for (final table in rows.entries)
+          table.key: {
+            if (other.has(table.key))
+              for (final row in table.value.entries)
+                row.key: (
+                  spaceUuid: row.value.spaceUuid,
+                  visible: row.value.visible,
+                  columns: {
+                    for (final column in row.value.columns.entries)
+                      if (other.has(table.key, column.key)) column.key: column.value,
+                  },
+                ),
+          },
+      },
+      projections: projections,
+      causalLengths: causalLengths,
+      rowHlcs: rowHlcs,
+      fieldHlcs: {
+        ...fieldHlcs,
+        for (final key in {...unwritten, ...other.unwritten})
+          if (inheritsClock(key)) key: Hlc.zero(dstNobody),
+      },
+      tombstones: tombstones,
+      has: other.has,
+    );
+  }
+
   Hlc? fieldHlc(DstFieldKey key) => fieldHlcs[key] ?? rowHlcs['${key.$1}/${key.$2}'];
 
   Object? authoredValue(DstFieldKey key) => projections.containsKey(key)
@@ -169,7 +230,7 @@ class DstSnapshot {
     if (tombstone?.clFlag == 1 &&
         tombstone?.reason == CrdtDataDeletedReason.userInsert) {
       final columns = rows[table]?[id]?.columns.keys
-          .where((column) => column != 'id')
+          .where((column) => column != 'id' && !unwritten.contains((table, id, column)))
           .toList();
       if (columns != null &&
           columns.isNotEmpty &&
@@ -330,11 +391,13 @@ class DstSnapshot {
   static Map<String, Object?> _comparableColumns(
     TableRow<UuidValue?> row,
     DstTable table,
+    DstReplica replica,
   ) {
     final json = row.toJson() as Map<String, dynamic>;
     return {
       for (final column in table.definition.columns)
-        if (column.name != 'spaceId') column.name: json[column.name],
+        if (column.name != 'spaceId' && replica.has(table, column.name))
+          column.name: json[column.name],
     };
   }
 
@@ -535,10 +598,12 @@ class DstOracle {
     if (holders.length < 2) return const [];
 
     final reference = holders.first;
-    final expected = reference.value.renderSpace(spaceUuid);
     final violations = <DstViolation>[];
     for (final holder in holders.skip(1)) {
-      final actual = holder.value.renderSpace(spaceUuid);
+      final expected = reference.value
+          .comparedWith(holder.value)
+          .renderSpace(spaceUuid);
+      final actual = holder.value.comparedWith(reference.value).renderSpace(spaceUuid);
       if (actual == expected) continue;
       violations.add((
         property: 'observerIndependence',

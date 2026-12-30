@@ -5,11 +5,13 @@ import 'package:clock/clock.dart';
 // Imported with `show` because the barrel below re-exports overlapping names.
 import 'package:serverpod_database/serverpod_database.dart'
     show DatabaseSession, TableRow, Transaction;
+import 'package:serverpod_offline_sync/src/sync/schema_history.dart';
 import 'package:serverpod_offline_sync/src/sync/space_state.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 
 import '../../integration/test_tools/client_session.dart';
+import '../../integration/test_tools/older_version.dart';
 import '../../integration/test_tools/outbound_capture_database.dart';
 import 'dst_authored.dart';
 import 'dst_coverage.dart';
@@ -33,8 +35,8 @@ class DstReplica {
   DstReplica._({
     required this.name,
     required this.rawSession,
-    required this.session,
-    required this.sync,
+    required this._opened,
+    required this._version,
     required this.spaceUuids,
     required this.nodeUuid,
     required this.clock,
@@ -51,18 +53,17 @@ class DstReplica {
   /// the engine, which mints wall-clock v7 UUIDs. `Hlc.compareTo` breaks ties on
   /// the node UUID, so unseeded nodes would make merge winners nondeterministic
   /// and seeds would not replay.
+  ///
+  /// [version] makes it run an older version of the application, until [update].
   static Future<DstReplica> create({
     required String name,
     required List<UuidValue> spaceUuids,
     required UuidValue nodeUuid,
     required Clock clock,
+    OlderVersion? version,
   }) async {
     final rawSession = await createAdditionalTestSession();
-    final session = OfflineSyncDatabaseSession.wraps(
-      rawSession,
-      syncTables: syncTables,
-    );
-    await session.db.initialize();
+    final opened = await _open(rawSession, version);
 
     // The engine adopts the node a user already owns, so seed one per space user.
     for (final spaceUuid in spaceUuids) {
@@ -80,11 +81,8 @@ class DstReplica {
     final replica = DstReplica._(
       name: name,
       rawSession: rawSession,
-      session: session,
-      sync: OfflineSyncEngine(
-        syncTables: syncTables,
-        serializationManager: rawSession.db.serializationManager,
-      ),
+      opened: opened,
+      version: version,
       spaceUuids: spaceUuids,
       nodeUuid: nodeUuid,
       clock: clock,
@@ -94,12 +92,50 @@ class DstReplica {
     // key by before the replica has authored anything into it.
     await withClock(clock, () async {
       for (final spaceUuid in spaceUuids) {
-        await session.db.transactionForUser(spaceUuid, (_) async {});
+        await opened.session.db.transactionForUser(spaceUuid, (_) async {});
       }
     });
     await replica._assertSeededNodeIdentity();
 
     return replica;
+  }
+
+  static Future<_OpenedDatabase> _open(
+    DatabaseSession rawSession,
+    OlderVersion? version,
+  ) async {
+    final tables = version?.tables ?? syncTables;
+    final context = OfflineSyncDatabaseContext(
+      syncTables: tables,
+      serializationManager: version ?? rawSession.db.serializationManager,
+    );
+    final session = OfflineSyncDatabaseSession.wraps(
+      rawSession,
+      syncTables: tables,
+      context: context,
+    );
+    await session.db.initialize();
+    final captureDatabase = OutboundCaptureDatabase(
+      rawSession.db,
+      syncTables: tables,
+      context: context,
+    );
+    return (
+      session: session,
+      sync: OfflineSyncEngine(
+        syncTables: tables,
+        serializationManager: version ?? rawSession.db.serializationManager,
+        databaseContext: context,
+      ),
+      captureDatabase: captureDatabase,
+      captureSession: OfflineSyncDatabaseSession(captureDatabase, syncTables: tables),
+    );
+  }
+
+  /// Installs the current version of the application over the same database.
+  Future<void> update() async {
+    _version = null;
+    await withReplicaClock(() async => _opened = await _open(rawSession, null));
   }
 
   /// Inserts [dstDefaultTownId] into [spaceUuid] so set-default repair has a
@@ -127,20 +163,20 @@ class DstReplica {
   final DatabaseSession rawSession;
 
   /// The CRDT-wrapped session the simulation writes and reads through.
-  final OfflineSyncDatabaseSession session;
+  OfflineSyncDatabaseSession get session => _opened.session;
 
   /// This replica's sync engine, used to collect outbound changes.
-  final OfflineSyncEngine sync;
+  OfflineSyncEngine get sync => _opened.sync;
 
-  late final _captureDatabase = OutboundCaptureDatabase(
-    rawSession.db,
-    syncTables: syncTables,
-  );
+  _OpenedDatabase _opened;
 
-  late final _captureSession = OfflineSyncDatabaseSession(
-    _captureDatabase,
-    syncTables: syncTables,
-  );
+  /// The older version this replica runs, or null for the current one.
+  OlderVersion? get version => _version;
+  OlderVersion? _version;
+
+  /// Whether this replica has [table], and [column] of it.
+  bool has(DstTable table, [String? column]) =>
+      _version?.has(table.tableName, column) ?? true;
 
   /// The spaces the adversary exchanges for this replica.
   final List<UuidValue> spaceUuids;
@@ -207,18 +243,22 @@ class DstReplica {
   /// [onCapture] starts an independent writer after insert metadata is read.
   /// It finishes before collection returns, even when SQLite queues it behind
   /// capture, so later scheduling never overlaps its random or clock state.
+  /// [peerSchema] and [leftOut] are what a server knows about the versions of
+  /// the receiver.
   Future<DstBatch> collect(
     UuidValue spaceUuid, {
     DstCheckpoint? checkpoints,
     Future<void> Function(CrdtMergeChange)? onChange,
     Future<void> Function()? onCapture,
+    OfflineSyncSchemaVersion? peerSchema,
+    Map<UuidValue, OfflineSyncSchemaVersion?> leftOut = const {},
   }) async {
     return withReplicaClock(
       () async {
         Future<void>? captureWrite;
         if (onCapture != null) {
           final writerZone = Zone.current;
-          _captureDatabase.afterInsertMetadata = () async {
+          _opened.captureDatabase.afterInsertMetadata = () async {
             captureWrite = writerZone.run(onCapture);
             // An unprotected writer can finish before payload reads resume.
             // A snapshot queues it until capture releases the write lock.
@@ -243,16 +283,18 @@ class DstReplica {
             nodeUuidFor(spaceUuid),
           );
           capture = await sync.captureChanges(
-            onCapture == null ? rawSession : _captureSession,
+            onCapture == null ? rawSession : _opened.captureSession,
             checkpointsBySpaceUuid: {spaceUuid: revision},
             peerId: peer?.id,
+            peerSchema: peerSchema,
+            leftOut: leftOut,
           );
           for (final change in capture.changes) {
             await onChange?.call(change);
           }
         } finally {
           if (onCapture != null) {
-            _captureDatabase.afterInsertMetadata = null;
+            _opened.captureDatabase.afterInsertMetadata = null;
             await captureWrite;
           }
         }
@@ -266,7 +308,13 @@ class DstReplica {
   }
 
   /// Merges a complete capture and its durable receipt atomically.
-  Future<void> merge(CrdtMergeSet changes, UuidValue spaceUuid) async {
+  ///
+  /// [sender] is the older version that sent it, if any.
+  Future<void> merge(
+    CrdtMergeSet changes,
+    UuidValue spaceUuid, {
+    OlderVersion? sender,
+  }) async {
     final batch = changes is DstBatch ? changes : null;
     if (changes.isEmpty && batch == null) return;
     final peer = batch == null
@@ -284,6 +332,9 @@ class DstReplica {
         mergeSet: changes,
         sourcePeerId: peer?.id,
         receivedRevision: batch?.revision,
+        columnsUnknownToSender: sender == null
+            ? null
+            : (table) => sender.schema.columnsAddedBy(currentDstSchema, table),
       ),
     );
   }
@@ -291,6 +342,16 @@ class DstReplica {
   @override
   String toString() => name;
 }
+
+typedef _OpenedDatabase = ({
+  OfflineSyncDatabaseSession session,
+  OfflineSyncEngine sync,
+  OutboundCaptureDatabase captureDatabase,
+  OfflineSyncDatabaseSession captureSession,
+});
+
+/// The current version of the synchronized schema.
+final OfflineSyncSchemaVersion currentDstSchema = OlderVersion(const {}).schema;
 
 /// A receiver identity and its durable incoming positions, as on the wire.
 class DstCheckpoint extends ListBase<OfflineSyncNodeCheckpoint> {
@@ -381,6 +442,10 @@ class DstOperations {
   /// can assert the simulation actually exercised the constrained paths.
   final List<String> rejections = [];
 
+  /// Tables that half of the operations go to, such as the ones that differ
+  /// between two versions of the application.
+  final Set<DstTable> focus = {};
+
   final DstAuthoredOracle oracle = DstAuthoredOracle();
   final DstCoverage coverage = DstCoverage();
   final DstCausalLength _causalLength = DstCausalLength();
@@ -417,13 +482,18 @@ class DstOperations {
     DstReplica replica,
     UuidValue spaceUuid,
   ) async {
-    final table = random.pick(DstTable.values);
+    final focused = focus.where(replica.has).toList();
+    final table = focused.isNotEmpty && random.chance(0.5)
+        ? random.pick(focused)
+        : random.pick(DstTable.values.where(replica.has).toList());
+    // Between versions, whole rows are what can overwrite an unknown field.
+    final betweenVersions = focus.isNotEmpty;
     final action = random.weighted({
       DstAction.insert: 5,
       DstAction.update: 3,
-      DstAction.delete: 2,
-      DstAction.restore: 2,
-      DstAction.fullRowUpdate: 2,
+      DstAction.delete: betweenVersions ? 4 : 2,
+      DstAction.restore: betweenVersions ? 5 : 2,
+      DstAction.fullRowUpdate: betweenVersions ? 4 : 2,
       DstAction.upsert: 2,
       DstAction.insertBatch: 2,
       DstAction.updateBatch: 2,
@@ -602,7 +672,7 @@ class DstOperations {
       final count = action == DstAction.insertBatch ? 2 : 1;
       for (var index = 0; index < count; index++) {
         final row = await _generatedRow(
-          session,
+          replica,
           table,
           tx,
           spaceUuid,
@@ -631,7 +701,7 @@ class DstOperations {
       );
       final existing = random.pickOrNull(all);
       final row = await _generatedRow(
-        session,
+        replica,
         table,
         tx,
         spaceUuid,
@@ -690,7 +760,12 @@ class DstOperations {
 
     if (action == DstAction.swapUnique) {
       if (second == null) return DstOperationOutcome.skipped;
-      final indexes = dstUniqueIndexes.where((index) => index.table == table).toList();
+      final indexes = [
+        for (final index in dstUniqueIndexes)
+          if (index.table == table &&
+              index.columns.every((column) => replica.has(table, column)))
+            index,
+      ];
       final index = random.pickOrNull(indexes);
       if (index == null) return DstOperationOutcome.skipped;
       final columns = index.columns.where((column) => column != 'spaceId').toSet();
@@ -715,7 +790,7 @@ class DstOperations {
       return DstOperationOutcome.applied;
     }
 
-    final columns = _columns(table);
+    final columns = _columns(replica, table);
     if (action == DstAction.fullRowUpdate) {
       // A full model from a read often passes repaired fields back unchanged.
       // Change an unrelated value where possible, but omit the column filter:
@@ -733,7 +808,7 @@ class DstOperations {
           .toList();
       final changed = unrelated.isEmpty ? <String>{} : {random.pick(unrelated)};
       final row = await _generatedRow(
-        session,
+        replica,
         table,
         tx,
         spaceUuid,
@@ -748,7 +823,7 @@ class DstOperations {
 
     final changed = {random.pick(columns)};
     final updatedFirst = await _generatedRow(
-      session,
+      replica,
       table,
       tx,
       spaceUuid,
@@ -771,7 +846,7 @@ class DstOperations {
       final updated = [updatedFirst];
       if (second != null) {
         final row = await _generatedRow(
-          session,
+          replica,
           table,
           tx,
           spaceUuid,
@@ -792,13 +867,14 @@ class DstOperations {
     return DstOperationOutcome.applied;
   }
 
-  List<String> _columns(DstTable table) => table.definition.columns
+  List<String> _columns(DstReplica replica, DstTable table) => table.definition.columns
       .where((column) => column.name != 'id' && column.name != 'spaceId')
+      .where((column) => replica.has(table, column.name))
       .map((column) => column.name)
       .toList();
 
   Future<TableRow<UuidValue?>?> _generatedRow(
-    DatabaseSession session,
+    DstReplica replica,
     DstTable table,
     Transaction tx,
     UuidValue spaceUuid, {
@@ -806,12 +882,15 @@ class DstOperations {
     Set<String>? columns,
     bool insertDefaults = false,
   }) async {
+    final session = replica.session;
     final data = existing == null
         ? <String, dynamic>{'id': _newId().toJson()}
         : existing.toJson() as Map<String, dynamic>;
     final changed =
         columns ??
-        (existing == null ? _columns(table).toSet() : {random.pick(_columns(table))});
+        (existing == null
+            ? _columns(replica, table).toSet()
+            : {random.pick(_columns(replica, table))});
     for (final column in table.definition.columns.where(
       (column) => changed.contains(column.name),
     )) {
@@ -867,6 +946,7 @@ class DstOperations {
       for (final edge in dstForeignKeys.where(
         (edge) =>
             edge.child == table &&
+            replica.has(table, edge.column) &&
             edge.defaultValue != null &&
             !changed.contains(edge.column) &&
             data[edge.column] == null,

@@ -317,22 +317,43 @@ void main() {
     },
   );
 
-  group('Given an authoritative session with its own grants and cursors,', () {
+  group('Given an authoritative session awaiting the identity of its follower,', () {
     late _Peer peer;
+    late List<OfflineSyncStreamEvent> eventsBefore;
 
     setUpAll(() async {
-      peer = await _Peer.start();
+      final waiting = Completer<void>();
+      peer = await OfflineSyncDiagnostics.run((event) {
+        if (event['name'] == 'sync.stage' &&
+            (event['data']! as Map)['phase'] == 'handshake.waitForPeerConnect' &&
+            !waiting.isCompleted) {
+          waiting.complete();
+        }
+      }, _Peer.start);
+      await waiting.future.timeout(const Duration(seconds: 5));
+      eventsBefore = List.of(peer.events);
     });
 
-    group('when the follower has not sent its identity yet,', () {
+    group('when the follower sends only its identity,', () {
       late List<OfflineSyncStreamEvent> events;
 
       setUpAll(() async {
+        peer.send(
+          OfflineSyncConnect(
+            localNodeId: const Uuid().v7obj(),
+            syncTablesHash: peer.node.sync.currentSyncTablesHash,
+            spaces: [],
+          ),
+        );
         await peer.waitFor<OfflineSyncReady>();
         events = List.of(peer.events);
       });
 
-      test('then initialization is already announced as ready.', () {
+      test('then nothing was announced before it.', () {
+        expect(eventsBefore, isEmpty);
+      });
+
+      test('then initialization is announced as ready.', () {
         expect(events, hasLength(3));
         expect(events.first, isA<OfflineSyncConnect>());
         expect(events[1], isA<OfflineSyncSinceRevision>());
@@ -1166,9 +1187,9 @@ void main() {
 
         setUpAll(() async {
           final reconnect = await _Peer.start(node: peer.node);
+          reconnect.send(peer.hello);
           receipt = await reconnect.waitFor<OfflineSyncSinceRevision>();
           reconnect
-            ..send(peer.hello)
             ..send(
               OfflineSyncSinceRevision(
                 uuidSpaceId: testCrdtUserId,
@@ -1591,10 +1612,9 @@ class _Peer {
   }
 
   Future<void> initialize() async {
-    final connect = await waitFor<OfflineSyncConnect>();
     hello = OfflineSyncConnect(
       localNodeId: const Uuid().v7obj(),
-      syncTablesHash: connect.syncTablesHash,
+      syncTablesHash: node.sync.currentSyncTablesHash,
       spaces: [
         OfflineSyncSpaceGrant(
           uuidSpaceId: testCrdtUserId,

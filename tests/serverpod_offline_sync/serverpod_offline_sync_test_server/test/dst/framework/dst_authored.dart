@@ -20,6 +20,9 @@ class DstWriteEvidence {
   final Map<DstFieldKey, Object?> domainValues = {};
   final Map<String, bool> _visibilityChanges = {};
 
+  /// Fields that nobody wrote, and that a whole row passed back as empty.
+  final Set<DstFieldKey> _leftUnwritten = {};
+
   void visibility(String table, Iterable<UuidValue> ids, {required bool deleted}) {
     for (final id in ids) {
       _visibilityChanges['$table/$id'] = deleted;
@@ -37,7 +40,16 @@ class DstWriteEvidence {
     for (final column in definition.definition.columns.map((value) => value.name)) {
       if (column == 'id' || column == 'spaceId' || column == '__className__') continue;
       if (columns != null && !columns.contains(column)) continue;
+      if (!before.has(table, column)) continue;
       final key = (table, id, column);
+      if (columns == null &&
+          before.unwritten.contains(key) &&
+          data[column] == null &&
+          before.authoredValue(key) == null) {
+        _leftUnwritten.add(key);
+      } else {
+        _leftUnwritten.remove(key);
+      }
       final passthrough =
           columns == null &&
           before.projections.containsKey(key) &&
@@ -75,6 +87,13 @@ class DstWriteEvidence {
           detail:
               '${entry.key} accepted ${dstValue(entry.value)} '
               'but retained ${dstValue(after.authoredValue(entry.key))} at ${after.fieldHlc(entry.key)}',
+        ),
+    // Otherwise, the empty value would win over one that is still to arrive.
+    for (final key in _leftUnwritten)
+      if (!after.unwritten.contains(key))
+        (
+          property: 'unwrittenField',
+          detail: '$key counts as written after saving a row that left it empty',
         ),
   ];
 }
@@ -161,7 +180,9 @@ class DstAuthoredOracle {
         ),
     for (final entry in _fields.entries)
       if (entry.value.space == space &&
-          (snapshot.fieldHlc(entry.key) != entry.value.hlc ||
+          // A field that nobody wrote has no clock of its own to retain.
+          ((snapshot.fieldHlc(entry.key) != entry.value.hlc &&
+                  !snapshot.unwritten.contains(entry.key)) ||
               dstValue(snapshot.authoredValue(entry.key)) !=
                   dstValue(entry.value.value)))
         (

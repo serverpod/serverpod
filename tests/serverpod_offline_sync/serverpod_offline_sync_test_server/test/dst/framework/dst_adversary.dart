@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 
+import '../../integration/test_tools/older_version.dart';
 import 'dst_random.dart';
+import 'dst_versions.dart';
 import 'dst_world.dart';
 
 /// The phase in which a network action actually takes place.
@@ -24,7 +26,9 @@ class DstDelivery {
     this.checkpoints,
     this.partial = false,
     this.replay = false,
+    this.catchUp = false,
   }) : payload = jsonEncode(changes),
+       sender = source.version,
        revision = changes is DstBatch ? changes.revision : null;
 
   DstDelivery._replay(DstDelivery original)
@@ -35,6 +39,8 @@ class DstDelivery {
       checkpoints = original.checkpoints,
       revision = original.revision,
       partial = original.partial,
+      sender = original.sender,
+      catchUp = original.catchUp,
       replay = true;
 
   final DstReplica source;
@@ -46,9 +52,20 @@ class DstDelivery {
   final bool partial;
   final bool replay;
 
+  /// The older version that sent this, or null for the current one.
+  final OlderVersion? sender;
+
+  /// Whether this carries what the previous version of the target left out.
+  final bool catchUp;
+
   CrdtMergeSet get changes {
+    final values = (jsonDecode(payload) as List).cast<Map<String, dynamic>>();
+    // The models of an older version neither write nor read what it lacks.
+    for (final version in [?sender, ?target.version]) {
+      values.forEach(version.stripChange);
+    }
     final decoded = [
-      for (final value in jsonDecode(payload) as List)
+      for (final value in values)
         target.rawSession.db.serializationManager.deserialize<CrdtMergeChange>(value),
     ];
     return revision == null
@@ -72,8 +89,12 @@ class DstAdversary {
     this.random,
     this.replicas, {
     this.delivery = DstDeliveryMode.full,
+    this.versions,
     this.onCollecting,
   });
+
+  /// Set when some replicas are apps on older versions of a server.
+  final DstVersionedApps? versions;
 
   final DstDeliveryMode delivery;
 
@@ -173,6 +194,21 @@ class DstAdversary {
     );
   }
 
+  /// Updates the version of [app], which ends its connection and with it
+  /// everything that was in flight.
+  Future<void> update(DstReplica app) async {
+    _pending.removeWhere(
+      (delivery) => identical(delivery.source, app) || identical(delivery.target, app),
+    );
+    _replayable.removeWhere((edge, _) => edge.split('|').contains(app.name));
+    await versions!.update(app);
+  }
+
+  /// Whether [source] exchanges changes with [target]. Apps only talk to the
+  /// server.
+  bool _connected(DstReplica source, DstReplica target) =>
+      !identical(target, source) && (versions?.connects(source, target) ?? true);
+
   void _partitionRandomReplica() {
     receiveIsolationEvents++;
     _count('receiveIsolationEvents');
@@ -199,18 +235,40 @@ class DstAdversary {
   }) async {
     if (delivery == DstDeliveryMode.delta) {
       for (final target in replicas) {
-        if (identical(target, source)) continue;
+        if (!_connected(source, target)) continue;
         if (!target.spaceUuids.contains(spaceUuid)) continue;
         await _collectDelta(source, target, spaceUuid, allowResend);
       }
       return;
     }
 
-    final changes = await _collectPending(source, spaceUuid);
-    if (changes.isEmpty) return;
+    if (versions != null) {
+      // What the server sends depends on the version of each app.
+      for (final target in replicas) {
+        if (!_connected(source, target)) continue;
+        if (!target.spaceUuids.contains(spaceUuid)) continue;
+        await _collectFull(source, [target], spaceUuid, allowResend);
+      }
+      return;
+    }
+    await _collectFull(source, replicas, spaceUuid, allowResend);
+  }
 
-    for (final target in replicas) {
-      if (identical(target, source)) continue;
+  Future<void> _collectFull(
+    DstReplica source,
+    List<DstReplica> targets,
+    UuidValue spaceUuid,
+    bool allowResend,
+  ) async {
+    final versioned = versions?.capture(source, targets.single, spaceUuid);
+    final changes = await _collectPending(source, spaceUuid, versioned: versioned);
+    if (changes.isEmpty) {
+      if (versioned?.catchUp ?? false) versions!.caughtUp(targets.single, spaceUuid);
+      return;
+    }
+
+    for (final target in targets) {
+      if (!_connected(source, target)) continue;
       if (!target.spaceUuids.contains(spaceUuid)) continue;
 
       _count('fullCollections');
@@ -234,6 +292,7 @@ class DstAdversary {
           target: target,
           spaceUuid: spaceUuid,
           changes: changes,
+          catchUp: versioned?.catchUp ?? false,
         ),
       );
     }
@@ -263,13 +322,19 @@ class DstAdversary {
     // Measure each receiver's baseline before its collection, since an earlier
     // receiver's collection may have interleaved a write. This full export is
     // observation only; delta mode never delivers it as a repair.
-    final fullSize = (await source.collect(spaceUuid)).length;
+    final versioned = versions?.capture(source, target, spaceUuid);
+    final fullSize = (await source.collect(
+      spaceUuid,
+      peerSchema: versioned?.peerSchema,
+    )).length;
     final changes = await _collectPending(
       source,
       spaceUuid,
       checkpoints: checkpoints,
+      versioned: versioned,
     );
     if (changes.isEmpty) {
+      if (versioned?.catchUp ?? false) versions!.caughtUp(target, spaceUuid);
       _count('emptyCollections');
       return;
     }
@@ -282,6 +347,7 @@ class DstAdversary {
         changes: changes,
         checkpoints: checkpoints,
         partial: advanced && changes.length < fullSize,
+        catchUp: versioned?.catchUp ?? false,
       ),
     );
   }
@@ -290,18 +356,28 @@ class DstAdversary {
     DstReplica source,
     UuidValue spaceUuid, {
     DstCheckpoint? checkpoints,
+    DstVersionedCapture? versioned,
   }) async {
+    final peerSchema = versioned?.peerSchema;
+    final leftOut = versioned?.leftOut ?? const {};
     final interleave = onCollecting;
     if (phase != DstNetworkPhase.scheduled ||
         interleave == null ||
         !random.chance(collectionInterleavingProbability)) {
-      return source.collect(spaceUuid, checkpoints: checkpoints);
+      return source.collect(
+        spaceUuid,
+        checkpoints: checkpoints,
+        peerSchema: peerSchema,
+        leftOut: leftOut,
+      );
     }
 
     if (random.chance(captureInterleavingProbability)) {
       return source.collect(
         spaceUuid,
         checkpoints: checkpoints,
+        peerSchema: peerSchema,
+        leftOut: leftOut,
         onCapture: () async {
           _count('captureInterleavings');
           final committed = await interleave(source, spaceUuid);
@@ -315,6 +391,8 @@ class DstAdversary {
     return source.collect(
       spaceUuid,
       checkpoints: checkpoints,
+      peerSchema: peerSchema,
+      leftOut: leftOut,
       onChange: (change) async {
         if (++emitted != yieldIndex) return;
         _count('collectionInterleavings');
@@ -346,7 +424,12 @@ class DstAdversary {
 
     final changes = delivery.changes;
     try {
-      await delivery.target.merge(changes, delivery.spaceUuid);
+      await delivery.target.merge(
+        changes,
+        delivery.spaceUuid,
+        sender: delivery.sender,
+      );
+      if (delivery.catchUp) versions!.caughtUp(delivery.target, delivery.spaceUuid);
     } on Exception catch (exception) {
       // As with local operations, database errors arrive without engine
       // frames, so the batch that caused them is described here.

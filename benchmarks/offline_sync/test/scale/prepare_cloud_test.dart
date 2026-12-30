@@ -145,13 +145,24 @@ void main() {
             0,
             reason: '${generated.stdout}\n${generated.stderr}',
           );
+          expect(protocol, contains('City'));
+          expect(endpoints, contains('BenchmarkEndpoint'));
+        });
+
+        test('then the export has no analysis issues.', () {
+          // The export combines the module's source with published packages, so
+          // it can't build while the module needs API they don't have yet.
+          if (workspaceVersions['serverpod_database'] == '4.2.0') {
+            return markTestSkipped(
+              'The module needs `findBreakingSyncChanges`, which '
+              'serverpod_database 4.2.0 does not have.',
+            );
+          }
           expect(
             analyzed.exitCode,
             0,
             reason: '${analyzed.stdout}\n${analyzed.stderr}',
           );
-          expect(protocol, contains('City'));
-          expect(endpoints, contains('BenchmarkEndpoint'));
         });
 
         test(
