@@ -23,7 +23,7 @@ An app that is waiting still works offline, but its users don't see each other's
 | --- | --- | --- |
 | New table, or new field that is nullable or has a default | Older apps stop | Older apps keep syncing |
 | New nullable field with its own unique index, or with a `SetNull` relation | Older apps stop | Older apps keep syncing |
-| New nullable field with another kind of relation, or in a unique index with an existing field | Older apps stop | Open question 1 |
+| New nullable field with another kind of relation, or in a unique index with an existing field | Older apps stop | Same as today, because older apps would show different rows |
 | Required field made nullable | Older apps stop, and the updated app can fail to open its database | Older apps stop, and the updated app opens (#6189) |
 | Unique index removed | Older apps stop, and replacement values stay | Older apps stop, and the original values come back (#6188) |
 | `onDelete` changed | Older apps stop | Same as today |
@@ -56,9 +56,13 @@ The second point also fixes a data loss bug that exists today (#6187), where the
 
 ### What an older app can show
 
-With a new nullable field, a new unique field, and a new `SetNull` relation, the older app shows the same rows as everyone else, without the new values.
+An older app that keeps syncing shows the same rows as everyone else, without the new values. A change that would break this isn't additive, even if nothing is lost.
 
-Other constraints on a new field can affect rows that the older app already has. For example, with a `Cascade` relation, it still shows a row that others no longer see because its parent was deleted. It shows the right rows after the update, and nothing is lost.
+`SetNull` is the only relation that a new field can have, because it fixes a missing parent by writing only the new field. The others change rows that the older app already shows:
+
+- **`Cascade`:** hides the row that has the new field.
+- **`NoAction` and `Restrict`:** bring the deleted parent back.
+- **`SetDefault`:** does one of the two when the default row is gone too.
 
 ## What `create-migration` should say
 
@@ -105,11 +109,9 @@ The trials used local SQLite databases and passed the changes between them direc
 - **Keep unknown values on the older app.** The app would store what it doesn't understand and apply it after the update. The catch-up gets simpler, but apps already published on 4.2.0 can't do it.
 - **Compare only the tables and fields in use (#6134).** This is complementary. It allows differences in unrelated tables, but not in a table that both sides sync.
 
-## Open questions
+## Open question
 
-1. Should a new field with a `Cascade`, `Restrict`, or `NoAction` relation keep older apps syncing? Nothing is lost, but they show different rows until the update. I suggest treating it as not additive at first.
-2. For how long should a server accept older schemas? A minimum version chosen by the developer would let them drop old ones.
-3. How should this work while old and new server processes share a database during a deploy? That already goes wrong today (#6191).
+How should this work while old and new server processes share a database during a deploy? That already goes wrong today (#6191).
 
 ## Suggested order
 
