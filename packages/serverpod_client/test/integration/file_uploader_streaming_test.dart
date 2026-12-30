@@ -25,6 +25,97 @@ void main() {
   setUp(() async => server = await _RecordingServer.start());
   tearDown(() async => await server.close());
 
+  for (final multipart in [false, true]) {
+    test(
+      'Given a ${multipart ? 'multipart' : 'binary'} upload, '
+      'when streaming chunks, progress counts only file bytes.',
+      () async {
+        server.statusCode = 204;
+        final progress = <int>[];
+        final uploader = FileUploader(
+          multipart
+              ? _multipartDescription(server.url)
+              : _binaryDescription(server.url),
+          onProgress: progress.add,
+        );
+
+        final uploaded = await _uploadStreamed(
+          server,
+          (stream) => uploader.upload(stream, multipart ? _fileLength : null),
+        );
+
+        expect(uploaded, isTrue);
+        expect(progress, [_firstChunkSize, _fileLength]);
+      },
+    );
+
+    test(
+      'Given a ${multipart ? 'multipart' : 'binary'} upload, '
+      'when onProgress throws, the zone receives the error and the file uploads.',
+      () async {
+        server.statusCode = 204;
+        final error = StateError('Progress callback failed');
+        final errors = <Object>[];
+        final first = utf8.encode('first-chunk');
+        final uploader = FileUploader(
+          multipart
+              ? _multipartDescription(server.url)
+              : _binaryDescription(server.url),
+          onProgress: (bytesSent) {
+            if (bytesSent == first.length) throw error;
+          },
+        );
+
+        final uploaded = await runZonedGuarded(
+          () => uploader.upload(
+            Stream.fromIterable([first, _lastChunk]),
+            first.length + _lastChunk.length,
+          ),
+          (error, stackTrace) => errors.add(error),
+        );
+
+        expect(uploaded, isTrue);
+        expect(errors, [same(error)]);
+        expect(utf8.decode(server.body), contains('first-chunklast-chunk'));
+      },
+    );
+  }
+
+  test(
+    'Buffered multipart uploads report only the outgoing file bytes.',
+    () async {
+      server.statusCode = 204;
+      final progress = <int>[];
+      final uploader = FileUploader(
+        _multipartDescription(server.url),
+        onProgress: progress.add,
+      );
+
+      final uploaded = await uploader.upload(
+        Stream.fromIterable([_firstChunk, _lastChunk]),
+      );
+
+      expect(uploaded, isTrue);
+      expect(progress, [_fileLength]);
+    },
+  );
+
+  test('ByteData uploads report the view length even if the server rejects the file.', () async {
+    server.statusCode = 403;
+    final progress = <int>[];
+    final uploader = FileUploader(
+      _binaryDescription(server.url),
+      onProgress: progress.add,
+    );
+
+    final uploaded = await uploader.uploadByteData(
+      ByteData.sublistView(_firstChunk, 1, 4),
+    );
+
+    expect(uploaded, isFalse);
+    expect(progress, [3]);
+  });
+
   test(
     'Given a binary upload description,'
     'when uploading a stream with a length,'
