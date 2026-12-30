@@ -1,0 +1,1 @@
+- docs: Updates the `serverpod-upgrading` skill to refresh installed Serverpod agent skills after a package upgrade.

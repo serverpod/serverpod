@@ -41,6 +41,8 @@ database:
   requireSsl: true
   #isUnixSocket: true # defaults to false
   #idleCheckAfter: 5min # Checks connections idle this long before reuse, defaults to no check
+  #connectionTimeout: 2s # Wait for a pooled connection, defaults to 15s
+  #queryTimeout: 1min # Cancels queries that run longer, defaults to 1min
   # {{/postgres}}
   # {{#sqlite}}
   filePath: projectname_prod.db
