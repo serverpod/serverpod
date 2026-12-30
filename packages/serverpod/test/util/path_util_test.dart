@@ -52,6 +52,39 @@ void main() {
       );
     });
   });
+  group('For PathUtil.isFileWhitelisted with a whitelisted directory', () {
+    for (var path in [
+      'mydirectory/../secret.xxx',
+      'mydirectory/subdirectory/../../secret.xxx',
+      'mydirectory/..',
+      r'mydirectory/..\secret.xxx',
+      r'mydirectory/\secret.xxx',
+    ]) {
+      test('when the path "$path" leaves the directory return false.', () {
+        var result = PathUtil.isFileWhitelisted(path, {'mydirectory/'});
+
+        expect(result, isFalse);
+      });
+    }
+
+    test('when a file name contains two dots return true.', () {
+      var result = PathUtil.isFileWhitelisted(
+        'mydirectory/my..file.xxx',
+        {'mydirectory/'},
+      );
+
+      expect(result, isTrue);
+    });
+
+    test('when the whitelisted directory is in a parent return true.', () {
+      var result = PathUtil.isFileWhitelisted(
+        '../shared/myfile.xxx',
+        {'../shared/'},
+      );
+
+      expect(result, isTrue);
+    });
+  });
   group('For PathUtil.relativePathToPlatformPath', () {
     group('given a unix path', () {
       test('a correct platform specific path is returned.', () {

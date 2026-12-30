@@ -6,10 +6,22 @@ class PathUtil {
   /// relative. Complete directories can be whitelisted by adding a trailing
   /// slash. The path and whitelisted paths are case sensitive and should be
   /// in unix/posix format.
+  ///
+  /// A path inside a whitelisted directory is rejected if the part after the
+  /// directory contains a `..` segment or a backslash, since it could then
+  /// resolve to a file outside of that directory.
   static bool isFileWhitelisted(String path, Set<String> whitelistedFiles) {
     return whitelistedFiles.any(
-      (e) => (e.endsWith('/') && path.startsWith(e)) || e == path,
+      (e) =>
+          e == path ||
+          (e.endsWith('/') &&
+              path.startsWith(e) &&
+              _staysInside(path.substring(e.length))),
     );
+  }
+
+  static bool _staysInside(String subPath) {
+    return !subPath.contains(r'\') && !p.posix.split(subPath).contains('..');
   }
 
   /// Converts a relative path in unix/posix format to a platform specific
