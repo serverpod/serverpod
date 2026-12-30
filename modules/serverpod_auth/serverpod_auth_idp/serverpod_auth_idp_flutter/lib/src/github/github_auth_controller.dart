@@ -5,6 +5,7 @@ import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import '../common/exceptions.dart';
+import '../common/oauth2_pkce/oauth2_pkce_exception.dart';
 import 'github_sign_in_service.dart';
 
 /// Controller for managing GitHub-based authentication flows.
@@ -144,6 +145,9 @@ class GitHubAuthController extends ChangeNotifier {
 
   /// Handles authentication errors.
   void _handleAuthenticationError(Object error) {
+    if (error is OAuth2PkceUserCancelledException) {
+      return _setState(GitHubAuthState.idle);
+    }
     _error = error;
     _setState(GitHubAuthState.error);
     debugPrint('[GitHubAuthController] Authentication error: $error');
