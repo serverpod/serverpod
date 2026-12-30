@@ -326,6 +326,14 @@ void main() {
       );
     });
 
+    test('when it syncs with a server that no longer has its old definition, '
+        'then it has the new fields and tables of the server.', () async {
+      server = await openVersion(server.raw, olderDefinitions: definitionsOf([]));
+      await syncVersions(app, server);
+
+      await expectServerValues();
+    });
+
     test('when it syncs twice, '
         'then the second sync sends nothing.', () async {
       await syncVersions(app, server);

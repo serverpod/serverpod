@@ -47,8 +47,8 @@ class OfflineSyncSchemaVersion {
 /// The versions of the synchronized schema that led to the current one.
 ///
 /// Older definitions are only read when an application announces a hash that
-/// isn't the current one, and only as far back as needed. Migrations that leave
-/// the hash as it is belong to the same version.
+/// isn't the current one. Migrations that leave the hash as it is belong to the
+/// same version.
 class OfflineSyncSchemaHistory {
   /// Creates the history that ends in the current version.
   ///
@@ -77,12 +77,26 @@ class OfflineSyncSchemaHistory {
   OfflineSyncSchemaVersion get current => _versions.first.schema;
 
   /// The version announced by [hash], when an application on it can still sync.
-  Future<OfflineSyncSchemaVersion?> findSyncable(String hash) =>
-      _find(hash, syncableOnly: true);
+  ///
+  /// A schema can come back after a change that isn't additive, with the same
+  /// hash. Applications from before that change can't be told apart, so none
+  /// with that hash can sync.
+  Future<OfflineSyncSchemaVersion?> findSyncable(String hash) => _read(() async {
+    if (hash == current.hash) return current;
+    while (await _readOlder()) {}
+    final versions = _versions.where((version) => version.schema.hash == hash);
+    if (versions.any((version) => !version.canSync)) return null;
+    return versions.firstOrNull?.schema;
+  });
 
   /// The version announced by [hash], whether or not it can still sync.
-  Future<OfflineSyncSchemaVersion?> find(String hash) =>
-      _find(hash, syncableOnly: false);
+  Future<OfflineSyncSchemaVersion?> find(String hash) => _read(() async {
+    for (var index = 0; ; index++) {
+      if (index == _versions.length && !await _readOlder()) return null;
+      final version = _versions[index];
+      if (version.schema.hash == hash) return version.schema;
+    }
+  });
 
   /// Stands for what an application holds that last synchronized before the
   /// server recorded versions.
@@ -91,39 +105,35 @@ class OfflineSyncSchemaHistory {
   /// only lacks the values that the server's own migrations generated for its
   /// rows, such as for the default `now`, because the migrations of the
   /// application generate others.
-  Future<OfflineSyncSchemaVersion> findUnrecorded() {
-    final found = _reading.then((_) async {
-      if (_unrecorded case final version?) return version;
-      while (await _readOlder()) {}
-      final generated = <(String, String)>{};
-      for (var index = 1; index < _versions.length; index++) {
-        final older = _versions[index].schema;
-        for (final table in _versions[index - 1].oldestTables) {
-          if (!older.hasTable(table.name)) continue;
-          for (final column in table.columns) {
-            if (!older.hasColumn(table.name, column.name) &&
-                column.addedValueSql(DatabaseDialect.sqlite) == null) {
-              generated.add((table.name, column.name));
-            }
+  Future<OfflineSyncSchemaVersion> findUnrecorded() => _read(() async {
+    if (_unrecorded case final version?) return version;
+    while (await _readOlder()) {}
+    final generated = <(String, String)>{};
+    for (var index = 1; index < _versions.length; index++) {
+      final older = _versions[index].schema;
+      for (final table in _versions[index - 1].oldestTables) {
+        if (!older.hasTable(table.name)) continue;
+        for (final column in table.columns) {
+          if (!older.hasColumn(table.name, column.name) &&
+              column.addedValueSql(DatabaseDialect.sqlite) == null) {
+            generated.add((table.name, column.name));
           }
         }
       }
-      return _unrecorded = OfflineSyncSchemaVersion(
-        hash: 'unrecorded',
-        tables: [
-          for (final table in _versions.first.tables)
-            table.copyWith(
-              columns: [
-                for (final column in table.columns)
-                  if (!generated.contains((table.name, column.name))) column,
-              ],
-            ),
-        ],
-      );
-    });
-    _reading = found.then((_) {});
-    return found;
-  }
+    }
+    return _unrecorded = OfflineSyncSchemaVersion(
+      hash: 'unrecorded',
+      tables: [
+        for (final table in _versions.first.tables)
+          table.copyWith(
+            columns: [
+              for (final column in table.columns)
+                if (!generated.contains((table.name, column.name))) column,
+            ],
+          ),
+      ],
+    );
+  });
 
   /// The definition that an application on the [held] version gets for a column
   /// when it updates. Later migrations can change its default, but not the value
@@ -145,23 +155,11 @@ class OfflineSyncSchemaHistory {
     return null;
   }
 
-  Future<OfflineSyncSchemaVersion?> _find(String hash, {required bool syncableOnly}) {
-    final found = _reading.then((_) async {
-      for (var index = 0; ; index++) {
-        if (index == _versions.length && !await _readOlder()) return null;
-        final version = _versions[index];
-        final isFound = version.schema.hash == hash;
-        // Older migrations with the same hash can still rule the version out.
-        if (isFound && syncableOnly && index > 0 && index == _versions.length - 1) {
-          await _readOlder();
-        }
-        // A change that isn't additive stops every version before it.
-        if (syncableOnly && !version.canSync) return null;
-        if (isFound) return version.schema;
-      }
-    });
-    _reading = found.then((_) {});
-    return found;
+  /// Runs [action] once earlier calls no longer read definitions.
+  Future<T> _read<T>(Future<T> Function() action) {
+    final result = _reading.then((_) => action());
+    _reading = result.then((_) {});
+    return result;
   }
 
   /// Adds the next older version that differs from the oldest one read.

@@ -121,6 +121,7 @@ In the end, all four apps had the same data, with the server's values in the new
 - The app's update has to use a package version with this change too, because the app places the marks.
 - Removing the default of a required field stops the apps from before that field. `create-migration` doesn't report this, because apps that have the field aren't affected.
 - The server needs the definitions of earlier versions in its `migrations` directory. An app from before the oldest one has to update.
+- If a table was removed and later added again as it was, the hash can't tell apps from before and after apart. The server then refuses both when they aren't on the current version.
 - The hash doesn't cover everything. A new enum value, for example, still isn't detected.
 - The rule refuses some changes that would be safe. A new nullable field in a unique index with an existing field is refused even if only the new field could ever lose a conflict. So is any older app if a table that looks like a synced one was removed since.
 

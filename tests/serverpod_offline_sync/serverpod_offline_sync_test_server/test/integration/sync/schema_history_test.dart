@@ -117,6 +117,23 @@ void main() {
       expect(await schemas.findSyncable(older.schema.hash), isNull);
     });
 
+    test('when a table was removed and added again with the same schema, '
+        'then apps with that schema can not sync.', () async {
+      final definitions = older.getTargetTableDefinitions();
+      final schemas = history(
+        Stream.fromIterable([
+          definitions,
+          [
+            for (final table in definitions)
+              if (table.name != 'unique_nullable') table,
+          ],
+          definitions,
+        ]),
+      );
+
+      expect(await schemas.findSyncable(older.schema.hash), isNull);
+    });
+
     test('when an older definition can not be read, '
         'then apps from before it can not sync.', () async {
       final schemas = history(Stream.error(const FormatException('broken')));

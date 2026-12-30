@@ -199,6 +199,9 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
 
   /// Finds what [peerSchema] has and the version the peer holds each space
   /// through doesn't.
+  ///
+  /// A null version isn't known anymore. The peer can then have the rows of any
+  /// table, but lack the value of any column that could have been added.
   Future<_LeftOutFacts> _findLeftOutFacts(
     DatabaseSession session,
     OfflineSyncSchemaVersion peerSchema,
@@ -230,10 +233,10 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
       final tableIds = <int>{};
       final addedColumns = <int, List<CrdtSchemaColumn>>{};
       for (final column in leftOut) {
-        if (held?.hasTable(column.tbl!.name) ?? false) {
+        final hadTable = held?.hasTable(column.tbl!.name) ?? false;
+        if (!hadTable) tableIds.add(column.tblId);
+        if (hadTable || (held == null && _canBeAdded(column))) {
           (addedColumns[column.tblId] ??= []).add(column);
-        } else {
-          tableIds.add(column.tblId);
         }
       }
 
@@ -242,7 +245,7 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
         final (:from, :conditions) = _implicitValues(
           spaceIds,
           columns,
-          held!,
+          held,
           session.db.dialect,
         );
         final flags = [
@@ -277,7 +280,7 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
   ({String from, List<String> conditions}) _implicitValues(
     Set<int> spaceIds,
     List<CrdtSchemaColumn> columns,
-    OfflineSyncSchemaVersion held,
+    OfflineSyncSchemaVersion? held,
     DatabaseDialect dialect,
   ) {
     final tableName = columns.first.tbl!.name;
@@ -285,8 +288,10 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
       for (final column in columns)
         _implicitValueCondition(
           column,
-          _schemaHistory.columnWhenAdded(held, tableName, column.name) ??
-              _databaseContext.columnsByTableAndName[tableName]![column.name]!,
+          held == null
+              ? null
+              : _schemaHistory.columnWhenAdded(held, tableName, column.name) ??
+                    _definitionOf(column),
           dialect,
         ),
     ];
@@ -300,14 +305,20 @@ WHERE r."spaceId" IN (${spaceIds.join(', ')})
     return (from: from, conditions: conditions);
   }
 
+  ColumnDefinition _definitionOf(CrdtSchemaColumn column) =>
+      _databaseContext.columnsByTableAndName[column.tbl!.name]![column.name]!;
+
+  bool _canBeAdded(CrdtSchemaColumn column) =>
+      column.isNullable || _definitionOf(column).columnDefault != null;
+
   String _implicitValueCondition(
     CrdtSchemaColumn column,
-    ColumnDefinition added,
+    ColumnDefinition? added,
     DatabaseDialect dialect,
   ) {
     final changed = changedSinceAddedPredicate(
       column.name,
-      added.addedValueSql(dialect),
+      added?.addedValueSql(dialect),
       dialect,
     );
     return '''
