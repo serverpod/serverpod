@@ -76,6 +76,28 @@ void main() {
             return row?.node?.uuidNodeId;
           }
 
+          /// The upload of a client that signs its own change with [author], the
+          /// server node ID its connection told it.
+          Future<SyncRound> uploadToShared(
+            UuidValue rowId, {
+            required UuidValue author,
+            required DateTime datedAt,
+          }) => syncOnce(
+            writerClient,
+            writer,
+            splice: [
+              CrdtMergeInsert(
+                uuidSpaceId: shared,
+                tableName: client.Person.t.tableName,
+                uuidRowId: rowId,
+                uuidNodeId: author,
+                hlcDatetime: datedAt,
+                hlcCounter: 0,
+                data: client.Person(id: rowId, name: 'signed with a server clock'),
+              ),
+            ],
+          );
+
           Set<UuidValue> rowIds(List<CrdtMergeChange> changes) => {
             for (final change in changes) change.uuidRowId,
           };
@@ -283,6 +305,101 @@ void main() {
               expect(stored, isNull);
             });
           });
+
+          group(
+            'when the writer uploads a change dated in the year 2999 under its own server clock,',
+            () {
+              late SyncRound round;
+              late server.Person? stored;
+
+              setUp(() async {
+                final forgedId = const Uuid().v7obj();
+                round = await uploadToShared(
+                  forgedId,
+                  author: await serverSession.db.currentNodeId(userId: writer),
+                  datedAt: DateTime.utc(2999),
+                );
+                stored = await server.Person.db.findById(rawServerSession, forgedId);
+              });
+
+              test('then the server rejects it for its clock drift.', () {
+                expect(round.serverError, isA<ClockDriftException>());
+              });
+
+              test('then the server does not store it.', () {
+                expect(stored, isNull);
+              });
+            },
+          );
+
+          group(
+            'when other members write and sync after the writer uploaded a change dated in the year 2999 under its own server clock,',
+            () {
+              late server.Person sharedPerson;
+              late server.Person personalPerson;
+              late SyncRound readerRound;
+
+              setUp(() async {
+                await uploadToShared(
+                  const Uuid().v7obj(),
+                  author: await serverSession.db.currentNodeId(userId: writer),
+                  datedAt: DateTime.utc(2999),
+                );
+
+                sharedPerson = await serverSession.db.transactionForUser(
+                  serverUser,
+                  spaceId: shared,
+                  (tx) => server.Person.db.insertRow(
+                    serverSession,
+                    server.Person(name: 'written to the shared space afterwards'),
+                    transaction: tx,
+                  ),
+                );
+                personalPerson = await serverSession.db.transactionForUser(
+                  serverUser,
+                  (tx) => server.Person.db.insertRow(
+                    serverSession,
+                    server.Person(name: 'written to the personal space afterwards'),
+                    transaction: tx,
+                  ),
+                );
+                readerRound = await syncOnce(readerClient, reader);
+              });
+
+              test('then the server stores their shared and personal writes.', () {
+                expect(sharedPerson.id, isNotNull);
+                expect(personalPerson.id, isNotNull);
+              });
+
+              test('then their sync downloads the shared write.', () {
+                expect(readerRound.serverError, isNull);
+                expect(rowIds(readerRound.toClient), contains(sharedPerson.id));
+              });
+            },
+          );
+
+          group(
+            'when the writer uploads a change dated within the allowed drift under its own server clock,',
+            () {
+              late SyncRound round;
+              late server.Person? stored;
+
+              setUp(() async {
+                final aheadId = const Uuid().v7obj();
+                round = await uploadToShared(
+                  aheadId,
+                  author: await serverSession.db.currentNodeId(userId: writer),
+                  datedAt: DateTime.now().toUtc().add(const Duration(seconds: 30)),
+                );
+                stored = await server.Person.db.findById(rawServerSession, aheadId);
+              });
+
+              test('then the server stores it.', () {
+                expect(round.serverError, isNull);
+                expect(stored, isNotNull);
+              });
+            },
+          );
         },
       );
     },

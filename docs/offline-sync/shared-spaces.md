@@ -153,7 +153,9 @@ timestamps it:
 
 An inbound merge runs as the syncing user and keeps each fact's source node. It
 skips the write-role check, because the authoritative server checks it before
-merging an upload.
+merging an upload. It rejects facts dated more than one minute ahead of the wall
+clock, including those signed with the user's own local node: a peer knows that
+node's ID, so the signature doesn't prove who dated them.
 
 ### The client membership table
 

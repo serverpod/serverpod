@@ -251,6 +251,9 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       // Incoming facts keep their source node and advance the applying clock.
       final hlcManager = _context.hlcManagerFor(transaction);
       if (maxIncomingHlc.nodeId == hlcManager.uuidNodeId) {
+        // Peers learn this node ID on connecting, so it doesn't prove that this
+        // clock issued the timestamp.
+        if (maxIncomingHlc > hlcManager.lastHlc) maxIncomingHlc.checkDrift();
         hlcManager.observe(maxIncomingHlc);
       } else {
         hlcManager.merge(maxIncomingHlc);
