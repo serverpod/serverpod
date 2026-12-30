@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
-import 'package:serverpod_auth_idp_flutter/src/email/email_otp_auth_controller.dart'
-    show OtpLoginRejectedException;
 import 'package:serverpod_auth_idp_flutter/src/common/exceptions.dart';
 import 'package:serverpod_auth_idp_flutter/src/email/email_auth_exceptions.dart';
 

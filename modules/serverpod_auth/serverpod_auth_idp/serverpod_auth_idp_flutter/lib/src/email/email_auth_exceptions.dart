@@ -2,7 +2,6 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import '../common/exceptions.dart';
 import 'email_flow_controller.dart';
-import 'email_otp_auth_controller.dart';
 
 /// Converts server exceptions to user-friendly error messages.
 ///

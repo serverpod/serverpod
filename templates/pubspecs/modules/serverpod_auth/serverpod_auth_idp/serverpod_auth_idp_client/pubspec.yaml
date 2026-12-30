@@ -13,3 +13,6 @@ resolution: workspace
 dependencies:
   serverpod_auth_core_client: SERVERPOD_VERSION
   serverpod_client: SERVERPOD_VERSION
+
+dev_dependencies:
+  test: ^1.25.5

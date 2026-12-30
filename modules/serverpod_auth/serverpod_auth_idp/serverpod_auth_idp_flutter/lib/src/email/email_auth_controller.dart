@@ -1,38 +1,11 @@
-import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import 'email_flow_controller.dart';
 
+export 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailFlowScreen;
+
 export 'email_flow_controller.dart' show EmailAuthState, InvalidEmailException;
-
-/// Represents the different screens in the email authentication flow.
-enum EmailFlowScreen {
-  /// Login screen - user enters email and password to sign in.
-  login,
-
-  /// Start registration screen - user enters email and terms checkbox to start
-  /// the registration process.
-  startRegistration,
-
-  /// Verify registration code screen - user enters verification code to proceed
-  /// with the registration process.
-  verifyRegistration,
-
-  /// Complete registration screen - user enters password to complete the
-  /// registration process.
-  completeRegistration,
-
-  /// Request password reset screen - user enters email to request password
-  /// reset.
-  requestPasswordReset,
-
-  /// Verify password reset screen - user enters verification code to proceed
-  /// with the password reset process.
-  verifyPasswordReset,
-
-  /// Complete password reset screen - user enters new password to complete the
-  /// password reset process.
-  completePasswordReset,
-}
 
 /// Controller for managing email-based authentication flows.
 ///
@@ -78,6 +51,16 @@ class EmailAuthController extends EmailFlowController<EmailFlowScreen> {
     super.passwordRequirements,
   });
 
+  late final _flow = _ControllerEmailAuthFlow(
+    this,
+    onError: reportError,
+    onChanged: notifyListeners,
+    onClearInputs: clearInputs,
+  );
+
+  @override
+  EmailFlow<EmailFlowScreen> createFlow() => _flow;
+
   /// Default email validation function.
   ///
   /// This is the default validation function used by the controller. The
@@ -122,111 +105,45 @@ class EmailAuthController extends EmailFlowController<EmailFlowScreen> {
     EmailFlowScreen screen, {
     UuidValue? requestId,
     String? finishRequestToken,
-  }) {
-    if (screen == EmailFlowScreen.startRegistration) {
-      legalNoticeAcceptedNotifier.value = false;
-    }
-    if (screen == EmailFlowScreen.verifyRegistration ||
-        screen == EmailFlowScreen.verifyPasswordReset) {
-      verificationCodeController.clear();
-    } else {
-      this.requestId = null;
-    }
-    if (screen == EmailFlowScreen.completeRegistration ||
-        screen == EmailFlowScreen.completePasswordReset) {
-      passwordController.clear();
-    } else {
-      this.finishRequestToken = null;
-    }
-
-    if (requestId != null) this.requestId = requestId;
-    if (finishRequestToken != null) {
-      this.finishRequestToken = finishRequestToken;
-    }
-
-    showScreen(screen);
-  }
+  }) => _flow.defaultNavigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
 
   /// Whether it is possible to navigate back to the previous screen.
   ///
   /// Returns `true` if the current screen is not the start screen.
-  bool get canNavigateBack => currentScreen != startScreen;
+  bool get canNavigateBack => _flow.canNavigateBack;
 
   /// Navigates back to the previous screen in the authentication flow.
   ///
   /// Returns `true` if the navigation was successful, and `false` if already on
   /// the start screen and there is no previous screen to navigate back to.
-  bool navigateBack() {
-    if (!canNavigateBack) return false;
-
-    navigateTo(switch (currentScreen) {
-      EmailFlowScreen.login => EmailFlowScreen.startRegistration,
-      EmailFlowScreen.startRegistration => EmailFlowScreen.login,
-      EmailFlowScreen.verifyRegistration => EmailFlowScreen.startRegistration,
-      EmailFlowScreen.completeRegistration => EmailFlowScreen.startRegistration,
-      EmailFlowScreen.requestPasswordReset => EmailFlowScreen.login,
-      EmailFlowScreen.verifyPasswordReset =>
-        EmailFlowScreen.requestPasswordReset,
-      EmailFlowScreen.completePasswordReset =>
-        EmailFlowScreen.requestPasswordReset,
-    });
-
-    return true;
-  }
+  bool navigateBack() => _flow.navigateBack();
 
   /// Starts the registration process for a new user with email only.
   ///
   /// Validates the email and transitions to the set password screen.
   /// On failure, transitions to error state with the error message.
-  Future<void> startRegistration() async {
-    await runGuarded(() async {
-      final email = emailController.text.trim();
-      emailValidation.call(email);
-      requestId = await emailEndpoint.startRegistration(email: email);
-      return EmailFlowScreen.verifyRegistration;
-    });
-  }
+  Future<void> startRegistration() =>
+      _flow.startRegistration(email: emailController.text);
 
   /// Submits the registration process and sends verification email.
   ///
   /// Sends a verification email to the email address from the text controller.
   /// On success, transitions to verification screen.
   /// On failure, transitions to error state with the error message.
-  Future<void> verifyRegistrationCode() async {
-    await runGuarded(() async {
-      final registrationRequestId = requestId;
-      if (registrationRequestId == null) {
-        throw StateError('No registration request was found to verify.');
-      }
-
-      finishRequestToken = await emailEndpoint.verifyRegistrationCode(
-        accountRequestId: registrationRequestId,
-        verificationCode: verificationCodeController.text.trim(),
-      );
-      return EmailFlowScreen.completeRegistration;
-    });
-  }
+  Future<void> verifyRegistrationCode() => _flow.verifyRegistrationCode(
+    verificationCode: verificationCodeController.text,
+  );
 
   /// Completes the registration process with the verification code.
   ///
   /// On success, updates the session manager and calls [onAuthenticated].
   /// On failure, transitions to error state with the error message.
-  Future<void> finishRegistration() async {
-    await runGuarded(() async {
-      final finishRequestToken = this.finishRequestToken;
-      if (finishRequestToken == null) {
-        throw StateError('No registration request was found to finish.');
-      }
-
-      final authSuccess = await emailEndpoint.finishRegistration(
-        registrationToken: finishRequestToken,
-        password: passwordController.text,
-      );
-
-      await client.auth.updateSignedInUser(authSuccess);
-      return null;
-    });
-  }
+  Future<void> finishRegistration() =>
+      _flow.finishRegistration(password: passwordController.text);
 
   /// Resends the verification code based on the current screen.
   ///
@@ -241,4 +158,43 @@ class EmailAuthController extends EmailFlowController<EmailFlowScreen> {
       _ => throw StateError('Cannot resend code on screen: $currentScreen'),
     };
   }
+}
+
+/// The flow of an [EmailAuthController], which navigates through the
+/// controller so that overrides of its `navigateTo` apply.
+class _ControllerEmailAuthFlow extends EmailAuthFlow {
+  _ControllerEmailAuthFlow(
+    this._controller, {
+    required super.onError,
+    required super.onChanged,
+    required super.onClearInputs,
+  }) : super(
+         client: _controller.client,
+         startScreen: _controller.startScreen,
+         onAuthenticated: _controller.onAuthenticated,
+         emailValidation: _controller.emailValidation,
+       );
+
+  final EmailAuthController _controller;
+
+  @override
+  void navigateTo(
+    EmailFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) => _controller.navigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
+
+  void defaultNavigateTo(
+    EmailFlowScreen screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) => super.navigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
 }

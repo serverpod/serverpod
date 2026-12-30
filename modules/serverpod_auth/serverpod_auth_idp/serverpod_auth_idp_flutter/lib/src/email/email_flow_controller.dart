@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/widgets.dart';
-import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
 import '../common/widgets/password_requirements/requirements.dart';
 import 'email_auth_exceptions.dart';
+
+export 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailAuthState;
 
 /// Base class for the controllers of the email authentication flows, holding
 /// the state, text inputs and requests shared by all of them.
@@ -66,23 +68,11 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
   }) : emailValidation = emailValidation ?? validateEmail,
        passwordRequirements =
            passwordRequirements ?? PasswordRequirement.defaultRequirements {
-    _currentScreen = startScreen;
-
     emailController.addListener(() {
       if (state == EmailAuthState.loading) return;
       _debounce?.cancel();
       _debounce = Timer(const Duration(milliseconds: 500), () {
-        if (emailController.text.isEmpty) {
-          setState(EmailAuthState.idle);
-        } else {
-          try {
-            this.emailValidation.call(emailController.text.trim());
-            setState(EmailAuthState.idle);
-          } catch (e) {
-            _error = e;
-            setState(EmailAuthState.error);
-          }
-        }
+        flow.checkEmail(emailController.text);
       });
     });
 
@@ -129,24 +119,67 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
     }
   }
 
-  late S _currentScreen;
+  /// The flow holding the state and running the requests of this controller.
+  @protected
+  late final EmailFlow<S> flow = createFlow();
 
-  EmailAuthState _state = EmailAuthState.idle;
+  /// Creates the [flow] of this controller.
+  ///
+  /// The default flow uses the [navigateTo] and [resendVerificationCode] of
+  /// this controller.
+  @protected
+  EmailFlow<S> createFlow() =>
+      _ControllerEmailFlow(this, onChanged: notifyListeners);
+
+  /// Clears the given user [inputs].
+  @protected
+  void clearInputs(Set<EmailFlowInput> inputs) {
+    for (final input in inputs) {
+      switch (input) {
+        case EmailFlowInput.email:
+          emailController.clear();
+        case EmailFlowInput.password:
+          passwordController.clear();
+        case EmailFlowInput.verificationCode:
+          verificationCodeController.clear();
+        case EmailFlowInput.legalNoticeAccepted:
+          legalNoticeAcceptedNotifier.value = false;
+      }
+    }
+  }
+
+  /// Logs the [error] of a failed request, and calls [onError] if it should be
+  /// shown to the user.
+  @protected
+  void reportError(Object error) {
+    debugPrint('[$runtimeType] ${currentScreen.name}: $error');
+
+    final userFriendlyError = convertToUserFacingException(error);
+    if (userFriendlyError != null) {
+      onError?.call(userFriendlyError);
+    }
+  }
 
   /// The request ID of the current flow, if any.
   @protected
-  UuidValue? requestId;
+  UuidValue? get requestId => flow.requestId;
+
+  @protected
+  set requestId(UuidValue? value) => flow.requestId = value;
 
   /// The token to finish the current request, set after its verification code
   /// is verified.
   @protected
-  String? finishRequestToken;
+  String? get finishRequestToken => flow.finishRequestToken;
+
+  @protected
+  set finishRequestToken(String? value) => flow.finishRequestToken = value;
 
   /// The current screen in the authentication flow.
-  S get currentScreen => _currentScreen;
+  S get currentScreen => flow.currentScreen;
 
   /// The current state of the authentication flow.
-  EmailAuthState get state => _state;
+  EmailAuthState get state => flow.state;
 
   /// The screen showing the verification of the password reset code.
   @protected
@@ -171,35 +204,24 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
   ///
   /// To be called by [navigateTo] after preparing the inputs for the screen.
   @protected
-  void showScreen(S screen) {
-    _currentScreen = screen;
-    setState(EmailAuthState.idle);
-  }
+  void showScreen(S screen) => flow.showScreen(screen);
 
   /// Clears the text controllers and previously set request ID, if not on
   /// a verification code screen. Pass [notify] as `false` if calling before
   /// [navigateTo] to avoid notifying listeners twice.
-  void resetState({bool notify = true}) {
-    emailController.clear();
-    passwordController.clear();
-    verificationCodeController.clear();
-    requestId = null;
-    finishRequestToken = null;
-    setState(_state, notify: notify);
-  }
+  void resetState({bool notify = true}) => flow.resetState(notify: notify);
 
   /// Whether the controller is currently processing a request.
-  bool get isLoading => _state == EmailAuthState.loading;
+  bool get isLoading => flow.isLoading;
 
   /// Whether the user is authenticated.
-  bool get isAuthenticated => client.auth.isAuthenticated;
+  bool get isAuthenticated => flow.isAuthenticated;
 
   /// The current error message, if any.
-  String? get errorMessage => _error?.toString();
+  String? get errorMessage => flow.errorMessage;
 
   /// The current error, if any.
-  Object? get error => _state == EmailAuthState.error ? _error : null;
-  Object? _error;
+  Object? get error => flow.error;
 
   @override
   void dispose() {
@@ -212,92 +234,43 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
 
   /// The email authentication endpoint of the [client].
   @protected
-  EndpointEmailIdpBase get emailEndpoint {
-    try {
-      return client.getEndpointOfType<EndpointEmailIdpBase>();
-    } on ServerpodClientEndpointNotFound catch (_) {
-      throw StateError(
-        'No email authentication endpoint found. Make sure you have extended '
-        '"EndpointEmailIdpBase" in your server and exposed it.',
-      );
-    }
-  }
+  EndpointEmailIdpBase get emailEndpoint => flow.emailEndpoint;
 
   /// Logs in a user with email and password from the text controllers.
   ///
   /// On success, updates the session manager and calls [onAuthenticated].
   /// On failure, transitions to error state with the error message.
-  Future<void> login() async {
-    await runGuarded(() async {
-      final authSuccess = await emailEndpoint.login(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      );
-
-      await client.auth.updateSignedInUser(authSuccess);
-      return null;
-    });
-  }
+  Future<void> login() => flow.login(
+    email: emailController.text,
+    password: passwordController.text,
+  );
 
   /// Starts the password reset process.
   ///
   /// Sends a password reset email to the provided email address.
   /// On success, transitions to the [verifyPasswordResetScreen].
   /// On failure, transitions to error state with the error message.
-  Future<void> startPasswordReset() async {
-    await runGuarded(() async {
-      final email = emailController.text.trim();
-      requestId = await emailEndpoint.startPasswordReset(email: email);
-      return verifyPasswordResetScreen;
-    });
-  }
+  Future<void> startPasswordReset() =>
+      flow.startPasswordReset(email: emailController.text);
 
   /// Verifies the password reset verification code.
   ///
   /// On success, stores the finish password reset token to be used with
   /// [finishPasswordReset]. On failure, transitions to error state with the
   /// error message.
-  Future<void> verifyPasswordResetCode() async {
-    await runGuarded(() async {
-      final passwordResetRequestId = requestId;
-      if (passwordResetRequestId == null) {
-        throw StateError('No password reset request was found to verify.');
-      }
-
-      finishRequestToken = await emailEndpoint.verifyPasswordResetCode(
-        passwordResetRequestId: passwordResetRequestId,
-        verificationCode: verificationCodeController.text.trim(),
-      );
-      return completePasswordResetScreen;
-    });
-  }
+  Future<void> verifyPasswordResetCode() => flow.verifyPasswordResetCode(
+    verificationCode: verificationCodeController.text,
+  );
 
   /// Completes the password reset process with a new password.
   ///
   /// Use the [passwordController] to provide the new password. On success,
   /// updates the session manager and calls [onAuthenticated]. On failure,
   /// transitions to error state with the error message.
-  Future<void> finishPasswordReset() async {
-    await runGuarded(() async {
-      final finishRequestToken = this.finishRequestToken;
-      if (finishRequestToken == null) {
-        throw StateError('No password reset request was found to finish.');
-      }
-
-      await emailEndpoint.finishPasswordReset(
-        finishPasswordResetToken: finishRequestToken,
-        newPassword: passwordController.text,
-      );
-
-      final authSuccess = await emailEndpoint.login(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      );
-
-      await client.auth.updateSignedInUser(authSuccess);
-      return null;
-    });
-  }
+  Future<void> finishPasswordReset() => flow.finishPasswordReset(
+    email: emailController.text,
+    newPassword: passwordController.text,
+  );
 
   /// Resends the verification code based on the current screen.
   ///
@@ -306,11 +279,8 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
 
   /// Sets the current state of the authentication flow and notifies listeners.
   @protected
-  void setState(EmailAuthState newState, {bool notify = true}) {
-    if (newState != EmailAuthState.error) _error = null;
-    _state = newState;
-    if (notify) notifyListeners();
-  }
+  void setState(EmailAuthState newState, {bool notify = true}) =>
+      flow.setState(newState, notify: notify);
 
   /// Executes the given action and navigates to the screen it returns, or
   /// transitions to the authenticated state and calls [onAuthenticated] if it
@@ -319,50 +289,45 @@ abstract class EmailFlowController<S extends Enum> extends ChangeNotifier {
   /// In case of an error, transitions to error state and calls [onError] only
   /// for exceptions that should be shown to the user.
   @protected
-  Future<void> runGuarded(Future<S?> Function() action) async {
-    setState(EmailAuthState.loading);
-    try {
-      final targetScreen = await action();
-      if (targetScreen != null) {
-        navigateTo(targetScreen);
-      } else {
-        setState(EmailAuthState.authenticated);
-        onAuthenticated?.call();
-      }
-    } catch (e) {
-      _error = e;
-      setState(EmailAuthState.error);
-      debugPrint('[$runtimeType] ${_currentScreen.name}: $e');
-
-      // If we have a network error, start a timer to enable the action button
-      // again after a short delay.
-      if (e is ServerpodClientNetworkException) {
-        Timer(const Duration(seconds: 1), () {
-          setState(EmailAuthState.idle);
-        });
-      }
-
-      final userFriendlyError = convertToUserFacingException(e);
-      if (userFriendlyError != null) {
-        onError?.call(userFriendlyError);
-      }
-    }
-  }
+  Future<void> runGuarded(Future<S?> Function() action) =>
+      flow.runGuarded(action);
 }
 
-/// Represents the state of the email authentication flow.
-enum EmailAuthState {
-  /// Initial idle state of each screen.
-  idle,
+/// The flow of controllers that do not create their own, which navigates and
+/// resends codes through the controller.
+class _ControllerEmailFlow<S extends Enum> extends EmailFlow<S> {
+  _ControllerEmailFlow(this._controller, {required super.onChanged})
+    : super(
+        client: _controller.client,
+        startScreen: _controller.startScreen,
+        onAuthenticated: _controller.onAuthenticated,
+        onError: _controller.reportError,
+        emailValidation: _controller.emailValidation,
+        onClearInputs: _controller.clearInputs,
+      );
 
-  /// Loading state while processing any request.
-  loading,
+  final EmailFlowController<S> _controller;
 
-  /// A request ended with error. The error can be retrieved from the controller.
-  error,
+  @override
+  S get verifyPasswordResetScreen => _controller.verifyPasswordResetScreen;
 
-  /// Authentication was successful, either by login, registration, or password reset.
-  authenticated,
+  @override
+  S get completePasswordResetScreen => _controller.completePasswordResetScreen;
+
+  @override
+  void navigateTo(
+    S screen, {
+    UuidValue? requestId,
+    String? finishRequestToken,
+  }) => _controller.navigateTo(
+    screen,
+    requestId: requestId,
+    finishRequestToken: finishRequestToken,
+  );
+
+  @override
+  Future<void> resendVerificationCode({required String email}) =>
+      _controller.resendVerificationCode();
 }
 
 /// Exception thrown when an email is invalid.
