@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:serverpod_cli/analyzer.dart';
+import 'package:serverpod_cli/src/analyzer/models/validation/restrictions/sync.dart';
 import 'package:serverpod_cli/src/config/config.dart';
 import 'package:serverpod_cli/src/config_info/config_info.dart';
 import 'package:serverpod_cli/src/database/create_definition.dart';
@@ -170,6 +171,48 @@ class MigrationGenerator {
     }
 
     return artifacts;
+  }
+
+  /// Finds what stops apps with the previous schema from syncing after
+  /// [migration], which must not be written yet.
+  ///
+  /// Returns null when the synced schema doesn't change, or didn't exist.
+  Future<List<String>?> findBreakingChangesInSync(
+    MigrationVersionArtifacts migration,
+    List<SerializableModelDefinition> modelDefinitions,
+  ) async {
+    var latest = await _getSourceDatabaseDefinition(
+      projectName,
+      (await _artifactStore.listVersions()).lastOrNull,
+    );
+    var otherTables = {
+      for (var model in modelDefinitions)
+        if (model is ModelClassDefinition && !model.isSyncTable)
+          ?model.tableName,
+    };
+    var newer = findSyncTableDefinitions(
+      migration.definition.tables,
+      notSynced: otherTables,
+    );
+    // The previous definition doesn't tell which tables were synced. A table
+    // that lost the shape of one with this migration was.
+    var older = findSyncTableDefinitions(
+      latest.tables,
+      notSynced: {
+        for (var table in findSyncTableDefinitions(migration.definition.tables))
+          if (otherTables.contains(table.name)) table.name,
+      },
+    );
+    if (older.isEmpty) return null;
+
+    var breaking = findBreakingSyncChanges(older: older, newer: newer);
+    // An addition breaks in the other direction, so nothing in both directions
+    // means that the synced schema is the same.
+    if (breaking.isEmpty &&
+        findBreakingSyncChanges(older: newer, newer: older).isEmpty) {
+      return null;
+    }
+    return breaking;
   }
 
   /// Writes [artifacts] to disk and updates the version registry.

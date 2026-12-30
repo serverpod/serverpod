@@ -22,12 +22,14 @@ abstract class OfflineSyncPeer
     this.id,
     required this.userUuid,
     required this.peerUuid,
+    this.syncTablesHash,
   });
 
   factory OfflineSyncPeer({
     int? id,
     required _iss.UuidValue userUuid,
     required _iss.UuidValue peerUuid,
+    String? syncTablesHash,
   }) = _OfflineSyncPeerImpl;
 
   factory OfflineSyncPeer.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -39,6 +41,7 @@ abstract class OfflineSyncPeer
       peerUuid: _iss.UuidValueJsonExtension.fromJson(
         jsonSerialization['peerUuid'],
       ),
+      syncTablesHash: jsonSerialization['syncTablesHash'] as String?,
     );
   }
 
@@ -53,6 +56,13 @@ abstract class OfflineSyncPeer
 
   _iss.UuidValue peerUuid;
 
+  /// Hash of the synchronized schema the peer had when it first connected.
+  ///
+  /// Set by the authoritative side only, and null for a peer from before it was
+  /// recorded. The peer holds each space through this version of the schema,
+  /// unless its [OfflineSyncPeerCheckpoint] names a newer one.
+  String? syncTablesHash;
+
   @override
   _isd.Table<int?> get table => t;
 
@@ -63,6 +73,7 @@ abstract class OfflineSyncPeer
     int? id,
     _iss.UuidValue? userUuid,
     _iss.UuidValue? peerUuid,
+    String? syncTablesHash,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -71,6 +82,7 @@ abstract class OfflineSyncPeer
       if (id != null) 'id': id,
       'userUuid': userUuid.toJson(),
       'peerUuid': peerUuid.toJson(),
+      if (syncTablesHash != null) 'syncTablesHash': syncTablesHash,
     };
   }
 
@@ -81,6 +93,7 @@ abstract class OfflineSyncPeer
       if (id != null) 'id': id,
       'userUuid': userUuid.toJson(),
       'peerUuid': peerUuid.toJson(),
+      if (syncTablesHash != null) 'syncTablesHash': syncTablesHash,
     };
   }
 
@@ -119,10 +132,12 @@ class _OfflineSyncPeerImpl extends OfflineSyncPeer {
     int? id,
     required _iss.UuidValue userUuid,
     required _iss.UuidValue peerUuid,
+    String? syncTablesHash,
   }) : super._(
          id: id,
          userUuid: userUuid,
          peerUuid: peerUuid,
+         syncTablesHash: syncTablesHash,
        );
 
   /// Returns a shallow copy of this [OfflineSyncPeer]
@@ -133,11 +148,15 @@ class _OfflineSyncPeerImpl extends OfflineSyncPeer {
     Object? id = _Undefined,
     _iss.UuidValue? userUuid,
     _iss.UuidValue? peerUuid,
+    Object? syncTablesHash = _Undefined,
   }) {
     return OfflineSyncPeer(
       id: id is int? ? id : this.id,
       userUuid: userUuid ?? this.userUuid,
       peerUuid: peerUuid ?? this.peerUuid,
+      syncTablesHash: syncTablesHash is String?
+          ? syncTablesHash
+          : this.syncTablesHash,
     );
   }
 }
@@ -159,6 +178,12 @@ class OfflineSyncPeerUpdateTable
     table.peerUuid,
     value,
   );
+
+  _isd.ColumnValue<String, String> syncTablesHash(String? value) =>
+      _isd.ColumnValue(
+        table.syncTablesHash,
+        value,
+      );
 }
 
 class OfflineSyncPeerTable extends _isd.Table<int?> {
@@ -173,6 +198,10 @@ class OfflineSyncPeerTable extends _isd.Table<int?> {
       'peerUuid',
       this,
     );
+    syncTablesHash = _isd.ColumnString(
+      'syncTablesHash',
+      this,
+    );
   }
 
   late final OfflineSyncPeerUpdateTable updateTable;
@@ -181,11 +210,19 @@ class OfflineSyncPeerTable extends _isd.Table<int?> {
 
   late final _isd.ColumnUuid peerUuid;
 
+  /// Hash of the synchronized schema the peer had when it first connected.
+  ///
+  /// Set by the authoritative side only, and null for a peer from before it was
+  /// recorded. The peer holds each space through this version of the schema,
+  /// unless its [OfflineSyncPeerCheckpoint] names a newer one.
+  late final _isd.ColumnString syncTablesHash;
+
   @override
   List<_isd.Column> get columns => [
     id,
     userUuid,
     peerUuid,
+    syncTablesHash,
   ];
 }
 

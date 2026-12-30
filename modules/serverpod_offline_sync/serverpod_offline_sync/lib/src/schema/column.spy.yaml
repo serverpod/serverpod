@@ -25,6 +25,11 @@ fields:
   ### Whether the column is nullable.
   isNullable: bool
 
+  ### Whether the column was added to a table that already had rows on this
+  ### database. Those rows start with a field record at clock zero, which says
+  ### that nobody has written the column yet.
+  hasUnwrittenRows: bool, default=false
+
 indexes:
   crdt_schema_columns_table_column_idx:
     fields: tblId, name

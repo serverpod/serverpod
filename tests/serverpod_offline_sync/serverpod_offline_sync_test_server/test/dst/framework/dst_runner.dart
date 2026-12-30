@@ -5,6 +5,7 @@ import 'dst_adversary.dart';
 import 'dst_random.dart';
 import 'dst_roundtrip.dart';
 import 'dst_snapshot.dart';
+import 'dst_versions.dart';
 import 'dst_workload.dart';
 import 'dst_world.dart';
 
@@ -15,7 +16,22 @@ class DstTopology {
     required this.name,
     required this.spaceCount,
     required this.subscriptions,
+    this.olderReplicas = const {},
   });
+
+  /// A server, two apps on older versions of it, and one on its version. Both
+  /// spaces reach the server, and one of the older apps holds both.
+  static const olderApps = DstTopology(
+    name: 'older_apps',
+    spaceCount: 2,
+    subscriptions: [
+      [0, 1],
+      [0],
+      [0, 1],
+      [1],
+    ],
+    olderReplicas: {1, 2},
+  );
 
   /// Two spaces, and three replicas whose subscription sets deliberately
   /// differ: two hold only one space each, one holds both.
@@ -52,6 +68,10 @@ class DstTopology {
 
   /// Which space indexes each replica holds.
   final List<List<int>> subscriptions;
+
+  /// Which replicas start as apps on an older version of the first replica,
+  /// which is then the server they all sync with.
+  final Set<int> olderReplicas;
 
   /// How many replicas the topology has.
   int get replicaCount => subscriptions.length;
@@ -172,6 +192,14 @@ Future<DstRunReport> runDstSimulation({
 
   // UUID minting order must not force HLC node tie-breaks to follow clock skew.
   final nodeUuids = ids.nextShuffled(topology.replicaCount);
+  // Drawn apart, so the versions don't change the schedule of a seed.
+  final current = topology.olderReplicas.isEmpty
+      ? null
+      : pickCurrentVersion(DstRandom(seed ^ (topology.replicaCount << 32)));
+  final olderVersions = {
+    for (final index in topology.olderReplicas)
+      index: pickOlderVersion(DstRandom(seed ^ (index << 32)), current!),
+  };
   final replicas = <DstReplica>[];
   for (var index = 0; index < topology.replicaCount; index++) {
     replicas.add(
@@ -185,6 +213,8 @@ Future<DstRunReport> runDstSimulation({
         // Skew stays far below Hlc's one-minute drift limit so the simulation
         // exercises clock disagreement without tripping ClockDriftException.
         clock: simulationClock.skewed(Duration(milliseconds: index * 250)),
+        version: olderVersions[index],
+        current: current,
       ),
     );
   }
@@ -194,12 +224,16 @@ Future<DstRunReport> runDstSimulation({
   // unrepairable set-default path instead.
   await replicas.first.seedDefaultTown(replicas.first.spaceUuids.first);
 
-  final operations = DstOperations(random, ids);
+  final operations = DstOperations(random, ids)
+    ..focus.addAll({
+      for (final version in olderVersions.values) ...tablesChangedSince(version),
+    });
   operations.oracle.accept(await DstSnapshot.capture(replicas.first));
   final adversary = DstAdversary(
     random,
     replicas,
     delivery: delivery,
+    versions: olderVersions.isEmpty ? null : DstVersionedApps(replicas.first),
     onCollecting: (replica, space) async {
       var committed = 0;
       // Multiple operations can cross change kinds (insert/update/delete)
@@ -233,6 +267,40 @@ Future<DstRunReport> runDstSimulation({
     );
   }
 
+  /// Updates [app], which its user can work with before it syncs again.
+  Future<void> update(DstReplica app) async {
+    await adversary.update(app);
+    for (var index = 0; index < 5; index++) {
+      await operations.step(app, random.pick(app.spaceUuids));
+      simulationClock.advance(Duration(milliseconds: random.between(1, 40)));
+    }
+  }
+
+  /// While an app waits for its update, it shows what the server has, except
+  /// for what its version lacks.
+  Future<void> checkOlderApps() async {
+    await adversary.quiesce(checkInvariants);
+    final server = replicas.first;
+    final snapshot = await DstSnapshot.capture(server);
+    final violations = <DstViolation>[
+      for (final app in replicas.where((replica) => replica.version != null))
+        for (final spaceUuid in app.spaceUuids)
+          ...DstOracle.observerIndependence({
+            server: snapshot,
+            app: await DstSnapshot.capture(app),
+          }, spaceUuid),
+    ];
+    if (violations.isEmpty) return;
+    throw DstPropertyFailure(
+      seed: seed,
+      rounds: rounds,
+      profile: profile,
+      graphWidth: graphWidth,
+      delivery: delivery,
+      violations: violations,
+    );
+  }
+
   try {
     if (resolvedProfile == DstProfile.populated) {
       for (final space in spaceUuids) {
@@ -257,6 +325,15 @@ Future<DstRunReport> runDstSimulation({
     adversary.phase = DstNetworkPhase.scheduled;
 
     for (var round = 0; round < rounds; round++) {
+      if (olderVersions.isNotEmpty && round == rounds ~/ 2) {
+        adversary.phase = DstNetworkPhase.drain;
+        await checkOlderApps();
+        adversary.phase = DstNetworkPhase.scheduled;
+      }
+      // One app updates while changes are on their way, the others at the end.
+      if (olderVersions.isNotEmpty && round == rounds * 3 ~/ 4) {
+        await update(replicas[olderVersions.keys.first]);
+      }
       for (final replica in replicas) {
         final spaceUuid = random.pickOrNull(replica.spaceUuids);
         if (spaceUuid == null) continue;
@@ -267,6 +344,12 @@ Future<DstRunReport> runDstSimulation({
     }
 
     adversary.phase = DstNetworkPhase.drain;
+    if (olderVersions.isNotEmpty) {
+      await checkOlderApps();
+      for (final app in replicas.where((replica) => replica.version != null)) {
+        await update(app);
+      }
+    }
     await adversary.quiesce(checkInvariants);
 
     final snapshots = <DstReplica, DstSnapshot>{

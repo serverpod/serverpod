@@ -108,15 +108,7 @@ Future<void> main(List<String> args) async {
             )
             .listen(
               (event) {
-                if (event is OfflineSyncConnect) {
-                  input.add(
-                    OfflineSyncConnect(
-                      localNodeId: const Uuid().v7obj(),
-                      syncTablesHash: event.syncTablesHash,
-                      spaces: [],
-                    ),
-                  );
-                } else if (event is OfflineSyncSinceRevision) {
+                if (event is OfflineSyncSinceRevision) {
                   input.add(
                     OfflineSyncSinceRevision(
                       uuidSpaceId: event.uuidSpaceId,
@@ -155,6 +147,13 @@ Future<void> main(List<String> args) async {
               onDone: done.complete,
               onError: done.completeError,
             );
+        input.add(
+          OfflineSyncConnect(
+            localNodeId: const Uuid().v7obj(),
+            syncTablesHash: engine.currentSyncTablesHash,
+            spaces: [],
+          ),
+        );
       },
     );
     await command('acknowledge');

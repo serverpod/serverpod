@@ -73,6 +73,39 @@ function of the observer's subscription set and the merge would no longer be a
 deterministic function of the facts. `DstTopology.overlappingSpaces` exists to
 make that falsifiable: two replicas hold one space each, a third holds both.
 
+## Older apps
+
+`dst_older_apps_test.dart` simulates one server and three apps. Two of the apps
+start on an older version of the application, and changes only travel between an
+app and the server.
+
+`pickOlderVersion` draws each older version from the seed. It leaves out tables
+and columns that the production rule, `findBreakingSyncChanges`, calls additive.
+A rule that accepts too much therefore shows up as replicas that disagree. Half
+of the operations go to the tables that differ between the versions.
+
+One app updates while changes are on their way, and the other at the end. Before
+each update, observer independence compares the waiting apps with the server,
+apart from what their versions don't have. After the last update, the usual
+properties apply to all replicas.
+
+`DstVersionedApps` keeps what a server session stores about the version of each
+app. The capture and the merge are the production ones. The replicas run the
+current engine with an older schema, so this doesn't cover published packages,
+the handshake, or the migration of the physical tables.
+
+In half of the runs, `person.surname` and `types.optionalUuid` have a default for
+which every database generates its own values, as `random` does. The older
+versions don't have these columns. An updated app then has to end up with the
+values of the server.
+
+After its update, an app is used before it syncs again. Saving a whole row then
+must not count as writing a new field that the row leaves unchanged.
+
+A field that nobody has written has no clock of its own. Only an app that
+updated marks such a field, so the comparison leaves out its clock on both sides
+until someone writes it.
+
 ## What is injected
 
 Determinism requires every source of variation to come from the seed.
@@ -156,6 +189,7 @@ regressions compare full and delta receivers of the same authored scenario.
 | `framework/dst_world.dart` | Replicas and operation generation |
 | `framework/dst_schema.dart` | Generated model adapters and declared unique indexes |
 | `framework/dst_adversary.dart` | Delivery scheduling and quiescence |
+| `framework/dst_versions.dart` | Older versions of the application, and what the server knows about them |
 | `framework/dst_snapshot.dart` | Portable domain/authored/projection snapshots and structural oracle |
 | `framework/dst_authored.dart` | Pre-write evidence, primary visibility intents, and accepted-fact retention |
 | `framework/dst_rejection.dart` | Concrete refusal prediction and accepted-error matching |
@@ -226,7 +260,7 @@ spaces before random scheduling starts; bootstrap naturally includes previously
 unknown facts. The sparse profile retains empty-world exploration.
 
 Every run emits one `DST_METRICS` JSON record, including failed runs. Its
-`topology` identifies `convergence` or `cross_space`. It separates
+`topology` identifies `convergence`, `cross_space`, or `older_apps`. It separates
 setup attempts from scheduled commits and records attempted, committed, rejected,
 skipped, unexpected failures, and committed transactions whose oracle failed.
 A run failing during setup reports zero scheduled activity. Paths retain table

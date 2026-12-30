@@ -18,6 +18,7 @@ export 'src/concepts/transaction.dart';
 export 'src/concepts/update_table.dart';
 export 'src/database.dart';
 export 'src/definition/default_keywords.dart';
+export 'src/definition/sync_schema_changes.dart';
 export 'src/extensions.dart';
 export 'src/generated/protocol.dart';
 export 'src/interface/analyzer.dart';

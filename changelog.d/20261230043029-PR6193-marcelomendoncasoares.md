@@ -1,0 +1,3 @@
+- feat: Keeps older apps syncing through offline sync while every change to the synced tables since their version is additive, such as a new nullable field or a new table.
+- feat: Reports in `serverpod create-migration` whether installed apps keep syncing with the new version, and which changes stop them.
+- fix: Prevents an app that restores a deleted row from erasing the values of synced fields that were added after its version.

@@ -1008,12 +1008,11 @@ void main() {
             unawaited(input.close());
             await frames.cancel();
           });
-          final hello = await next<OfflineSyncConnect>();
           input
             ..add(
               OfflineSyncConnect(
                 localNodeId: const Uuid().v7obj(),
-                syncTablesHash: hello.syncTablesHash,
+                syncTablesHash: serverSession.db.syncTablesHash,
                 spaces: [],
               ),
             )

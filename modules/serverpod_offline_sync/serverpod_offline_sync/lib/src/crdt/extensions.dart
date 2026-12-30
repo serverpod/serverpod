@@ -16,8 +16,18 @@ extension CrdtDataRowVisibilityExtension on CrdtDataRowVisibility {
   bool get isHidden => index > crdtRowLastVisibleVisibilityIndex;
 }
 
+/// The datetime of a field record that marks a column nobody has written.
+///
+/// A column that is added to a table has no value from anyone in the rows this
+/// database already has. Without the mark, it would take the clock of its row,
+/// and that clock can be newer than a value written by someone else.
+final crdtUnwrittenDatetime = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+
 /// Extensions for the [CrdtDataField] class.
 extension CrdtDataFieldExtension on CrdtDataField {
+  /// Whether this record says that nobody has written the column in its row.
+  bool get isUnwritten => hlcDatetime.isAtSameMomentAs(crdtUnwrittenDatetime);
+
   /// The HLC represented by this field.
   Hlc get hlc => node == null
       ? (throw StateError(
@@ -37,6 +47,23 @@ extension CrdtDataRowExtension on CrdtDataRow {
           'Fetch the CRDT row with the node included to get the HLC.',
         ))
       : toHlcForNode(node!.uuidNodeId);
+}
+
+/// The columns that the insertion of a row says nothing about.
+extension CrdtDataRowUnwrittenColumns on CrdtDataRow {
+  /// Names of the columns whose record among the loaded [fields] is older than
+  /// the row, or null when there are none.
+  ///
+  /// Inserting a row writes all its columns. A record can only stay behind when
+  /// the version that restored the row didn't have the column, or left it as it
+  /// was before receiving its value.
+  List<String>? get unwrittenColumns {
+    final names = [
+      for (final field in fields ?? const <CrdtDataField>[])
+        if (field.hlc < hlc) field.column!.name,
+    ];
+    return names.isEmpty ? null : names;
+  }
 }
 
 /// Extensions for the [CrdtDataDeleted] class.

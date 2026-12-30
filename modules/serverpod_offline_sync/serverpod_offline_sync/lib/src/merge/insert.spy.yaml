@@ -4,3 +4,8 @@ extends: CrdtMergeChange
 fields:
   ### The serialized domain row payload for the insert.
   data: dynamic
+
+  ### Columns of [data] that this insertion didn't write, because the version of
+  ### the application that wrote the row didn't have them. Their values are only
+  ### for a receiver that doesn't have the row.
+  unwrittenColumns: List<String>?

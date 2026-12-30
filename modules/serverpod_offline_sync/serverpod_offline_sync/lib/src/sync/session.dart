@@ -34,6 +34,15 @@ class _SyncSession {
   late final StreamController<OfflineSyncStreamEvent> output;
   final cancellation = OfflineSyncCancellation();
   late OfflineSyncPeer peer;
+
+  /// The version of the schema that the peer announced. Null on a follower,
+  /// which only syncs with its own version.
+  OfflineSyncSchemaVersion? peerSchema;
+
+  /// Spaces that the peer holds through another version than [peerSchema], with
+  /// that version, or null if it's unknown. Every batch for them carries what
+  /// that version left out, until the peer commits one.
+  final leftOut = <UuidValue, OfflineSyncSchemaVersion?>{};
   final subscriptions = <UuidValue, void Function()>{};
   final completion = Completer<void>();
   final settled = Completer<void>();
@@ -109,33 +118,22 @@ class _SyncSession {
 
       _stage('handshake.reconcileSpaces');
       await spaces.reconcile();
-      _emit(
-        OfflineSyncConnect(
-          localNodeId: localNode.uuidNodeId,
-          syncTablesHash: engine.currentSyncTablesHash,
-          spaces: spaces.localGrants,
-        ),
-      );
-      spaces.markAnnounced();
+      // The authoritative side answers in the version of the schema that the
+      // follower announces, so it waits for the follower's Connect.
+      if (!spaces.isAuthoritative) {
+        _connect(engine.currentSyncTablesHash);
 
-      // Resume vectors can travel with initialization, before the peer's hello
-      // arrives. Follower cache entries never grant access on the server.
-      final initialSpaces = spaces.isAuthoritative
-          ? spaces.activeSpaceIds
-          : (await OfflineSyncSpaceMembership.memberGrants(
-              session,
-              userId,
-            )).map((grant) => grant.uuidSpaceId);
-      for (final id in initialSpaces) {
-        await _sendCursor(id);
+        // Resume vectors can travel with initialization, before the peer's
+        // hello arrives. Cache entries never grant access on the server.
+        final cachedGrants = await OfflineSyncSpaceMembership.memberGrants(
+          session,
+          userId,
+        );
+        for (final grant in cachedGrants) {
+          await _sendCursor(grant.uuidSpaceId);
+        }
       }
       if (stopped) return;
-      if (spaces.isAuthoritative) {
-        // Authoritative grants and cursors are already complete. Advertising
-        // readiness does not depend on receiving the follower's identity.
-        ready = true;
-        _emit(OfflineSyncReady());
-      }
 
       _stage('handshake.waitForPeerConnect');
       unawaited(_read());
@@ -183,10 +181,64 @@ class _SyncSession {
     return work;
   }
 
+  void _connect(String syncTablesHash) {
+    _emit(
+      OfflineSyncConnect(
+        localNodeId: spaces.localNodeId,
+        syncTablesHash: syncTablesHash,
+        spaces: spaces.localGrants,
+      ),
+    );
+    spaces.markAnnounced();
+  }
+
+  /// Answers a follower with the hash it sent if its version can still sync.
+  ///
+  /// A follower compares the hash it receives with its own. One that can't sync
+  /// gets the current hash first, so both sides report the mismatch.
+  Future<void> _acceptFollower(String syncTablesHash) async {
+    final schema = await engine._schemaHistory.findSyncable(syncTablesHash);
+    _connect(schema?.hash ?? engine.currentSyncTablesHash);
+    if (schema == null) engine._validateSyncTablesHash(syncTablesHash);
+    peerSchema = schema;
+  }
+
   Future<void> _sendCursor(UuidValue id) async {
-    if (spaces.markHandshakeSent(id)) {
-      _emit(await engine.createSyncSinceRevision(session, userId: userId, spaceId: id));
+    if (!spaces.markHandshakeSent(id)) return;
+    final progress = await engine._readPeerCheckpoints(
+      session,
+      userId: userId,
+      spaceId: id,
+    );
+    if (peerSchema case final schema?) {
+      final checkpoint = progress.where((entry) => entry.peerId == peer.id).firstOrNull;
+      final heldHash = checkpoint?.syncTablesHash ?? peer.syncTablesHash;
+      leftOut.remove(id);
+      if (heldHash != schema.hash) {
+        final held = heldHash == null
+            ? await engine._schemaHistory.findUnrecorded()
+            : await engine._schemaHistory.find(heldHash);
+        if (held != null && held.includes(schema)) {
+          // From here on, the peer misses what its version doesn't have.
+          await _recordCaughtUp({id});
+        } else {
+          leftOut[id] = held;
+        }
+      }
     }
+    _emit(engine._sinceRevision(id, progress));
+  }
+
+  /// Remembers that the peer has everything of [ids] that its version has.
+  Future<void> _recordCaughtUp(Set<UuidValue> ids) async {
+    if (ids.isEmpty) return;
+    await engine._recordPeerSchema(
+      session,
+      peer: peer,
+      spaceIds: ids,
+      syncTablesHash: peerSchema!.hash,
+    );
+    ids.forEach(leftOut.remove);
   }
 
   void _subscribe() {
@@ -243,8 +295,17 @@ class _SyncSession {
     switch (event) {
       case OfflineSyncConnect():
         if (connected) _unexpected(event, 'one initial Connect');
-        engine._validateSyncTablesHash(event.syncTablesHash);
-        peer = await engine.resolvePeer(session, userId, event.localNodeId);
+        if (spaces.isAuthoritative) {
+          await _acceptFollower(event.syncTablesHash);
+        } else {
+          engine._validateSyncTablesHash(event.syncTablesHash);
+        }
+        peer = await engine.resolvePeer(
+          session,
+          userId,
+          event.localNodeId,
+          syncTablesHash: peerSchema?.hash,
+        );
         connected = true;
         OfflineSyncDiagnostics.event('sync.peer', {
           'peerNodeId': event.localNodeId.toString(),
@@ -312,6 +373,7 @@ class _SyncSession {
           if (skipped.contains(entry.key)) continue;
           spaces.recordReportedHlc(entry.key, entry.value);
         }
+        await _recordCaughtUp(batch.leftOut.difference(skipped));
         inFlight = null;
         lastCapture = clock.now();
         OfflineSyncDiagnostics.event('sync.batchCommitted', {'batchId': event.batchId});
@@ -385,6 +447,13 @@ class _SyncSession {
           receivedRevision: entry.value,
           cancellation: cancellation,
           requireWriteAccess: spaces.isAuthoritative,
+          columnsUnknownToSender: switch (peerSchema) {
+            null => null,
+            final schema => (table) => schema.columnsAddedBy(
+              engine._schemaHistory.current,
+              table,
+            ),
+          },
         );
         if (mergeSet.isNotEmpty) {
           await _report(
@@ -547,12 +616,15 @@ class _SyncSession {
       lastCapture = clock.now();
       final passId = ++pass;
       final previous = spaces.sendableCheckpoints;
+      final toCatchUp = Map.of(leftOut);
       final capture = await OfflineSyncDiagnostics.measure(
         'sync.outboundCapture',
         () => engine.captureChanges(
           session,
           checkpointsBySpaceUuid: previous,
           peerId: peer.id,
+          peerSchema: peerSchema,
+          leftOut: toCatchUp,
         ),
         data: {'pass': passId},
       );
@@ -569,6 +641,13 @@ class _SyncSession {
           spaces.advanceCheckpoint(checkpoint.uuidSpaceId, checkpoint.revision);
         }
       }
+      // Nothing was left out of the spaces that have nothing to send.
+      await _recordCaughtUp({
+        for (final checkpoint in capture.checkpoints)
+          if (toCatchUp.containsKey(checkpoint.uuidSpaceId) &&
+              !sentSpaces.contains(checkpoint.uuidSpaceId))
+            checkpoint.uuidSpaceId,
+      });
       if (outbound.isNotEmpty || finalForOnce) {
         final id = nextOutgoingId++;
         inFlight = _SentBatch(
@@ -576,6 +655,7 @@ class _SyncSession {
           outbound,
           receipts,
           sentSpaces,
+          leftOut: sentSpaces.where(toCatchUp.containsKey).toSet(),
           finalForOnce: finalForOnce,
         );
         if (once && !spaces.isAuthoritative) {
@@ -615,6 +695,7 @@ class _SentBatch {
     Iterable<CrdtMergeChange> changes,
     this.checkpoints,
     this.sentSpaces, {
+    required this.leftOut,
     required this.finalForOnce,
   }) {
     // Keep only snapshot bounds and callback clocks while awaiting the ACK.
@@ -630,5 +711,9 @@ class _SentBatch {
   final reportedHlcs = <UuidValue, Hlc>{};
   final List<OfflineSyncSpaceCheckpoint> checkpoints;
   final Set<UuidValue> sentSpaces;
+
+  /// Spaces for which this batch carries everything the peer's previous version
+  /// left out.
+  final Set<UuidValue> leftOut;
   final bool finalForOnce;
 }

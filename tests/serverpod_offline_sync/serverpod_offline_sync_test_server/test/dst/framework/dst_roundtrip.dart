@@ -39,6 +39,7 @@ Future<List<DstViolation>> exportRoundTrip({
       spaceUuids: [spaceUuid],
       nodeUuid: ids.next(),
       clock: clock,
+      version: source.version,
     );
     try {
       await mirror.merge(changes, spaceUuid);
@@ -57,8 +58,9 @@ Future<List<DstViolation>> exportRoundTrip({
       continue;
     }
 
-    final rendered = (await DstSnapshot.capture(mirror)).renderSpace(spaceUuid);
-    final original = expected.renderSpace(spaceUuid);
+    final copy = await DstSnapshot.capture(mirror);
+    final rendered = copy.comparedWith(expected).renderSpace(spaceUuid);
+    final original = expected.comparedWith(copy).renderSpace(spaceUuid);
     if (rendered == original) continue;
 
     violations.add((

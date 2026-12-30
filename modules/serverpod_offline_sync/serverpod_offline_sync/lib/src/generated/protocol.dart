@@ -153,6 +153,8 @@ class Protocol extends _isd.DatabaseSerializationManager
           _iss.getType<dynamic>,
           _iss.getType<List<_icw2tu00.CrdtDataField>>,
           _iss.getType<List<_icw2tu00.CrdtDataField>?>,
+          _iss.getType<List<String>>,
+          _iss.getType<List<String>?>,
           _iss.getType<_icw2tu00.Hlc?>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceNode>>,
           _iss.getType<List<_icw2tu00.OfflineSyncSpaceNode>?>,
@@ -808,6 +810,13 @@ class Protocol extends _isd.DatabaseSerializationManager
           isNullable: false,
           dartType: 'bool',
         ),
+        _isd.ColumnDefinition(
+          name: 'hasUnwrittenRows',
+          columnType: _isd.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(
@@ -1041,6 +1050,12 @@ class Protocol extends _isd.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int',
         ),
+        _isd.ColumnDefinition(
+          name: 'syncTablesHash',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(
@@ -1109,6 +1124,12 @@ class Protocol extends _isd.DatabaseSerializationManager
           columnType: _isd.ColumnType.uuid,
           isNullable: false,
           dartType: 'UuidValue',
+        ),
+        _isd.ColumnDefinition(
+          name: 'syncTablesHash',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
       ],
       foreignKeys: [],
@@ -1659,6 +1680,15 @@ class Protocol extends _isd.DatabaseSerializationManager
               ? (data as List)
                     .map((e) => deserialize<_icw2tu00.CrdtDataField>(e))
                     .toList()
+              : null)
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _iss.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
               : null)
           as T;
     }

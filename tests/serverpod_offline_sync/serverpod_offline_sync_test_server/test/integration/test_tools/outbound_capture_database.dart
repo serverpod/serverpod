@@ -4,7 +4,11 @@ import 'package:serverpod_offline_sync/serverpod_offline_sync.dart';
 /// Pauses real collection after a bounds or metadata query has completed.
 /// No query results or transaction behavior are replaced.
 class OutboundCaptureDatabase extends OfflineSyncDatabase {
-  OutboundCaptureDatabase(super.delegate, {required super.syncTables});
+  OutboundCaptureDatabase(
+    super.delegate, {
+    required super.syncTables,
+    super.context,
+  });
 
   Future<void> Function()? afterInsertMetadata;
   Future<void> Function()? afterSpaceBounds;

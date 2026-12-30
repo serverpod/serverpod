@@ -439,6 +439,10 @@ with the same Serverpod packages. If the workspace root declares
 into the export's normal root manifest. Cloud builds therefore do not depend on
 `pubspec_overrides.yaml`, a modified Pub cache, or a vendored patch.
 
+An export doesn't compile while the offline sync module needs Serverpod API that
+isn't published yet, as is the case with 4.2.0. The tool then says so. Until the
+next release, override the Serverpod packages with Git dependencies.
+
 The export test checks that the export locks the workspace's Serverpod packages,
 regenerates and analyzes the exported sources, and checks upload exclusions.
 Those checks run in CI. Preparing sources locally is not a deployment result.

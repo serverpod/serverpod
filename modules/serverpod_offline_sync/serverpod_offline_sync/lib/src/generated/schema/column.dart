@@ -29,7 +29,8 @@ abstract class CrdtSchemaColumn
     required this.columnType,
     required this.dartType,
     required this.isNullable,
-  });
+    bool? hasUnwrittenRows,
+  }) : hasUnwrittenRows = hasUnwrittenRows ?? false;
 
   factory CrdtSchemaColumn({
     int? id,
@@ -39,6 +40,7 @@ abstract class CrdtSchemaColumn
     required String columnType,
     required String dartType,
     required bool isNullable,
+    bool? hasUnwrittenRows,
   }) = _CrdtSchemaColumnImpl;
 
   factory CrdtSchemaColumn.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -56,6 +58,11 @@ abstract class CrdtSchemaColumn
       isNullable: _iss.BoolJsonExtension.fromJson(
         jsonSerialization['isNullable'],
       ),
+      hasUnwrittenRows: jsonSerialization['hasUnwrittenRows'] == null
+          ? null
+          : _iss.BoolJsonExtension.fromJson(
+              jsonSerialization['hasUnwrittenRows'],
+            ),
     );
   }
 
@@ -90,6 +97,11 @@ abstract class CrdtSchemaColumn
   /// Whether the column is nullable.
   bool isNullable;
 
+  /// Whether the column was added to a table that already had rows on this
+  /// database. Those rows start with a field record at clock zero, which says
+  /// that nobody has written the column yet.
+  bool hasUnwrittenRows;
+
   @override
   _isd.Table<int?> get table => t;
 
@@ -104,6 +116,7 @@ abstract class CrdtSchemaColumn
     String? columnType,
     String? dartType,
     bool? isNullable,
+    bool? hasUnwrittenRows,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -116,6 +129,7 @@ abstract class CrdtSchemaColumn
       'columnType': columnType,
       'dartType': dartType,
       'isNullable': isNullable,
+      'hasUnwrittenRows': hasUnwrittenRows,
     };
   }
 
@@ -130,6 +144,7 @@ abstract class CrdtSchemaColumn
       'columnType': columnType,
       'dartType': dartType,
       'isNullable': isNullable,
+      'hasUnwrittenRows': hasUnwrittenRows,
     };
   }
 
@@ -179,6 +194,7 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
     required String columnType,
     required String dartType,
     required bool isNullable,
+    bool? hasUnwrittenRows,
   }) : super._(
          id: id,
          tblId: tblId,
@@ -187,6 +203,7 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
          columnType: columnType,
          dartType: dartType,
          isNullable: isNullable,
+         hasUnwrittenRows: hasUnwrittenRows,
        );
 
   /// Returns a shallow copy of this [CrdtSchemaColumn]
@@ -201,6 +218,7 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
     String? columnType,
     String? dartType,
     bool? isNullable,
+    bool? hasUnwrittenRows,
   }) {
     return CrdtSchemaColumn(
       id: id is int? ? id : this.id,
@@ -210,6 +228,7 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
       columnType: columnType ?? this.columnType,
       dartType: dartType ?? this.dartType,
       isNullable: isNullable ?? this.isNullable,
+      hasUnwrittenRows: hasUnwrittenRows ?? this.hasUnwrittenRows,
     );
   }
 }
@@ -242,6 +261,11 @@ class CrdtSchemaColumnUpdateTable
     table.isNullable,
     value,
   );
+
+  _isd.ColumnValue<bool, bool> hasUnwrittenRows(bool value) => _isd.ColumnValue(
+    table.hasUnwrittenRows,
+    value,
+  );
 }
 
 class CrdtSchemaColumnTable extends _isd.Table<int?> {
@@ -267,6 +291,11 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
     isNullable = _isd.ColumnBool(
       'isNullable',
       this,
+    );
+    hasUnwrittenRows = _isd.ColumnBool(
+      'hasUnwrittenRows',
+      this,
+      hasDefault: true,
     );
   }
 
@@ -296,6 +325,11 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
   /// Whether the column is nullable.
   late final _isd.ColumnBool isNullable;
 
+  /// Whether the column was added to a table that already had rows on this
+  /// database. Those rows start with a field record at clock zero, which says
+  /// that nobody has written the column yet.
+  late final _isd.ColumnBool hasUnwrittenRows;
+
   _icw2tu00.CrdtSchemaTableTable get tbl {
     if (_tbl != null) return _tbl!;
     _tbl = _isd.createRelationTable(
@@ -317,6 +351,7 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
     columnType,
     dartType,
     isNullable,
+    hasUnwrittenRows,
   ];
 
   @override

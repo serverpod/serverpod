@@ -268,12 +268,27 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
   processes.checkInterrupt();
   stdout
     ..writeln('Prepared ${server.path} for a fresh PostgreSQL database.')
-    ..writeln('Dependencies and generated code are ready.')
+    ..writeln(
+      await resolvesDatabaseWithoutSchemaChanges(output.path)
+          ? 'This export does not compile: the module needs '
+                '`findBreakingSyncChanges`, which serverpod_database 4.2.0 does not '
+                'have. Override the Serverpod packages with Git dependencies, and '
+                'prepare it again before you launch.'
+          : 'Dependencies and generated code are ready.',
+    )
     ..writeln('Next: cd ${server.path} && scloud launch')
     ..writeln(
       'The launch wizard will import $passwordName from config/passwords.yaml; '
       "its value is the load generator's BENCHMARK_SECRET.",
     );
+}
+
+/// Whether [workspace] resolves the last published `serverpod_database` that
+/// the offline sync module's source can't build with.
+Future<bool> resolvesDatabaseWithoutSchemaChanges(String workspace) async {
+  final lock = loadYaml(await File(p.join(workspace, 'pubspec.lock')).readAsString());
+  final database = ((lock as Map)['packages'] as Map)['serverpod_database'] as Map;
+  return database['source'] == 'hosted' && database['version'] == '4.2.0';
 }
 
 /// `scloud launch` regenerates code with the `serverpod` command on PATH, and

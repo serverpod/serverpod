@@ -14,6 +14,7 @@ import '../unique_index_utils.dart';
 import 'database_helpers.dart';
 import 'merge_progress.dart';
 import 'types.dart';
+import 'unique_resolver.dart' show projectionValuesEqual;
 
 /// Whether a foreign key target row is absent, visible, or hidden.
 @internal
@@ -410,6 +411,10 @@ class CrdtRecorderContext {
   /// Synced tables by table name.
   Map<String, Table> get syncTableByName => databaseContext.syncTableByName;
 
+  /// The columns of [table] that this version of the application synchronizes.
+  List<Column> syncedColumnsOf(Table table) =>
+      (syncTableByName[table.tableName] ?? table).managedColumns;
+
   /// Column names of every synced table, used to space merge metadata lookups.
   Map<String, Set<String>> get syncedTableColumnNamesForMerge =>
       databaseContext.syncedTableColumnNamesForMerge;
@@ -611,10 +616,13 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
   /// deletion. [rows] carries the newly stamped metadata returned by the row
   /// update, so no field or domain reads are needed. Ordinary field records can
   /// be removed once projection is complete.
+  ///
+  /// The records in [unwritten] stay as they are.
   Future<void> resetReinsertedFieldClocks(
     List<CrdtDataRow> rows,
-    Transaction transaction,
-  ) async {
+    Transaction transaction, {
+    Set<int> unwritten = const {},
+  }) async {
     for (final row in rows) {
       await CrdtDataField.db.updateWhere(
         databaseSession,
@@ -625,11 +633,79 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
           t.syncRevision(row.syncRevision),
           t.sourcePeerId(row.sourcePeerId),
         ],
-        where: (t) => t.rowId.equals(row.id),
+        where: (t) => unwritten.isEmpty
+            ? t.rowId.equals(row.id)
+            : t.rowId.equals(row.id) & t.id.notInSet(unwritten),
         transaction: transaction,
         noReturn: true,
       );
     }
+  }
+
+  /// Reads the columns that nobody has written in [rowIds], with the id of
+  /// their field record and the value they hold now.
+  Future<UnwrittenFields> readUnwrittenFields(
+    String tableName,
+    Set<UuidValue> rowIds,
+    Transaction transaction,
+  ) async {
+    final (_, columns) = schema[tableName]!;
+    final nameById = {
+      for (final column in columns.values)
+        if (column.hasUnwrittenRows) column.id!: column.name,
+    };
+    if (nameById.isEmpty || rowIds.isEmpty) return const {};
+
+    final records = await database.unsafeQuery(
+      '''
+SELECT f."id", f."columnId", r."uuidRowId" FROM "crdt_data_fields" f
+JOIN "crdt_data_rows" r ON r."id" = f."rowId"
+WHERE f."columnId" IN (${nameById.keys.join(', ')})
+  AND f."hlcDatetime" = ${crdtUnwrittenDatetime.sqlLiteral()}
+  AND r."uuidRowId" IN (${rowIds.sqlLiteralList()})
+''',
+      transaction: transaction,
+    );
+    final idByField = {
+      for (final record in records)
+        (
+          tableName,
+          UuidValueJsonExtension.fromJson(record[2]),
+          nameById[record[1]]!,
+        ): record.first as int,
+    };
+    final values = await readDomainColumnValues(
+      tableName,
+      {for (final (_, rowId, _) in idByField.keys) rowId},
+      {for (final (_, _, columnName) in idByField.keys) columnName}.toList(),
+      transaction,
+    );
+    return {
+      for (final MapEntry(:key, value: id) in idByField.entries)
+        key: (id: id, value: values[key.$2]?[key.$3]),
+    };
+  }
+
+  /// The fields of [before] that a write of whole rows left as they were.
+  ///
+  /// Saving a whole row writes all its columns, but leaving one of these as it
+  /// is only means that this database never received its value. Recording it as
+  /// written would replace that value for everyone.
+  Future<UnwrittenFields> findStillUnwrittenFields(
+    UnwrittenFields before,
+    Transaction transaction,
+  ) async {
+    if (before.isEmpty) return const {};
+    final after = await readDomainColumnValues(
+      before.keys.first.$1,
+      {for (final (_, rowId, _) in before.keys) rowId},
+      {for (final (_, _, columnName) in before.keys) columnName}.toList(),
+      transaction,
+    );
+    return {
+      for (final MapEntry(:key, :value) in before.entries)
+        if (projectionValuesEqual(value.value, after[key.$2]?[key.$3])) key: value,
+    };
   }
 
   Future<void> recordFieldsUpdatedByTable(

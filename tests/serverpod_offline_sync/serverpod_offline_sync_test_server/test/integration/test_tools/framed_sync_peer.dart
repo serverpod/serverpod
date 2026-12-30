@@ -13,10 +13,10 @@ import 'sync_topology.dart';
 /// over in-memory frames, against a real database.
 ///
 /// Only the server side runs production code. The follower side is written by
-/// hand from the protocol: it answers `Connect` with a fresh epoch and no grants,
-/// each `SinceRevision` with empty receipts and `Ready` with `Ready`, and
-/// acknowledges every server batch with `Committed`. [sendBatch] uploads one
-/// numbered batch whose per-space bound is its batch id.
+/// hand from the protocol: it opens with a `Connect` of a fresh epoch and no
+/// grants, answers each `SinceRevision` with empty receipts and `Ready` with
+/// `Ready`, and acknowledges every server batch with `Committed`. [sendBatch]
+/// uploads one numbered batch whose per-space bound is its batch id.
 ///
 /// The epoch and bounds are fake; the frames are not. `framed_sync_peer_test.dart`
 /// runs one scenario with this fixture and with the real follower, and fails when
@@ -101,15 +101,7 @@ class FramedSyncPeer {
             (event) {
               peer.events.add(event);
               peer._events.add(event);
-              if (event is OfflineSyncConnect) {
-                peer.inbound.add(
-                  OfflineSyncConnect(
-                    localNodeId: const Uuid().v7obj(),
-                    syncTablesHash: event.syncTablesHash,
-                    spaces: const [],
-                  ),
-                );
-              } else if (event is OfflineSyncSinceRevision) {
+              if (event is OfflineSyncSinceRevision) {
                 if (handshakes.add(event.uuidSpaceId)) {
                   peer.spaces.add(event.uuidSpaceId);
                   peer.inbound.add(
@@ -150,6 +142,13 @@ class FramedSyncPeer {
               if (!peer._done.isCompleted) peer._done.complete();
             },
           ),
+    );
+    peer.inbound.add(
+      OfflineSyncConnect(
+        localNodeId: const Uuid().v7obj(),
+        syncTablesHash: node.sync.currentSyncTablesHash,
+        spaces: const [],
+      ),
     );
     await peer.waitForPass(1);
     return peer;

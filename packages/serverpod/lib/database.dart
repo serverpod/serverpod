@@ -1,5 +1,6 @@
 export 'package:serverpod_database/serverpod_database.dart'
     hide
+        AddedColumnValue,
         BulkData,
         BulkDataException,
         BulkQueryColumnDescription,
@@ -39,4 +40,6 @@ export 'package:serverpod_database/serverpod_database.dart'
         RepairMigration,
         TableDefinition,
         TableMigration,
-        VectorDistanceFunction;
+        VectorDistanceFunction,
+        findBreakingSyncChanges,
+        findSyncTableDefinitions;

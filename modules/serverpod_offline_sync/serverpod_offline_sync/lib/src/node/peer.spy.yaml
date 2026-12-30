@@ -5,6 +5,13 @@ database: all
 fields:
   userUuid: UuidValue
   peerUuid: UuidValue
+
+  ### Hash of the synchronized schema the peer had when it first connected.
+  ###
+  ### Set by the authoritative side only, and null for a peer from before it was
+  ### recorded. The peer holds each space through this version of the schema,
+  ### unless its [OfflineSyncPeerCheckpoint] names a newer one.
+  syncTablesHash: String?
 indexes:
   offline_sync_peer_identity_idx:
     fields: userUuid, peerUuid

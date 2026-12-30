@@ -41,6 +41,29 @@ String domainColumnNotPredicate(
   String alias = 'd',
 }) => '$alias."${columnName.escapeIdentifier()}" <> ${value.sqlLiteral()}';
 
+/// SQL predicate matching rows where the column doesn't hold [addedValue], the
+/// SQL expression of the value that adding it to the table gave them.
+///
+/// A default such as `now` gives every database its own value. The expression
+/// is null then, and all rows match.
+@internal
+String changedSinceAddedPredicate(
+  String columnName,
+  String? addedValue,
+  DatabaseDialect dialect, {
+  String alias = 'd',
+}) {
+  final value = '$alias."${columnName.escapeIdentifier()}"';
+  return switch (dialect) {
+    _ when addedValue == null => '1 = 1',
+    _ when addedValue == 'NULL' => '$value IS NOT NULL',
+    DatabaseDialect.sqlite => '$value IS NOT ($addedValue)',
+    // Not every type has an equality operator, and their text is only equal
+    // when the value is.
+    DatabaseDialect.postgres => '$value::text IS DISTINCT FROM ($addedValue)::text',
+  };
+}
+
 /// Extensions on [Object?] used for UUID conversion.
 @internal
 extension UuidValueExtension on Object? {

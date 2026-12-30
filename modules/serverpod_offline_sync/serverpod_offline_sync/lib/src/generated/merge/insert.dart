@@ -22,6 +22,7 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
     required super.uuidRowId,
     required super.uuidNodeId,
     required this.data,
+    this.unwrittenColumns,
   });
 
   factory CrdtMergeInsert({
@@ -32,6 +33,7 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
     required _iss.UuidValue uuidRowId,
     required _iss.UuidValue uuidNodeId,
     required dynamic data,
+    List<String>? unwrittenColumns,
   }) = _CrdtMergeInsertImpl;
 
   factory CrdtMergeInsert.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -53,11 +55,21 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
       data: _icw2tu00.Protocol().deserializeDynamicFieldValue(
         jsonSerialization['data'],
       ),
+      unwrittenColumns: jsonSerialization['unwrittenColumns'] == null
+          ? null
+          : _icw2tu00.Protocol().deserialize<List<String>>(
+              jsonSerialization['unwrittenColumns'],
+            ),
     );
   }
 
   /// The serialized domain row payload for the insert.
   dynamic data;
+
+  /// Columns of [data] that this insertion didn't write, because the version of
+  /// the application that wrote the row didn't have them. Their values are only
+  /// for a receiver that doesn't have the row.
+  List<String>? unwrittenColumns;
 
   /// Returns a shallow copy of this [CrdtMergeInsert]
   /// with some or all fields replaced by the given arguments.
@@ -71,6 +83,7 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
     _iss.UuidValue? uuidRowId,
     _iss.UuidValue? uuidNodeId,
     dynamic data,
+    List<String>? unwrittenColumns = const _iss.$UndefinedList<String>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -83,6 +96,8 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
       'uuidRowId': uuidRowId.toJson(),
       'uuidNodeId': uuidNodeId.toJson(),
       'data': _icw2tu00.Protocol().dynamicFieldToJson(data),
+      if (unwrittenColumns != null)
+        'unwrittenColumns': unwrittenColumns?.toJson(),
     };
   }
 
@@ -100,6 +115,8 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
         data,
         forProtocol: true,
       ),
+      if (unwrittenColumns != null)
+        'unwrittenColumns': unwrittenColumns?.toJson(),
     };
   }
 
@@ -118,6 +135,7 @@ class _CrdtMergeInsertImpl extends CrdtMergeInsert {
     required _iss.UuidValue uuidRowId,
     required _iss.UuidValue uuidNodeId,
     required dynamic data,
+    List<String>? unwrittenColumns,
   }) : super._(
          hlcDatetime: hlcDatetime,
          hlcCounter: hlcCounter,
@@ -126,6 +144,7 @@ class _CrdtMergeInsertImpl extends CrdtMergeInsert {
          uuidRowId: uuidRowId,
          uuidNodeId: uuidNodeId,
          data: data,
+         unwrittenColumns: unwrittenColumns,
        );
 
   /// Returns a shallow copy of this [CrdtMergeInsert]
@@ -140,6 +159,7 @@ class _CrdtMergeInsertImpl extends CrdtMergeInsert {
     _iss.UuidValue? uuidRowId,
     _iss.UuidValue? uuidNodeId,
     Object? data = _Undefined,
+    List<String>? unwrittenColumns = const _iss.$UndefinedList<String>(),
   }) {
     return CrdtMergeInsert(
       hlcDatetime: hlcDatetime ?? this.hlcDatetime,
@@ -149,6 +169,9 @@ class _CrdtMergeInsertImpl extends CrdtMergeInsert {
       uuidRowId: uuidRowId ?? this.uuidRowId,
       uuidNodeId: uuidNodeId ?? this.uuidNodeId,
       data: data != _Undefined ? data : this.data,
+      unwrittenColumns: unwrittenColumns is _iss.UndefinedSentinel
+          ? this.unwrittenColumns?.map((e0) => e0).toList()
+          : unwrittenColumns,
     );
   }
 }

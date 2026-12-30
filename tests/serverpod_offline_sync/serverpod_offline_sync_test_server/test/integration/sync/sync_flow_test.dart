@@ -164,6 +164,10 @@ void main() {
             });
 
             // Let the session establish: connect, space handshake, first batch.
+            while (!clientOutboundEvents.any((event) => event is OfflineSyncReady) ||
+                !serverOutboundEvents.any((event) => event is OfflineSyncReady)) {
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+            }
             await Future<void>.delayed(const Duration(seconds: 1));
             clientOutboundEvents.clear();
             serverOutboundEvents.clear();
