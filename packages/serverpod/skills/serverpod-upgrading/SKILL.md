@@ -13,11 +13,12 @@ Use the same pinned Serverpod version across all packages. Use the CLI to do the
 2. Run `serverpod version` to verify that the tooling has the correct version. If not, STOP and ask the user to install the correct version (`dart install serverpod_cli` for latest or `dart install serverpod_cli 3.x.x` for specific version).
 3. Update all Serverpod packages in all relevant package pubspec.yaml (server, client, flutter, shared).
 4. Run `dart pub upgrade` in all packages.
-5. Run `serverpod generate`.
-6. Run `serverpod create-migration`.
-7. Run `dart analyze` in the root of the project and address any issues.
-8. Ensure that the Dockerfile uses at least `FROM dart:3.13.3 AS build`.
-9. Restart the runner with `serverpod runner stop` and `serverpod runner start` in the server package, and inform the user that the upgrade is complete.
+5. If the project has installed agent skills, refresh only the Serverpod skills from the project root: `dart run skills@ get --package serverpod --all`. `--package serverpod` limits the update to the `serverpod` package. `--all` applies it without prompting.
+6. Run `serverpod generate`.
+7. Run `serverpod create-migration`.
+8. Run `dart analyze` in the root of the project and address any issues.
+9. Ensure that the Dockerfile uses at least `FROM dart:3.13.3 AS build`.
+10. Restart the runner with `serverpod runner stop` and `serverpod runner start` in the server package, and inform the user that the upgrade is complete.
 
 ## Major upgrade: Serverpod 3.x to 4.0
 
