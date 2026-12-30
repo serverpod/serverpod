@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:serverpod_database/serverpod_database.dart'
-    show TableDefinition, Transaction;
+    show ColumnType, TableDefinition, Transaction;
+// Only the migration generator and this test need the SQL of a default.
+// ignore: implementation_imports
+import 'package:serverpod_database/src/adapters/sqlite/sqlite_default_value.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart'
     hide Protocol;
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
@@ -499,6 +504,143 @@ void main() {
       expect(clock < await empty.clockOf('name', person.id!), isTrue);
     });
   });
+
+  group('Given an app whose update generated its own values for a new field,', () {
+    late SyncNode server;
+    late SyncNode app;
+    late List<Types> rows;
+
+    /// Adds `types.optionalUuid` with the default `random`, the way a
+    /// migration does: every row of every database gets another value.
+    Future<SyncNode> migrate(SyncNode node, {bool isServer = false}) async {
+      final value = ColumnType.uuid.getSqliteColumnDefault('random');
+      await node.raw.db.unsafeExecute('UPDATE types SET "optionalUuid" = $value');
+      return openVersion(
+        node.raw,
+        version: _VersionWithRandomDefault(),
+        olderDefinitions: isServer ? definitionsOf([_beforeUuid]) : null,
+      );
+    }
+
+    setUp(() async {
+      server = await openVersion(
+        await createAdditionalTestSession(),
+        version: _beforeUuid,
+        olderDefinitions: definitionsOf([]),
+      );
+      app = await _openApp(_beforeUuid);
+      rows = await server.write(
+        (tx) => Types.db.insert(
+          server.offlineSync,
+          [
+            for (final text in ['first', 'second'])
+              Types(
+                id: const Uuid().v7obj(),
+                aBool: false,
+                aDateTime: DateTime.utc(2026),
+                aText: text,
+                anInt: 1,
+                anInt64: BigInt.zero,
+                aReal: 0,
+                aBlob: ByteData(0),
+              ),
+          ],
+          transaction: tx,
+        ),
+      );
+      await syncVersions(app, server, version: _beforeUuid);
+    });
+
+    Future<List<Types>> read(SyncNode node) => node.write(
+      (tx) => Types.db.find(
+        node.offlineSync,
+        orderBy: (t) => t.aText,
+        transaction: tx,
+      ),
+    );
+
+    Future<void> expectServerValues() async {
+      final onServer = await read(server);
+      expect(onServer.map((row) => row.optionalUuid), everyElement(isNotNull));
+      expect(
+        (await read(app)).map((row) => row.optionalUuid),
+        onServer.map((row) => row.optionalUuid),
+      );
+    }
+
+    test('when it syncs, '
+        'then it has the values of the server.', () async {
+      server = await migrate(server, isServer: true);
+      app = await migrate(app);
+      await syncVersions(app, server);
+
+      await expectServerValues();
+    });
+
+    test('when it syncs with a server that did not record its version, '
+        'then it has the values of the server.', () async {
+      await OfflineSyncPeer.db.updateWhere(
+        server.raw,
+        columnValues: (t) => [t.syncTablesHash(null)],
+        where: (t) => t.userUuid.equals(testCrdtUserId),
+      );
+      server = await migrate(server, isServer: true);
+      app = await migrate(app);
+      await syncVersions(app, server);
+
+      await expectServerValues();
+    });
+
+    test('when it saves a whole row before it syncs, '
+        'then the server keeps the value it accepted.', () async {
+      server = await migrate(server, isServer: true);
+      final accepted = const Uuid().v4obj();
+      await server.write(
+        (tx) => Types.db.updateRow(
+          server.offlineSync,
+          rows.first.copyWith(optionalUuid: accepted),
+          columns: (t) => [t.optionalUuid],
+          transaction: tx,
+        ),
+      );
+      app = await migrate(app);
+      final row = (await read(app)).first;
+      await app.write(
+        (tx) => Types.db.updateRow(
+          app.offlineSync,
+          row.copyWith(anInt: 2),
+          transaction: tx,
+        ),
+      );
+      await syncVersions(app, server);
+
+      final saved = (await read(server)).first;
+      expect((saved.anInt, saved.optionalUuid), (2, accepted));
+      await expectServerValues();
+    });
+  });
+}
+
+/// The version of the application before `types.optionalUuid` was added.
+final _beforeUuid = OlderVersion({'types.optionalUuid'});
+
+/// The current version with a generated default for `types.optionalUuid`.
+class _VersionWithRandomDefault extends OlderVersion {
+  _VersionWithRandomDefault() : super(const {});
+
+  @override
+  List<TableDefinition> getTargetTableDefinitions() => [
+    for (final table in super.getTargetTableDefinitions())
+      table.copyWith(
+        columns: [
+          for (final column in table.columns)
+            if ((table.name, column.name) == ('types', 'optionalUuid'))
+              column.copyWith(columnDefault: 'random')
+            else
+              column,
+        ],
+      ),
+  ];
 }
 
 /// The definitions of the current version when the default of

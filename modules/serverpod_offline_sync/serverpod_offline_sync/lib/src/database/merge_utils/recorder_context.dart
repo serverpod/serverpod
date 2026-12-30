@@ -14,6 +14,7 @@ import '../unique_index_utils.dart';
 import 'database_helpers.dart';
 import 'merge_progress.dart';
 import 'types.dart';
+import 'unique_resolver.dart' show projectionValuesEqual;
 
 /// Whether a foreign key target row is absent, visible, or hidden.
 @internal
@@ -692,50 +693,70 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
     };
   }
 
-  /// Field records of columns that nobody has written in [rowIds], and that
-  /// still hold the value that adding the column gave them.
-  ///
-  /// Saving a whole row writes all its columns, but leaving such a column as it
-  /// is only means that this database never received its value. Recording it as
-  /// written would replace that value for everyone.
-  Future<Map<MergeFieldKey, int>> findStillUnwrittenFields(
+  /// Reads the columns that nobody has written in [rowIds], with the id of
+  /// their field record and the value they hold now.
+  Future<UnwrittenFields> readUnwrittenFields(
     String tableName,
     Set<UuidValue> rowIds,
     Transaction transaction,
   ) async {
     final (_, columns) = schema[tableName]!;
-    final candidates = [
+    final nameById = {
       for (final column in columns.values)
-        if (column.hasUnwrittenRows) column,
-    ];
-    if (candidates.isEmpty || rowIds.isEmpty) return const {};
+        if (column.hasUnwrittenRows) column.id!: column.name,
+    };
+    if (nameById.isEmpty || rowIds.isEmpty) return const {};
 
-    final found = <MergeFieldKey, int>{};
-    for (final column in candidates) {
-      final definition = columnsByTableAndName[tableName]![column.name]!;
-      final changed = changedSinceAddedPredicate(
-        column.name,
-        column.addedValue ?? definition.addedValueSql(database.dialect),
-        database.dialect,
-      );
-      final result = await database.unsafeQuery(
-        '''
-SELECT f."id", r."uuidRowId" FROM "crdt_data_fields" f
+    final records = await database.unsafeQuery(
+      '''
+SELECT f."id", f."columnId", r."uuidRowId" FROM "crdt_data_fields" f
 JOIN "crdt_data_rows" r ON r."id" = f."rowId"
-JOIN "${tableName.escapeIdentifier()}" d ON d."id" = r."uuidRowId"
-WHERE f."columnId" = ${column.id!}
+WHERE f."columnId" IN (${nameById.keys.join(', ')})
   AND f."hlcDatetime" = ${crdtUnwrittenDatetime.sqlLiteral()}
   AND r."uuidRowId" IN (${rowIds.sqlLiteralList()})
-  AND NOT ($changed)
 ''',
-        transaction: transaction,
-      );
-      for (final row in result) {
-        final rowId = UuidValueJsonExtension.fromJson(row[1]);
-        found[(tableName, rowId, column.name)] = row.first as int;
-      }
-    }
-    return found;
+      transaction: transaction,
+    );
+    final idByField = {
+      for (final record in records)
+        (
+          tableName,
+          UuidValueJsonExtension.fromJson(record[2]),
+          nameById[record[1]]!,
+        ): record.first as int,
+    };
+    final values = await readDomainColumnValues(
+      tableName,
+      {for (final (_, rowId, _) in idByField.keys) rowId},
+      {for (final (_, _, columnName) in idByField.keys) columnName}.toList(),
+      transaction,
+    );
+    return {
+      for (final MapEntry(:key, value: id) in idByField.entries)
+        key: (id: id, value: values[key.$2]?[key.$3]),
+    };
+  }
+
+  /// The fields of [before] that a write of whole rows left as they were.
+  ///
+  /// Saving a whole row writes all its columns, but leaving one of these as it
+  /// is only means that this database never received its value. Recording it as
+  /// written would replace that value for everyone.
+  Future<UnwrittenFields> findStillUnwrittenFields(
+    UnwrittenFields before,
+    Transaction transaction,
+  ) async {
+    if (before.isEmpty) return const {};
+    final after = await readDomainColumnValues(
+      before.keys.first.$1,
+      {for (final (_, rowId, _) in before.keys) rowId},
+      {for (final (_, _, columnName) in before.keys) columnName}.toList(),
+      transaction,
+    );
+    return {
+      for (final MapEntry(:key, :value) in before.entries)
+        if (projectionValuesEqual(value.value, after[key.$2]?[key.$3])) key: value,
+    };
   }
 
   Future<void> recordFieldsUpdatedByTable(

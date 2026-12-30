@@ -658,6 +658,12 @@ class OfflineSyncDatabase implements Database {
       transaction,
       (tx) async {
         final prepared = _prepareRowsForInsert(rows, tx);
+        final unwrittenBefore = await _recorder.readUnwrittenFields(
+          prepared.rows,
+          updateColumns,
+          tx,
+          conflictColumns: conflictColumns,
+        );
         final planningRows = _recorder.withForeignKeyInsertDefaults(prepared.rows);
         final projection = await _recorder.prepareLocalUpsert(
           planningRows,
@@ -713,6 +719,7 @@ class OfflineSyncDatabase implements Database {
                 )
               : const {},
           upsertConflictColumns: conflictColumns.map((c) => c.columnName).toSet(),
+          unwrittenBefore: unwrittenBefore,
         );
         if (noReturn) return <T>[];
         _stripStampedRows(result, prepared);
@@ -769,6 +776,12 @@ class OfflineSyncDatabase implements Database {
       );
     }
 
+    // Planning a restore can already write its values.
+    final unwrittenBefore = await _recorder.readUnwrittenFields(
+      rowsToReinsert,
+      null,
+      transaction,
+    );
     final plannedReinserts = await _recorder.planLocalUpdates(
       rowsToReinsert,
       null,
@@ -779,7 +792,11 @@ class OfflineSyncDatabase implements Database {
       plannedReinserts.rows,
       transaction: transaction,
     );
-    await _recorder.afterReinsert(reinsertedRows, transaction);
+    await _recorder.afterReinsert(
+      reinsertedRows,
+      transaction,
+      unwrittenBefore: unwrittenBefore,
+    );
     return reinsertedRows;
   }
 
@@ -877,6 +894,7 @@ class OfflineSyncDatabase implements Database {
     return _runTrackedWrite(
       transaction,
       (tx) async {
+        final unwrittenBefore = await _recorder.readUnwrittenFields(rows, columns, tx);
         final plannedUpdates = await _recorder.planLocalUpdates(rows, columns, tx);
         final updatedRows = [
           for (final row in plannedUpdates.rows)
@@ -894,6 +912,7 @@ class OfflineSyncDatabase implements Database {
           tx,
           projectionUnchanged: plannedUpdates.projectionUnchanged,
           projectionRows: plannedUpdates.projectionRows,
+          unwrittenBefore: unwrittenBefore,
         );
         return noReturn ? <T>[] : updatedRows;
       },
@@ -917,6 +936,7 @@ class OfflineSyncDatabase implements Database {
     return _runTrackedWrite(
       transaction,
       (tx) async {
+        final unwrittenBefore = await _recorder.readUnwrittenFields([row], columns, tx);
         final plannedUpdates = await _recorder.planLocalUpdates([row], columns, tx);
         final stripSpaceId = _shouldStripReturnedSpaceId(row, tx);
         final updatedRow = await _updateRowWithoutRecording(
@@ -932,6 +952,7 @@ class OfflineSyncDatabase implements Database {
           tx,
           projectionUnchanged: plannedUpdates.projectionUnchanged,
           projectionRows: plannedUpdates.projectionRows,
+          unwrittenBefore: unwrittenBefore,
         );
         return updatedRow;
       },

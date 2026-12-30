@@ -20,7 +20,7 @@ class DstWriteEvidence {
   final Map<DstFieldKey, Object?> domainValues = {};
   final Map<String, bool> _visibilityChanges = {};
 
-  /// Fields that nobody wrote, and that a whole row passed back as empty.
+  /// Fields that nobody wrote, and that a whole row passed back unchanged.
   final Set<DstFieldKey> _leftUnwritten = {};
 
   void visibility(String table, Iterable<UuidValue> ids, {required bool deleted}) {
@@ -44,8 +44,8 @@ class DstWriteEvidence {
       final key = (table, id, column);
       if (columns == null &&
           before.unwritten.contains(key) &&
-          data[column] == null &&
-          before.authoredValue(key) == null) {
+          dstValue(data[column]) ==
+              dstValue(before.rows[table]?[id]?.columns[column])) {
         _leftUnwritten.add(key);
       } else {
         _leftUnwritten.remove(key);
@@ -88,12 +88,12 @@ class DstWriteEvidence {
               '${entry.key} accepted ${dstValue(entry.value)} '
               'but retained ${dstValue(after.authoredValue(entry.key))} at ${after.fieldHlc(entry.key)}',
         ),
-    // Otherwise, the empty value would win over one that is still to arrive.
+    // Otherwise, the value would win over one that is still to arrive.
     for (final key in _leftUnwritten)
       if (!after.unwritten.contains(key))
         (
           property: 'unwrittenField',
-          detail: '$key counts as written after saving a row that left it empty',
+          detail: '$key counts as written after saving a row that left it unchanged',
         ),
   ];
 }

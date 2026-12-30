@@ -214,8 +214,10 @@ class _SyncSession {
       final checkpoint = progress.where((entry) => entry.peerId == peer.id).firstOrNull;
       final heldHash = checkpoint?.syncTablesHash ?? peer.syncTablesHash;
       leftOut.remove(id);
-      if (heldHash != null && heldHash != schema.hash) {
-        final held = await engine._schemaHistory.find(heldHash);
+      if (heldHash != schema.hash) {
+        final held = heldHash == null
+            ? await engine._schemaHistory.findUnrecorded()
+            : await engine._schemaHistory.find(heldHash);
         if (held != null && held.includes(schema)) {
           // From here on, the peer misses what its version doesn't have.
           await _recordCaughtUp({id});

@@ -40,7 +40,7 @@ The server is always the newer side. A newer app still can't sync with an older 
 
 ### The server translates for the older app
 
-- **Sending:** the server leaves out the tables and columns that the app doesn't have. No row it sends can refer to something it left out, because adding a relation to an existing field isn't additive, and neither is removing a relation or a table.
+- **Sending:** the server leaves out the changes to tables and columns that the app doesn't have. The app ignores the new fields of an inserted row. No row it sends can refer to something it left out, because adding a relation to an existing field isn't additive, and neither is removing a relation or a table.
 - **Receiving:** the server knows which columns the app has, so it leaves the others untouched. Without this, an app that restores a deleted row would erase the new columns, because a restore sends the whole row and a missing column is read as `null`.
 
 The app's schema is data that the server looks up, so another old version adds no code. In the merge, it's one condition, where a restored row is written column by column. The code that resolves relations and unique values doesn't change.
@@ -122,6 +122,7 @@ In the end, all three apps had the same data, with the new values.
 - Removing the default of a required field stops the apps from before that field. `create-migration` doesn't report this, because apps that have the field aren't affected.
 - The server needs the definitions of earlier versions in its `migrations` directory. An app from before the oldest one has to update.
 - The hash doesn't cover everything. A new enum value, for example, still isn't detected.
+- The rule refuses some changes that would be safe. A new nullable field in a unique index with an existing field is refused even if only the new field could ever lose a conflict. So is any older app if a table that looks like a synced one was removed since.
 
 ## Alternatives
 

@@ -1,0 +1,48 @@
+{
+  "__className__": "serverpod.DatabaseMigration",
+  "actions": [
+    {
+      "__className__": "serverpod.DatabaseMigrationAction",
+      "type": "alterTable",
+      "alterTable": {
+        "__className__": "serverpod.TableMigration",
+        "name": "crdt_schema_columns",
+        "schema": "public",
+        "addColumns": [],
+        "deleteColumns": [
+          "addedValue"
+        ],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": [
+          {
+            "__className__": "serverpod.DatabaseMigrationWarning",
+            "type": "columnDropped",
+            "message": "Column \"addedValue\" of table \"crdt_schema_columns\" will be dropped.",
+            "table": "crdt_schema_columns",
+            "columns": [
+              "addedValue"
+            ],
+            "destrucive": true
+          }
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "__className__": "serverpod.DatabaseMigrationWarning",
+      "type": "columnDropped",
+      "message": "Column \"addedValue\" of table \"crdt_schema_columns\" will be dropped.",
+      "table": "crdt_schema_columns",
+      "columns": [
+        "addedValue"
+      ],
+      "destrucive": true
+    }
+  ],
+  "migrationApiVersion": 1
+}

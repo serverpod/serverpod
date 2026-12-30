@@ -95,7 +95,7 @@ current engine with an older schema, so this doesn't cover published packages,
 the handshake, or the migration of the physical tables.
 
 After its update, an app is used before it syncs again. Saving a whole row then
-must not count as writing a new field that the row leaves empty.
+must not count as writing a new field that the row leaves unchanged.
 
 A field that nobody has written has no clock of its own. Only an app that
 updated marks such a field, so the comparison leaves out its clock on both sides

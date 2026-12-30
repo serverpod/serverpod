@@ -24,12 +24,14 @@ When a follower announces a hash other than the current one, the server reads th
 
 For the rest of the session, the server translates at its boundary:
 
-- A capture leaves out the tables and columns that the follower doesn't have. No fact that it sends refers to one it left out.
+- A capture leaves out every fact about the tables and columns that the follower doesn't have. No fact that it sends refers to one it left out. An insertion still carries the complete row, and the follower ignores the fields it doesn't know.
 - A merge doesn't touch the columns that the follower doesn't have when it inserts an existing row again, as a restore does.
 
 **Catching up:** A receipt can't tell that something was left out below it. The server stores the hash that each follower first announced, and per space, the hash through which it last completed a catch-up. When a follower announces another hash than the stored one, each capture for the space also carries every fact about the tables and columns that the stored version lacks, whatever the receipt says. This includes values without a field record, unless they equal the one that adding the column gave the follower's rows. The server stores the new hash when the follower acknowledges such a batch. Until then every batch repeats these facts, because a later batch can hold the deletion of a row that only they contain.
 
-**Unwritten columns:** A column without a field record takes the clock of its row. In an application that updates, that clock can be newer than a value that others wrote to the new column. When reconciliation adds a column to a table, it therefore records clock zero for it in every existing row, with revision 0, which is never sent. Any fact about the column wins over that record. Restoring a row or saving a whole one leaves the record as it is while the column still holds the value that adding it gave the row. The server doesn't need these records, because it already has every accepted fact. An insertion names in `unwrittenColumns` the columns whose record is older than the row. A receiver that has the row leaves their values alone. One that doesn't takes the values, but lets any fact about these columns win.
+A follower from before the server stored hashes had the server's version when it last synchronized, so it has every fact since. It only lacks the values that the server's own migrations generated, such as for the default `now`. The server sends those once.
+
+**Unwritten columns:** A column without a field record takes the clock of its row. In an application that updates, that clock can be newer than a value that others wrote to the new column. When reconciliation adds a column to a table, it therefore records clock zero for it in every existing row, with revision 0, which is never sent. Any fact about the column wins over that record. Restoring a row or saving a whole one keeps the record of each column whose value doesn't change. The server doesn't need these records, because it already has every accepted fact. An insertion names in `unwrittenColumns` the columns whose record is older than the row. A receiver that has the row leaves their values alone. One that doesn't takes the values, but lets any fact about these columns win.
 
 ## Independent transfer and durable acknowledgement
 

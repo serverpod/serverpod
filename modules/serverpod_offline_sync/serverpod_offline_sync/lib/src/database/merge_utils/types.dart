@@ -24,6 +24,9 @@ typedef MergeContext = ({
   Set<String> Function(String tableName) columnsUnknownToSender,
 });
 
+/// Fields that nobody has written, with the id of their record and a value.
+typedef UnwrittenFields = Map<MergeFieldKey, ({int id, Object? value})>;
+
 /// The merge context's field cache, with the node authoring the batch.
 ///
 /// The two are one parameter because they are only meaningful together: a

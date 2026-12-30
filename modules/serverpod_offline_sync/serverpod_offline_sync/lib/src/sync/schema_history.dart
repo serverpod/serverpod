@@ -83,6 +83,46 @@ class OfflineSyncSchemaHistory {
   Future<OfflineSyncSchemaVersion?> find(String hash) =>
       _find(hash, syncableOnly: false);
 
+  /// Stands for what an application holds that last synchronized before the
+  /// server recorded versions.
+  ///
+  /// It had the version of the server then, so it received every fact since. It
+  /// only lacks the values that the server's own migrations generated for its
+  /// rows, such as for the default `now`, because the migrations of the
+  /// application generate others.
+  Future<OfflineSyncSchemaVersion> findUnrecorded() {
+    final found = _reading.then((_) async {
+      while (await _readOlder()) {}
+      final generated = <(String, String)>{};
+      for (var index = 1; index < _versions.length; index++) {
+        final older = _versions[index].schema;
+        for (final table in _versions[index - 1].oldestTables) {
+          if (!older.hasTable(table.name)) continue;
+          for (final column in table.columns) {
+            if (!older.hasColumn(table.name, column.name) &&
+                column.addedValueSql(DatabaseDialect.sqlite) == null) {
+              generated.add((table.name, column.name));
+            }
+          }
+        }
+      }
+      return OfflineSyncSchemaVersion(
+        hash: 'unrecorded',
+        tables: [
+          for (final table in _versions.first.tables)
+            table.copyWith(
+              columns: [
+                for (final column in table.columns)
+                  if (!generated.contains((table.name, column.name))) column,
+              ],
+            ),
+        ],
+      );
+    });
+    _reading = found.then((_) {});
+    return found;
+  }
+
   /// The definition that an application on the [held] version gets for a column
   /// when it updates. Later migrations can change its default, but not the value
   /// that adding the column gave to the rows of the application.
@@ -108,9 +148,14 @@ class OfflineSyncSchemaHistory {
       for (var index = 0; ; index++) {
         if (index == _versions.length && !await _readOlder()) return null;
         final version = _versions[index];
+        final isFound = version.schema.hash == hash;
+        // Older migrations with the same hash can still rule the version out.
+        if (isFound && syncableOnly && index > 0 && index == _versions.length - 1) {
+          await _readOlder();
+        }
         // A change that isn't additive stops every version before it.
         if (syncableOnly && !version.canSync) return null;
-        if (version.schema.hash == hash) return version.schema;
+        if (isFound) return version.schema;
       }
     });
     _reading = found.then((_) {});
@@ -119,6 +164,8 @@ class OfflineSyncSchemaHistory {
 
   /// Adds the next older version that differs from the oldest one read.
   Future<bool> _readOlder() async {
+    bool isAdditive(List<TableDefinition> older, List<TableDefinition> newer) =>
+        findBreakingSyncChanges(older: older, newer: newer).isEmpty;
     try {
       while (await _older?.moveNext() ?? false) {
         final tables = findSyncTableDefinitions(
@@ -129,22 +176,25 @@ class OfflineSyncSchemaHistory {
         final newer = _versions.last;
         if (hash == newer.schema.hash) {
           newer.oldestTables = tables;
+          // The hash doesn't cover a renamed class, so an application that
+          // announces it can have either name.
+          if (newer != _versions.first && !isAdditive(tables, newer.tables)) {
+            newer.canSync = false;
+          }
           continue;
         }
 
         // Each step has to be additive, because a column can be removed and
         // added again. So does the whole way, because a later step can remove
         // the default that rows without the column need.
-        bool isAdditive(List<TableDefinition> newer) =>
-            findBreakingSyncChanges(older: tables, newer: newer).isEmpty;
         _versions.add(
           _ReadVersion(
             hash,
             tables,
             canSync:
                 newer.canSync &&
-                isAdditive(newer.tables) &&
-                isAdditive(_versions.first.tables),
+                isAdditive(tables, newer.tables) &&
+                isAdditive(tables, _versions.first.tables),
           ),
         );
         return true;
@@ -168,7 +218,9 @@ class _ReadVersion {
       oldestTables = tables;
 
   final OfflineSyncSchemaVersion schema;
-  final bool canSync;
+
+  /// Whether applications on this version can sync with the current one.
+  bool canSync;
 
   /// The definitions of the newest migration with this version.
   final List<TableDefinition> tables;

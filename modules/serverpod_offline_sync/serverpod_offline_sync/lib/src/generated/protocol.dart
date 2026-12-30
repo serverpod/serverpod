@@ -817,12 +817,6 @@ class Protocol extends _isd.DatabaseSerializationManager
           dartType: 'bool',
           columnDefault: 'false',
         ),
-        _isd.ColumnDefinition(
-          name: 'addedValue',
-          columnType: _isd.ColumnType.text,
-          isNullable: true,
-          dartType: 'String?',
-        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(

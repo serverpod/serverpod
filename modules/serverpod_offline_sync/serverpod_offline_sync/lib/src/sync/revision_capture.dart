@@ -23,15 +23,7 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
     );
 
     final existing = await find();
-    if (existing != null) {
-      if (syncTablesHash == null || existing.syncTablesHash != null) return existing;
-      // Until now, both sides could only sync on the same version.
-      return OfflineSyncPeer.db.updateRow(
-        session,
-        existing.copyWith(syncTablesHash: syncTablesHash),
-        columns: (t) => [t.syncTablesHash],
-      );
-    }
+    if (existing != null) return existing;
 
     final inserted = await OfflineSyncPeer.db.insert(
       session,

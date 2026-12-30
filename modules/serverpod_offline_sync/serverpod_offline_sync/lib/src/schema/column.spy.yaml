@@ -30,11 +30,6 @@ fields:
   ### that nobody has written the column yet.
   hasUnwrittenRows: bool, default=false
 
-  ### SQL literal of the value that all those rows got when the column was added,
-  ### or null when they differ. The current default of the column can't tell,
-  ### because a later migration can change it.
-  addedValue: String?
-
 indexes:
   crdt_schema_columns_table_column_idx:
     fields: tblId, name

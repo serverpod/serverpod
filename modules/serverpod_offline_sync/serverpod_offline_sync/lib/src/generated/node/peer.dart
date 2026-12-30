@@ -58,9 +58,9 @@ abstract class OfflineSyncPeer
 
   /// Hash of the synchronized schema the peer had when it first connected.
   ///
-  /// Set by the authoritative side only. The peer holds each space through this
-  /// version of the schema, unless its [OfflineSyncPeerCheckpoint] names a
-  /// newer one.
+  /// Set by the authoritative side only, and null for a peer from before it was
+  /// recorded. The peer holds each space through this version of the schema,
+  /// unless its [OfflineSyncPeerCheckpoint] names a newer one.
   String? syncTablesHash;
 
   @override
@@ -212,9 +212,9 @@ class OfflineSyncPeerTable extends _isd.Table<int?> {
 
   /// Hash of the synchronized schema the peer had when it first connected.
   ///
-  /// Set by the authoritative side only. The peer holds each space through this
-  /// version of the schema, unless its [OfflineSyncPeerCheckpoint] names a
-  /// newer one.
+  /// Set by the authoritative side only, and null for a peer from before it was
+  /// recorded. The peer holds each space through this version of the schema,
+  /// unless its [OfflineSyncPeerCheckpoint] names a newer one.
   late final _isd.ColumnString syncTablesHash;
 
   @override

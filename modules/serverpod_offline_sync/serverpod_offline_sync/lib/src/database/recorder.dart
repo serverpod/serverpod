@@ -720,23 +720,8 @@ class CrdtMutationRecorder {
       }
     }
     if (!targetsPrimaryKey && _foreignKeyProjector.needsProjection(tableName, null)) {
-      final suppliedValues = [for (final row in rows) row.toJsonForDatabase() as Map];
       rowIds.addAll(
-        await _context.findDomainRowIdsWhereColumnsIn(
-          tableName: tableName,
-          valuesByColumn: {
-            for (final column in conflictColumns)
-              if (column.columnName != 'spaceId')
-                column.columnName: {
-                  for (final values in suppliedValues)
-                    canonicalDomainValue(
-                      values[column.columnName],
-                      _context.columnsByTableAndName[tableName]?[column.columnName],
-                    ),
-                },
-          },
-          transaction: transaction,
-        ),
+        await _findConflictingRowIds(rows, conflictColumns, transaction),
       );
     }
     final projected = await _foreignKeyProjector.project(
@@ -1195,11 +1180,69 @@ class CrdtMutationRecorder {
     });
   }
 
+  /// Reads the columns that nobody has written in the rows that a write of
+  /// [rows] can change.
+  ///
+  /// Call it before the write and pass the result to [afterUpdate] or
+  /// [afterReinsert]. It's empty when the write names its [columns], because
+  /// that writes them whatever their value. [conflictColumns] are those of an
+  /// upsert.
+  Future<UnwrittenFields> readUnwrittenFields<T extends TableRow>(
+    List<T> rows,
+    List<Column>? columns,
+    Transaction transaction, {
+    List<Column> conflictColumns = const [],
+  }) async {
+    if (columns != null) return const {};
+    final tableName = rows.first.table.tableName;
+    final (_, schemaColumns) = _context.schema[tableName]!;
+    if (!schemaColumns.values.any((column) => column.hasUnwrittenRows)) {
+      return const {};
+    }
+
+    final rowIds = {
+      for (final row in rows)
+        if (row.id case final UuidValue rowId) rowId,
+    };
+    // Other conflict targets can update an existing row with a different id.
+    if (conflictColumns.any((column) => column.columnName != 'id')) {
+      rowIds.addAll(
+        await _findConflictingRowIds(rows, conflictColumns, transaction),
+      );
+    }
+    return _context.readUnwrittenFields(tableName, rowIds, transaction);
+  }
+
+  Future<Set<UuidValue>> _findConflictingRowIds<T extends TableRow>(
+    List<T> rows,
+    List<Column> conflictColumns,
+    Transaction transaction,
+  ) {
+    final tableName = rows.first.table.tableName;
+    final suppliedValues = [for (final row in rows) row.toJsonForDatabase() as Map];
+    return _context.findDomainRowIdsWhereColumnsIn(
+      tableName: tableName,
+      valuesByColumn: {
+        for (final column in conflictColumns)
+          if (column.columnName != 'spaceId')
+            column.columnName: {
+              for (final values in suppliedValues)
+                canonicalDomainValue(
+                  values[column.columnName],
+                  _context.columnsByTableAndName[tableName]?[column.columnName],
+                ),
+            },
+      },
+      transaction: transaction,
+    );
+  }
+
   /// Records a row insertion that reused an existing tombstoned domain row.
   Future<void> afterReinsert<T extends TableRow>(
     List<T> reinsertedRows,
-    Transaction transaction,
-  ) async {
+    Transaction transaction, {
+    UnwrittenFields unwrittenBefore = const {},
+  }) async {
     if (reinsertedRows.isEmpty) return;
 
     _databaseContext.watchEffects.record(
@@ -1212,11 +1255,11 @@ class CrdtMutationRecorder {
       rowIds,
       hlcManager,
     ) async {
-      final unwritten = (await _context.findStillUnwrittenFields(
-        tableName,
-        rowIds,
+      final stillUnwritten = await _context.findStillUnwrittenFields(
+        unwrittenBefore,
         transaction,
-      )).values.toSet();
+      );
+      final unwritten = {for (final field in stillUnwritten.values) field.id};
       final crdtDataRows = await _touchCrdtRows(
         await _context.findRequiredCrdtRows(
           tableName,
@@ -1311,6 +1354,9 @@ class CrdtMutationRecorder {
   /// projection is holding for the same field. Without the overlay the pass
   /// below would read that stale attempt as the authored value and restore it
   /// over the write.
+  ///
+  /// [unwrittenBefore] is what [readUnwrittenFields] returned before a write of
+  /// whole rows.
   Future<void> afterUpdate<T extends TableRow>(
     List<T> updatedRows,
     List<Column>? columns,
@@ -1321,6 +1367,7 @@ class CrdtMutationRecorder {
     Map<MergeRowKey, Map<String, Object?>> domainBeforeUpsert = const {},
     Map<MergeRowKey, Map<String, Object?>> upsertInputs = const {},
     Set<String> upsertConflictColumns = const {},
+    UnwrittenFields unwrittenBefore = const {},
   }) async {
     if (updatedRows.isEmpty) return;
 
@@ -1403,12 +1450,10 @@ class CrdtMutationRecorder {
           ...implicitForeignKeyRepairFields.difference(
             authoredOverlays.keys.toSet(),
           ),
-          if (columns == null)
-            ...(await _context.findStillUnwrittenFields(
-              tableName,
-              rowIds,
-              transaction,
-            )).keys,
+          ...(await _context.findStillUnwrittenFields(
+            unwrittenBefore,
+            transaction,
+          )).keys,
         },
       );
       if (projectionUnchanged &&

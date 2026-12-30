@@ -98,6 +98,25 @@ void main() {
       expect((await schemas.find(older.schema.hash))?.hash, older.schema.hash);
     });
 
+    test('when a class was renamed without changing the hash, '
+        'then apps with that hash can not sync.', () async {
+      final renamed = older.getTargetTableDefinitions();
+      final schemas = history(
+        Stream.fromIterable([
+          renamed,
+          [
+            for (final table in renamed)
+              if (table.name == 'person')
+                table.copyWith(dartName: 'OriginalPerson')
+              else
+                table,
+          ],
+        ]),
+      );
+
+      expect(await schemas.findSyncable(older.schema.hash), isNull);
+    });
+
     test('when an older definition can not be read, '
         'then apps from before it can not sync.', () async {
       final schemas = history(Stream.error(const FormatException('broken')));
