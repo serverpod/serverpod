@@ -437,6 +437,33 @@ void main() {
       );
     });
 
+    group('Given a file with a literal percent escape in its path', () {
+      setUp(() {
+        when(
+          () => mockObjects.get(
+            'test-bucket',
+            'uploads/revenue%20report.pdf',
+            downloadOptions: any(named: 'downloadOptions'),
+          ),
+        ).thenAnswer((_) async => (gcs.Object()..size = '0'));
+      });
+
+      test(
+        'when getting the public URL then the percent sign is encoded',
+        () async {
+          final url = await storage.publicDownloadUrl(
+            session: mockSession,
+            path: 'uploads/revenue%20report.pdf',
+          );
+
+          expect(
+            url.toString(),
+            'https://storage.googleapis.com/test-bucket/uploads/revenue%2520report.pdf',
+          );
+        },
+      );
+    });
+
     group('Given a missing file in the bucket', () {
       setUp(() {
         when(
@@ -804,6 +831,45 @@ void main() {
           ),
         );
         expect(url, contains('X-Goog-Signature='));
+      },
+    );
+
+    test(
+      'when creating a direct upload description for a path with a literal percent escape '
+      'then the percent sign is encoded in the URL',
+      () async {
+        final description = await storage.createUploadDescription(
+          session: mockSession,
+          path: 'uploads/revenue%20report.pdf',
+        );
+
+        final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+
+        expect(
+          Uri.parse(data['url'] as String).path,
+          '/test-bucket/uploads/revenue%2520report.pdf',
+        );
+      },
+    );
+
+    test(
+      'when creating a temporary download URL for a path with a literal percent escape '
+      'then the percent sign is encoded in the URL',
+      () async {
+        when(
+          () => mockObjects.get(
+            'test-bucket',
+            'uploads/revenue%20report.pdf',
+            downloadOptions: any(named: 'downloadOptions'),
+          ),
+        ).thenAnswer((_) async => (gcs.Object()..size = '10'));
+
+        final url = await storage.temporaryDownloadUrl(
+          session: mockSession,
+          path: 'uploads/revenue%20report.pdf',
+        );
+
+        expect(url.path, '/test-bucket/uploads/revenue%2520report.pdf');
       },
     );
 

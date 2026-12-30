@@ -54,6 +54,20 @@ void main() {
     );
 
     test(
+      'when building public URI for a path with a literal percent escape '
+      'then the percent sign is encoded',
+      () {
+        final uri = config.buildPublicUri(
+          'my-bucket',
+          'us-east-1',
+          'uploads/revenue%20report.pdf',
+        );
+
+        expect(uri.path, '/my-bucket/uploads/revenue%2520report.pdf');
+      },
+    );
+
+    test(
       'when getting service name '
       'then it returns the configured name',
       () {

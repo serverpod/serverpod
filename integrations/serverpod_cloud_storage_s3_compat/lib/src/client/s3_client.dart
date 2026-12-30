@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../config/s3_endpoint_config.dart';
 import 'exceptions.dart';
+import 'object_path.dart';
 
 /// Client for making signed requests to S3-compatible storage APIs.
 ///
@@ -80,16 +81,7 @@ class S3Client {
     }
 
     final bucketUri = _endpoints.buildBucketUri(_bucket, _region);
-    final unencodedPath = bucketUri.path.endsWith('/')
-        ? '${bucketUri.path}$key'
-        : '${bucketUri.path}/$key';
-    final normalizedPath = unencodedPath.startsWith('/')
-        ? unencodedPath
-        : '/$unencodedPath';
-    final encodedPath = normalizedPath
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
+    final encodedPath = buildEncodedObjectPath(bucketUri, key);
     final hostHeader = _buildHostHeader(bucketUri);
     final datetime = SigV4.generateDatetime();
     final credentialScope = SigV4.buildCredentialScope(
@@ -132,7 +124,7 @@ UNSIGNED-PAYLOAD''';
 
     return _buildUri(
       bucketUri: bucketUri,
-      path: unencodedPath,
+      encodedPath: encodedPath,
       canonicalQuery: SigV4.buildCanonicalQueryString(signedQuery),
     );
   }
@@ -146,13 +138,11 @@ UNSIGNED-PAYLOAD''';
     String method = 'GET',
   }) {
     final bucketUri = _endpoints.buildBucketUri(_bucket, _region);
-    final unencodedPath = bucketUri.path.endsWith('/')
-        ? '${bucketUri.path}$key'
-        : '${bucketUri.path}/$key';
+    final encodedPath = buildEncodedObjectPath(bucketUri, key);
     final canonicalQuery = SigV4.buildCanonicalQueryString(queryParams);
     final uri = _buildUri(
       bucketUri: bucketUri,
-      path: unencodedPath,
+      encodedPath: encodedPath,
       canonicalQuery: canonicalQuery,
     );
 
@@ -166,15 +156,6 @@ UNSIGNED-PAYLOAD''';
       _region,
       _service,
     );
-
-    // Normalize the path to avoid double slashes, then encode each segment
-    final normalizedPath = unencodedPath.startsWith('/')
-        ? unencodedPath
-        : '/$unencodedPath';
-    final encodedPath = normalizedPath
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
 
     final canonicalRequest =
         '''$method
@@ -265,14 +246,14 @@ $payload''';
 
   Uri _buildUri({
     required Uri bucketUri,
-    required String path,
+    required String encodedPath,
     required String canonicalQuery,
   }) {
     final uri = Uri(
       scheme: bucketUri.scheme,
       host: bucketUri.host,
       port: bucketUri.port,
-      path: path,
+      path: encodedPath,
     );
     if (canonicalQuery.isEmpty) return uri;
     return Uri.parse('$uri?$canonicalQuery');

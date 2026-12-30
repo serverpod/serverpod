@@ -118,6 +118,30 @@ void main() {
       },
     );
 
+    test(
+      'when creating direct upload description for a path with a literal percent escape '
+      'then the percent sign is encoded in the URL',
+      () async {
+        final description = await strategy.createUploadDescription(
+          accessKey: 'testAccessKey',
+          secretKey: 'testSecretKey',
+          bucket: 'my-bucket',
+          region: 'us-east-1',
+          path: 'uploads/revenue%20report.pdf',
+          expiration: const Duration(minutes: 10),
+          maxFileSize: 1024,
+          public: true,
+          endpoints: endpoints,
+        );
+        final data = jsonDecode(description.encode()) as Map<String, dynamic>;
+
+        expect(
+          Uri.parse(data['url'] as String).path,
+          '/my-bucket/uploads/revenue%2520report.pdf',
+        );
+      },
+    );
+
     group('when creating upload description for image file', () {
       late UploadDescription description;
 
@@ -420,6 +444,41 @@ void main() {
       ).firstMatch(await authorization)!.group(1);
 
       expect(signedHeaders, contains('x-amz-meta-userid'));
+    },
+  );
+
+  test(
+    'Given a PresignedPutUploadStrategy '
+    'when uploading data to a path with a literal percent escape '
+    'then the percent sign is encoded in the request path',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+
+      final requestPath = server.first.then((request) async {
+        await request.drain<void>();
+        request.response.statusCode = 200;
+        await request.response.close();
+        return request.requestedUri.path;
+      });
+
+      await PresignedPutUploadStrategy().uploadData(
+        accessKey: 'testAccessKey',
+        secretKey: 'testSecretKey',
+        bucket: 'test-bucket',
+        region: 'us-east-1',
+        data: ByteData(1),
+        path: 'uploads/revenue%20report.pdf',
+        public: false,
+        endpoints: CustomEndpointConfig(
+          baseUri: Uri.http('localhost:${server.port}', '/'),
+        ),
+      );
+
+      expect(
+        await requestPath,
+        '/test-bucket/uploads/revenue%2520report.pdf',
+      );
     },
   );
 

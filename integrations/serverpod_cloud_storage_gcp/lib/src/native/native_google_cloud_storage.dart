@@ -373,7 +373,7 @@ class NativeGoogleCloudStorage extends CloudStorage {
     }
     await statFile(session: session, path: path);
     final host = publicHost ?? 'storage.googleapis.com/$bucket';
-    return Uri.parse('https://$host/$path');
+    return Uri.parse('https://$host/${_encodePath(path)}');
   }
 
   @override
@@ -518,8 +518,7 @@ class NativeGoogleCloudStorage extends CloudStorage {
     final timestamp = _formatTimestamp(now);
 
     final host = 'storage.googleapis.com';
-    final encodedPath = path.split('/').map(Uri.encodeComponent).join('/');
-    final canonicalUri = '/$bucket/$encodedPath';
+    final canonicalUri = '/$bucket/${_encodePath(path)}';
     final credentialScope = '$datestamp/auto/storage/goog4_request';
 
     // Build canonical headers (must be sorted by lowercase header name)
@@ -587,6 +586,11 @@ class NativeGoogleCloudStorage extends CloudStorage {
   String _formatTimestamp(DateTime dt) {
     return '${_formatDatestamp(dt)}T${dt.hour.toString().padLeft(2, '0')}${dt.minute.toString().padLeft(2, '0')}${dt.second.toString().padLeft(2, '0')}Z';
   }
+
+  /// Percent-encodes each segment of an object [path], preserving the `/`
+  /// separators.
+  String _encodePath(String path) =>
+      path.split('/').map(Uri.encodeComponent).join('/');
 
   /// URI-encodes a string according to RFC 3986.
   String _uriEncode(String input) {

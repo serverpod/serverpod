@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:serverpod/serverpod.dart';
 
 import '../client/exceptions.dart';
+import '../client/object_path.dart';
 import '../config/s3_endpoint_config.dart';
 import 's3_upload_strategy.dart';
 
@@ -37,9 +38,7 @@ class PresignedPutUploadStrategy implements S3UploadStrategy {
     bool preventOverwrite = false,
   }) async {
     final bucketUri = endpoints.buildBucketUri(bucket, region);
-    final objectPath = bucketUri.path.endsWith('/')
-        ? '${bucketUri.path}$path'
-        : '${bucketUri.path}/$path';
+    final encodedPath = buildEncodedObjectPath(bucketUri, path);
 
     final datetime = SigV4.generateDatetime();
     final credentialScope = SigV4.buildCredentialScope(datetime, region, 's3');
@@ -67,11 +66,6 @@ class PresignedPutUploadStrategy implements S3UploadStrategy {
         .map((k) => '$k:${signedHeaderMap[k]}')
         .join('\n');
 
-    // URL-encode each path segment for the canonical request
-    final encodedPath = objectPath
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
     final canonicalRequest =
         '''PUT
 $encodedPath
@@ -104,7 +98,7 @@ $payloadHash''';
       scheme: bucketUri.scheme,
       host: bucketUri.host,
       port: bucketUri.port,
-      path: objectPath,
+      path: encodedPath,
     );
 
     final requestHeaders = <String, String>{
@@ -200,9 +194,7 @@ $payloadHash''';
     required Map<String, String> headers,
   }) {
     final bucketUri = endpoints.buildBucketUri(bucket, region);
-    final objectPath = bucketUri.path.endsWith('/')
-        ? '${bucketUri.path}$path'
-        : '${bucketUri.path}/$path';
+    final encodedPath = buildEncodedObjectPath(bucketUri, path);
 
     final datetime = SigV4.generateDatetime();
     final credentialScope = SigV4.buildCredentialScope(datetime, region, 's3');
@@ -229,11 +221,6 @@ $payloadHash''';
     };
 
     final canonicalQuery = SigV4.buildCanonicalQueryString(queryParams);
-    // URL-encode each path segment for the canonical request
-    final encodedPath = objectPath
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
 
     final canonicalRequest =
         '''PUT
@@ -264,7 +251,7 @@ UNSIGNED-PAYLOAD''';
       scheme: bucketUri.scheme,
       host: bucketUri.host,
       port: bucketUri.port,
-      path: objectPath,
+      path: encodedPath,
       queryParameters: queryParams,
     );
 

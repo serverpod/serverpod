@@ -1,9 +1,14 @@
+import '../client/object_path.dart';
+
 /// Extension for appending paths to URIs.
 extension UriPathExtension on Uri {
   /// Appends a path to this URI, returning a new URI.
   ///
   /// Unlike [Uri.resolve], this always appends regardless of trailing slash.
   /// Resolves `.` and `..` segments per RFC 3986.
+  ///
+  /// The [path] must be unencoded. It is percent-encoded when appended, so a
+  /// literal `%20` becomes `%2520`.
   ///
   /// Example:
   /// ```dart
@@ -16,7 +21,7 @@ extension UriPathExtension on Uri {
     final baseWithSlash = this.path.endsWith('/')
         ? this
         : replace(path: '${this.path}/');
-    return baseWithSlash.resolve(path);
+    return baseWithSlash.resolve(encodePathSegments(path));
   }
 }
 
