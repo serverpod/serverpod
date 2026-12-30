@@ -1,0 +1,1 @@
+- fix: Fixes the "Failed to parse index definition" error when reading the database schema with `postgres` 3.9.0.
