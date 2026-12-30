@@ -136,17 +136,14 @@ class UuidIdModelTable extends _is.Table<_is.UuidValue> {
     : super(
         tableName: 'uuid_id_model',
         idHasDefault: false,
-      ) {
-    updateTable = UuidIdModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+      );
 
-  late final UuidIdModelUpdateTable updateTable;
+  late final UuidIdModelUpdateTable updateTable = UuidIdModelUpdateTable(this);
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

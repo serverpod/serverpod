@@ -177,29 +177,25 @@ class UniqueNoReleaseUpdateTable
 
 class UniqueNoReleaseTable extends _isd.Table<_isc.UuidValue?> {
   UniqueNoReleaseTable({super.tableRelation})
-    : super(tableName: 'unique_no_release') {
-    updateTable = UniqueNoReleaseUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    categoryId = _isd.ColumnInt(
-      'categoryId',
-      this,
-    );
-    value = _isd.ColumnUuid(
-      'value',
-      this,
-    );
-  }
+    : super(tableName: 'unique_no_release');
 
-  late final UniqueNoReleaseUpdateTable updateTable;
+  late final UniqueNoReleaseUpdateTable updateTable =
+      UniqueNoReleaseUpdateTable(this);
 
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnInt categoryId;
+  late final _isd.ColumnInt categoryId = _isd.ColumnInt(
+    'categoryId',
+    this,
+  );
 
-  late final _isd.ColumnUuid value;
+  late final _isd.ColumnUuid value = _isd.ColumnUuid(
+    'value',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

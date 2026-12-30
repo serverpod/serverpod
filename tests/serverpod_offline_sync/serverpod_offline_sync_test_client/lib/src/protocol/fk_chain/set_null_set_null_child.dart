@@ -218,30 +218,26 @@ class FkChainSetNullSetNullChildUpdateTable
 
 class FkChainSetNullSetNullChildTable extends _isd.Table<_isc.UuidValue?> {
   FkChainSetNullSetNullChildTable({super.tableRelation})
-    : super(tableName: 'fk_chain_set_null_set_null_child') {
-    updateTable = FkChainSetNullSetNullChildUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    setNullMiddleId = _isd.ColumnUuid(
-      'setNullMiddleId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_chain_set_null_set_null_child');
 
-  late final FkChainSetNullSetNullChildUpdateTable updateTable;
+  late final FkChainSetNullSetNullChildUpdateTable updateTable =
+      FkChainSetNullSetNullChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnUuid setNullMiddleId;
+  late final _isd.ColumnUuid setNullMiddleId = _isd.ColumnUuid(
+    'setNullMiddleId',
+    this,
+  );
 
   _izcicqvj.FkChainSetNullMiddleTable? _setNullMiddle;
 

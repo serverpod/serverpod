@@ -263,33 +263,29 @@ class CustomIdRelatedTable extends _is.Table<String> {
     : super(
         tableName: 'custom_id_related',
         idHasDefault: false,
-      ) {
-    updateTable = CustomIdRelatedUpdateTable(this);
-    stringId = _is.ColumnString(
-      'stringId',
-      this,
-    );
-    dateTimeId = _is.ColumnDateTime(
-      'dateTimeId',
-      this,
-    );
-    durationId = _is.ColumnDuration(
-      'durationId',
-      this,
-    );
-  }
+      );
 
-  late final CustomIdRelatedUpdateTable updateTable;
+  late final CustomIdRelatedUpdateTable updateTable =
+      CustomIdRelatedUpdateTable(this);
 
-  late final _is.ColumnString stringId;
+  late final _is.ColumnString stringId = _is.ColumnString(
+    'stringId',
+    this,
+  );
 
   _i7tbipax.StringIdModelTable? _string;
 
-  late final _is.ColumnDateTime dateTimeId;
+  late final _is.ColumnDateTime dateTimeId = _is.ColumnDateTime(
+    'dateTimeId',
+    this,
+  );
 
   _iddrsmux.DateTimeIdModelTable? _dateTime;
 
-  late final _is.ColumnDuration durationId;
+  late final _is.ColumnDuration durationId = _is.ColumnDuration(
+    'durationId',
+    this,
+  );
 
   _ipwirpu1.DurationIdModelTable? _duration;
 

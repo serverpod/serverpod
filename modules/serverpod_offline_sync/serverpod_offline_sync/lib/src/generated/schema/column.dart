@@ -246,55 +246,49 @@ class CrdtSchemaColumnUpdateTable
 
 class CrdtSchemaColumnTable extends _isd.Table<int?> {
   CrdtSchemaColumnTable({super.tableRelation})
-    : super(tableName: 'crdt_schema_columns') {
-    updateTable = CrdtSchemaColumnUpdateTable(this);
-    tblId = _isd.ColumnInt(
-      'tblId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    columnType = _isd.ColumnString(
-      'columnType',
-      this,
-    );
-    dartType = _isd.ColumnString(
-      'dartType',
-      this,
-    );
-    isNullable = _isd.ColumnBool(
-      'isNullable',
-      this,
-    );
-  }
+    : super(tableName: 'crdt_schema_columns');
 
-  late final CrdtSchemaColumnUpdateTable updateTable;
+  late final CrdtSchemaColumnUpdateTable updateTable =
+      CrdtSchemaColumnUpdateTable(this);
 
-  late final _isd.ColumnInt tblId;
+  late final _isd.ColumnInt tblId = _isd.ColumnInt(
+    'tblId',
+    this,
+  );
 
   /// Reference to the table this column belongs to.
   _icw2tu00.CrdtSchemaTableTable? _tbl;
 
   /// Name of the column.
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   /// Database storage type of the column, as Serverpod's stable ColumnType
   /// enum name.
   ///
   /// Persisted so schema reconciliation can detect storage-type changes
   /// before trusting or rebuilding projection state.
-  late final _isd.ColumnString columnType;
+  late final _isd.ColumnString columnType = _isd.ColumnString(
+    'columnType',
+    this,
+  );
 
   /// Canonical Dart type of the column, including nullability (e.g. `int?`).
   ///
   /// Records the dynamic value semantics of the column: one database type can
   /// back several Dart types, and one Dart type can use different storage.
-  late final _isd.ColumnString dartType;
+  late final _isd.ColumnString dartType = _isd.ColumnString(
+    'dartType',
+    this,
+  );
 
   /// Whether the column is nullable.
-  late final _isd.ColumnBool isNullable;
+  late final _isd.ColumnBool isNullable = _isd.ColumnBool(
+    'isNullable',
+    this,
+  );
 
   _icw2tu00.CrdtSchemaTableTable get tbl {
     if (_tbl != null) return _tbl!;

@@ -252,45 +252,41 @@ class OfflineSyncSpaceUpdateTable
 
 class OfflineSyncSpaceTable extends _isd.Table<int?> {
   OfflineSyncSpaceTable({super.tableRelation})
-    : super(tableName: 'offline_sync_spaces') {
-    updateTable = OfflineSyncSpaceUpdateTable(this);
-    uuidSpaceId = _isd.ColumnUuid(
-      'uuidSpaceId',
-      this,
-      hasDefault: true,
-    );
-    lastHlc = _isd.ColumnStructured<_icw2tu00.Hlc>(
-      'lastHlc',
-      this,
-    );
-    syncRevision = _isd.ColumnInt(
-      'syncRevision',
-      this,
-      hasDefault: true,
-    );
-    projectionSchemaHash = _isd.ColumnString(
-      'projectionSchemaHash',
-      this,
-    );
-  }
+    : super(tableName: 'offline_sync_spaces');
 
-  late final OfflineSyncSpaceUpdateTable updateTable;
+  late final OfflineSyncSpaceUpdateTable updateTable =
+      OfflineSyncSpaceUpdateTable(this);
 
   /// Space identifier string.
-  late final _isd.ColumnUuid uuidSpaceId;
+  late final _isd.ColumnUuid uuidSpaceId = _isd.ColumnUuid(
+    'uuidSpaceId',
+    this,
+    hasDefault: true,
+  );
 
   /// Greatest HLC a local clock has written or merged into this space.
   ///
   /// Writes observe it under the space lock, so they follow facts committed by
   /// other users' clocks.
-  late final _isd.ColumnStructured<_icw2tu00.Hlc> lastHlc;
+  late final _isd.ColumnStructured<_icw2tu00.Hlc> lastHlc =
+      _isd.ColumnStructured<_icw2tu00.Hlc>(
+        'lastHlc',
+        this,
+      );
 
   /// Local committed delivery revision, allocated while holding this space's lock.
-  late final _isd.ColumnInt syncRevision;
+  late final _isd.ColumnInt syncRevision = _isd.ColumnInt(
+    'syncRevision',
+    this,
+    hasDefault: true,
+  );
 
   /// Synchronized schema used to materialize this space's local domain rows.
   /// A missing hash requires projection before this database can sync.
-  late final _isd.ColumnString projectionSchemaHash;
+  late final _isd.ColumnString projectionSchemaHash = _isd.ColumnString(
+    'projectionSchemaHash',
+    this,
+  );
 
   /// The authors associated with the space and their observed causal clocks.
   _icw2tu00.OfflineSyncSpaceNodeTable? ___nodes;

@@ -229,34 +229,31 @@ class OrganizationUpdateTable extends _is.UpdateTable<OrganizationTable> {
 }
 
 class OrganizationTable extends _is.Table<_is.UuidValue?> {
-  OrganizationTable({super.tableRelation}) : super(tableName: 'organization') {
-    updateTable = OrganizationUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    cityId = _is.ColumnUuid(
-      'cityId',
-      this,
-    );
-  }
+  OrganizationTable({super.tableRelation}) : super(tableName: 'organization');
 
-  late final OrganizationUpdateTable updateTable;
+  late final OrganizationUpdateTable updateTable = OrganizationUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
   _iensfz4m.PersonTable? ___people;
 
   _is.ManyRelation<_iensfz4m.PersonTable>? _people;
 
-  late final _is.ColumnUuid cityId;
+  late final _is.ColumnUuid cityId = _is.ColumnUuid(
+    'cityId',
+    this,
+  );
 
   _ior3absd.CityTable? _city;
 

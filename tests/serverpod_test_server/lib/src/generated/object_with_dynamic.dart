@@ -303,48 +303,46 @@ class ObjectWithDynamicUpdateTable
 
 class ObjectWithDynamicTable extends _is.Table<int?> {
   ObjectWithDynamicTable({super.tableRelation})
-    : super(tableName: 'object_with_dynamic') {
-    updateTable = ObjectWithDynamicUpdateTable(this);
-    payload = _is.ColumnSerializable<dynamic>(
-      'payload',
-      this,
-    );
-    jsonbPayload = _is.ColumnStructured<dynamic>(
-      'jsonbPayload',
-      this,
-    );
-    payloadList = _is.ColumnSerializable<List<dynamic>>(
-      'payloadList',
-      this,
-    );
-    payloadMap = _is.ColumnSerializable<Map<String, dynamic>>(
-      'payloadMap',
-      this,
-    );
-    payloadSet = _is.ColumnSerializable<Set<dynamic>>(
-      'payloadSet',
-      this,
-    );
-    payloadMapWithDynamicKeys = _is.ColumnStructured<Map<dynamic, dynamic>>(
-      'payloadMapWithDynamicKeys',
-      this,
-    );
-  }
+    : super(tableName: 'object_with_dynamic');
 
-  late final ObjectWithDynamicUpdateTable updateTable;
+  late final ObjectWithDynamicUpdateTable updateTable =
+      ObjectWithDynamicUpdateTable(this);
 
-  late final _is.ColumnSerializable<dynamic> payload;
+  late final _is.ColumnSerializable<dynamic> payload =
+      _is.ColumnSerializable<dynamic>(
+        'payload',
+        this,
+      );
 
-  late final _is.ColumnStructured<dynamic> jsonbPayload;
+  late final _is.ColumnStructured<dynamic> jsonbPayload =
+      _is.ColumnStructured<dynamic>(
+        'jsonbPayload',
+        this,
+      );
 
-  late final _is.ColumnSerializable<List<dynamic>> payloadList;
+  late final _is.ColumnSerializable<List<dynamic>> payloadList =
+      _is.ColumnSerializable<List<dynamic>>(
+        'payloadList',
+        this,
+      );
 
-  late final _is.ColumnSerializable<Map<String, dynamic>> payloadMap;
+  late final _is.ColumnSerializable<Map<String, dynamic>> payloadMap =
+      _is.ColumnSerializable<Map<String, dynamic>>(
+        'payloadMap',
+        this,
+      );
 
-  late final _is.ColumnSerializable<Set<dynamic>> payloadSet;
+  late final _is.ColumnSerializable<Set<dynamic>> payloadSet =
+      _is.ColumnSerializable<Set<dynamic>>(
+        'payloadSet',
+        this,
+      );
 
   late final _is.ColumnStructured<Map<dynamic, dynamic>>
-  payloadMapWithDynamicKeys;
+  payloadMapWithDynamicKeys = _is.ColumnStructured<Map<dynamic, dynamic>>(
+    'payloadMapWithDynamicKeys',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

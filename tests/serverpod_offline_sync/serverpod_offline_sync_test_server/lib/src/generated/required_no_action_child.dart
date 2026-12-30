@@ -208,30 +208,26 @@ class RequiredNoActionChildUpdateTable
 
 class RequiredNoActionChildTable extends _is.Table<_is.UuidValue?> {
   RequiredNoActionChildTable({super.tableRelation})
-    : super(tableName: 'required_no_action_child') {
-    updateTable = RequiredNoActionChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'required_no_action_child');
 
-  late final RequiredNoActionChildUpdateTable updateTable;
+  late final RequiredNoActionChildUpdateTable updateTable =
+      RequiredNoActionChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _parent;
 

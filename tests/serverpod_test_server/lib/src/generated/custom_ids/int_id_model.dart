@@ -136,17 +136,14 @@ class IntIdModelTable extends _is.Table<int> {
     : super(
         tableName: 'int_id_model',
         idHasDefault: false,
-      ) {
-    updateTable = IntIdModelUpdateTable(this);
-    value = _is.ColumnString(
-      'value',
-      this,
-    );
-  }
+      );
 
-  late final IntIdModelUpdateTable updateTable;
+  late final IntIdModelUpdateTable updateTable = IntIdModelUpdateTable(this);
 
-  late final _is.ColumnString value;
+  late final _is.ColumnString value = _is.ColumnString(
+    'value',
+    this,
+  );
 
   @override
   List<_is.Column> get columns => [

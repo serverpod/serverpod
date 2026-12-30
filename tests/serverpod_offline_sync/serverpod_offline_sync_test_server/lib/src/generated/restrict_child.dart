@@ -204,30 +204,27 @@ class RestrictChildUpdateTable extends _is.UpdateTable<RestrictChildTable> {
 
 class RestrictChildTable extends _is.Table<_is.UuidValue?> {
   RestrictChildTable({super.tableRelation})
-    : super(tableName: 'restrict_child') {
-    updateTable = RestrictChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'restrict_child');
 
-  late final RestrictChildUpdateTable updateTable;
+  late final RestrictChildUpdateTable updateTable = RestrictChildUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _parent;
 

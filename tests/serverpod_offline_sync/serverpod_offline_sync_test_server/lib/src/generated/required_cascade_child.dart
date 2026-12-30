@@ -208,30 +208,26 @@ class RequiredCascadeChildUpdateTable
 
 class RequiredCascadeChildTable extends _is.Table<_is.UuidValue?> {
   RequiredCascadeChildTable({super.tableRelation})
-    : super(tableName: 'required_cascade_child') {
-    updateTable = RequiredCascadeChildUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    parentId = _is.ColumnUuid(
-      'parentId',
-      this,
-    );
-  }
+    : super(tableName: 'required_cascade_child');
 
-  late final RequiredCascadeChildUpdateTable updateTable;
+  late final RequiredCascadeChildUpdateTable updateTable =
+      RequiredCascadeChildUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid parentId;
+  late final _is.ColumnUuid parentId = _is.ColumnUuid(
+    'parentId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _parent;
 

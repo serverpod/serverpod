@@ -208,30 +208,26 @@ class FkChainCascadeMiddleUpdateTable
 
 class FkChainCascadeMiddleTable extends _isd.Table<_isc.UuidValue?> {
   FkChainCascadeMiddleTable({super.tableRelation})
-    : super(tableName: 'fk_chain_cascade_middle') {
-    updateTable = FkChainCascadeMiddleUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    rootId = _isd.ColumnUuid(
-      'rootId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_chain_cascade_middle');
 
-  late final FkChainCascadeMiddleUpdateTable updateTable;
+  late final FkChainCascadeMiddleUpdateTable updateTable =
+      FkChainCascadeMiddleUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnUuid rootId;
+  late final _isd.ColumnUuid rootId = _isd.ColumnUuid(
+    'rootId',
+    this,
+  );
 
   _iv6n0jeb.FkChainRootTable? _root;
 

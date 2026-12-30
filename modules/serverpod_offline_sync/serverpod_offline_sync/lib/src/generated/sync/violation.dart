@@ -416,104 +416,92 @@ class OfflineSyncIntegrityViolationUpdateTable
 
 class OfflineSyncIntegrityViolationTable extends _isd.Table<int?> {
   OfflineSyncIntegrityViolationTable({super.tableRelation})
-    : super(tableName: 'offline_sync_integrity_violations') {
-    updateTable = OfflineSyncIntegrityViolationUpdateTable(this);
-    type = _isd.ColumnEnum(
-      'type',
-      this,
-      _isd.EnumSerialization.byName,
-    );
-    domainTableName = _isd.ColumnString(
-      'domainTableName',
-      this,
-    );
-    uuidRowId = _isd.ColumnUuid(
-      'uuidRowId',
-      this,
-    );
-    ownerSpaceUuid = _isd.ColumnUuid(
-      'ownerSpaceUuid',
-      this,
-    );
-    incomingSpaceUuid = _isd.ColumnUuid(
-      'incomingSpaceUuid',
-      this,
-    );
-    operation = _isd.ColumnEnum(
-      'operation',
-      this,
-      _isd.EnumSerialization.byName,
-    );
-    uuidNodeId = _isd.ColumnUuid(
-      'uuidNodeId',
-      this,
-    );
-    crdtDataRowId = _isd.ColumnInt(
-      'crdtDataRowId',
-      this,
-    );
-    hlcDatetime = _isd.ColumnDateTime(
-      'hlcDatetime',
-      this,
-    );
-    hlcCounter = _isd.ColumnInt(
-      'hlcCounter',
-      this,
-    );
-    firstSeenAt = _isd.ColumnDateTime(
-      'firstSeenAt',
-      this,
-    );
-    lastSeenAt = _isd.ColumnDateTime(
-      'lastSeenAt',
-      this,
-    );
-    occurrences = _isd.ColumnInt(
-      'occurrences',
-      this,
-    );
-  }
+    : super(tableName: 'offline_sync_integrity_violations');
 
-  late final OfflineSyncIntegrityViolationUpdateTable updateTable;
+  late final OfflineSyncIntegrityViolationUpdateTable updateTable =
+      OfflineSyncIntegrityViolationUpdateTable(this);
 
   /// High-level integrity violation category.
-  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncViolationType> type;
+  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncViolationType> type =
+      _isd.ColumnEnum(
+        'type',
+        this,
+        _isd.EnumSerialization.byName,
+      );
 
   /// Durable table name for the violated domain row.
-  late final _isd.ColumnString domainTableName;
+  late final _isd.ColumnString domainTableName = _isd.ColumnString(
+    'domainTableName',
+    this,
+  );
 
   /// Domain row UUID involved in the violation.
-  late final _isd.ColumnUuid uuidRowId;
+  late final _isd.ColumnUuid uuidRowId = _isd.ColumnUuid(
+    'uuidRowId',
+    this,
+  );
 
   /// Global space UUID that owns the physical domain row, when known.
-  late final _isd.ColumnUuid ownerSpaceUuid;
+  late final _isd.ColumnUuid ownerSpaceUuid = _isd.ColumnUuid(
+    'ownerSpaceUuid',
+    this,
+  );
 
   /// Global space UUID that attempted to operate on the row.
-  late final _isd.ColumnUuid incomingSpaceUuid;
+  late final _isd.ColumnUuid incomingSpaceUuid = _isd.ColumnUuid(
+    'incomingSpaceUuid',
+    this,
+  );
 
   /// Merge or sync operation that observed the violation.
-  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncViolationOperation> operation;
+  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncViolationOperation>
+  operation = _isd.ColumnEnum(
+    'operation',
+    this,
+    _isd.EnumSerialization.byName,
+  );
 
   /// UUID of the node that authored the rejected change, when known.
-  late final _isd.ColumnUuid uuidNodeId;
+  late final _isd.ColumnUuid uuidNodeId = _isd.ColumnUuid(
+    'uuidNodeId',
+    this,
+  );
 
   /// Local CRDT metadata row id observed for the rejected operation, when known.
-  late final _isd.ColumnInt crdtDataRowId;
+  late final _isd.ColumnInt crdtDataRowId = _isd.ColumnInt(
+    'crdtDataRowId',
+    this,
+  );
 
   /// Last observed HLC datetime for the rejected change, when known.
-  late final _isd.ColumnDateTime hlcDatetime;
+  late final _isd.ColumnDateTime hlcDatetime = _isd.ColumnDateTime(
+    'hlcDatetime',
+    this,
+  );
 
   /// Last observed HLC counter for the rejected change, when known.
-  late final _isd.ColumnInt hlcCounter;
+  late final _isd.ColumnInt hlcCounter = _isd.ColumnInt(
+    'hlcCounter',
+    this,
+  );
 
   /// First time this violation key was observed.
-  late final _isd.ColumnDateTime firstSeenAt;
+  late final _isd.ColumnDateTime firstSeenAt = _isd.ColumnDateTime(
+    'firstSeenAt',
+    this,
+  );
 
   /// Most recent time this violation key was observed.
-  late final _isd.ColumnDateTime lastSeenAt;
+  late final _isd.ColumnDateTime lastSeenAt = _isd.ColumnDateTime(
+    'lastSeenAt',
+    this,
+  );
 
   /// Number of times this violation key has been observed.
-  late final _isd.ColumnInt occurrences;
+  late final _isd.ColumnInt occurrences = _isd.ColumnInt(
+    'occurrences',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

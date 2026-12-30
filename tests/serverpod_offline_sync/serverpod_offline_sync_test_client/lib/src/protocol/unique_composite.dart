@@ -175,31 +175,27 @@ class UniqueCompositeUpdateTable
 
 class UniqueCompositeTable extends _isd.Table<_isc.UuidValue?> {
   UniqueCompositeTable({super.tableRelation})
-    : super(tableName: 'unique_composite') {
-    updateTable = UniqueCompositeUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    scope = _isd.ColumnString(
-      'scope',
-      this,
-    );
-    value = _isd.ColumnString(
-      'value',
-      this,
-    );
-  }
+    : super(tableName: 'unique_composite');
 
-  late final UniqueCompositeUpdateTable updateTable;
+  late final UniqueCompositeUpdateTable updateTable =
+      UniqueCompositeUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// This scope field has no relation with the CRDT sync layer.
-  late final _isd.ColumnString scope;
+  late final _isd.ColumnString scope = _isd.ColumnString(
+    'scope',
+    this,
+  );
 
-  late final _isd.ColumnString value;
+  late final _isd.ColumnString value = _isd.ColumnString(
+    'value',
+    this,
+  );
 
   @override
   List<_isd.Column> get columns => [

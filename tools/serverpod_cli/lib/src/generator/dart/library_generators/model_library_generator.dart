@@ -2456,7 +2456,7 @@ class SerializableModelLibraryGenerator {
       );
 
       c.constructors.add(
-        _buildModelTableClassConstructor(tableName, fields, classDefinition),
+        _buildModelTableClassConstructor(tableName, classDefinition),
       );
 
       c.fields.add(
@@ -2465,17 +2465,14 @@ class SerializableModelLibraryGenerator {
             ..name = 'updateTable'
             ..late = true
             ..modifier = FieldModifier.final$
-            ..type = refer('${className}UpdateTable'),
+            ..type = refer('${className}UpdateTable')
+            ..assignment = refer(
+              '${className}UpdateTable',
+            ).call([refer('this')]).code,
         ),
       );
 
-      c.fields.addAll(
-        _buildModelTableClassFields(
-          fields,
-          classDefinition.subDirParts,
-          isTableOwner: classDefinition.isTableOwner(serverCode),
-        ),
-      );
+      c.fields.addAll(_buildModelTableClassFields(fields, classDefinition));
 
       c.methods.addAll([
         ..._buildModelTableClassRelationGetters(
@@ -2696,9 +2693,10 @@ class SerializableModelLibraryGenerator {
 
   List<Field> _buildModelTableClassFields(
     List<SerializableModelFieldDefinition> fields,
-    List<String> subDirParts, {
-    required bool isTableOwner,
-  }) {
+    ModelClassDefinition classDefinition,
+  ) {
+    var subDirParts = classDefinition.subDirParts;
+    var isTableOwner = classDefinition.isTableOwner(serverCode);
     List<Field> tableFields = [];
 
     for (var field in fields) {
@@ -2729,7 +2727,15 @@ class SerializableModelLibraryGenerator {
                           ]
                         : [],
                   ),
-              ),
+              )
+              ..assignment =
+                  (field.type.isEnumType
+                          ? _buildModelTableEnumFieldTypeReference(field)
+                          : _buildModelTableGeneralFieldExpression(
+                              field,
+                              classDefinition,
+                            ))
+                      .code,
           ),
         );
       } else if (field.relation is ObjectRelationDefinition) {
@@ -3034,7 +3040,6 @@ class SerializableModelLibraryGenerator {
 
   Constructor _buildModelTableClassConstructor(
     String tableName,
-    List<SerializableModelFieldDefinition> fields,
     ModelClassDefinition classDefinition,
   ) {
     return Constructor((constructorBuilder) {
@@ -3053,30 +3058,6 @@ class SerializableModelLibraryGenerator {
             'idHasDefault': literalFalse,
         }).code,
       );
-
-      constructorBuilder.body = Block.of([
-        refer('updateTable')
-            .assign(
-              refer(
-                '${classDefinition.className}UpdateTable',
-              ).call([refer('this')]),
-            )
-            .statement,
-        for (var field in fields.where(
-          (field) => field.shouldPersist,
-        ))
-          if (!(field.name == 'id' && classDefinition.isTableOwner(serverCode)))
-            refer(_createDatabaseFieldName(field))
-                .assign(
-                  field.type.isEnumType
-                      ? _buildModelTableEnumFieldTypeReference(field)
-                      : _buildModelTableGeneralFieldExpression(
-                          field,
-                          classDefinition,
-                        ),
-                )
-                .statement,
-      ]);
     });
   }
 

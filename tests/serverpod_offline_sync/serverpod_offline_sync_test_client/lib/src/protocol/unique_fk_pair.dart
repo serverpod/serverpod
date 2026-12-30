@@ -245,39 +245,34 @@ class UniqueFkPairUpdateTable extends _isd.UpdateTable<UniqueFkPairTable> {
 }
 
 class UniqueFkPairTable extends _isd.Table<_isc.UuidValue?> {
-  UniqueFkPairTable({super.tableRelation})
-    : super(tableName: 'unique_fk_pair') {
-    updateTable = UniqueFkPairUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-    leftId = _isd.ColumnUuid(
-      'leftId',
-      this,
-    );
-    rightId = _isd.ColumnUuid(
-      'rightId',
-      this,
-    );
-  }
+  UniqueFkPairTable({super.tableRelation}) : super(tableName: 'unique_fk_pair');
 
-  late final UniqueFkPairUpdateTable updateTable;
+  late final UniqueFkPairUpdateTable updateTable = UniqueFkPairUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _isd.ColumnUuid leftId;
+  late final _isd.ColumnUuid leftId = _isd.ColumnUuid(
+    'leftId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _left;
 
-  late final _isd.ColumnUuid rightId;
+  late final _isd.ColumnUuid rightId = _isd.ColumnUuid(
+    'rightId',
+    this,
+  );
 
   _iensfz4m.PersonTable? _right;
 

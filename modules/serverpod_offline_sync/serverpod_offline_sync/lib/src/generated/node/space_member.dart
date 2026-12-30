@@ -224,35 +224,32 @@ class OfflineSyncSpaceMemberUpdateTable
 
 class OfflineSyncSpaceMemberTable extends _isd.Table<int?> {
   OfflineSyncSpaceMemberTable({super.tableRelation})
-    : super(tableName: 'offline_sync_space_members') {
-    updateTable = OfflineSyncSpaceMemberUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    userUuid = _isd.ColumnUuid(
-      'userUuid',
-      this,
-    );
-    role = _isd.ColumnEnum(
-      'role',
-      this,
-      _isd.EnumSerialization.byName,
-    );
-  }
+    : super(tableName: 'offline_sync_space_members');
 
-  late final OfflineSyncSpaceMemberUpdateTable updateTable;
+  late final OfflineSyncSpaceMemberUpdateTable updateTable =
+      OfflineSyncSpaceMemberUpdateTable(this);
 
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// Shared space this membership grants access to.
   _icw2tu00.OfflineSyncSpaceTable? _space;
 
   /// Auth user UUID that may access the space.
-  late final _isd.ColumnUuid userUuid;
+  late final _isd.ColumnUuid userUuid = _isd.ColumnUuid(
+    'userUuid',
+    this,
+  );
 
   /// CRDT access role for this shared-space membership.
-  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncSpaceRole> role;
+  late final _isd.ColumnEnum<_icw2tu00.OfflineSyncSpaceRole> role =
+      _isd.ColumnEnum(
+        'role',
+        this,
+        _isd.EnumSerialization.byName,
+      );
 
   _icw2tu00.OfflineSyncSpaceTable get space {
     if (_space != null) return _space!;

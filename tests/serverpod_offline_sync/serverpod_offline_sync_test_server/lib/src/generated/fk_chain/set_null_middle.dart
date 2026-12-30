@@ -216,30 +216,26 @@ class FkChainSetNullMiddleUpdateTable
 
 class FkChainSetNullMiddleTable extends _is.Table<_is.UuidValue?> {
   FkChainSetNullMiddleTable({super.tableRelation})
-    : super(tableName: 'fk_chain_set_null_middle') {
-    updateTable = FkChainSetNullMiddleUpdateTable(this);
-    spaceId = _is.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _is.ColumnString(
-      'name',
-      this,
-    );
-    cascadeMiddleId = _is.ColumnUuid(
-      'cascadeMiddleId',
-      this,
-    );
-  }
+    : super(tableName: 'fk_chain_set_null_middle');
 
-  late final FkChainSetNullMiddleUpdateTable updateTable;
+  late final FkChainSetNullMiddleUpdateTable updateTable =
+      FkChainSetNullMiddleUpdateTable(this);
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _is.ColumnInt spaceId;
+  late final _is.ColumnInt spaceId = _is.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _is.ColumnString name;
+  late final _is.ColumnString name = _is.ColumnString(
+    'name',
+    this,
+  );
 
-  late final _is.ColumnUuid cascadeMiddleId;
+  late final _is.ColumnUuid cascadeMiddleId = _is.ColumnUuid(
+    'cascadeMiddleId',
+    this,
+  );
 
   _i2nw0ajk.FkChainCascadeMiddleTable? _cascadeMiddle;
 

@@ -220,35 +220,33 @@ class CrdtDataAttemptedValueUpdateTable
 
 class CrdtDataAttemptedValueTable extends _isd.Table<int?> {
   CrdtDataAttemptedValueTable({super.tableRelation})
-    : super(tableName: 'crdt_data_attempted_value') {
-    updateTable = CrdtDataAttemptedValueUpdateTable(this);
-    fieldId = _isd.ColumnInt(
-      'fieldId',
-      this,
-    );
-    value = _isd.ColumnStructured<dynamic>(
-      'value',
-      this,
-    );
-    projectionReason = _isd.ColumnEnum(
-      'projectionReason',
-      this,
-      _isd.EnumSerialization.byIndex,
-    );
-  }
+    : super(tableName: 'crdt_data_attempted_value');
 
-  late final CrdtDataAttemptedValueUpdateTable updateTable;
+  late final CrdtDataAttemptedValueUpdateTable updateTable =
+      CrdtDataAttemptedValueUpdateTable(this);
 
   /// The field whose authored value this row preserves.
-  late final _isd.ColumnInt fieldId;
+  late final _isd.ColumnInt fieldId = _isd.ColumnInt(
+    'fieldId',
+    this,
+  );
 
   _icw2tu00.CrdtDataFieldTable? _field;
 
   /// The authored value, using Serverpod's dynamic `{className, data}` envelope.
-  late final _isd.ColumnStructured<dynamic> value;
+  late final _isd.ColumnStructured<dynamic> value =
+      _isd.ColumnStructured<dynamic>(
+        'value',
+        this,
+      );
 
   /// Terminal projector that selected the current domain value.
-  late final _isd.ColumnEnum<_icw2tu00.CrdtProjectionReason> projectionReason;
+  late final _isd.ColumnEnum<_icw2tu00.CrdtProjectionReason> projectionReason =
+      _isd.ColumnEnum(
+        'projectionReason',
+        this,
+        _isd.EnumSerialization.byIndex,
+      );
 
   _icw2tu00.CrdtDataFieldTable get field {
     if (_field != null) return _field!;

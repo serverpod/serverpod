@@ -244,36 +244,33 @@ class OfflineSyncSpaceNodeUpdateTable
 
 class OfflineSyncSpaceNodeTable extends _isd.Table<int?> {
   OfflineSyncSpaceNodeTable({super.tableRelation})
-    : super(tableName: 'offline_sync_space_nodes') {
-    updateTable = OfflineSyncSpaceNodeUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    nodeId = _isd.ColumnInt(
-      'nodeId',
-      this,
-    );
-    lastReceivedHlc = _isd.ColumnStructured<_icw2tu00.Hlc>(
-      'lastReceivedHlc',
-      this,
-    );
-  }
+    : super(tableName: 'offline_sync_space_nodes');
 
-  late final OfflineSyncSpaceNodeUpdateTable updateTable;
+  late final OfflineSyncSpaceNodeUpdateTable updateTable =
+      OfflineSyncSpaceNodeUpdateTable(this);
 
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
   /// Space this participation row belongs to.
   _icw2tu00.OfflineSyncSpaceTable? _space;
 
-  late final _isd.ColumnInt nodeId;
+  late final _isd.ColumnInt nodeId = _isd.ColumnInt(
+    'nodeId',
+    this,
+  );
 
   /// Stable replica identity participating in the space.
   _icw2tu00.CrdtNodeTable? _node;
 
   /// Highest observed author HLC; this does not prove complete delivery.
-  late final _isd.ColumnStructured<_icw2tu00.Hlc> lastReceivedHlc;
+  late final _isd.ColumnStructured<_icw2tu00.Hlc> lastReceivedHlc =
+      _isd.ColumnStructured<_icw2tu00.Hlc>(
+        'lastReceivedHlc',
+        this,
+      );
 
   _icw2tu00.OfflineSyncSpaceTable get space {
     if (_space != null) return _space!;

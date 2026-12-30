@@ -183,24 +183,22 @@ class SharedParentUpdateTable extends _isd.UpdateTable<SharedParentTable> {
 }
 
 class SharedParentTable extends _isd.Table<_iss.UuidValue?> {
-  SharedParentTable({super.tableRelation}) : super(tableName: 'shared_parent') {
-    updateTable = SharedParentUpdateTable(this);
-    spaceId = _isd.ColumnInt(
-      'spaceId',
-      this,
-    );
-    name = _isd.ColumnString(
-      'name',
-      this,
-    );
-  }
+  SharedParentTable({super.tableRelation}) : super(tableName: 'shared_parent');
 
-  late final SharedParentUpdateTable updateTable;
+  late final SharedParentUpdateTable updateTable = SharedParentUpdateTable(
+    this,
+  );
 
   /// The space owning this row. Maintained by the sync engine.
-  late final _isd.ColumnInt spaceId;
+  late final _isd.ColumnInt spaceId = _isd.ColumnInt(
+    'spaceId',
+    this,
+  );
 
-  late final _isd.ColumnString name;
+  late final _isd.ColumnString name = _isd.ColumnString(
+    'name',
+    this,
+  );
 
   _i2ap9bqs.SharedChildTable? ___children;
 
