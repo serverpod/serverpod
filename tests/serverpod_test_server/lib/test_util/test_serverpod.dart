@@ -274,6 +274,8 @@ PostgresDatabaseConfig _embeddedDatabase(PostgresDatabaseConfig database) {
     maxConnectionCount: named.maxConnectionCount,
     dataPath: _embeddedDataPath,
     idleCheckAfter: named.idleCheckAfter,
+    connectionTimeout: named.connectionTimeout,
+    queryTimeout: named.queryTimeout,
   );
 }
 
