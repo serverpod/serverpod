@@ -27,3 +27,5 @@ indexes:
   serverpod_health_metric_timestamp_idx:
     fields: timestamp, serverId, name, granularity
     unique: true
+  serverpod_health_metric_serverId_granularity_idx:
+    fields: serverId, granularity, timestamp
