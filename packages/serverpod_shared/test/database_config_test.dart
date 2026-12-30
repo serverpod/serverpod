@@ -1474,6 +1474,162 @@ database:
     });
   });
 
+  group('Given a Postgres database config with pool timeouts', () {
+    PostgresDatabaseConfig load({
+      String? connectionTimeout,
+      String? queryTimeout,
+      Map<String, String> environment = const {},
+    }) =>
+        ServerpodConfig.loadFromMap(
+              runMode,
+              serverId,
+              {...passwords, 'database': 'password'},
+              loadYaml('''
+apiServer:
+  port: 8080
+  publicHost: localhost
+  publicPort: 8080
+  publicScheme: http
+database:
+  host: localhost
+  port: 5432
+  name: testDb
+  user: test
+  ${connectionTimeout == null ? '' : 'connectionTimeout: $connectionTimeout'}
+  ${queryTimeout == null ? '' : 'queryTimeout: $queryTimeout'}
+'''),
+              environment: environment,
+            ).database!
+            as PostgresDatabaseConfig;
+
+    test('when they are omitted then connectionTimeout is null and '
+        'queryTimeout is the default of 1 minute.', () {
+      final config = load();
+
+      expect(config.connectionTimeout, isNull);
+      expect(config.queryTimeout, const Duration(minutes: 1));
+      expect(config.queryTimeout, PostgresDatabaseConfig.defaultQueryTimeout);
+    });
+
+    test('when the config is created in code without queryTimeout then it is '
+        'the default of 1 minute.', () {
+      final config = PostgresDatabaseConfig(
+        host: 'localhost',
+        port: 5432,
+        user: 'test',
+        password: 'password',
+        name: 'testDb',
+      );
+
+      expect(config.queryTimeout, const Duration(minutes: 1));
+    });
+
+    test('when they are durations then they are parsed.', () {
+      final config = load(connectionTimeout: '2s', queryTimeout: '5min');
+
+      expect(config.connectionTimeout, const Duration(seconds: 2));
+      expect(config.queryTimeout, const Duration(minutes: 5));
+    });
+
+    test(
+      'when the environment variables are set then they override the file.',
+      () {
+        final config = load(
+          connectionTimeout: '10s',
+          queryTimeout: '1min',
+          environment: {
+            'SERVERPOD_DATABASE_CONNECTION_TIMEOUT': '500ms',
+            'SERVERPOD_DATABASE_QUERY_TIMEOUT': '30s',
+          },
+        );
+
+        expect(config.connectionTimeout, const Duration(milliseconds: 500));
+        expect(config.queryTimeout, const Duration(seconds: 30));
+      },
+    );
+
+    test('when connectionTimeout is not a duration then ArgumentError is '
+        'thrown.', () {
+      expect(() => load(connectionTimeout: 'soon'), throwsArgumentError);
+    });
+
+    test('when queryTimeout is not a duration then ArgumentError is '
+        'thrown.', () {
+      expect(() => load(queryTimeout: 'later'), throwsArgumentError);
+    });
+
+    test('when connectionTimeout is zero then ArgumentError naming the key is '
+        'thrown.', () {
+      expect(
+        () => load(connectionTimeout: '0s'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('connectionTimeout'),
+          ),
+        ),
+      );
+    });
+
+    test('when queryTimeout is zero then ArgumentError naming the key is '
+        'thrown.', () {
+      expect(
+        () => load(queryTimeout: '0s'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('queryTimeout'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'when an environment variable sets a timeout to zero then ArgumentError '
+      'is thrown.',
+      () {
+        expect(
+          () => load(environment: {'SERVERPOD_DATABASE_QUERY_TIMEOUT': '0s'}),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test('when the config is copied then the copies keep them.', () {
+      final config = PostgresDatabaseConfig(
+        host: 'localhost',
+        port: 5432,
+        user: 'test',
+        password: 'password',
+        name: 'testDb',
+        dataPath: 'pgdata',
+        connectionTimeout: const Duration(seconds: 2),
+        queryTimeout: const Duration(minutes: 5),
+      );
+
+      for (final copy in [
+        config.withName('other'),
+        config.withPort(5433),
+        config.withResolvedLocalPath('/srv'),
+      ]) {
+        expect(copy.connectionTimeout, config.connectionTimeout);
+        expect(copy.queryTimeout, config.queryTimeout);
+      }
+    });
+
+    test('when converting to string then they are included.', () {
+      final str = load(
+        connectionTimeout: '2s',
+        queryTimeout: '5min',
+      ).toString();
+
+      expect(str, contains('database connection timeout: 0:00:02.000000'));
+      expect(str, contains('database query timeout: 0:05:00.000000'));
+    });
+  });
+
   test('Given a SQLite database config '
       'when converting to string '
       'then toString does not mention postgres data path.', () {
