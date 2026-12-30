@@ -1,0 +1,1 @@
+- perf: Reduces the time SQLite databases take to apply migrations and other scripts of several statements.

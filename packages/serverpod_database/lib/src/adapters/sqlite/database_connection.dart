@@ -1638,7 +1638,11 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
 
     final out = <_ParsedSqlStatement>[];
     for (final stmt in result.rootNode.statements) {
-      final text = _stripTrailingSemicolon(result.lexemeOfNode(stmt));
+      // Cut from the script itself, as [ParseResult.lexemeOfNode] copies the
+      // whole of it for each statement.
+      final text = _stripTrailingSemicolon(
+        trimmed.substring(stmt.firstPosition, stmt.lastPosition),
+      );
       if (text.isEmpty) continue;
       out.add(_ParsedSqlStatement(text: text, ast: stmt));
     }
