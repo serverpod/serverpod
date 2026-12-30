@@ -189,9 +189,9 @@ WHERE t.relname = '$tableName' AND n.nspname = '$schemaName';
     );
 
     var indexes = queryResult.map((index) {
-      var indkeyNames = index[5];
-      var indkeyIsColumn = index[6];
-      if (indkeyNames is! List<String> || indkeyIsColumn is! List<bool>) {
+      var indkeyNames = _withoutNulls<String>(index[5]);
+      var indkeyIsColumn = _withoutNulls<bool>(index[6]);
+      if (indkeyNames == null || indkeyIsColumn == null) {
         throw Exception('Failed to parse index definition.');
       }
 
@@ -206,8 +206,8 @@ WHERE t.relname = '$tableName' AND n.nspname = '$schemaName';
       if (isGin || isPgVector) {
         if (isPgVector) {
           // Parse index parameters from reloptions
-          var reloptions = index[9];
-          if (reloptions != null && reloptions is List<String>) {
+          var reloptions = _withoutNulls<String>(index[9]);
+          if (reloptions != null) {
             for (var option in reloptions) {
               var parts = option.split('=');
               if (parts.length == 2) {
@@ -218,8 +218,8 @@ WHERE t.relname = '$tableName' AND n.nspname = '$schemaName';
         }
 
         // Extract data from operator class
-        var opclassNames = index[10];
-        if (opclassNames is List<String> && opclassNames.isNotEmpty) {
+        var opclassNames = _withoutNulls<String>(index[10]);
+        if (opclassNames != null && opclassNames.isNotEmpty) {
           if (isGin) {
             // For gin, the first operator class contains the gin operator class name
             ginOperatorClass = opclassNames.first.toGinOperatorClass();
@@ -321,10 +321,10 @@ WHERE contype = 'f' AND t.relname = '$tableName' AND nt.nspname = '$schemaName';
         .map(
           (key) => ForeignKeyDefinition(
             constraintName: key[0],
-            columns: key[6],
+            columns: _withoutNulls<String>(key[6])!,
             referenceTable: key[7],
             referenceTableSchema: key[8],
-            referenceColumns: key[9],
+            referenceColumns: _withoutNulls<String>(key[9])!,
             onUpdate: (key[1] as String).toForeignKeyAction(),
             onDelete: (key[2] as String).toForeignKeyAction(),
             matchType: (key[3] as String).toForeignKeyMatchType(),
@@ -424,3 +424,8 @@ extension on String {
     }
   }
 }
+
+/// Reads a Postgres array of [T], whose items `postgres` decodes as nullable since
+/// version 3.9.0. Returns null if [value] is not such an array.
+List<T>? _withoutNulls<T extends Object>(Object? value) =>
+    value is List<T?> ? value.nonNulls.toList() : null;
