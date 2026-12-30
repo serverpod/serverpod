@@ -129,12 +129,18 @@ class Hlc implements Comparable<Hlc> {
       throw DuplicateNodeException(nodeId);
     }
 
-    final localWallTime = clock.now().toUtc();
-    if (remote.datetime.difference(localWallTime) > _maxDrift) {
-      throw ClockDriftException(remote.datetime, localWallTime, _maxDrift);
-    }
+    remote.checkDrift();
 
     return remote.copyWith(nodeId: nodeId);
+  }
+
+  /// Throws a [ClockDriftException] if this timestamp is ahead of the wall clock
+  /// by more than the maximum drift allowed.
+  void checkDrift() {
+    final localWallTime = clock.now().toUtc();
+    if (datetime.difference(localWallTime) > _maxDrift) {
+      throw ClockDriftException(datetime, localWallTime, _maxDrift);
+    }
   }
 
   /// Create a copy of this object replacing the optional properties.

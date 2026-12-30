@@ -249,12 +249,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
 
     if (maxIncomingHlc != null) {
       // Incoming facts keep their source node and advance the applying clock.
-      final hlcManager = _context.hlcManagerFor(transaction);
-      if (maxIncomingHlc.nodeId == hlcManager.uuidNodeId) {
-        hlcManager.observe(maxIncomingHlc);
-      } else {
-        hlcManager.merge(maxIncomingHlc);
-      }
+      _context.hlcManagerFor(transaction).merge(maxIncomingHlc);
     }
 
     final maxIncomingHlcByNode = <UuidValue, Hlc>{};

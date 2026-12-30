@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../generated/protocol.dart';
+import '../hlc/exceptions.dart';
 import '../hlc/hlc.dart';
 
 /// A manager for [Hlc] instances that is used to generate unique timestamps
@@ -49,8 +50,18 @@ class HlcManager {
   /// its own timestamp.
   Hlc peekNext() => lastHlc.increment();
 
-  /// Merges another [Hlc] instance into the current one.
+  /// Advances the clock to at least [other], a timestamp received from a peer.
+  ///
+  /// [other] can carry this clock's own node, as peers return its timestamps.
+  /// Throws a [ClockDriftException] if it advances the clock too far ahead of
+  /// the wall clock.
   void merge(Hlc other) {
+    if (other.nodeId == uuidNodeId) {
+      // Peers learn this node ID on connecting, so it doesn't prove that this
+      // clock issued the timestamp.
+      if (other > lastHlc) other.checkDrift();
+      return observe(other);
+    }
     lastHlc = lastHlc.merge(other);
     _onUse?.call();
   }

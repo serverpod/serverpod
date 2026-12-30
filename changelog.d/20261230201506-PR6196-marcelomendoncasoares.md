@@ -1,0 +1,1 @@
+- fix: Rejects offline sync changes dated more than one minute in the future when they use the server's own node ID.
