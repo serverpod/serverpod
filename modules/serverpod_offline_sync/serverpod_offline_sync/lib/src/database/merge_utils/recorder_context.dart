@@ -642,57 +642,6 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
     }
   }
 
-  /// Records that nobody has written the given columns of these inserted rows.
-  Future<Map<MergeFieldKey, CrdtDataField>> markUnwrittenFields(
-    Map<MergeRowKey, ({CrdtDataRow row, List<String> columnNames})> rows,
-    Transaction transaction,
-  ) async {
-    final marks = <MergeFieldKey, CrdtDataField>{};
-    for (final MapEntry(key: (tableName, rowId), value: (:row, :columnNames))
-        in rows.entries) {
-      for (final columnName in columnNames) {
-        final column = schemaColumn(tableName, columnName);
-        if (column == null) continue;
-        if (!column.hasUnwrittenRows) {
-          column.hasUnwrittenRows = true;
-          await CrdtSchemaColumn.db.updateRow(
-            databaseSession,
-            column,
-            columns: (t) => [t.hasUnwrittenRows],
-            transaction: transaction,
-          );
-        }
-        marks[(tableName, rowId, columnName)] = CrdtDataField(
-          spaceId: row.spaceId,
-          rowId: row.id!,
-          columnId: column.id!,
-          nodeId: row.nodeId,
-          hlcDatetime: crdtUnwrittenDatetime,
-          hlcCounter: 0,
-        );
-      }
-    }
-    if (marks.isEmpty) return marks;
-
-    final stored = await CrdtDataField.db.upsert(
-      databaseSession,
-      marks.values.toList(),
-      conflictColumns: (t) => [t.rowId, t.columnId],
-      updateColumns: (t) => [t.hlcDatetime, t.hlcCounter, t.syncRevision],
-      transaction: transaction,
-    );
-    final idByField = {
-      for (final field in stored) (field.rowId, field.columnId): field.id,
-    };
-    return {
-      for (final MapEntry(:key, value: mark) in marks.entries)
-        key: mark.copyWith(
-          id: idByField[(mark.rowId, mark.columnId)],
-          node: rows[(key.$1, key.$2)]!.row.node,
-        ),
-    };
-  }
-
   /// Reads the columns that nobody has written in [rowIds], with the id of
   /// their field record and the value they hold now.
   Future<UnwrittenFields> readUnwrittenFields(

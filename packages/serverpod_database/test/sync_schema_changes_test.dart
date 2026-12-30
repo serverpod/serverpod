@@ -120,6 +120,14 @@ void main() {
         'The type of "person.name" changes.',
       ),
       (
+        'a vector changes its size',
+        _table(
+          'person',
+          columns: [_column('name').copyWith(vectorDimension: 3)],
+        ),
+        'The type of "person.name" changes.',
+      ),
+      (
         'a field keeps its column under another name',
         _table(
           'person',
@@ -149,7 +157,9 @@ void main() {
     }
 
     test('when the table is removed, then the change is named.', () {
-      expect(changes([person], []), ['The table "person" is removed.']);
+      expect(changes([person], []), [
+        'The table "person" is removed from sync.',
+      ]);
     });
   });
 

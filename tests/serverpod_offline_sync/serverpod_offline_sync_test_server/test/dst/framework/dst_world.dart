@@ -37,6 +37,7 @@ class DstReplica {
     required this.rawSession,
     required this._opened,
     required this._version,
+    required this._current,
     required this.spaceUuids,
     required this.nodeUuid,
     required this.clock,
@@ -54,16 +55,18 @@ class DstReplica {
   /// the node UUID, so unseeded nodes would make merge winners nondeterministic
   /// and seeds would not replay.
   ///
-  /// [version] makes it run an older version of the application, until [update].
+  /// [version] makes it run an older version of the application, until [update]
+  /// installs [current].
   static Future<DstReplica> create({
     required String name,
     required List<UuidValue> spaceUuids,
     required UuidValue nodeUuid,
     required Clock clock,
     OlderVersion? version,
+    OlderVersion? current,
   }) async {
     final rawSession = await createAdditionalTestSession();
-    final opened = await _open(rawSession, version);
+    final opened = await _open(rawSession, version ?? current);
 
     // The engine adopts the node a user already owns, so seed one per space user.
     for (final spaceUuid in spaceUuids) {
@@ -83,6 +86,7 @@ class DstReplica {
       rawSession: rawSession,
       opened: opened,
       version: version,
+      current: current,
       spaceUuids: spaceUuids,
       nodeUuid: nodeUuid,
       clock: clock,
@@ -134,8 +138,27 @@ class DstReplica {
 
   /// Installs the current version of the application over the same database.
   Future<void> update() async {
+    for (final column in _current?.randomDefaults ?? const <String>{}) {
+      final [table, name] = column.split('.');
+      // Derived from the row, so that a seed always gives the same values.
+      if (_version!.has(table) && !_version!.has(table, name)) {
+        await rawSession.db.unsafeExecute(
+          'UPDATE "$table" SET "$name" = ${_generatedValueSql(column)}',
+        );
+      }
+    }
     _version = null;
-    await withReplicaClock(() async => _opened = await _open(rawSession, null));
+    await withReplicaClock(
+      () async => _opened = await _open(rawSession, _current),
+    );
+  }
+
+  /// A value for [column] that differs by row and replica.
+  String _generatedValueSql(String column) {
+    final digit = name.substring(1);
+    final hex =
+        "substr(hex(\"id\"), 1, 12) || '4' || substr(hex(\"id\"), 14, 18) || '$digit'";
+    return column == 'types.optionalUuid' ? 'unhex($hex)' : hex;
   }
 
   /// Inserts [dstDefaultTownId] into [spaceUuid] so set-default repair has a
@@ -173,6 +196,7 @@ class DstReplica {
   /// The older version this replica runs, or null for the current one.
   OlderVersion? get version => _version;
   OlderVersion? _version;
+  final OlderVersion? _current;
 
   /// Whether this replica has [table], and [column] of it.
   bool has(DstTable table, [String? column]) =>

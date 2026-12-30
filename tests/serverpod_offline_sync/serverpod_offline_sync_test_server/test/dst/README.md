@@ -94,6 +94,11 @@ app. The capture and the merge are the production ones. The replicas run the
 current engine with an older schema, so this doesn't cover published packages,
 the handshake, or the migration of the physical tables.
 
+In half of the runs, `person.surname` and `types.optionalUuid` have a default for
+which every database generates its own values, as `random` does. The older
+versions don't have these columns. An updated app then has to end up with the
+values of the server.
+
 After its update, an app is used before it syncs again. Saving a whole row then
 must not count as writing a new field that the row leaves unchanged.
 

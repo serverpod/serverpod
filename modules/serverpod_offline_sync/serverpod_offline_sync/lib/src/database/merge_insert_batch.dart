@@ -185,8 +185,11 @@ extension on CrdtMutationRecorder {
           hlcDatetime: insert.hlcDatetime,
           hlcCounter: insert.hlcCounter,
         ),
-        unwrittenColumns: insert.unwrittenColumns,
       );
+      // The row takes the values, but the first fact about them wins.
+      for (final columnName in insert.unwrittenColumns ?? const <String>[]) {
+        context.unwrittenByInsertion.add((key.$1, key.$2, columnName));
+      }
       context.domainOwners[key] = (exists: true, spaceId: spaceId);
       writes.recordInsertAttempts(
         tableName: insert.tableName,

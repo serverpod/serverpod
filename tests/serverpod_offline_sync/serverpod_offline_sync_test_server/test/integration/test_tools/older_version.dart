@@ -21,10 +21,14 @@ import 'sync_topology.dart';
 class OlderVersion extends DatabaseSerializationManager {
   /// Creates the version without [omits], which holds table names and
   /// `table.column` names.
-  OlderVersion(this.omits);
+  OlderVersion(this.omits, {this.randomDefaults = const {}});
 
   /// Names of the tables and `table.column` names that the version lacks.
   final Set<String> omits;
+
+  /// The `table.column` names with the default `random`, for which every
+  /// database generates its own values when it adds the column.
+  final Set<String> randomDefaults;
 
   final _protocol = Protocol();
 
@@ -66,7 +70,10 @@ class OlderVersion extends DatabaseSerializationManager {
         table.copyWith(
           columns: [
             for (final column in table.columns)
-              if (has(table.name, column.name)) column,
+              if (randomDefaults.contains('${table.name}.${column.name}'))
+                column.copyWith(columnDefault: 'random')
+              else if (has(table.name, column.name))
+                column,
           ],
           foreignKeys: [
             for (final key in table.foreignKeys)

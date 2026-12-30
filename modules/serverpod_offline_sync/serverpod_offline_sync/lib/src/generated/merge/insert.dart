@@ -68,7 +68,7 @@ abstract class CrdtMergeInsert extends _icw2tu00.CrdtMergeChange
 
   /// Columns of [data] that this insertion didn't write, because the version of
   /// the application that wrote the row didn't have them. Their values are only
-  /// for a receiver that doesn't have the row, and any fact about them wins.
+  /// for a receiver that doesn't have the row.
   List<String>? unwrittenColumns;
 
   /// Returns a shallow copy of this [CrdtMergeInsert]

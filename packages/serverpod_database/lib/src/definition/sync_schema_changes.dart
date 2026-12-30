@@ -62,7 +62,7 @@ List<String> findBreakingSyncChanges({
       if (newerByName[table.name] case final next?)
         ..._changesInTable(table, next)
       else
-        'The table "${table.name}" is removed.',
+        'The table "${table.name}" is removed from sync.',
     ..._newTablesThatRestoreParents(newTables, olderByName.keys.toSet()),
   ];
 }
@@ -92,6 +92,7 @@ Iterable<String> _changesInTable(
       yield 'The field "$table.${column.name}" becomes '
           '${next.isNullable ? 'nullable' : 'required'}.';
     } else if (next.columnType != column.columnType ||
+        next.vectorDimension != column.vectorDimension ||
         next.dartType != column.dartType) {
       yield 'The type of "$table.${column.name}" changes.';
     } else if ((next.fieldName ?? next.name) !=

@@ -210,62 +210,112 @@ extension OfflineSyncRevisionCapture on OfflineSyncEngine {
       include: CrdtSchemaColumn.include(tbl: CrdtSchemaTable.include()),
       transaction: transaction,
     );
-    final tableIds = <int, Set<int>>{};
-    final columnIds = <int, Set<int>>{};
-    final rowsWithValue = <_RowsWithValue>[];
+    // A query has a limited number of terms, so spaces share theirs.
+    final spaceIdsByHeld = <OfflineSyncSchemaVersion?, Set<int>>{};
     for (final MapEntry(key: spaceId, value: held) in heldBySpaceId.entries) {
-      for (final column in columns) {
-        final tableName = column.tbl!.name;
-        if (!peerSchema.hasColumn(tableName, column.name) ||
-            (held?.hasColumn(tableName, column.name) ?? false)) {
-          continue;
-        }
-        (columnIds[spaceId] ??= {}).add(column.id!);
-        if (!(held?.hasTable(tableName) ?? false)) {
-          (tableIds[spaceId] ??= {}).add(column.tblId);
-          continue;
-        }
-
-        final definition =
-            _schemaHistory.columnWhenAdded(held!, tableName, column.name) ??
-            _databaseContext.columnsByTableAndName[tableName]![column.name]!;
-        final query = _rowsWithImplicitValueQuery(
-          spaceId,
-          tableName,
-          column,
-          addedValue: definition.addedValueSql(session.db.dialect),
-          dialect: session.db.dialect,
-        );
-        final result = await session.db.unsafeQuery(query, transaction: transaction);
-        if (result.isEmpty) continue;
-        rowsWithValue.add((
-          column: column,
-          rowIds: {for (final row in result) row.first as int},
-          query: query,
-        ));
-      }
+      (spaceIdsByHeld[held] ??= {}).add(spaceId);
     }
-    return _LeftOutFacts(tableIds, columnIds, rowsWithValue);
+
+    final groups = <_LeftOutGroup>[];
+    final columnsByRowId = <int, List<CrdtSchemaColumn>>{};
+    for (final MapEntry(key: held, value: spaceIds) in spaceIdsByHeld.entries) {
+      final leftOut = [
+        for (final column in columns)
+          if (peerSchema.hasColumn(column.tbl!.name, column.name) &&
+              !(held?.hasColumn(column.tbl!.name, column.name) ?? false))
+            column,
+      ];
+      if (leftOut.isEmpty) continue;
+
+      final tableIds = <int>{};
+      final addedColumns = <int, List<CrdtSchemaColumn>>{};
+      for (final column in leftOut) {
+        if (held?.hasTable(column.tbl!.name) ?? false) {
+          (addedColumns[column.tblId] ??= []).add(column);
+        } else {
+          tableIds.add(column.tblId);
+        }
+      }
+
+      final rowIdQueries = <String>[];
+      for (final columns in addedColumns.values) {
+        final (:from, :conditions) = _implicitValues(
+          spaceIds,
+          columns,
+          held!,
+          session.db.dialect,
+        );
+        final flags = [
+          for (final condition in conditions) 'CASE WHEN $condition THEN 1 ELSE 0 END',
+        ];
+        final result = await session.db.unsafeQuery(
+          'SELECT r."id", ${flags.join(', ')} $from',
+          transaction: transaction,
+        );
+        if (result.isEmpty) continue;
+        rowIdQueries.add('SELECT r."id" $from');
+        for (final row in result) {
+          columnsByRowId[row.first as int] = [
+            for (final (index, column) in columns.indexed)
+              if (row[index + 1] == 1) column,
+          ];
+        }
+      }
+      groups.add((
+        spaceIds: spaceIds,
+        tableIds: tableIds,
+        columnIds: {for (final column in leftOut) column.id!},
+        rowIdQueries: rowIdQueries,
+      ));
+    }
+    return _LeftOutFacts(groups, columnsByRowId);
   }
 
-  /// Selects the rows whose [column] has no field record, and another value
-  /// than the [addedValue] that adding the column gave the peer's rows.
-  String _rowsWithImplicitValueQuery(
-    int spaceId,
-    String tableName,
-    CrdtSchemaColumn column, {
-    required String? addedValue,
-    required DatabaseDialect dialect,
-  }) =>
-      '''
-SELECT r."id" FROM "crdt_data_rows" r
+  /// Selects the rows of one table where one of the [columns] has no field
+  /// record, and another value than adding it gave the rows of a peer that had
+  /// the [held] version. The conditions tell which columns.
+  ({String from, List<String> conditions}) _implicitValues(
+    Set<int> spaceIds,
+    List<CrdtSchemaColumn> columns,
+    OfflineSyncSchemaVersion held,
+    DatabaseDialect dialect,
+  ) {
+    final tableName = columns.first.tbl!.name;
+    final conditions = [
+      for (final column in columns)
+        _implicitValueCondition(
+          column,
+          _schemaHistory.columnWhenAdded(held, tableName, column.name) ??
+              _databaseContext.columnsByTableAndName[tableName]![column.name]!,
+          dialect,
+        ),
+    ];
+    final from =
+        '''
+FROM "crdt_data_rows" r
 JOIN "${tableName.escapeIdentifier()}" d ON d."id" = r."uuidRowId"
-WHERE r."spaceId" = $spaceId AND r."tblId" = ${column.tblId}
-  AND ${changedSinceAddedPredicate(column.name, addedValue, dialect)}
-  AND NOT EXISTS (
-    SELECT 1 FROM "crdt_data_fields" f
-    WHERE f."rowId" = r."id" AND f."columnId" = ${column.id!}
-  )''';
+WHERE r."spaceId" IN (${spaceIds.join(', ')})
+  AND r."tblId" = ${columns.first.tblId}
+  AND (${conditions.join(' OR ')})''';
+    return (from: from, conditions: conditions);
+  }
+
+  String _implicitValueCondition(
+    CrdtSchemaColumn column,
+    ColumnDefinition added,
+    DatabaseDialect dialect,
+  ) {
+    final changed = changedSinceAddedPredicate(
+      column.name,
+      added.addedValueSql(dialect),
+      dialect,
+    );
+    return '''
+($changed AND NOT EXISTS (
+  SELECT 1 FROM "crdt_data_fields" f
+  WHERE f."rowId" = r."id" AND f."columnId" = ${column.id!}
+))''';
+  }
 
   /// Reads row/tombstone metadata, then the field/attempted-value metadata of
   /// the same candidate rows, and batches insert and update payloads, all in
@@ -411,54 +461,64 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = ${column.tblId}
   }
 }
 
-typedef _RowsWithValue = ({CrdtSchemaColumn column, Set<int> rowIds, String query});
+/// What the peer lacks in the spaces that it holds through the same version.
+typedef _LeftOutGroup = ({
+  Set<int> spaceIds,
+  Set<int> tableIds,
+  Set<int> columnIds,
+
+  /// Queries for the rows in [_LeftOutFacts._columnsByRowId].
+  List<String> rowIdQueries,
+});
 
 /// Facts that a peer doesn't have because it last synchronized with a version
 /// that lacks their table or column.
 class _LeftOutFacts {
-  const _LeftOutFacts(this._tableIds, this._columnIds, this._rowsWithValue);
+  const _LeftOutFacts(this._groups, this._columnsByRowId);
 
-  static const none = _LeftOutFacts({}, {}, []);
+  static const none = _LeftOutFacts([], {});
 
-  /// Ids of the lacking tables and columns, by space id.
-  final Map<int, Set<int>> _tableIds;
-  final Map<int, Set<int>> _columnIds;
+  final List<_LeftOutGroup> _groups;
 
-  /// Rows that hold a value for a column without a field record of their own,
-  /// because the value came with the whole row or from outside of sync.
-  final List<_RowsWithValue> _rowsWithValue;
+  /// Columns that hold a value without a field record of their own, by row,
+  /// because it came with the whole row or from outside of sync.
+  final Map<int, List<CrdtSchemaColumn>> _columnsByRowId;
 
-  bool hasTable(CrdtDataRow row) =>
-      _tableIds[row.spaceId]?.contains(row.tblId) ?? false;
+  bool hasTable(CrdtDataRow row) => _groups.any(
+    (group) =>
+        group.spaceIds.contains(row.spaceId) && group.tableIds.contains(row.tblId),
+  );
 
-  bool hasField(CrdtDataField field) =>
-      _columnIds[field.spaceId]?.contains(field.columnId) ?? false;
+  bool hasField(CrdtDataField field) => _groups.any(
+    (group) =>
+        group.spaceIds.contains(field.spaceId) &&
+        group.columnIds.contains(field.columnId),
+  );
 
-  Iterable<CrdtSchemaColumn> columnsWithValue(CrdtDataRow row) => [
-    for (final entry in _rowsWithValue)
-      if (entry.rowIds.contains(row.id)) entry.column,
-  ];
+  List<CrdtSchemaColumn> columnsWithValue(CrdtDataRow row) =>
+      _columnsByRowId[row.id] ?? const [];
 
   Expression fieldFilter(CrdtDataFieldTable t) {
     Expression filter = Constant.bool(false);
-    for (final MapEntry(key: spaceId, value: columnIds) in _columnIds.entries) {
-      filter = filter | (t.spaceId.equals(spaceId) & t.columnId.inSet(columnIds));
+    for (final group in _groups) {
+      filter =
+          filter |
+          (t.spaceId.inSet(group.spaceIds) & t.columnId.inSet(group.columnIds));
     }
     return filter;
   }
 
   /// Queries that select the ids of all rows with one of these facts.
   Iterable<String> get rowIdQueries sync* {
-    for (final MapEntry(key: spaceId, value: ids) in _tableIds.entries) {
-      yield 'SELECT "id" FROM "crdt_data_rows" '
-          'WHERE "spaceId" = $spaceId AND "tblId" IN (${ids.join(', ')})';
-    }
-    for (final MapEntry(key: spaceId, value: ids) in _columnIds.entries) {
+    for (final (:spaceIds, :tableIds, :columnIds, :rowIdQueries) in _groups) {
+      final inSpaces = '"spaceId" IN (${spaceIds.join(', ')})';
+      if (tableIds.isNotEmpty) {
+        yield 'SELECT "id" FROM "crdt_data_rows" '
+            'WHERE $inSpaces AND "tblId" IN (${tableIds.join(', ')})';
+      }
       yield 'SELECT "rowId" FROM "crdt_data_fields" '
-          'WHERE "spaceId" = $spaceId AND "columnId" IN (${ids.join(', ')})';
-    }
-    for (final entry in _rowsWithValue) {
-      yield entry.query;
+          'WHERE $inSpaces AND "columnId" IN (${columnIds.join(', ')})';
+      yield* rowIdQueries;
     }
   }
 }

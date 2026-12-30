@@ -11,10 +11,10 @@ import 'dst_world.dart';
 ///
 /// It leaves out tables and columns at random, and keeps each omission that
 /// the production rule calls additive. A rule that accepts too much shows up
-/// as replicas that disagree.
-OlderVersion pickOlderVersion(DstRandom random) {
-  final current = OlderVersion(const {}).syncDefinitions;
-  var version = OlderVersion(const {});
+/// as replicas that disagree. Columns for which [current] generates values are
+/// always left out, because these values have to be replaced after an update.
+OlderVersion pickOlderVersion(DstRandom random, OlderVersion current) {
+  var version = OlderVersion(current.randomDefaults);
   // A table can only go once nothing refers to it, so later passes reach
   // tables that earlier ones could not.
   for (var pass = 0; pass < 4; pass++) {
@@ -30,15 +30,24 @@ OlderVersion pickOlderVersion(DstRandom random) {
         if (_isValid(next, table) &&
             findBreakingSyncChanges(
               older: next.syncDefinitions,
-              newer: current,
+              newer: current.syncDefinitions,
             ).isEmpty) {
           version = next;
         }
       }
     }
   }
-  return version.omits.isEmpty ? pickOlderVersion(random) : version;
+  return version.omits.isEmpty ? pickOlderVersion(random, current) : version;
 }
+
+/// The current version of a simulation. In half of them, some columns have a
+/// default for which every database generates its own values.
+OlderVersion pickCurrentVersion(DstRandom random) => OlderVersion(
+  const {},
+  randomDefaults: random.chance(0.5)
+      ? const {'person.surname', 'types.optionalUuid'}
+      : const {},
+);
 
 /// Whether [version] could have existed: its relations refer to tables it has,
 /// and [table] keeps a field to write.

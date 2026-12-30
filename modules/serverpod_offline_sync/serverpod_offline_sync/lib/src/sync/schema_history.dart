@@ -70,6 +70,7 @@ class OfflineSyncSchemaHistory {
 
   /// Newest first.
   final List<_ReadVersion> _versions;
+  OfflineSyncSchemaVersion? _unrecorded;
   Future<void> _reading = Future.value();
 
   /// The current version.
@@ -92,6 +93,7 @@ class OfflineSyncSchemaHistory {
   /// application generate others.
   Future<OfflineSyncSchemaVersion> findUnrecorded() {
     final found = _reading.then((_) async {
+      if (_unrecorded case final version?) return version;
       while (await _readOlder()) {}
       final generated = <(String, String)>{};
       for (var index = 1; index < _versions.length; index++) {
@@ -106,7 +108,7 @@ class OfflineSyncSchemaHistory {
           }
         }
       }
-      return OfflineSyncSchemaVersion(
+      return _unrecorded = OfflineSyncSchemaVersion(
         hash: 'unrecorded',
         tables: [
           for (final table in _versions.first.tables)

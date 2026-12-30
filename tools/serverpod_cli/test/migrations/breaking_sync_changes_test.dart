@@ -94,6 +94,21 @@ void main() {
   );
 
   test(
+    'Given a synced table, '
+    'when a migration stops syncing it, '
+    'then the table is named.',
+    () async {
+      expect(
+        await breakingChanges(
+          previous: _models(fields: ['name: String']),
+          next: _models(database: 'all', fields: ['name: String']),
+        ),
+        ['The table "example" is removed from sync.'],
+      );
+    },
+  );
+
+  test(
     'Given a table that is not synced, '
     'when a migration removes a field, '
     'then there is nothing to report.',

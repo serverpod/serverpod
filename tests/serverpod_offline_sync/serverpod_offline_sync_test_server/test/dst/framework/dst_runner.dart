@@ -192,10 +192,13 @@ Future<DstRunReport> runDstSimulation({
 
   // UUID minting order must not force HLC node tie-breaks to follow clock skew.
   final nodeUuids = ids.nextShuffled(topology.replicaCount);
+  // Drawn apart, so the versions don't change the schedule of a seed.
+  final current = topology.olderReplicas.isEmpty
+      ? null
+      : pickCurrentVersion(DstRandom(seed ^ (topology.replicaCount << 32)));
   final olderVersions = {
-    // Drawn apart, so the versions don't change the schedule of a seed.
     for (final index in topology.olderReplicas)
-      index: pickOlderVersion(DstRandom(seed ^ (index << 32))),
+      index: pickOlderVersion(DstRandom(seed ^ (index << 32)), current!),
   };
   final replicas = <DstReplica>[];
   for (var index = 0; index < topology.replicaCount; index++) {
@@ -211,6 +214,7 @@ Future<DstRunReport> runDstSimulation({
         // exercises clock disagreement without tripping ClockDriftException.
         clock: simulationClock.skewed(Duration(milliseconds: index * 250)),
         version: olderVersions[index],
+        current: current,
       ),
     );
   }

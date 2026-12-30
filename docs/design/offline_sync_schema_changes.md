@@ -91,7 +91,7 @@ Installed apps stop syncing with the new version until they update:
 
 ## Simulation
 
-The offline sync simulation tests now include a server with three apps (`dst_older_apps_test.dart`). One app is on the current schema, and two are on older ones. Each run draws the older schemas at random, by removing tables and fields that the rule calls additive. One app updates in the middle of the run, with changes still on their way, and the other at the end.
+The offline sync simulation tests now include a server with three apps (`dst_older_apps_test.dart`). One app is on the current schema, and two are on older ones. Each run draws the older schemas at random, by removing tables and fields that the rule calls additive. In half of the runs, two new fields have a default like `random`, so every database generates its own values and the apps have to take those of the server. One app updates in the middle of the run, with changes still on their way, and the other at the end.
 
 Besides the usual checks, each run compares the older apps with the server before they update. They must have the same rows, values, and clocks, apart from what they don't know.
 
@@ -101,18 +101,18 @@ Besides the usual checks, each run compares the older apps with the server befor
 | 120 rounds, with both delivery modes | 12 of 12 |
 | Without marking new columns | 0 of 6 |
 | Without sending the new values after the update | 0 of 6 |
-| Without leaving unknown columns untouched on a restore | 4 of 6 |
-| Without keeping the mark when a whole row is saved | 5 of 6 |
-| Accepting new tables with `NoAction` relations to existing ones | 3 of 6 |
+| Without leaving unknown columns untouched on a restore | 3 of 6 |
+| Without keeping the mark when a whole row is saved | 3 of 6 |
+| Accepting new tables with `NoAction` relations to existing ones | 4 of 6 |
 
 The older apps in the simulation run the current engine with an older schema, so I also took a project on the published 4.2.0 packages through an update:
 
-1. A 4.2.0 server and two 4.2.0 apps synced over HTTP, with PostgreSQL on the server.
-2. A server from this branch replaced the first one, on the same database. Its migration added a nullable field, a field with a default, and a table with a `Cascade` relation.
-3. Both older apps kept syncing edits, deletes, and restores, while an updated app wrote to the new fields and table.
+1. A 4.2.0 server and three 4.2.0 apps synced over HTTP, with PostgreSQL on the server.
+2. A server from this branch replaced the first one, on the same database. Its migrations added a nullable field, a field with a default, a field with the default `now`, and a table with a `Cascade` relation. One app updated before it connected again.
+3. The other two kept syncing edits, deletes, and restores, while a new install of the updated app wrote to the new fields and table.
 4. The older apps updated. One of them edited a whole row before its first sync.
 
-In the end, all three apps had the same data, with the new values.
+In the end, all four apps had the same data, with the server's values in the new fields.
 
 ## Limits
 

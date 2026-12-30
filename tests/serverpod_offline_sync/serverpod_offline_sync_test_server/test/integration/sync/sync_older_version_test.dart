@@ -517,7 +517,7 @@ void main() {
       await node.raw.db.unsafeExecute('UPDATE types SET "optionalUuid" = $value');
       return openVersion(
         node.raw,
-        version: _VersionWithRandomDefault(),
+        version: _withRandomUuid,
         olderDefinitions: isServer ? definitionsOf([_beforeUuid]) : null,
       );
     }
@@ -591,6 +591,31 @@ void main() {
       await expectServerValues();
     });
 
+    test('when it receives a row that another app added before both updated, '
+        'then it has the value that the other app gave the server.', () async {
+      final other = await _openApp(_beforeUuid);
+      await syncVersions(other, server, version: _beforeUuid);
+      await other.write(
+        (tx) => Types.db.insertRow(
+          other.offlineSync,
+          rows.first.copyWith(id: const Uuid().v7obj(), aText: 'third'),
+          transaction: tx,
+        ),
+      );
+      server = await migrate(server, isServer: true);
+      final updated = await migrate(other);
+      await syncVersions(updated, server);
+      await syncVersions(app, server, version: _beforeUuid);
+      app = await migrate(app);
+      await syncVersions(app, server);
+
+      final uuids = {
+        for (final row in await read(updated)) row.aText: row.optionalUuid,
+      };
+      expect((await read(server)).last.optionalUuid, uuids['third']);
+      await expectServerValues();
+    });
+
     test('when it saves a whole row before it syncs, '
         'then the server keeps the value it accepted.', () async {
       server = await migrate(server, isServer: true);
@@ -619,29 +644,52 @@ void main() {
       await expectServerValues();
     });
   });
+
+  test('Given an updated app with more spaces than a query has terms, '
+      'when the server captures what the app lacks, '
+      'then it has the new rows of every space.', () async {
+    final server = await _openServer();
+    final spaces = [for (var index = 0; index < 300; index++) const Uuid().v7obj()];
+    for (final space in spaces) {
+      await server.offlineSync.db.transactionForUser(
+        space,
+        (tx) => UniqueNullable.db.insertRow(
+          server.offlineSync,
+          UniqueNullable(id: const Uuid().v7obj(), value: 1),
+          transaction: tx,
+        ),
+      );
+    }
+
+    final acknowledged = await server.sync.captureChanges(
+      server.raw,
+      checkpointsBySpaceUuid: {for (final space in spaces) space: 0},
+      peerSchema: _older.schema,
+    );
+
+    final capture = await server.sync.captureChanges(
+      server.raw,
+      checkpointsBySpaceUuid: {
+        for (final checkpoint in acknowledged.checkpoints)
+          checkpoint.uuidSpaceId: checkpoint.revision,
+      },
+      peerSchema: OlderVersion(const {}).schema,
+      leftOut: {for (final space in spaces) space: _older.schema},
+    );
+
+    expect(acknowledged.changes, isEmpty);
+    expect(capture.changes.map((change) => change.uuidSpaceId).toSet(), spaces.toSet());
+  });
 }
 
 /// The version of the application before `types.optionalUuid` was added.
 final _beforeUuid = OlderVersion({'types.optionalUuid'});
 
 /// The current version with a generated default for `types.optionalUuid`.
-class _VersionWithRandomDefault extends OlderVersion {
-  _VersionWithRandomDefault() : super(const {});
-
-  @override
-  List<TableDefinition> getTargetTableDefinitions() => [
-    for (final table in super.getTargetTableDefinitions())
-      table.copyWith(
-        columns: [
-          for (final column in table.columns)
-            if ((table.name, column.name) == ('types', 'optionalUuid'))
-              column.copyWith(columnDefault: 'random')
-            else
-              column,
-        ],
-      ),
-  ];
-}
+final _withRandomUuid = OlderVersion(
+  const {},
+  randomDefaults: {'types.optionalUuid'},
+);
 
 /// The definitions of the current version when the default of
 /// `shared_child.flavor` was still another one.

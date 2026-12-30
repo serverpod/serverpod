@@ -22,6 +22,7 @@ typedef MergeContext = ({
   Map<MergeRowKey, CrdtDataDeleted> tombstones,
   Map<MergeRowKey, DomainRowOwner> domainOwners,
   Set<String> Function(String tableName) columnsUnknownToSender,
+  Set<MergeFieldKey> unwrittenByInsertion,
 });
 
 /// Fields that nobody has written, with the id of their record and a value.

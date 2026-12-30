@@ -102,7 +102,6 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       projector: _foreignKeyProjector,
       rows: context.rows,
       fields: context.fields,
-      context: _context,
       transaction: transaction,
     );
     final deferredUpdates = <CrdtMergeUpdate>[];
@@ -442,6 +441,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       tombstones: tombstones,
       domainOwners: domainOwners,
       columnsUnknownToSender: columnsUnknownToSender ?? (_) => const {},
+      unwrittenByInsertion: <MergeFieldKey>{},
     );
   }
 
@@ -636,7 +636,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       row: row,
       remoteNode: remoteNode,
       incomingHlc: update.hlc,
-      fields: context.fields,
+      context: context,
       writes: writes,
       transaction: transaction,
     );
@@ -872,7 +872,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
         row: currentRow,
         remoteNode: remoteNode,
         incomingHlc: incomingHlc,
-        fields: context.fields,
+        context: context,
         transaction: transaction,
         schemaColumn: schemaColumn,
       );
@@ -910,7 +910,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
     required CrdtDataRow row,
     required CrdtNode remoteNode,
     required Hlc incomingHlc,
-    required Map<MergeFieldKey, CrdtDataField> fields,
+    required MergeContext context,
     required Transaction transaction,
     CrdtSchemaColumn? schemaColumn,
     _MergeWriteBatch? writes,
@@ -920,11 +920,13 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
     if (resolvedSchemaColumn == null) return false;
 
     final fieldKey = (tableName, rowId, columnName);
-    final currentField = fields[fieldKey];
+    final currentField = context.fields[fieldKey];
     final currentHlc = currentField?.hlc ?? row.hlc;
-    if (incomingHlc <= currentHlc) return false;
+    if (!context.unwrittenByInsertion.remove(fieldKey) && incomingHlc <= currentHlc) {
+      return false;
+    }
 
-    fields[fieldKey] = await _upsertMergeField(
+    context.fields[fieldKey] = await _upsertMergeField(
       row,
       resolvedSchemaColumn,
       remoteNode,

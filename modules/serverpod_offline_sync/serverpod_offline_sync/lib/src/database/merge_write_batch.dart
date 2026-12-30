@@ -11,7 +11,6 @@ class _MergeWriteBatch {
     required this._projector,
     required this._rows,
     required this._fields,
-    required this._context,
     required this._transaction,
   });
 
@@ -19,12 +18,10 @@ class _MergeWriteBatch {
   final CrdtForeignKeyProjector _projector;
   final Map<MergeRowKey, CrdtDataRow> _rows;
   final Map<MergeFieldKey, CrdtDataField> _fields;
-  final CrdtRecorderContext _context;
   final Transaction _transaction;
   final _insertAttempts = _PendingInsertAttempts();
   final _fieldUpdates = <int, CrdtDataField>{};
   final _insertedRows = <MergeRowKey, CrdtDataRow>{};
-  final _unwrittenColumns = <MergeRowKey, List<String>>{};
 
   /// Successful completion persists all metadata before projection can run.
   /// Failure leaves rollback to the enclosing transaction, without flushing.
@@ -40,7 +37,7 @@ class _MergeWriteBatch {
     final ordered = operations.toList();
     for (var index = 0; index < ordered.length; index++) {
       final operation = ordered[index];
-      final needsInsertMetadata = _isMissingInsertMetadata((
+      final needsInsertMetadata = _insertAttempts.holds((
         operation.tableName,
         operation.uuidRowId,
       ));
@@ -63,7 +60,7 @@ class _MergeWriteBatch {
             final key = (next.tableName, next.uuidRowId);
             if (identities.contains(key) ||
                 !_rows.containsKey(key) ||
-                _isMissingInsertMetadata(key)) {
+                _insertAttempts.holds(key)) {
               break;
             }
 
@@ -93,27 +90,14 @@ class _MergeWriteBatch {
     await _flushInsertAttempts();
   }
 
-  /// Whether an inserted row still lacks field records that decide which later
-  /// operations on it apply.
-  bool _isMissingInsertMetadata(MergeRowKey key) =>
-      _insertAttempts.holds(key) || _unwrittenColumns.containsKey(key);
-
   void recordFieldUpdate(CrdtDataField field) {
     _fieldUpdates[field.id!] = field;
   }
 
   /// Domain rows are already visible. Trackers wait until an operation needs
   /// their generated identifiers or the merge reaches its projection pass.
-  ///
-  /// The row takes the values of its [unwrittenColumns], but any fact about
-  /// them wins over the insertion.
-  void recordRowInsert(
-    String tableName,
-    CrdtDataRow row, {
-    List<String>? unwrittenColumns,
-  }) {
+  void recordRowInsert(String tableName, CrdtDataRow row) {
     final key = (tableName, row.uuidRowId);
-    if (unwrittenColumns != null) _unwrittenColumns[key] = unwrittenColumns;
     _rows[key] = row;
     _insertedRows[key] = row;
   }
@@ -185,14 +169,6 @@ class _MergeWriteBatch {
         mergeCache: (fields: _fields, node: group.node),
       );
     }
-    if (_unwrittenColumns.isEmpty) return;
-    _fields.addAll(
-      await _context.markUnwrittenFields({
-        for (final MapEntry(key: key, value: columns) in _unwrittenColumns.entries)
-          key: (row: _rows[key]!, columnNames: columns),
-      }, _transaction),
-    );
-    _unwrittenColumns.clear();
   }
 }
 

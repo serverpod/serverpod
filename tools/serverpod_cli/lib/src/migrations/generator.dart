@@ -185,18 +185,26 @@ class MigrationGenerator {
       projectName,
       (await _artifactStore.listVersions()).lastOrNull,
     );
-    var notSynced = {
+    var otherTables = {
       for (var model in modelDefinitions)
         if (model is ModelClassDefinition && !model.isSyncTable)
           ?model.tableName,
     };
-    var older = findSyncTableDefinitions(latest.tables, notSynced: notSynced);
-    if (older.isEmpty) return null;
-
     var newer = findSyncTableDefinitions(
       migration.definition.tables,
-      notSynced: notSynced,
+      notSynced: otherTables,
     );
+    // The previous definition doesn't tell which tables were synced. A table
+    // that lost the shape of one with this migration was.
+    var older = findSyncTableDefinitions(
+      latest.tables,
+      notSynced: {
+        for (var table in findSyncTableDefinitions(migration.definition.tables))
+          if (otherTables.contains(table.name)) table.name,
+      },
+    );
+    if (older.isEmpty) return null;
+
     var breaking = findBreakingSyncChanges(older: older, newer: newer);
     // An addition breaks in the other direction, so nothing in both directions
     // means that the synced schema is the same.
