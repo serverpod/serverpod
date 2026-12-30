@@ -435,10 +435,18 @@ bool _isAborted(CreateMigrationOutcome outcome) => switch (outcome) {
 }) {
   final label = '${isServer ? 'Server' : 'Client'} migration';
   return switch (outcome) {
-    CreateMigrationCreated(:final versionName, :final migrationDirectory) => (
-      message: '$label "$versionName" created at $migrationDirectory.',
-      isError: false,
-    ),
+    CreateMigrationCreated(
+      :final versionName,
+      :final migrationDirectory,
+      :final syncMessage,
+    ) =>
+      (
+        message: [
+          '$label "$versionName" created at $migrationDirectory.',
+          ?syncMessage,
+        ].join('\n'),
+        isError: false,
+      ),
     CreateMigrationNoChanges() => (
       message: '$label skipped. No changes detected.',
       isError: false,

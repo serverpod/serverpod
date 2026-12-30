@@ -245,6 +245,7 @@ Finite and continuous synchronization use the same bidirectional session.
 committed revision invariant, acknowledgement boundaries, and completion rules.
 
 Each peer announces `Connect` with its user-scoped replica epoch and schema hash.
+The server can accept the hash of an [older version of the application](streaming-sync-protocol.md#older-versions-of-the-application).
 The server's `SpaceSet` determines the active grants. Each active space exchanges
 `SinceRevision` receipts before its data can be captured. The sender captures all
 sendable spaces in one consistent snapshot and sends `MergeChunk` frames followed

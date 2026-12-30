@@ -179,6 +179,11 @@ class OfflineSyncDatabase implements Database {
   /// The role is checked after admission and locked until the merge commits.
   /// Trusted replication into a follower can write its read-only spaces.
   ///
+  /// When the sender is on an older version of the application, set
+  /// [columnsUnknownToSender] to the columns of each table that it doesn't have.
+  /// A row it inserts again keeps their values, as with
+  /// [CrdtMergeInsert.unwrittenColumns].
+  ///
   /// If [cancellation] is requested before the merge callback finishes, the merge
   /// rolls back and throws [OfflineSyncCancelledException]. The transaction
   /// boundary waits for cleanup; cancellation does not interrupt an executing
@@ -195,6 +200,7 @@ class OfflineSyncDatabase implements Database {
     bool requireWriteAccess = false,
     int? sourcePeerId,
     int? receivedRevision,
+    Set<String> Function(String tableName)? columnsUnknownToSender,
   }) async {
     if (mergeSet.isEmpty && receivedRevision == null) return const {};
     if (receivedRevision != null && (sourcePeerId == null || receivedRevision < 0)) {
@@ -241,6 +247,7 @@ class OfflineSyncDatabase implements Database {
                   mergeSet,
                   tx,
                   receivedRevision: receivedRevision,
+                  columnsUnknownToSender: columnsUnknownToSender,
                 );
               } finally {
                 sourcePeerForTransaction.remove(tx);

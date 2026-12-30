@@ -6,6 +6,14 @@ fields:
   space: OfflineSyncSpace?, relation(onDelete=Cascade)
   peer: OfflineSyncPeer?, relation(onDelete=Cascade)
   revision: int
+
+  ### Hash of the synchronized schema through which the peer holds this space,
+  ### when it isn't the one in [OfflineSyncPeer].
+  ###
+  ### Set by the authoritative side only. An older schema leaves tables and
+  ### columns out of what the peer receives, so a peer that comes back with
+  ### another hash is first sent what the stored one left out.
+  syncTablesHash: String?
 indexes:
   offline_sync_peer_checkpoint_identity_idx:
     fields: spaceId, peerId

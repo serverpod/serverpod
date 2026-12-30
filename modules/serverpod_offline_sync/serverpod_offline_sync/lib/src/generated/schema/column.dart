@@ -29,7 +29,9 @@ abstract class CrdtSchemaColumn
     required this.columnType,
     required this.dartType,
     required this.isNullable,
-  });
+    bool? hasUnwrittenRows,
+    this.addedValue,
+  }) : hasUnwrittenRows = hasUnwrittenRows ?? false;
 
   factory CrdtSchemaColumn({
     int? id,
@@ -39,6 +41,8 @@ abstract class CrdtSchemaColumn
     required String columnType,
     required String dartType,
     required bool isNullable,
+    bool? hasUnwrittenRows,
+    String? addedValue,
   }) = _CrdtSchemaColumnImpl;
 
   factory CrdtSchemaColumn.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -56,6 +60,12 @@ abstract class CrdtSchemaColumn
       isNullable: _iss.BoolJsonExtension.fromJson(
         jsonSerialization['isNullable'],
       ),
+      hasUnwrittenRows: jsonSerialization['hasUnwrittenRows'] == null
+          ? null
+          : _iss.BoolJsonExtension.fromJson(
+              jsonSerialization['hasUnwrittenRows'],
+            ),
+      addedValue: jsonSerialization['addedValue'] as String?,
     );
   }
 
@@ -90,6 +100,16 @@ abstract class CrdtSchemaColumn
   /// Whether the column is nullable.
   bool isNullable;
 
+  /// Whether the column was added to a table that already had rows on this
+  /// database. Those rows start with a field record at clock zero, which says
+  /// that nobody has written the column yet.
+  bool hasUnwrittenRows;
+
+  /// SQL literal of the value that all those rows got when the column was added,
+  /// or null when they differ. The current default of the column can't tell,
+  /// because a later migration can change it.
+  String? addedValue;
+
   @override
   _isd.Table<int?> get table => t;
 
@@ -104,6 +124,8 @@ abstract class CrdtSchemaColumn
     String? columnType,
     String? dartType,
     bool? isNullable,
+    bool? hasUnwrittenRows,
+    String? addedValue,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -116,6 +138,8 @@ abstract class CrdtSchemaColumn
       'columnType': columnType,
       'dartType': dartType,
       'isNullable': isNullable,
+      'hasUnwrittenRows': hasUnwrittenRows,
+      if (addedValue != null) 'addedValue': addedValue,
     };
   }
 
@@ -130,6 +154,8 @@ abstract class CrdtSchemaColumn
       'columnType': columnType,
       'dartType': dartType,
       'isNullable': isNullable,
+      'hasUnwrittenRows': hasUnwrittenRows,
+      if (addedValue != null) 'addedValue': addedValue,
     };
   }
 
@@ -179,6 +205,8 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
     required String columnType,
     required String dartType,
     required bool isNullable,
+    bool? hasUnwrittenRows,
+    String? addedValue,
   }) : super._(
          id: id,
          tblId: tblId,
@@ -187,6 +215,8 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
          columnType: columnType,
          dartType: dartType,
          isNullable: isNullable,
+         hasUnwrittenRows: hasUnwrittenRows,
+         addedValue: addedValue,
        );
 
   /// Returns a shallow copy of this [CrdtSchemaColumn]
@@ -201,6 +231,8 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
     String? columnType,
     String? dartType,
     bool? isNullable,
+    bool? hasUnwrittenRows,
+    Object? addedValue = _Undefined,
   }) {
     return CrdtSchemaColumn(
       id: id is int? ? id : this.id,
@@ -210,6 +242,8 @@ class _CrdtSchemaColumnImpl extends CrdtSchemaColumn {
       columnType: columnType ?? this.columnType,
       dartType: dartType ?? this.dartType,
       isNullable: isNullable ?? this.isNullable,
+      hasUnwrittenRows: hasUnwrittenRows ?? this.hasUnwrittenRows,
+      addedValue: addedValue is String? ? addedValue : this.addedValue,
     );
   }
 }
@@ -242,6 +276,17 @@ class CrdtSchemaColumnUpdateTable
     table.isNullable,
     value,
   );
+
+  _isd.ColumnValue<bool, bool> hasUnwrittenRows(bool value) => _isd.ColumnValue(
+    table.hasUnwrittenRows,
+    value,
+  );
+
+  _isd.ColumnValue<String, String> addedValue(String? value) =>
+      _isd.ColumnValue(
+        table.addedValue,
+        value,
+      );
 }
 
 class CrdtSchemaColumnTable extends _isd.Table<int?> {
@@ -266,6 +311,15 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
     );
     isNullable = _isd.ColumnBool(
       'isNullable',
+      this,
+    );
+    hasUnwrittenRows = _isd.ColumnBool(
+      'hasUnwrittenRows',
+      this,
+      hasDefault: true,
+    );
+    addedValue = _isd.ColumnString(
+      'addedValue',
       this,
     );
   }
@@ -296,6 +350,16 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
   /// Whether the column is nullable.
   late final _isd.ColumnBool isNullable;
 
+  /// Whether the column was added to a table that already had rows on this
+  /// database. Those rows start with a field record at clock zero, which says
+  /// that nobody has written the column yet.
+  late final _isd.ColumnBool hasUnwrittenRows;
+
+  /// SQL literal of the value that all those rows got when the column was added,
+  /// or null when they differ. The current default of the column can't tell,
+  /// because a later migration can change it.
+  late final _isd.ColumnString addedValue;
+
   _icw2tu00.CrdtSchemaTableTable get tbl {
     if (_tbl != null) return _tbl!;
     _tbl = _isd.createRelationTable(
@@ -317,6 +381,8 @@ class CrdtSchemaColumnTable extends _isd.Table<int?> {
     columnType,
     dartType,
     isNullable,
+    hasUnwrittenRows,
+    addedValue,
   ];
 
   @override

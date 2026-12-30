@@ -127,7 +127,7 @@ void _logMigrationOutcome(
         '$label skipped. No changes detected.',
         type: TextLogType.bullet,
       );
-    case CreateMigrationCreated(:final migrationDirectory):
+    case CreateMigrationCreated(:final migrationDirectory, :final syncMessage):
       log.info(
         '$label created: ${path.relative(
           migrationDirectory,
@@ -135,6 +135,9 @@ void _logMigrationOutcome(
         )}',
         type: TextLogType.bullet,
       );
+      if (syncMessage != null) {
+        log.info(syncMessage, type: TextLogType.bullet);
+      }
     case CreateMigrationServerClientCreated(
       :final serverResult,
       :final clientResult,

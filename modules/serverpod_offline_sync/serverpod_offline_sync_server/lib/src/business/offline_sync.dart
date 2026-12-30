@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' show max;
 
+import 'package:serverpod/protocol.dart'
+    show FileSystemMigrationArtifactStore, TableDefinition;
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_offline_sync/serverpod_offline_sync.dart';
 import 'package:serverpod_shared/log.dart' show LogConvenience, log;
@@ -117,6 +119,7 @@ extension OfflineSyncInitialize on Serverpod {
       maxConcurrentMerges:
           maxConcurrentMerges ??
           max(1, (config.database?.maxConnectionCount ?? 10) ~/ 2),
+      marksUnwrittenColumns: false,
     );
     final previous = _commitHintsByServerpod[this];
     _commitHintsByServerpod[this] = null;
@@ -149,7 +152,20 @@ extension OfflineSyncInitialize on Serverpod {
       syncBatchSize: syncBatchSize,
       continuousSyncInterval: continuousSyncInterval,
       databaseContext: context,
+      olderDefinitions: _olderDefinitions,
     );
+  }
+
+  /// Reads the definitions that `serverpod create-migration` stored with the
+  /// migrations, from the newest to the oldest.
+  Stream<List<TableDefinition>> _olderDefinitions() async* {
+    final store = FileSystemMigrationArtifactStore(
+      projectDirectory: serverDirectory,
+    );
+    for (final version in (await store.listVersions()).reversed) {
+      final definition = await store.readDatabaseDefinition(version);
+      if (definition != null) yield definition.tables;
+    }
   }
 
   /// Configures how the offline sync of this [Serverpod] reacts to sync

@@ -21,9 +21,11 @@ import 'diagnostics.dart';
 import 'exceptions.dart';
 import 'integrity_violation.dart';
 import 'merge_event.dart';
+import 'schema_history.dart';
 import 'space_state.dart';
 
 export 'merge_event.dart';
+export 'schema_history.dart' show OfflineSyncOlderDefinitions;
 export 'space_state.dart' show OfflineSyncPeerMode;
 
 part 'session.dart';
@@ -34,6 +36,12 @@ typedef DomainRowOwner = ({bool exists, int? spaceId});
 
 /// A cache of domain row owners by table name and row id.
 typedef DomainRowOwnerCache = Map<(String, UuidValue), DomainRowOwner>;
+
+typedef _HashedSyncTable = ({
+  String name,
+  TableDefinition? definition,
+  List<String> columnNames,
+});
 
 typedef _OutboundPayloads = Map<(String, int, UuidValue), Map<String, dynamic>>;
 
@@ -55,6 +63,13 @@ class OfflineSyncEngine {
 
     /// Optional throttle between continuous sync rounds.
     this._continuousSyncInterval = defaultContinuousSyncInterval,
+
+    /// Reads the database definitions of the application's earlier versions.
+    ///
+    /// The authoritative side keeps syncing with followers on those versions
+    /// while every change since then only added something. Without it, both
+    /// sides must be on the same version.
+    this._olderDefinitions,
   }) : _syncTables = syncTables,
        _serializationManager = serializationManager,
        _databaseContext =
@@ -80,6 +95,7 @@ class OfflineSyncEngine {
   final OfflineSyncDatabaseContext _databaseContext;
   final int _syncBatchSize;
   final Duration _continuousSyncInterval;
+  final OfflineSyncOlderDefinitions? _olderDefinitions;
 
   /// Wraps [database] in a CRDT-aware database using this sync context.
   OfflineSyncDatabase wrapDatabase(Database database, {UuidValue? persistentUserId}) {
@@ -107,6 +123,25 @@ class OfflineSyncEngine {
   /// The deterministic hash representing the current synchronized schema.
   String get currentSyncTablesHash => _databaseContext.syncTablesHash;
 
+  late final _schemaHistory = _createSchemaHistory();
+
+  OfflineSyncSchemaHistory _createSchemaHistory() {
+    final definitions = _serializationManager.getTargetTableDefinitions();
+    return OfflineSyncSchemaHistory(
+      currentHash: currentSyncTablesHash,
+      currentTables: [
+        for (final table in definitions)
+          if (table.schema == 'public' && _syncTablesByName.containsKey(table.name))
+            table,
+      ],
+      notSynced: {
+        for (final table in findSyncTableDefinitions(definitions))
+          if (!_syncTablesByName.containsKey(table.name)) table.name,
+      },
+      olderDefinitions: _olderDefinitions,
+    );
+  }
+
   /// Computes a deterministic fixed-size hash of the synchronized schema.
   ///
   /// The [tableDefinitions] is the list of all table definitions in the
@@ -115,10 +150,35 @@ class OfflineSyncEngine {
     List<Table> syncTables, {
     required List<TableDefinition> tableDefinitions,
   }) {
-    final canonicalSignature = _computeCanonicalSyncTablesSignature(
-      syncTables,
-      tableDefinitions: tableDefinitions,
-    );
+    final definitionsByName = {
+      for (final definition in tableDefinitions)
+        if (definition.schema == 'public') definition.name: definition,
+    };
+    return _hashSyncTables([
+      for (final table in syncTables)
+        (
+          name: table.tableName,
+          definition: definitionsByName[table.tableName],
+          columnNames: [for (final column in table.columns) column.columnName],
+        ),
+    ]);
+  }
+
+  /// Computes the same hash as [computeSyncTablesHash] for a version of the
+  /// application of which only the [tables] definitions are left.
+  @internal
+  static String hashSyncTableDefinitions(Iterable<TableDefinition> tables) =>
+      _hashSyncTables([
+        for (final table in tables)
+          (
+            name: table.name,
+            definition: table,
+            columnNames: [for (final column in table.columns) column.name],
+          ),
+      ]);
+
+  static String _hashSyncTables(List<_HashedSyncTable> tables) {
+    final canonicalSignature = _computeCanonicalSyncTablesSignature(tables);
     // Use two deterministic namespace-based UUIDv5 hashes to keep the payload
     // fixed-size while substantially reducing the practical collision risk.
     const uuid = Uuid();
@@ -165,6 +225,7 @@ class OfflineSyncEngine {
     int? receivedRevision,
     OfflineSyncCancellation? cancellation,
     bool requireWriteAccess = false,
+    Set<String> Function(String tableName)? columnsUnknownToSender,
   }) async {
     if (mergeSet.isEmpty && receivedRevision == null) {
       return (syncedHlc: null, affectedTables: const <String>{});
@@ -179,6 +240,7 @@ class OfflineSyncEngine {
       sourcePeerId: sourcePeerId,
       receivedRevision: receivedRevision,
       requireWriteAccess: requireWriteAccess,
+      columnsUnknownToSender: columnsUnknownToSender,
     );
     return (syncedHlc: maxSyncedHlc, affectedTables: affectedTables);
   }
@@ -301,6 +363,7 @@ class OfflineSyncEngine {
           values!,
           row.fields,
         ),
+        unwrittenColumns: row.unwrittenColumns,
       );
     }
   }
@@ -710,33 +773,25 @@ class OfflineSyncEngine {
     return _serializationManager.deserialize<dynamic>(value, column.type);
   }
 
-  static String _computeCanonicalSyncTablesSignature(
-    List<Table> syncTables, {
-    required List<TableDefinition> tableDefinitions,
-  }) {
-    final tableDefinitionsByName = {
-      for (final definition in tableDefinitions)
-        if (definition.schema == 'public') definition.name: definition,
-    };
-
-    final sortedTables = syncTables.toList()
-      ..sort((left, right) => left.tableName.compareTo(right.tableName));
+  static String _computeCanonicalSyncTablesSignature(List<_HashedSyncTable> tables) {
+    final sortedTables = tables.toList()
+      ..sort((left, right) => left.name.compareTo(right.name));
 
     return sortedTables
         .map((table) {
-          final definition = tableDefinitionsByName[table.tableName];
+          final definition = table.definition;
           final columns = [
             if (definition != null)
               for (final column in definition.columns)
                 if (column.name != 'spaceId')
                   _canonicalColumnIdentity(definition, column)
                 else
-                  for (final column in table.columns)
-                    if (column.columnName != 'spaceId') column.columnName,
+                  for (final columnName in table.columnNames)
+                    if (columnName != 'spaceId') columnName,
           ]..sort();
           final foreignKeys = _canonicalForeignKeys(definition);
           final uniqueIndexes = _canonicalUniqueIndexes(definition);
-          return '${table.tableName}:'
+          return '${table.name}:'
               '${columns.join(',')}|'
               'fk[${foreignKeys.join(';')}]|'
               'uq[${uniqueIndexes.join(';')}]';

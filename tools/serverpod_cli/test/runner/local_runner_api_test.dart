@@ -227,6 +227,46 @@ void main() {
     );
 
     test(
+      'when the migration only adds to the synced tables, '
+      'then the result says that installed apps keep syncing',
+      () {
+        final result = migrationResultFor(
+          const CreateMigrationCreated(
+            versionName: '20260825120000',
+            migrationDirectory: '/tmp/migrations/20260825120000',
+            breakingSyncChanges: [],
+          ),
+        );
+
+        expect(result.isError, isFalse);
+        expect(
+          result.message.split('\n').last,
+          'Installed apps keep syncing with the new version.',
+        );
+      },
+    );
+
+    test(
+      'when the migration changes a synced table in another way, '
+      'then the result names what stops installed apps',
+      () {
+        final result = migrationResultFor(
+          const CreateMigrationCreated(
+            versionName: '20260825120000',
+            migrationDirectory: '/tmp/migrations/20260825120000',
+            breakingSyncChanges: ['The field "person.name" is removed.'],
+          ),
+        );
+
+        expect(result.isError, isFalse);
+        expect(result.message.split('\n').skip(1), [
+          'Installed apps stop syncing with the new version until they update:',
+          '  - The field "person.name" is removed.',
+        ]);
+      },
+    );
+
+    test(
       'when no changes were detected, '
       'then the result is a non-error that created nothing',
       () {

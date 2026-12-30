@@ -129,6 +129,22 @@ class FileSystemMigrationArtifactStore
     );
   }
 
+  /// Reads the full database definition of a migration version, without its
+  /// other artifacts.
+  ///
+  /// Returns `null` if the version cannot be found.
+  Future<DatabaseDefinition?> readDatabaseDefinition(String version) async {
+    if (await _resolveVersionDirectory(version) == null) return null;
+    return normalizeDefinitionToV2(
+      await _readRequiredProtocolFile<DatabaseDefinition>(
+        MigrationConstants.databaseDefinitionJSONPath(
+          _projectDirectory,
+          version,
+        ),
+      ),
+    );
+  }
+
   @override
   Future<String?> loadDefinitionModuleName(String version) async {
     final definition = await readVersionDefinition(version);

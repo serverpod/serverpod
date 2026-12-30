@@ -28,6 +28,7 @@ abstract class OfflineSyncPeerCheckpoint
     required this.peerId,
     this.peer,
     required this.revision,
+    this.syncTablesHash,
   });
 
   factory OfflineSyncPeerCheckpoint({
@@ -37,6 +38,7 @@ abstract class OfflineSyncPeerCheckpoint
     required int peerId,
     _icw2tu00.OfflineSyncPeer? peer,
     required int revision,
+    String? syncTablesHash,
   }) = _OfflineSyncPeerCheckpointImpl;
 
   factory OfflineSyncPeerCheckpoint.fromJson(
@@ -57,6 +59,7 @@ abstract class OfflineSyncPeerCheckpoint
               jsonSerialization['peer'],
             ),
       revision: jsonSerialization['revision'] as int,
+      syncTablesHash: jsonSerialization['syncTablesHash'] as String?,
     );
   }
 
@@ -77,6 +80,14 @@ abstract class OfflineSyncPeerCheckpoint
 
   int revision;
 
+  /// Hash of the synchronized schema through which the peer holds this space,
+  /// when it isn't the one in [OfflineSyncPeer].
+  ///
+  /// Set by the authoritative side only. An older schema leaves tables and
+  /// columns out of what the peer receives, so a peer that comes back with
+  /// another hash is first sent what the stored one left out.
+  String? syncTablesHash;
+
   @override
   _isd.Table<int?> get table => t;
 
@@ -92,6 +103,7 @@ abstract class OfflineSyncPeerCheckpoint
     _icw2tu00.OfflineSyncPeer? peer =
         const _UndefinedOfflineSyncPeerCheckpoint$peer(),
     int? revision,
+    String? syncTablesHash,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -103,6 +115,7 @@ abstract class OfflineSyncPeerCheckpoint
       'peerId': peerId,
       if (peer != null) 'peer': peer?.toJson(),
       'revision': revision,
+      if (syncTablesHash != null) 'syncTablesHash': syncTablesHash,
     };
   }
 
@@ -116,6 +129,7 @@ abstract class OfflineSyncPeerCheckpoint
       'peerId': peerId,
       if (peer != null) 'peer': peer?.toJsonForProtocol(),
       'revision': revision,
+      if (syncTablesHash != null) 'syncTablesHash': syncTablesHash,
     };
   }
 
@@ -173,6 +187,7 @@ class _OfflineSyncPeerCheckpointImpl extends OfflineSyncPeerCheckpoint {
     required int peerId,
     _icw2tu00.OfflineSyncPeer? peer,
     required int revision,
+    String? syncTablesHash,
   }) : super._(
          id: id,
          spaceId: spaceId,
@@ -180,6 +195,7 @@ class _OfflineSyncPeerCheckpointImpl extends OfflineSyncPeerCheckpoint {
          peerId: peerId,
          peer: peer,
          revision: revision,
+         syncTablesHash: syncTablesHash,
        );
 
   /// Returns a shallow copy of this [OfflineSyncPeerCheckpoint]
@@ -195,6 +211,7 @@ class _OfflineSyncPeerCheckpointImpl extends OfflineSyncPeerCheckpoint {
     _icw2tu00.OfflineSyncPeer? peer =
         const _UndefinedOfflineSyncPeerCheckpoint$peer(),
     int? revision,
+    Object? syncTablesHash = _Undefined,
   }) {
     return OfflineSyncPeerCheckpoint(
       id: id is int? ? id : this.id,
@@ -203,6 +220,9 @@ class _OfflineSyncPeerCheckpointImpl extends OfflineSyncPeerCheckpoint {
       peerId: peerId ?? this.peerId,
       peer: peer is _iss.UndefinedSentinel ? this.peer?.copyWith() : peer,
       revision: revision ?? this.revision,
+      syncTablesHash: syncTablesHash is String?
+          ? syncTablesHash
+          : this.syncTablesHash,
     );
   }
 }
@@ -225,6 +245,12 @@ class OfflineSyncPeerCheckpointUpdateTable
     table.revision,
     value,
   );
+
+  _isd.ColumnValue<String, String> syncTablesHash(String? value) =>
+      _isd.ColumnValue(
+        table.syncTablesHash,
+        value,
+      );
 }
 
 class OfflineSyncPeerCheckpointTable extends _isd.Table<int?> {
@@ -243,6 +269,10 @@ class OfflineSyncPeerCheckpointTable extends _isd.Table<int?> {
       'revision',
       this,
     );
+    syncTablesHash = _isd.ColumnString(
+      'syncTablesHash',
+      this,
+    );
   }
 
   late final OfflineSyncPeerCheckpointUpdateTable updateTable;
@@ -256,6 +286,14 @@ class OfflineSyncPeerCheckpointTable extends _isd.Table<int?> {
   _icw2tu00.OfflineSyncPeerTable? _peer;
 
   late final _isd.ColumnInt revision;
+
+  /// Hash of the synchronized schema through which the peer holds this space,
+  /// when it isn't the one in [OfflineSyncPeer].
+  ///
+  /// Set by the authoritative side only. An older schema leaves tables and
+  /// columns out of what the peer receives, so a peer that comes back with
+  /// another hash is first sent what the stored one left out.
+  late final _isd.ColumnString syncTablesHash;
 
   _icw2tu00.OfflineSyncSpaceTable get space {
     if (_space != null) return _space!;
@@ -289,6 +327,7 @@ class OfflineSyncPeerCheckpointTable extends _isd.Table<int?> {
     spaceId,
     peerId,
     revision,
+    syncTablesHash,
   ];
 
   @override

@@ -80,6 +80,8 @@ CONFIGS=(
   "sparse:8:40:2::delta"
   "mixed:4:200:2:test/dst/dst_cross_space_test.dart:full"
   "mixed:4:200:2:test/dst/dst_cross_space_test.dart:delta"
+  "mixed:6:120:2:test/dst/dst_older_apps_test.dart:full"
+  "mixed:6:120:2:test/dst/dst_older_apps_test.dart:delta"
   "populated:3:200:3::full"
   "populated:3:200:3::delta"
   "mixed:6:120:2:test/dst/dst_convergence_test.dart:full"

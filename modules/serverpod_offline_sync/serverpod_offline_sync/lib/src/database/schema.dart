@@ -1,6 +1,7 @@
 import 'package:serverpod_database/serverpod_database.dart' hide Protocol;
 import 'package:uuid/uuid.dart';
 
+import '../crdt/extensions.dart';
 import '../generated/protocol.dart';
 import 'merge_utils/database_helpers.dart';
 import 'unique_index_utils.dart';
@@ -35,6 +36,7 @@ class CrdtSchemaRegistry {
     this._session, {
     required this.syncTables,
     Iterable<TableDefinition>? tableDefinitions,
+    this.marksUnwrittenColumns = true,
   }) {
     final tablesWithoutUuidPk = syncTables.where(
       (table) => table.id is! Column<UuidValue>,
@@ -199,6 +201,9 @@ class CrdtSchemaRegistry {
 
   /// The list of tables to sync with CRDT.
   final List<Table> syncTables;
+
+  /// Whether columns added to a table are marked as unwritten in its rows.
+  final bool marksUnwrittenColumns;
 
   /// Whether the last [syncAndGetSchema] call inserted, updated, or deleted
   /// registry rows.
@@ -501,6 +506,13 @@ class CrdtSchemaRegistry {
     final tableIdByName = {for (final table in tableRows) table.name: table.id!};
     final tableNameById = {for (final table in tableRows) table.id!: table.name};
 
+    final tablesWithUnwrittenRows = <int>{
+      if (marksUnwrittenColumns)
+        for (final tableId in {
+          for (final pending in plan.columnsToInsert) ?pending.tblId,
+        })
+          if (await _hasDataRows(tableId, transaction)) tableId,
+    };
     final insertedColumns = plan.columnsToInsert.isEmpty
         ? const <CrdtSchemaColumn>[]
         : await CrdtSchemaColumn.db.insert(
@@ -511,10 +523,12 @@ class CrdtSchemaRegistry {
                   tableName: pending.tableName,
                   tblId: pending.tblId ?? tableIdByName[pending.tableName]!,
                   columnName: pending.columnName,
+                  hasUnwrittenRows: tablesWithUnwrittenRows.contains(pending.tblId),
                 ),
             ],
             transaction: transaction,
           );
+    await _markUnwrittenRows(insertedColumns, tableNameById, transaction);
     if (plan.columnsToUpdate.isNotEmpty) {
       await CrdtSchemaColumn.db.update(
         _session,
@@ -548,10 +562,68 @@ class CrdtSchemaRegistry {
     return (tableRows, columnRows);
   }
 
+  /// Records at clock zero that nobody has written the added [columns] in the
+  /// rows this database already has.
+  ///
+  /// The records have revision zero, which is never sent.
+  Future<void> _markUnwrittenRows(
+    List<CrdtSchemaColumn> columns,
+    Map<int, String> tableNameById,
+    Transaction transaction,
+  ) async {
+    final marked = columns.where((column) => column.hasUnwrittenRows).toList();
+    if (marked.isEmpty) return;
+    for (final column in marked) {
+      column.addedValue = await _findOnlyValue(
+        tableNameById[column.tblId]!,
+        column.name,
+        transaction,
+      );
+    }
+    await CrdtSchemaColumn.db.update(
+      _session,
+      marked,
+      columns: (t) => [t.addedValue],
+      transaction: transaction,
+    );
+    await _session.db.unsafeExecute(
+      '''
+INSERT INTO "crdt_data_fields"
+  ("spaceId", "syncRevision", "rowId", "columnId", "nodeId", "hlcDatetime", "hlcCounter")
+SELECT r."spaceId", 0, r."id", c."id", r."nodeId",
+  ${crdtUnwrittenDatetime.sqlLiteral()}, 0
+FROM "crdt_schema_columns" c
+JOIN "crdt_data_rows" r ON r."tblId" = c."tblId"
+WHERE c."id" IN (${marked.map((column) => column.id!).join(', ')})
+''',
+      transaction: transaction,
+    );
+  }
+
+  /// The SQL literal of the value that every row of a table has in a column, or
+  /// null if they differ.
+  Future<String?> _findOnlyValue(
+    String tableName,
+    String columnName,
+    Transaction transaction,
+  ) async {
+    final column = '"${columnName.escapeIdentifier()}"';
+    final literal = switch (_session.db.dialect) {
+      DatabaseDialect.sqlite => 'quote($column)',
+      DatabaseDialect.postgres => 'quote_nullable($column::text)',
+    };
+    final values = await _session.db.unsafeQuery(
+      'SELECT DISTINCT $literal FROM "${tableName.escapeIdentifier()}" LIMIT 2',
+      transaction: transaction,
+    );
+    return values.length == 1 ? values.single.first as String : null;
+  }
+
   CrdtSchemaColumn _newSchemaColumn({
     required String tableName,
     required int tblId,
     required String columnName,
+    required bool hasUnwrittenRows,
   }) {
     final definition = _requiredColumnDefinition(tableName, columnName);
     return CrdtSchemaColumn(
@@ -560,6 +632,7 @@ class CrdtSchemaRegistry {
       columnType: definition.columnType.name,
       dartType: definition.dartType ?? '',
       isNullable: definition.isNullable,
+      hasUnwrittenRows: hasUnwrittenRows,
     );
   }
 

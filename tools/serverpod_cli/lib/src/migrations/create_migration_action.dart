@@ -22,6 +22,7 @@ class CreateMigrationCreated extends CreateMigrationOutcome {
   const CreateMigrationCreated({
     required this.versionName,
     required this.migrationDirectory,
+    this.breakingSyncChanges,
   });
 
   /// The name (timestamp + optional tag) of the new migration version.
@@ -29,6 +30,23 @@ class CreateMigrationCreated extends CreateMigrationOutcome {
 
   /// Absolute path to the new migration's directory.
   final String migrationDirectory;
+
+  /// The changes that stop installed apps from syncing until they update.
+  ///
+  /// Empty when the migration only adds to the synced tables, so those apps
+  /// keep syncing. Null when it doesn't change the synced schema.
+  final List<String>? breakingSyncChanges;
+
+  /// Tells what the migration means for installed apps, or null when it doesn't
+  /// change what they sync.
+  String? get syncMessage => switch (breakingSyncChanges) {
+    null => null,
+    [] => 'Installed apps keep syncing with the new version.',
+    final changes => [
+      'Installed apps stop syncing with the new version until they update:',
+      for (final change in changes) '  - $change',
+    ].join('\n'),
+  };
 }
 
 /// Result of a [createMigrationAction] call.
@@ -227,6 +245,12 @@ Future<CreateMigrationOutcome> _prepareMigration({
     generator: generator,
     migration: migration,
     migrationDirectory: migrationDirectory,
+    breakingSyncChanges: generator.serverCode
+        ? await generator.findBreakingChangesInSync(
+            migration,
+            context.modelDefinitions,
+          )
+        : null,
   );
 }
 
@@ -262,6 +286,7 @@ class _CreateMigrationPending extends CreateMigrationCreated {
     required this.generator,
     required this.migration,
     required super.migrationDirectory,
+    super.breakingSyncChanges,
   }) : super(versionName: migration.version);
 
   final MigrationGenerator generator;
@@ -282,6 +307,7 @@ Future<CreateMigrationOutcome> _persistMigration(
   return CreateMigrationCreated(
     versionName: result.migration.version,
     migrationDirectory: result.migrationDirectory,
+    breakingSyncChanges: result.breakingSyncChanges,
   );
 }
 

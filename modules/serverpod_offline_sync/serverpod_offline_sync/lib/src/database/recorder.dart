@@ -74,6 +74,7 @@ class OfflineSyncDatabaseContext {
     int? maxConcurrentMerges,
     this.onCommittedSpaces,
     this.filterMetadataChanges = true,
+    this.marksUnwrittenColumns = true,
   }) : _tableDefinitions = serializationManager.getTargetTableDefinitions(),
        _mergeAdmission = maxConcurrentMerges == null
            ? null
@@ -272,6 +273,14 @@ class OfflineSyncDatabaseContext {
   /// optimization for the shared context's lifetime.
   final bool filterMetadataChanges;
 
+  /// Whether a column that is added to a synchronized table is marked as
+  /// unwritten in the rows this database already has.
+  ///
+  /// A follower needs this to accept the values that others wrote before it
+  /// updated. The authoritative side already has them all, so it can set this
+  /// to false and save one record per row and added column.
+  final bool marksUnwrittenColumns;
+
   final List<TableDefinition> _tableDefinitions;
 
   /// Schema identity shared by the stored projection and the wire handshake.
@@ -360,6 +369,7 @@ class OfflineSyncDatabaseContext {
       session,
       syncTables: syncTables,
       tableDefinitions: _tableDefinitions,
+      marksUnwrittenColumns: marksUnwrittenColumns,
     );
     final (tableRows, columnRows) = await schemaRegistry.syncAndGetSchema();
     _registryChanged = schemaRegistry.registryChanged;
@@ -996,7 +1006,7 @@ class CrdtMutationRecorder {
   ) {
     final json = row.toJsonForDatabase() as Map<String, dynamic>;
     final columnNames = [
-      for (final column in (columns ?? row.table.managedColumns))
+      for (final column in columns ?? _context.syncedColumnsOf(row.table))
         if (column.columnName != 'id' && column.columnName != 'spaceId')
           column.columnName,
     ];
@@ -1018,7 +1028,7 @@ class CrdtMutationRecorder {
     // private `_*Impl` subclass. Read `__className__` from the payload so
     // explicit nulls (e.g. a missing-parent FK) are applied.
     final data = Map<String, dynamic>.from(row.toJson() as Map);
-    for (final column in row.table.crdtSyncableColumns) {
+    for (final column in _context.syncedColumnsOf(row.table).crdtSyncableColumns) {
       if (planned.containsKey(column.columnName)) {
         data[column.fieldName] = planned[column.columnName];
       }
@@ -1202,6 +1212,11 @@ class CrdtMutationRecorder {
       rowIds,
       hlcManager,
     ) async {
+      final unwritten = (await _context.findStillUnwrittenFields(
+        tableName,
+        rowIds,
+        transaction,
+      )).values.toSet();
       final crdtDataRows = await _touchCrdtRows(
         await _context.findRequiredCrdtRows(
           tableName,
@@ -1214,7 +1229,11 @@ class CrdtMutationRecorder {
       );
       // A reinsert authors the complete row at its new insertion timestamp.
       // Retain attempted values while projecting, but discard their old ages.
-      await _context.resetReinsertedFieldClocks(crdtDataRows, transaction);
+      await _context.resetReinsertedFieldClocks(
+        crdtDataRows,
+        transaction,
+        unwritten: unwritten,
+      );
       await _context.markCrdtRowsDeleted(
         crdtDataRows,
         false,
@@ -1230,7 +1249,8 @@ class CrdtMutationRecorder {
         _session,
         where: (t) =>
             t.rowId.inSet(crdtDataRows.map((row) => row.id!).toSet()) &
-            t.attemptedValue.id.equals(null),
+            t.attemptedValue.id.equals(null) &
+            (unwritten.isEmpty ? Constant.bool(true) : t.id.notInSet(unwritten)),
         transaction: transaction,
         noReturn: true,
       );
@@ -1323,7 +1343,8 @@ class CrdtMutationRecorder {
           columns ??
           (upsertConflictColumns.isEmpty
               ? null
-              : updatedRows.first.table.managedColumns
+              : _context
+                    .syncedColumnsOf(updatedRows.first.table)
                     .where((c) => !upsertConflictColumns.contains(c.columnName))
                     .toList());
       final crdtDataRows = await _context.findRequiredCrdtRows(
@@ -1378,9 +1399,17 @@ class CrdtMutationRecorder {
         crdtDataRows,
         writtenColumns,
         transaction,
-        skippedFields: implicitForeignKeyRepairFields.difference(
-          authoredOverlays.keys.toSet(),
-        ),
+        skippedFields: {
+          ...implicitForeignKeyRepairFields.difference(
+            authoredOverlays.keys.toSet(),
+          ),
+          if (columns == null)
+            ...(await _context.findStillUnwrittenFields(
+              tableName,
+              rowIds,
+              transaction,
+            )).keys,
+        },
       );
       if (projectionUnchanged &&
           await _foreignKeyProjector.canLeaveLocalProjectionUnchanged(
@@ -1500,7 +1529,8 @@ class CrdtMutationRecorder {
     };
 
     final table = updatedRows.first.table;
-    final updatedColumnList = (columns ?? table.managedColumns).crdtSyncableColumns
+    final updatedColumnList = (columns ?? _context.syncedColumnsOf(table))
+        .crdtSyncableColumns
         .toList();
     if (updatedColumnList.isEmpty) return;
 

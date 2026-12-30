@@ -7,6 +7,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
     CrdtMergeSet mergeSet,
     Transaction transaction, {
     int? receivedRevision,
+    Set<String> Function(String tableName)? columnsUnknownToSender,
   }) async {
     if (mergeSet.isEmpty) {
       await _context.persistMergeProgress(
@@ -54,7 +55,11 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       transaction,
     );
     final nodesByUuid = remoteNodes.nodesByUuid;
-    final context = await _loadMergeContext(mergeSet, transaction);
+    final context = await _loadMergeContext(
+      mergeSet,
+      transaction,
+      columnsUnknownToSender: columnsUnknownToSender,
+    );
 
     // Deletes carry no authored overlay but still change visibility, so the
     // seed is every touched row, not just the ones with overlays.
@@ -97,8 +102,10 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       projector: _foreignKeyProjector,
       rows: context.rows,
       fields: context.fields,
+      context: _context,
       transaction: transaction,
     );
+    final deferredUpdates = <CrdtMergeUpdate>[];
     final deferredDeletes = <CrdtMergeDelete>[];
 
     projectionReads?.invalidateRows(touchedRows);
@@ -120,6 +127,11 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
               transaction,
             );
           case final CrdtMergeUpdate update:
+            // A column that the insertion didn't write can be older than it.
+            if (!context.rows.containsKey((update.tableName, update.uuidRowId))) {
+              deferredUpdates.add(update);
+              return;
+            }
             await _applyMergeUpdate(
               update,
               nodesByUuid,
@@ -159,6 +171,16 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       ),
     );
 
+    for (final update in deferredUpdates) {
+      await _applyMergeUpdate(
+        update,
+        nodesByUuid,
+        context,
+        authoredOverlays,
+        null,
+        transaction,
+      );
+    }
     for (final delete in deferredDeletes) {
       await _applyMergeDelete(delete, nodesByUuid, context, transaction);
     }
@@ -326,8 +348,9 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
 
   Future<MergeContext> _loadMergeContext(
     CrdtMergeSet mergeSet,
-    Transaction transaction,
-  ) async {
+    Transaction transaction, {
+    Set<String> Function(String tableName)? columnsUnknownToSender,
+  }) async {
     final (:rowIdsByTable, :columnNamesByTable) = mergeSet.collectMetadataLookup(
       columnNamesByTableName: _context.syncedTableColumnNamesForMerge,
     );
@@ -418,6 +441,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
       incomingFieldHlcs: incomingFieldHlcs,
       tombstones: tombstones,
       domainOwners: domainOwners,
+      columnsUnknownToSender: columnsUnknownToSender ?? (_) => const {},
     );
   }
 
@@ -585,7 +609,7 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
     Map<UuidValue, CrdtNode> remoteNodes,
     MergeContext context,
     Map<MergeFieldKey, Object?> authoredOverlays,
-    _MergeWriteBatch writes,
+    _MergeWriteBatch? writes,
     Transaction transaction,
   ) async {
     final rowKey = (update.tableName, update.uuidRowId);
@@ -833,9 +857,13 @@ extension CrdtMergeRecorderExtension on CrdtMutationRecorder {
     }
 
     final (_, columnsByName) = _context.schema[insert.tableName]!;
+    final unwritten = {
+      ...?insert.unwrittenColumns,
+      ...context.columnsUnknownToSender(insert.tableName),
+    };
     for (final MapEntry(key: columnName, value: schemaColumn)
         in columnsByName.entries) {
-      if (columnName == 'id') continue;
+      if (columnName == 'id' || unwritten.contains(columnName)) continue;
 
       final shouldApply = await _shouldMergeFieldMetadataIfNewer(
         tableName: insert.tableName,

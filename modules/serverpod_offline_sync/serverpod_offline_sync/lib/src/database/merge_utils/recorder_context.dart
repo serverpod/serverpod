@@ -410,6 +410,10 @@ class CrdtRecorderContext {
   /// Synced tables by table name.
   Map<String, Table> get syncTableByName => databaseContext.syncTableByName;
 
+  /// The columns of [table] that this version of the application synchronizes.
+  List<Column> syncedColumnsOf(Table table) =>
+      (syncTableByName[table.tableName] ?? table).managedColumns;
+
   /// Column names of every synced table, used to space merge metadata lookups.
   Map<String, Set<String>> get syncedTableColumnNamesForMerge =>
       databaseContext.syncedTableColumnNamesForMerge;
@@ -611,10 +615,13 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
   /// deletion. [rows] carries the newly stamped metadata returned by the row
   /// update, so no field or domain reads are needed. Ordinary field records can
   /// be removed once projection is complete.
+  ///
+  /// The records in [unwritten] stay as they are.
   Future<void> resetReinsertedFieldClocks(
     List<CrdtDataRow> rows,
-    Transaction transaction,
-  ) async {
+    Transaction transaction, {
+    Set<int> unwritten = const {},
+  }) async {
     for (final row in rows) {
       await CrdtDataField.db.updateWhere(
         databaseSession,
@@ -625,11 +632,110 @@ WHERE r."spaceId" = $spaceId AND r."tblId" = $childTableId
           t.syncRevision(row.syncRevision),
           t.sourcePeerId(row.sourcePeerId),
         ],
-        where: (t) => t.rowId.equals(row.id),
+        where: (t) => unwritten.isEmpty
+            ? t.rowId.equals(row.id)
+            : t.rowId.equals(row.id) & t.id.notInSet(unwritten),
         transaction: transaction,
         noReturn: true,
       );
     }
+  }
+
+  /// Records that nobody has written the given columns of these inserted rows.
+  Future<Map<MergeFieldKey, CrdtDataField>> markUnwrittenFields(
+    Map<MergeRowKey, ({CrdtDataRow row, List<String> columnNames})> rows,
+    Transaction transaction,
+  ) async {
+    final marks = <MergeFieldKey, CrdtDataField>{};
+    for (final MapEntry(key: (tableName, rowId), value: (:row, :columnNames))
+        in rows.entries) {
+      for (final columnName in columnNames) {
+        final column = schemaColumn(tableName, columnName);
+        if (column == null) continue;
+        if (!column.hasUnwrittenRows) {
+          column.hasUnwrittenRows = true;
+          await CrdtSchemaColumn.db.updateRow(
+            databaseSession,
+            column,
+            columns: (t) => [t.hasUnwrittenRows],
+            transaction: transaction,
+          );
+        }
+        marks[(tableName, rowId, columnName)] = CrdtDataField(
+          spaceId: row.spaceId,
+          rowId: row.id!,
+          columnId: column.id!,
+          nodeId: row.nodeId,
+          hlcDatetime: crdtUnwrittenDatetime,
+          hlcCounter: 0,
+        );
+      }
+    }
+    if (marks.isEmpty) return marks;
+
+    final stored = await CrdtDataField.db.upsert(
+      databaseSession,
+      marks.values.toList(),
+      conflictColumns: (t) => [t.rowId, t.columnId],
+      updateColumns: (t) => [t.hlcDatetime, t.hlcCounter, t.syncRevision],
+      transaction: transaction,
+    );
+    final idByField = {
+      for (final field in stored) (field.rowId, field.columnId): field.id,
+    };
+    return {
+      for (final MapEntry(:key, value: mark) in marks.entries)
+        key: mark.copyWith(
+          id: idByField[(mark.rowId, mark.columnId)],
+          node: rows[(key.$1, key.$2)]!.row.node,
+        ),
+    };
+  }
+
+  /// Field records of columns that nobody has written in [rowIds], and that
+  /// still hold the value that adding the column gave them.
+  ///
+  /// Saving a whole row writes all its columns, but leaving such a column as it
+  /// is only means that this database never received its value. Recording it as
+  /// written would replace that value for everyone.
+  Future<Map<MergeFieldKey, int>> findStillUnwrittenFields(
+    String tableName,
+    Set<UuidValue> rowIds,
+    Transaction transaction,
+  ) async {
+    final (_, columns) = schema[tableName]!;
+    final candidates = [
+      for (final column in columns.values)
+        if (column.hasUnwrittenRows) column,
+    ];
+    if (candidates.isEmpty || rowIds.isEmpty) return const {};
+
+    final found = <MergeFieldKey, int>{};
+    for (final column in candidates) {
+      final definition = columnsByTableAndName[tableName]![column.name]!;
+      final changed = changedSinceAddedPredicate(
+        column.name,
+        column.addedValue ?? definition.addedValueSql(database.dialect),
+        database.dialect,
+      );
+      final result = await database.unsafeQuery(
+        '''
+SELECT f."id", r."uuidRowId" FROM "crdt_data_fields" f
+JOIN "crdt_data_rows" r ON r."id" = f."rowId"
+JOIN "${tableName.escapeIdentifier()}" d ON d."id" = r."uuidRowId"
+WHERE f."columnId" = ${column.id!}
+  AND f."hlcDatetime" = ${crdtUnwrittenDatetime.sqlLiteral()}
+  AND r."uuidRowId" IN (${rowIds.sqlLiteralList()})
+  AND NOT ($changed)
+''',
+        transaction: transaction,
+      );
+      for (final row in result) {
+        final rowId = UuidValueJsonExtension.fromJson(row[1]);
+        found[(tableName, rowId, column.name)] = row.first as int;
+      }
+    }
+    return found;
   }
 
   Future<void> recordFieldsUpdatedByTable(

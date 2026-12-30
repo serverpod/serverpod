@@ -21,6 +21,7 @@ typedef MergeContext = ({
   Map<MergeFieldKey, Hlc> incomingFieldHlcs,
   Map<MergeRowKey, CrdtDataDeleted> tombstones,
   Map<MergeRowKey, DomainRowOwner> domainOwners,
+  Set<String> Function(String tableName) columnsUnknownToSender,
 });
 
 /// The merge context's field cache, with the node authoring the batch.

@@ -64,6 +64,7 @@ extension on CrdtMutationRecorder {
           insert,
           spaceId,
           remoteNodes,
+          context,
           batchPlan,
           presence,
           transaction,
@@ -98,6 +99,7 @@ extension on CrdtMutationRecorder {
     CrdtMergeInsert insert,
     int spaceId,
     Map<UuidValue, CrdtNode> remoteNodes,
+    MergeContext context,
     ProjectionPlan? batchPlan,
     CrdtForeignKeyPresenceCache? presence,
     Transaction transaction,
@@ -114,7 +116,9 @@ extension on CrdtMutationRecorder {
       _requireMergeInsertTableRow(insert),
       planned.domain,
     ).copyWithSpaceId(spaceId);
-    final columns = row.table.managedColumns
+    final unknownToSender = context.columnsUnknownToSender(insert.tableName);
+    final syncedColumns = _context.syncedColumnsOf(row.table);
+    final columns = syncedColumns
         .where((column) => planned.domain.containsKey(column.columnName))
         .toList();
     if (columns.isEmpty) {
@@ -127,8 +131,11 @@ extension on CrdtMutationRecorder {
       row: row as TableRow<UuidValue?>,
       updateColumns: columns,
       explicitNulls: {
-        for (final column in row.table.crdtSyncableColumns)
-          if (column.hasDefault && planned.domain[column.columnName] == null)
+        for (final column in syncedColumns.crdtSyncableColumns)
+          if (column.hasDefault &&
+              planned.domain[column.columnName] == null &&
+              // The sender didn't write this null, so the default applies.
+              !unknownToSender.contains(column.columnName))
             column.columnName,
       },
       attempts: planned.attempts,
@@ -178,6 +185,7 @@ extension on CrdtMutationRecorder {
           hlcDatetime: insert.hlcDatetime,
           hlcCounter: insert.hlcCounter,
         ),
+        unwrittenColumns: insert.unwrittenColumns,
       );
       context.domainOwners[key] = (exists: true, spaceId: spaceId);
       writes.recordInsertAttempts(
