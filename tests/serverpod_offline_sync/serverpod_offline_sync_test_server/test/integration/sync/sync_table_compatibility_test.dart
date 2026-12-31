@@ -1,4 +1,5 @@
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/server/server.dart' show ServerInternalMethods;
 import 'package:serverpod_database/serverpod_database.dart'
     show DatabaseSerializationManager, TableDefinition;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart';
@@ -19,18 +20,22 @@ void main() {
     'Given initialized server and client CRDT sessions with matching sync tables,',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
       late client.Client testClient;
       late OfflineSyncDatabaseSession clientSession;
       late OfflineSyncDatabaseSession serverSession;
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
         );
+      });
 
       setUp(() async {
         testClient = client.Client(
@@ -77,7 +82,7 @@ void main() {
     // The client-side exception is asserted below.
     testServerOutputMode: TestServerOutputMode.silent,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
       late client.Client testClient;
       late OfflineSyncDatabaseSession clientSession;
       late OfflineSyncDatabaseSession serverSession;
@@ -86,13 +91,17 @@ void main() {
           .where((t) => t != client.Unique.t)
           .toList();
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
         );
+      });
 
       setUp(() async {
         testClient = client.Client(

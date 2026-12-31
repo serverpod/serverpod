@@ -73,6 +73,7 @@ void main() {
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
               r'  bool\? applyMigrations,\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  _i[a-z0-9]+\.DatabaseInterceptor\? databaseInterceptor,\n'
               r'  bool\? enableSessionLogging,\n'
@@ -148,6 +149,10 @@ void main() {
           expect(
             testToolsFile,
             contains('\n///\n/// [configOverride] '),
+          );
+          expect(
+            testToolsFile,
+            contains('\n///\n/// [beforeServerpodStart] '),
           );
           expect(
             testToolsFile,
@@ -260,6 +265,7 @@ void main() {
               r'void withServerpod\(\n'
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  bool\? enableSessionLogging,\n'
               r'  _i[a-z0-9]+\.ExperimentalFeatures\? experimentalFeatures,\n'
@@ -315,6 +321,10 @@ void main() {
           expect(
             testToolsFile,
             contains('\n///\n/// [configOverride] '),
+          );
+          expect(
+            testToolsFile,
+            contains('\n///\n/// [beforeServerpodStart] '),
           );
           expect(
             testToolsFile,
@@ -392,6 +402,7 @@ void main() {
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
               r'  bool\? applyMigrations,\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  _i[a-z0-9]+\.DatabaseInterceptor\? databaseInterceptor,\n'
               r'  bool\? enableSessionLogging,\n'
@@ -467,6 +478,10 @@ void main() {
           expect(
             testToolsFile,
             contains('\n///\n/// [configOverride] '),
+          );
+          expect(
+            testToolsFile,
+            contains('\n///\n/// [beforeServerpodStart] '),
           );
           expect(
             testToolsFile,
@@ -550,6 +565,7 @@ void main() {
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
               r'  bool\? applyMigrations,\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  _i[a-z0-9]+\.DatabaseInterceptor\? databaseInterceptor,\n'
               r'  bool\? enableSessionLogging,\n'
@@ -625,6 +641,10 @@ void main() {
           expect(
             testToolsFile,
             contains('\n///\n/// [configOverride] '),
+          );
+          expect(
+            testToolsFile,
+            contains('\n///\n/// [beforeServerpodStart] '),
           );
           expect(
             testToolsFile,
@@ -2100,6 +2120,7 @@ void main() {
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
               r'  bool\? applyMigrations,\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  _i[a-z0-9]+\.DatabaseInterceptor\? databaseInterceptor,\n'
               r'  bool\? enableSessionLogging,\n'
@@ -2185,6 +2206,7 @@ void main() {
               r'  String testGroupName,\n'
               r'  _i[a-z0-9]+\.TestClosure<TestEndpoints> testClosure, \{\n'
               r'  bool\? applyMigrations,\n'
+              r'  void Function\(_i[a-z0-9]+\.Serverpod\)\? beforeServerpodStart,\n'
               r'  _i[a-z0-9]+\.ServerpodConfig Function\(_i[a-z0-9]+\.ServerpodConfig\)\? configOverride,\n'
               r'  _i[a-z0-9]+\.DatabaseInterceptor\? databaseInterceptor,\n'
               r'  bool\? enableSessionLogging,\n'

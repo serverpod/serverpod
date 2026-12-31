@@ -1,0 +1,3 @@
+# Each test file runs in its own process with its own server, and the process
+# that launched the shared embedded postmaster stops it when it exits.
+concurrency: 1

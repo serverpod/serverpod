@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/src/server/server.dart' show ServerInternalMethods;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart';
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart';
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart'
@@ -27,15 +28,19 @@ void main() {
     '[CRDT Sync]',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
         );
+      });
 
       setUp(() async {
         testClient = client.Client(
@@ -1690,19 +1695,23 @@ void main() {
     'Given initialized client and server CRDT sessions with a continuous sync interval,',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
       const syncInterval = Duration(milliseconds: 400);
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(
           syncTables: server.syncTables,
           continuousSyncInterval: syncInterval,
-        )
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
         );
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
+        );
+      });
 
       setUp(() async {
         testClient = client.Client(
@@ -1783,16 +1792,20 @@ void main() {
     'Given two client CRDT sessions for the same user,',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
       late OfflineSyncDatabaseSession secondClientSession;
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          testCrdtUserId.toString(),
-          <Scope>{},
-          authId: const Uuid().v4(),
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            testCrdtUserId.toString(),
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
         );
+      });
 
       setUp(() async {
         testClient = client.Client(
@@ -1865,7 +1878,7 @@ void main() {
     'Given two client CRDT sessions for different users sharing one readWrite space,',
     rollbackDatabase: RollbackDatabase.disabled,
     (sessionBuilder, _) {
-      final rawServerSession = sessionBuilder.build();
+      late Session rawServerSession;
       final secondUserId = const Uuid().v7obj();
       late client.Client firstClient;
       late client.Client secondClient;
@@ -1873,13 +1886,17 @@ void main() {
       late OfflineSyncDatabaseSession secondClientSession;
       late UuidValue sharedSpaceId;
 
-      rawServerSession.serverpod
-        ..initializeOfflineSync(syncTables: server.syncTables)
-        ..authenticationHandler = (session, token) async => AuthenticationInfo(
-          token.split(' ').last,
-          <Scope>{},
-          authId: const Uuid().v4(),
+      setUpAll(() {
+        rawServerSession = sessionBuilder.build();
+        rawServerSession.serverpod.initializeOfflineSync(syncTables: server.syncTables);
+        rawServerSession.server.setAuthenticationHandlerForTesting(
+          (session, token) async => AuthenticationInfo(
+            token.split(' ').last,
+            <Scope>{},
+            authId: const Uuid().v4(),
+          ),
         );
+      });
 
       setUp(() async {
         final serverUrl = 'http://localhost:${rawServerSession.server.port}';

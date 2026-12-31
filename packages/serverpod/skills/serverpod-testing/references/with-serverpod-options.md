@@ -5,6 +5,7 @@ Reference for the [Serverpod Testing](../SKILL.md) skill. The generated test too
 | Option | Default | Description |
 | ------ | ------- | ----------- |
 | `applyMigrations` | `true` | Apply pending migrations on start |
+| `beforeServerpodStart` | `null` | Called with the Serverpod instance before it starts, for configuration it only accepts before startup |
 | `configOverride` | - | Override loaded server config for tests |
 | `databaseInterceptor` | `null` | Replace the default database for each session |
 | `enableSessionLogging` | `false` | Enable session logging |
@@ -23,12 +24,4 @@ Pass `serverDirectory` when the test isolate's working directory is not the serv
 
 ## DB connection limits
 
-Each `withServerpod` lazily creates a Serverpod instance on first `sessionBuilder.build()`. With many concurrent tests, DB connections can exceed limits. Fix: raise the DB limit, or defer `build()` to `setUpAll`:
-
-```dart
-withServerpod('Given example', (sessionBuilder, endpoints) {
-  late Session session;
-  setUpAll(() { session = sessionBuilder.build(); });
-  // ...
-});
-```
+Each `withServerpod` group starts its own Serverpod instance, with its own connection pool, in its `setUpAll`. With many test files running at once, DB connections can exceed the database's limit. Fix: raise the DB limit, or run fewer files at once with `dart test --concurrency=<n>`.
