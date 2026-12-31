@@ -273,6 +273,7 @@ class UniqueDiscriminatorRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where?.call(UniqueDiscriminator.t),
       orderBy: orderBy?.call(UniqueDiscriminator.t),
       orderByList: orderByList?.call(UniqueDiscriminator.t),
@@ -337,6 +338,7 @@ class UniqueDiscriminatorRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where?.call(UniqueDiscriminator.t),
       orderBy: orderBy?.call(UniqueDiscriminator.t),
       orderByList: orderByList?.call(UniqueDiscriminator.t),
@@ -375,6 +377,7 @@ class UniqueDiscriminatorRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where?.call(UniqueDiscriminator.t),
       orderBy: orderBy?.call(UniqueDiscriminator.t),
       orderByList: orderByList?.call(UniqueDiscriminator.t),
@@ -395,6 +398,7 @@ class UniqueDiscriminatorRepository {
   }) async {
     return session.db.findById<UniqueDiscriminator>(
       id,
+      table: UniqueDiscriminator.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -564,6 +568,7 @@ class UniqueDiscriminatorRepository {
   }) async {
     return session.db.updateById<UniqueDiscriminator>(
       id,
+      table: UniqueDiscriminator.t,
       columnValues: columnValues(UniqueDiscriminator.t.updateTable),
       transaction: transaction,
     );
@@ -588,6 +593,7 @@ class UniqueDiscriminatorRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       columnValues: columnValues(UniqueDiscriminator.t.updateTable),
       where: where(UniqueDiscriminator.t),
       limit: limit,
@@ -656,6 +662,7 @@ class UniqueDiscriminatorRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where(UniqueDiscriminator.t),
       orderBy: orderBy?.call(UniqueDiscriminator.t),
       orderByList: orderByList?.call(UniqueDiscriminator.t),
@@ -673,6 +680,7 @@ class UniqueDiscriminatorRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where?.call(UniqueDiscriminator.t),
       limit: limit,
       transaction: transaction,
@@ -688,6 +696,7 @@ class UniqueDiscriminatorRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueDiscriminator>(
+      table: UniqueDiscriminator.t,
       where: where(UniqueDiscriminator.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

@@ -469,12 +469,14 @@ class _ClockStorageBarrier extends QueryCountingDatabase {
     List<Column>? orderByList,
     Transaction? transaction,
     bool noReturn = false,
+    Table? table,
   }) async {
     if (T == CrdtNode && !storing.isCompleted) {
       storing.complete();
       await resume.future;
     }
     return super.updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: where,
       limit: limit,

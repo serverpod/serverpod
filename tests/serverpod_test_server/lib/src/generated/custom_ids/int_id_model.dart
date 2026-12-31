@@ -221,6 +221,7 @@ class IntIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<IntIdModel>(
+      table: IntIdModel.t,
       where: where?.call(IntIdModel.t),
       orderBy: orderBy?.call(IntIdModel.t),
       orderByList: orderByList?.call(IntIdModel.t),
@@ -285,6 +286,7 @@ class IntIdModelRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<IntIdModel>(
+      table: IntIdModel.t,
       where: where?.call(IntIdModel.t),
       orderBy: orderBy?.call(IntIdModel.t),
       orderByList: orderByList?.call(IntIdModel.t),
@@ -323,6 +325,7 @@ class IntIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<IntIdModel>(
+      table: IntIdModel.t,
       where: where?.call(IntIdModel.t),
       orderBy: orderBy?.call(IntIdModel.t),
       orderByList: orderByList?.call(IntIdModel.t),
@@ -343,6 +346,7 @@ class IntIdModelRepository {
   }) async {
     return session.db.findById<IntIdModel>(
       id,
+      table: IntIdModel.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -511,6 +515,7 @@ class IntIdModelRepository {
   }) async {
     return session.db.updateById<IntIdModel>(
       id,
+      table: IntIdModel.t,
       columnValues: columnValues(IntIdModel.t.updateTable),
       transaction: transaction,
     );
@@ -534,6 +539,7 @@ class IntIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<IntIdModel>(
+      table: IntIdModel.t,
       columnValues: columnValues(IntIdModel.t.updateTable),
       where: where(IntIdModel.t),
       limit: limit,
@@ -602,6 +608,7 @@ class IntIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<IntIdModel>(
+      table: IntIdModel.t,
       where: where(IntIdModel.t),
       orderBy: orderBy?.call(IntIdModel.t),
       orderByList: orderByList?.call(IntIdModel.t),
@@ -619,6 +626,7 @@ class IntIdModelRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<IntIdModel>(
+      table: IntIdModel.t,
       where: where?.call(IntIdModel.t),
       limit: limit,
       transaction: transaction,
@@ -634,6 +642,7 @@ class IntIdModelRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<IntIdModel>(
+      table: IntIdModel.t,
       where: where(IntIdModel.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

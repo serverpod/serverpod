@@ -223,6 +223,7 @@ class DateTimeIdDefaultModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where?.call(DateTimeIdDefaultModel.t),
       orderBy: orderBy?.call(DateTimeIdDefaultModel.t),
       orderByList: orderByList?.call(DateTimeIdDefaultModel.t),
@@ -287,6 +288,7 @@ class DateTimeIdDefaultModelRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where?.call(DateTimeIdDefaultModel.t),
       orderBy: orderBy?.call(DateTimeIdDefaultModel.t),
       orderByList: orderByList?.call(DateTimeIdDefaultModel.t),
@@ -325,6 +327,7 @@ class DateTimeIdDefaultModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where?.call(DateTimeIdDefaultModel.t),
       orderBy: orderBy?.call(DateTimeIdDefaultModel.t),
       orderByList: orderByList?.call(DateTimeIdDefaultModel.t),
@@ -345,6 +348,7 @@ class DateTimeIdDefaultModelRepository {
   }) async {
     return session.db.findById<DateTimeIdDefaultModel>(
       id,
+      table: DateTimeIdDefaultModel.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -514,6 +518,7 @@ class DateTimeIdDefaultModelRepository {
   }) async {
     return session.db.updateById<DateTimeIdDefaultModel>(
       id,
+      table: DateTimeIdDefaultModel.t,
       columnValues: columnValues(DateTimeIdDefaultModel.t.updateTable),
       transaction: transaction,
     );
@@ -538,6 +543,7 @@ class DateTimeIdDefaultModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       columnValues: columnValues(DateTimeIdDefaultModel.t.updateTable),
       where: where(DateTimeIdDefaultModel.t),
       limit: limit,
@@ -606,6 +612,7 @@ class DateTimeIdDefaultModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where(DateTimeIdDefaultModel.t),
       orderBy: orderBy?.call(DateTimeIdDefaultModel.t),
       orderByList: orderByList?.call(DateTimeIdDefaultModel.t),
@@ -623,6 +630,7 @@ class DateTimeIdDefaultModelRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where?.call(DateTimeIdDefaultModel.t),
       limit: limit,
       transaction: transaction,
@@ -638,6 +646,7 @@ class DateTimeIdDefaultModelRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<DateTimeIdDefaultModel>(
+      table: DateTimeIdDefaultModel.t,
       where: where(DateTimeIdDefaultModel.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

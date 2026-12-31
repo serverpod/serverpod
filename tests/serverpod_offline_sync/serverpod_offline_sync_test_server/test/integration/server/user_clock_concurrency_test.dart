@@ -1883,10 +1883,12 @@ class _CountClockAccess extends QueryCountingDatabase {
     List<Column>? orderByList,
     Transaction? transaction,
     bool noReturn = false,
+    Table? table,
   }) {
     if (T == CrdtNode) userClockWrites++;
     if (T == OfflineSyncSpace) spaceClockWrites++;
     return super.updateWhere<T>(
+      table: table,
       columnValues: columnValues,
       where: where,
       limit: limit,
@@ -1905,10 +1907,12 @@ class _CountClockAccess extends QueryCountingDatabase {
     Include? include,
     LockMode? lockMode,
     LockBehavior? lockBehavior,
+    Table? table,
   }) {
     _countLock<T>(lockMode);
     return super.findById<T>(
       id,
+      table: table,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -1926,9 +1930,11 @@ class _CountClockAccess extends QueryCountingDatabase {
     Include? include,
     LockMode? lockMode,
     LockBehavior? lockBehavior,
+    Table? table,
   }) {
     _countLock<T>(lockMode);
     return super.findFirstRow<T>(
+      table: table,
       where: where,
       offset: offset,
       orderBy: orderBy,
@@ -1951,9 +1957,11 @@ class _CountClockAccess extends QueryCountingDatabase {
     Include? include,
     LockMode? lockMode,
     LockBehavior? lockBehavior,
+    Table? table,
   }) {
     _countLock<T>(lockMode);
     return super.find<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,

@@ -273,6 +273,7 @@ class UniqueNoReleaseRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where?.call(UniqueNoRelease.t),
       orderBy: orderBy?.call(UniqueNoRelease.t),
       orderByList: orderByList?.call(UniqueNoRelease.t),
@@ -337,6 +338,7 @@ class UniqueNoReleaseRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where?.call(UniqueNoRelease.t),
       orderBy: orderBy?.call(UniqueNoRelease.t),
       orderByList: orderByList?.call(UniqueNoRelease.t),
@@ -375,6 +377,7 @@ class UniqueNoReleaseRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where?.call(UniqueNoRelease.t),
       orderBy: orderBy?.call(UniqueNoRelease.t),
       orderByList: orderByList?.call(UniqueNoRelease.t),
@@ -395,6 +398,7 @@ class UniqueNoReleaseRepository {
   }) async {
     return session.db.findById<UniqueNoRelease>(
       id,
+      table: UniqueNoRelease.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -564,6 +568,7 @@ class UniqueNoReleaseRepository {
   }) async {
     return session.db.updateById<UniqueNoRelease>(
       id,
+      table: UniqueNoRelease.t,
       columnValues: columnValues(UniqueNoRelease.t.updateTable),
       transaction: transaction,
     );
@@ -588,6 +593,7 @@ class UniqueNoReleaseRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       columnValues: columnValues(UniqueNoRelease.t.updateTable),
       where: where(UniqueNoRelease.t),
       limit: limit,
@@ -656,6 +662,7 @@ class UniqueNoReleaseRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where(UniqueNoRelease.t),
       orderBy: orderBy?.call(UniqueNoRelease.t),
       orderByList: orderByList?.call(UniqueNoRelease.t),
@@ -673,6 +680,7 @@ class UniqueNoReleaseRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where?.call(UniqueNoRelease.t),
       limit: limit,
       transaction: transaction,
@@ -688,6 +696,7 @@ class UniqueNoReleaseRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueNoRelease>(
+      table: UniqueNoRelease.t,
       where: where(UniqueNoRelease.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

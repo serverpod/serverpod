@@ -221,6 +221,7 @@ class UuidIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where?.call(UuidIdModel.t),
       orderBy: orderBy?.call(UuidIdModel.t),
       orderByList: orderByList?.call(UuidIdModel.t),
@@ -285,6 +286,7 @@ class UuidIdModelRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where?.call(UuidIdModel.t),
       orderBy: orderBy?.call(UuidIdModel.t),
       orderByList: orderByList?.call(UuidIdModel.t),
@@ -323,6 +325,7 @@ class UuidIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where?.call(UuidIdModel.t),
       orderBy: orderBy?.call(UuidIdModel.t),
       orderByList: orderByList?.call(UuidIdModel.t),
@@ -343,6 +346,7 @@ class UuidIdModelRepository {
   }) async {
     return session.db.findById<UuidIdModel>(
       id,
+      table: UuidIdModel.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -511,6 +515,7 @@ class UuidIdModelRepository {
   }) async {
     return session.db.updateById<UuidIdModel>(
       id,
+      table: UuidIdModel.t,
       columnValues: columnValues(UuidIdModel.t.updateTable),
       transaction: transaction,
     );
@@ -534,6 +539,7 @@ class UuidIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UuidIdModel>(
+      table: UuidIdModel.t,
       columnValues: columnValues(UuidIdModel.t.updateTable),
       where: where(UuidIdModel.t),
       limit: limit,
@@ -602,6 +608,7 @@ class UuidIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where(UuidIdModel.t),
       orderBy: orderBy?.call(UuidIdModel.t),
       orderByList: orderByList?.call(UuidIdModel.t),
@@ -619,6 +626,7 @@ class UuidIdModelRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where?.call(UuidIdModel.t),
       limit: limit,
       transaction: transaction,
@@ -634,6 +642,7 @@ class UuidIdModelRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UuidIdModel>(
+      table: UuidIdModel.t,
       where: where(UuidIdModel.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

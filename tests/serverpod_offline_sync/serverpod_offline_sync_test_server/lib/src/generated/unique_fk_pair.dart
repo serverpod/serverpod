@@ -409,6 +409,7 @@ class UniqueFkPairRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where?.call(UniqueFkPair.t),
       orderBy: orderBy?.call(UniqueFkPair.t),
       orderByList: orderByList?.call(UniqueFkPair.t),
@@ -475,6 +476,7 @@ class UniqueFkPairRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where?.call(UniqueFkPair.t),
       orderBy: orderBy?.call(UniqueFkPair.t),
       orderByList: orderByList?.call(UniqueFkPair.t),
@@ -515,6 +517,7 @@ class UniqueFkPairRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where?.call(UniqueFkPair.t),
       orderBy: orderBy?.call(UniqueFkPair.t),
       orderByList: orderByList?.call(UniqueFkPair.t),
@@ -537,6 +540,7 @@ class UniqueFkPairRepository {
   }) async {
     return session.db.findById<UniqueFkPair>(
       id,
+      table: UniqueFkPair.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -706,6 +710,7 @@ class UniqueFkPairRepository {
   }) async {
     return session.db.updateById<UniqueFkPair>(
       id,
+      table: UniqueFkPair.t,
       columnValues: columnValues(UniqueFkPair.t.updateTable),
       transaction: transaction,
     );
@@ -729,6 +734,7 @@ class UniqueFkPairRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueFkPair>(
+      table: UniqueFkPair.t,
       columnValues: columnValues(UniqueFkPair.t.updateTable),
       where: where(UniqueFkPair.t),
       limit: limit,
@@ -797,6 +803,7 @@ class UniqueFkPairRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where(UniqueFkPair.t),
       orderBy: orderBy?.call(UniqueFkPair.t),
       orderByList: orderByList?.call(UniqueFkPair.t),
@@ -814,6 +821,7 @@ class UniqueFkPairRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where?.call(UniqueFkPair.t),
       limit: limit,
       transaction: transaction,
@@ -829,6 +837,7 @@ class UniqueFkPairRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueFkPair>(
+      table: UniqueFkPair.t,
       where: where(UniqueFkPair.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

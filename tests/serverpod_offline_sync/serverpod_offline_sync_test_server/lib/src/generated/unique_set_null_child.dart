@@ -337,6 +337,7 @@ class UniqueSetNullChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where?.call(UniqueSetNullChild.t),
       orderBy: orderBy?.call(UniqueSetNullChild.t),
       orderByList: orderByList?.call(UniqueSetNullChild.t),
@@ -403,6 +404,7 @@ class UniqueSetNullChildRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where?.call(UniqueSetNullChild.t),
       orderBy: orderBy?.call(UniqueSetNullChild.t),
       orderByList: orderByList?.call(UniqueSetNullChild.t),
@@ -443,6 +445,7 @@ class UniqueSetNullChildRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where?.call(UniqueSetNullChild.t),
       orderBy: orderBy?.call(UniqueSetNullChild.t),
       orderByList: orderByList?.call(UniqueSetNullChild.t),
@@ -465,6 +468,7 @@ class UniqueSetNullChildRepository {
   }) async {
     return session.db.findById<UniqueSetNullChild>(
       id,
+      table: UniqueSetNullChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -635,6 +639,7 @@ class UniqueSetNullChildRepository {
   }) async {
     return session.db.updateById<UniqueSetNullChild>(
       id,
+      table: UniqueSetNullChild.t,
       columnValues: columnValues(UniqueSetNullChild.t.updateTable),
       transaction: transaction,
     );
@@ -659,6 +664,7 @@ class UniqueSetNullChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       columnValues: columnValues(UniqueSetNullChild.t.updateTable),
       where: where(UniqueSetNullChild.t),
       limit: limit,
@@ -727,6 +733,7 @@ class UniqueSetNullChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where(UniqueSetNullChild.t),
       orderBy: orderBy?.call(UniqueSetNullChild.t),
       orderByList: orderByList?.call(UniqueSetNullChild.t),
@@ -744,6 +751,7 @@ class UniqueSetNullChildRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where?.call(UniqueSetNullChild.t),
       limit: limit,
       transaction: transaction,
@@ -759,6 +767,7 @@ class UniqueSetNullChildRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueSetNullChild>(
+      table: UniqueSetNullChild.t,
       where: where(UniqueSetNullChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

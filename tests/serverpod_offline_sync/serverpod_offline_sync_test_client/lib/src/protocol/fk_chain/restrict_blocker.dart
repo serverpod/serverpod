@@ -354,6 +354,7 @@ class FkChainRestrictBlockerRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where?.call(FkChainRestrictBlocker.t),
       orderBy: orderBy?.call(FkChainRestrictBlocker.t),
       orderByList: orderByList?.call(FkChainRestrictBlocker.t),
@@ -420,6 +421,7 @@ class FkChainRestrictBlockerRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where?.call(FkChainRestrictBlocker.t),
       orderBy: orderBy?.call(FkChainRestrictBlocker.t),
       orderByList: orderByList?.call(FkChainRestrictBlocker.t),
@@ -460,6 +462,7 @@ class FkChainRestrictBlockerRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where?.call(FkChainRestrictBlocker.t),
       orderBy: orderBy?.call(FkChainRestrictBlocker.t),
       orderByList: orderByList?.call(FkChainRestrictBlocker.t),
@@ -482,6 +485,7 @@ class FkChainRestrictBlockerRepository {
   }) async {
     return session.db.findById<FkChainRestrictBlocker>(
       id,
+      table: FkChainRestrictBlocker.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -652,6 +656,7 @@ class FkChainRestrictBlockerRepository {
   }) async {
     return session.db.updateById<FkChainRestrictBlocker>(
       id,
+      table: FkChainRestrictBlocker.t,
       columnValues: columnValues(FkChainRestrictBlocker.t.updateTable),
       transaction: transaction,
     );
@@ -676,6 +681,7 @@ class FkChainRestrictBlockerRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       columnValues: columnValues(FkChainRestrictBlocker.t.updateTable),
       where: where(FkChainRestrictBlocker.t),
       limit: limit,
@@ -744,6 +750,7 @@ class FkChainRestrictBlockerRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where(FkChainRestrictBlocker.t),
       orderBy: orderBy?.call(FkChainRestrictBlocker.t),
       orderByList: orderByList?.call(FkChainRestrictBlocker.t),
@@ -761,6 +768,7 @@ class FkChainRestrictBlockerRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where?.call(FkChainRestrictBlocker.t),
       limit: limit,
       transaction: transaction,
@@ -776,6 +784,7 @@ class FkChainRestrictBlockerRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<FkChainRestrictBlocker>(
+      table: FkChainRestrictBlocker.t,
       where: where(FkChainRestrictBlocker.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

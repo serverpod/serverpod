@@ -248,6 +248,7 @@ class UniqueUuidRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where?.call(UniqueUuid.t),
       orderBy: orderBy?.call(UniqueUuid.t),
       orderByList: orderByList?.call(UniqueUuid.t),
@@ -312,6 +313,7 @@ class UniqueUuidRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where?.call(UniqueUuid.t),
       orderBy: orderBy?.call(UniqueUuid.t),
       orderByList: orderByList?.call(UniqueUuid.t),
@@ -350,6 +352,7 @@ class UniqueUuidRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where?.call(UniqueUuid.t),
       orderBy: orderBy?.call(UniqueUuid.t),
       orderByList: orderByList?.call(UniqueUuid.t),
@@ -370,6 +373,7 @@ class UniqueUuidRepository {
   }) async {
     return session.db.findById<UniqueUuid>(
       id,
+      table: UniqueUuid.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -538,6 +542,7 @@ class UniqueUuidRepository {
   }) async {
     return session.db.updateById<UniqueUuid>(
       id,
+      table: UniqueUuid.t,
       columnValues: columnValues(UniqueUuid.t.updateTable),
       transaction: transaction,
     );
@@ -561,6 +566,7 @@ class UniqueUuidRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<UniqueUuid>(
+      table: UniqueUuid.t,
       columnValues: columnValues(UniqueUuid.t.updateTable),
       where: where(UniqueUuid.t),
       limit: limit,
@@ -629,6 +635,7 @@ class UniqueUuidRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where(UniqueUuid.t),
       orderBy: orderBy?.call(UniqueUuid.t),
       orderByList: orderByList?.call(UniqueUuid.t),
@@ -646,6 +653,7 @@ class UniqueUuidRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where?.call(UniqueUuid.t),
       limit: limit,
       transaction: transaction,
@@ -661,6 +669,7 @@ class UniqueUuidRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<UniqueUuid>(
+      table: UniqueUuid.t,
       where: where(UniqueUuid.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

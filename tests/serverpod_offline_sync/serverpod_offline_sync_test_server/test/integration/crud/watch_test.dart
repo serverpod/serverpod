@@ -2235,6 +2235,7 @@ class _WatchReadGateDatabase extends QueryCountingDatabase {
     Include? include,
     Duration? throttle = const Duration(milliseconds: 30),
     Iterable<Table>? alsoTriggerOnTables,
+    Table? table,
   }) async* {
     final gate = _typedGate;
     if (gate != null) {
@@ -2243,6 +2244,7 @@ class _WatchReadGateDatabase extends QueryCountingDatabase {
     }
 
     yield* raw.watch<T>(
+      table: table,
       where: where,
       limit: limit,
       offset: offset,

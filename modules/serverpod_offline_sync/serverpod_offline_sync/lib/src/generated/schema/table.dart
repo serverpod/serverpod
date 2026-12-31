@@ -225,6 +225,7 @@ class CrdtSchemaTableRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where?.call(CrdtSchemaTable.t),
       orderBy: orderBy?.call(CrdtSchemaTable.t),
       orderByList: orderByList?.call(CrdtSchemaTable.t),
@@ -289,6 +290,7 @@ class CrdtSchemaTableRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where?.call(CrdtSchemaTable.t),
       orderBy: orderBy?.call(CrdtSchemaTable.t),
       orderByList: orderByList?.call(CrdtSchemaTable.t),
@@ -327,6 +329,7 @@ class CrdtSchemaTableRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where?.call(CrdtSchemaTable.t),
       orderBy: orderBy?.call(CrdtSchemaTable.t),
       orderByList: orderByList?.call(CrdtSchemaTable.t),
@@ -347,6 +350,7 @@ class CrdtSchemaTableRepository {
   }) async {
     return session.db.findById<CrdtSchemaTable>(
       id,
+      table: CrdtSchemaTable.t,
       transaction: transaction,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
@@ -516,6 +520,7 @@ class CrdtSchemaTableRepository {
   }) async {
     return session.db.updateById<CrdtSchemaTable>(
       id,
+      table: CrdtSchemaTable.t,
       columnValues: columnValues(CrdtSchemaTable.t.updateTable),
       transaction: transaction,
     );
@@ -540,6 +545,7 @@ class CrdtSchemaTableRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       columnValues: columnValues(CrdtSchemaTable.t.updateTable),
       where: where(CrdtSchemaTable.t),
       limit: limit,
@@ -608,6 +614,7 @@ class CrdtSchemaTableRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where(CrdtSchemaTable.t),
       orderBy: orderBy?.call(CrdtSchemaTable.t),
       orderByList: orderByList?.call(CrdtSchemaTable.t),
@@ -625,6 +632,7 @@ class CrdtSchemaTableRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where?.call(CrdtSchemaTable.t),
       limit: limit,
       transaction: transaction,
@@ -640,6 +648,7 @@ class CrdtSchemaTableRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<CrdtSchemaTable>(
+      table: CrdtSchemaTable.t,
       where: where(CrdtSchemaTable.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

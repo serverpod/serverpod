@@ -370,6 +370,7 @@ class SharedChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<SharedChild>(
+      table: SharedChild.t,
       where: where?.call(SharedChild.t),
       orderBy: orderBy?.call(SharedChild.t),
       orderByList: orderByList?.call(SharedChild.t),
@@ -436,6 +437,7 @@ class SharedChildRepository {
     Iterable<_isd.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<SharedChild>(
+      table: SharedChild.t,
       where: where?.call(SharedChild.t),
       orderBy: orderBy?.call(SharedChild.t),
       orderByList: orderByList?.call(SharedChild.t),
@@ -476,6 +478,7 @@ class SharedChildRepository {
     _isd.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<SharedChild>(
+      table: SharedChild.t,
       where: where?.call(SharedChild.t),
       orderBy: orderBy?.call(SharedChild.t),
       orderByList: orderByList?.call(SharedChild.t),
@@ -498,6 +501,7 @@ class SharedChildRepository {
   }) async {
     return session.db.findById<SharedChild>(
       id,
+      table: SharedChild.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -667,6 +671,7 @@ class SharedChildRepository {
   }) async {
     return session.db.updateById<SharedChild>(
       id,
+      table: SharedChild.t,
       columnValues: columnValues(SharedChild.t.updateTable),
       transaction: transaction,
     );
@@ -690,6 +695,7 @@ class SharedChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<SharedChild>(
+      table: SharedChild.t,
       columnValues: columnValues(SharedChild.t.updateTable),
       where: where(SharedChild.t),
       limit: limit,
@@ -758,6 +764,7 @@ class SharedChildRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<SharedChild>(
+      table: SharedChild.t,
       where: where(SharedChild.t),
       orderBy: orderBy?.call(SharedChild.t),
       orderByList: orderByList?.call(SharedChild.t),
@@ -775,6 +782,7 @@ class SharedChildRepository {
     _isd.Transaction? transaction,
   }) async {
     return session.db.count<SharedChild>(
+      table: SharedChild.t,
       where: where?.call(SharedChild.t),
       limit: limit,
       transaction: transaction,
@@ -790,6 +798,7 @@ class SharedChildRepository {
     _isd.LockBehavior lockBehavior = _isd.LockBehavior.wait,
   }) async {
     return session.db.lockRows<SharedChild>(
+      table: SharedChild.t,
       where: where(SharedChild.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,

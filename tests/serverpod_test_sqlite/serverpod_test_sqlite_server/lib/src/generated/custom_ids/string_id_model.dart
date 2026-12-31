@@ -305,6 +305,7 @@ class StringIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.find<StringIdModel>(
+      table: StringIdModel.t,
       where: where?.call(StringIdModel.t),
       orderBy: orderBy?.call(StringIdModel.t),
       orderByList: orderByList?.call(StringIdModel.t),
@@ -371,6 +372,7 @@ class StringIdModelRepository {
     Iterable<_is.Table>? alsoTriggerOnTables,
   }) {
     return session.db.watch<StringIdModel>(
+      table: StringIdModel.t,
       where: where?.call(StringIdModel.t),
       orderBy: orderBy?.call(StringIdModel.t),
       orderByList: orderByList?.call(StringIdModel.t),
@@ -411,6 +413,7 @@ class StringIdModelRepository {
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findFirstRow<StringIdModel>(
+      table: StringIdModel.t,
       where: where?.call(StringIdModel.t),
       orderBy: orderBy?.call(StringIdModel.t),
       orderByList: orderByList?.call(StringIdModel.t),
@@ -433,6 +436,7 @@ class StringIdModelRepository {
   }) async {
     return session.db.findById<StringIdModel>(
       id,
+      table: StringIdModel.t,
       transaction: transaction,
       include: include,
       lockMode: lockMode,
@@ -602,6 +606,7 @@ class StringIdModelRepository {
   }) async {
     return session.db.updateById<StringIdModel>(
       id,
+      table: StringIdModel.t,
       columnValues: columnValues(StringIdModel.t.updateTable),
       transaction: transaction,
     );
@@ -625,6 +630,7 @@ class StringIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.updateWhere<StringIdModel>(
+      table: StringIdModel.t,
       columnValues: columnValues(StringIdModel.t.updateTable),
       where: where(StringIdModel.t),
       limit: limit,
@@ -693,6 +699,7 @@ class StringIdModelRepository {
     bool noReturn = false,
   }) async {
     return session.db.deleteWhere<StringIdModel>(
+      table: StringIdModel.t,
       where: where(StringIdModel.t),
       orderBy: orderBy?.call(StringIdModel.t),
       orderByList: orderByList?.call(StringIdModel.t),
@@ -710,6 +717,7 @@ class StringIdModelRepository {
     _is.Transaction? transaction,
   }) async {
     return session.db.count<StringIdModel>(
+      table: StringIdModel.t,
       where: where?.call(StringIdModel.t),
       limit: limit,
       transaction: transaction,
@@ -725,6 +733,7 @@ class StringIdModelRepository {
     _is.LockBehavior lockBehavior = _is.LockBehavior.wait,
   }) async {
     return session.db.lockRows<StringIdModel>(
+      table: StringIdModel.t,
       where: where(StringIdModel.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
