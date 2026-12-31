@@ -394,8 +394,9 @@ class _Stack {
   /// The VM service proxy's URI, null until the server first boots.
   final String? Function() vmServiceUri;
 
-  /// The insights address the pod reported, or throws
-  /// [RunnerStartingException] naming the command until it reports one.
+  /// The insights address the pod reported, or throws naming the command:
+  /// [RunnerStartingException] until the pod reports, and
+  /// [InsightsServerUnavailableException] when it reports none.
   final String Function(String command) insightsAddress;
 }
 

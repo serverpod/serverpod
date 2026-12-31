@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:serverpod_cli/src/config_info/config_info.dart'
+    show InsightsServerUnavailableException;
 import 'package:serverpod_cli/src/generated/version.dart';
 import 'package:serverpod_cli/src/runner/runner_api.dart';
 import 'package:serverpod_cli/src/runner/runner_discovery.dart';
@@ -137,6 +139,35 @@ void main() {
         await expectLater(
           reportedInsightsAddress(tempDir.path, command: _command),
           throwsA(isA<RunnerStartingException>()),
+        );
+      },
+    );
+
+    test(
+      'when a live runner in staging has published its addresses without an '
+      'insights address, '
+      'then looking up its insights address names the staging config rather '
+      'than reporting no runner',
+      () async {
+        await _writeManifest(
+          tempDir.path,
+          serverArgs: const ['--mode', 'staging'],
+          servers: const ServerpodAddresses(api: 'http://localhost:43110'),
+        );
+        await _listen(tempDir);
+
+        await expectLater(
+          reportedInsightsAddress(tempDir.path, command: _command),
+          throwsA(
+            isA<InsightsServerUnavailableException>().having(
+              (e) => '$e',
+              'message',
+              allOf(
+                contains('`insightsServer`'),
+                contains('`config/staging.yaml`'),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -363,11 +394,12 @@ Future<void> _writeManifest(
   int protocolVersion = RunnerManifest.currentProtocolVersion,
   String cliVersion = templateVersion,
   ServerpodAddresses? servers,
+  List<String> serverArgs = const [],
 }) => RunnerManifest(
   pid: pid,
   protocolVersion: protocolVersion,
   cliVersion: cliVersion,
   projectId: RunnerRegistry.idFor(serverDir),
-  config: const RunnerConfig(watch: true, flutter: true, serverArgs: []),
+  config: RunnerConfig(watch: true, flutter: true, serverArgs: serverArgs),
   servers: servers,
 ).writeTo(serverDir);
