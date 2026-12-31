@@ -43,6 +43,12 @@ class Policy {
   /// Additional form fields that must be included in the upload.
   final Map<String, String> fields;
 
+  /// The session token of temporary credentials, or `null` for long-lived
+  /// keys.
+  ///
+  /// When set, the upload must include it in the `x-amz-security-token` field.
+  final String? sessionToken;
+
   /// Creates a new policy with the given parameters.
   Policy({
     required this.key,
@@ -56,6 +62,7 @@ class Policy {
     this.public = true,
     this.includeAcl = true,
     this.fields = const {},
+    this.sessionToken,
   });
 
   /// Creates a policy for S3 presigned POST uploads.
@@ -67,6 +74,7 @@ class Policy {
   /// [maxFileSize] is the maximum allowed upload size in bytes.
   /// [region] is the AWS region (default: 'us-east-1').
   /// [public] determines if the file should be publicly readable.
+  /// [sessionToken] is the session token of temporary credentials.
   factory Policy.fromS3PresignedPost(
     String key,
     String bucket,
@@ -78,6 +86,7 @@ class Policy {
     bool includeAcl = true,
     int minFileSize = 1,
     Map<String, String> fields = const {},
+    String? sessionToken,
   }) {
     final datetime = SigV4.generateDatetime();
     final exp = DateTime.now().add(expirationDuration).toUtc();
@@ -103,6 +112,7 @@ class Policy {
       public: public,
       includeAcl: includeAcl,
       fields: fields,
+      sessionToken: sessionToken,
     );
   }
 
@@ -124,6 +134,7 @@ class Policy {
         {'x-amz-credential': credential},
         {'x-amz-algorithm': 'AWS4-HMAC-SHA256'},
         {'x-amz-date': datetime},
+        if (sessionToken != null) {'x-amz-security-token': sessionToken},
         for (final entry in fields.entries) {entry.key: entry.value},
       ],
     };

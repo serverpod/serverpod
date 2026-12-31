@@ -268,4 +268,144 @@ void main() {
       },
     );
   });
+
+  group('Given an S3Client with a credentials provider', () {
+    const credentials = S3Credentials(
+      accessKeyId: 'ASIAEXAMPLE',
+      secretAccessKey: 'secret',
+      sessionToken: 'token/with+special=chars',
+    );
+    late S3Client client;
+
+    setUp(() {
+      client = S3Client.withCredentialsProvider(
+        credentialsProvider: RefreshingCredentialsProvider(
+          () async => credentials,
+        ),
+        bucket: 'my-bucket',
+        region: 'us-east-1',
+        endpoints: CustomEndpointConfig(
+          baseUri: Uri.https('s3.us-east-1.amazonaws.com', '/'),
+        ),
+      );
+    });
+
+    test(
+      'when building signed params without credentials, '
+      'then it throws a StateError',
+      () {
+        expect(
+          () => client.buildSignedParams(key: 'file.txt'),
+          throwsStateError,
+        );
+      },
+    );
+
+    test(
+      'when building signed params with a session token, '
+      'then the token is sent and signed',
+      () {
+        final params = client.buildSignedParamsWithCredentials(
+          credentials: credentials,
+          key: 'file.txt',
+        );
+
+        expect(
+          params.headers['x-amz-security-token'],
+          'token/with+special=chars',
+        );
+        expect(
+          params.headers['Authorization'],
+          contains(
+            'SignedHeaders=host;x-amz-content-sha256;x-amz-date;'
+            'x-amz-security-token,',
+          ),
+        );
+        expect(
+          params.headers['Authorization'],
+          contains('Credential=ASIAEXAMPLE/'),
+        );
+      },
+    );
+
+    test(
+      'when building a presigned URL with a session token, '
+      'then the token is in the query',
+      () {
+        final uri = client.buildPresignedUriWithCredentials(
+          credentials: credentials,
+          key: 'file.txt',
+          method: 'GET',
+          expiration: const Duration(minutes: 10),
+        );
+
+        expect(
+          uri.queryParameters['X-Amz-Security-Token'],
+          'token/with+special=chars',
+        );
+        expect(uri.queryParameters['X-Amz-Credential'], startsWith('ASIA'));
+      },
+    );
+
+    test(
+      'when getting an object, '
+      'then the request is signed with the provided credentials',
+      () async {
+        final requests = <http.BaseRequest>[];
+        final client = S3Client.withCredentialsProvider(
+          credentialsProvider: StaticCredentialsProvider(credentials),
+          bucket: 'my-bucket',
+          region: 'us-east-1',
+          endpoints: CustomEndpointConfig(
+            baseUri: Uri.https('s3.us-east-1.amazonaws.com', '/'),
+          ),
+          httpClient: _RecordingClient(requests),
+        );
+
+        await client.getObject('file.txt');
+
+        expect(
+          requests.single.headers['x-amz-security-token'],
+          'token/with+special=chars',
+        );
+      },
+    );
+  });
+
+  test(
+    'Given an S3Client with fixed keys, '
+    'when building signed params, '
+    'then no session token header is sent',
+    () {
+      final client = S3Client(
+        accessKey: 'AKIAIOSFODNN7EXAMPLE',
+        secretKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+        bucket: 'my-bucket',
+        region: 'us-east-1',
+        endpoints: CustomEndpointConfig(
+          baseUri: Uri.https('s3.us-east-1.amazonaws.com', '/'),
+        ),
+      );
+
+      final params = client.buildSignedParams(key: 'file.txt');
+
+      expect(params.headers, isNot(contains('x-amz-security-token')));
+      expect(
+        params.headers['Authorization'],
+        contains('SignedHeaders=host;x-amz-content-sha256;x-amz-date,'),
+      );
+    },
+  );
+}
+
+class _RecordingClient extends http.BaseClient {
+  final List<http.BaseRequest> requests;
+
+  _RecordingClient(this.requests);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    return http.StreamedResponse(const Stream.empty(), 200);
+  }
 }

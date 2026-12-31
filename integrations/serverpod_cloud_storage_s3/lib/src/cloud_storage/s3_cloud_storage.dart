@@ -2,16 +2,22 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_cloud_storage_s3_compat/serverpod_cloud_storage_s3_compat.dart';
 
 import '../config/aws_endpoint_config.dart';
+import '../credentials/ec2_instance_credentials_provider.dart';
 
 /// AWS S3 cloud storage implementation for Serverpod.
 ///
 /// This implementation uses AWS S3's native API with IAM credentials.
 ///
-/// ## Configuration
+/// ## Credentials
 ///
-/// Set the following environment variables or add to `config/passwords.yaml`:
-/// - `SERVERPOD_AWS_ACCESS_KEY_ID` or `AWSAccessKeyId`
-/// - `SERVERPOD_AWS_SECRET_KEY` or `AWSSecretKey`
+/// Credentials are looked up in this order:
+/// 1. The `credentialsProvider` passed to the constructor.
+/// 2. An access key, set with the following environment variables or in
+///    `config/passwords.yaml`:
+///    - `SERVERPOD_AWS_ACCESS_KEY_ID` or `AWSAccessKeyId`
+///    - `SERVERPOD_AWS_SECRET_KEY` or `AWSSecretKey`
+/// 3. The IAM role attached to the EC2 instance the server runs on, see
+///    [Ec2InstanceCredentialsProvider].
 ///
 /// ## Example
 ///
@@ -35,6 +41,9 @@ class S3CloudStorage extends S3CompatCloudStorage {
   /// [region] is the AWS region (e.g., 'us-east-1').
   /// [bucket] is the S3 bucket name.
   /// [publicHost] optionally overrides the public URL host (e.g., for CDN).
+  /// [credentialsProvider] optionally supplies the credentials. If it is
+  /// omitted, the configured access key is used, or the IAM role of the EC2
+  /// instance if no access key is configured.
   S3CloudStorage({
     required Serverpod serverpod,
     required super.storageId,
@@ -42,9 +51,10 @@ class S3CloudStorage extends S3CompatCloudStorage {
     required super.region,
     required super.bucket,
     String? publicHost,
-  }) : super(
-         accessKey: _loadAccessKey(serverpod),
-         secretKey: _loadSecretKey(serverpod),
+    S3CredentialsProvider? credentialsProvider,
+  }) : super.withCredentialsProvider(
+         credentialsProvider:
+             credentialsProvider ?? _defaultCredentialsProvider(serverpod),
          endpoints: AwsEndpointConfig(
            publicHost: publicHost != null
                ? Uri.parse('https://$publicHost')
@@ -53,11 +63,19 @@ class S3CloudStorage extends S3CompatCloudStorage {
          uploadStrategy: MultipartPostUploadStrategy(),
        );
 
-  static String _loadAccessKey(Serverpod serverpod) {
+  static S3CredentialsProvider _defaultCredentialsProvider(
+    Serverpod serverpod,
+  ) {
     serverpod.loadCustomPasswords([
       (envName: 'SERVERPOD_AWS_ACCESS_KEY_ID', alias: 'AWSAccessKeyId'),
+      (envName: 'SERVERPOD_AWS_SECRET_KEY', alias: 'AWSSecretKey'),
     ]);
     final accessKey = serverpod.getPassword('AWSAccessKeyId');
+    final secretKey = serverpod.getPassword('AWSSecretKey');
+
+    if (accessKey == null && secretKey == null) {
+      return Ec2InstanceCredentialsProvider();
+    }
     if (accessKey == null) {
       throw StateError(
         'AWS access key not configured. '
@@ -65,14 +83,6 @@ class S3CloudStorage extends S3CompatCloudStorage {
         'SERVERPOD_AWS_ACCESS_KEY_ID environment variable.',
       );
     }
-    return accessKey;
-  }
-
-  static String _loadSecretKey(Serverpod serverpod) {
-    serverpod.loadCustomPasswords([
-      (envName: 'SERVERPOD_AWS_SECRET_KEY', alias: 'AWSSecretKey'),
-    ]);
-    final secretKey = serverpod.getPassword('AWSSecretKey');
     if (secretKey == null) {
       throw StateError(
         'AWS secret key not configured. '
@@ -80,6 +90,8 @@ class S3CloudStorage extends S3CompatCloudStorage {
         'SERVERPOD_AWS_SECRET_KEY environment variable.',
       );
     }
-    return secretKey;
+    return StaticCredentialsProvider(
+      S3Credentials(accessKeyId: accessKey, secretAccessKey: secretKey),
+    );
   }
 }

@@ -20,8 +20,17 @@
 ///
 /// ### Upload Strategy
 /// - [S3UploadStrategy] - Abstract interface for upload mechanisms
+/// - [S3UploadStrategyV2] - Upload mechanisms that support temporary
+///   credentials
 /// - [MultipartPostUploadStrategy] - POST with presigned policy (AWS, GCP, LocalStack)
 /// - [PresignedPutUploadStrategy] - PUT with presigned URL (Cloudflare R2)
+///
+/// ### Credentials
+/// - [S3Credentials] - Credentials used to sign requests
+/// - [S3CredentialsProvider] - Abstract interface for supplying credentials
+/// - [StaticCredentialsProvider] - Fixed credentials
+/// - [RefreshingCredentialsProvider] - Cached credentials that are refreshed
+///   before they expire
 ///
 /// ### S3 Client
 /// - [S3Client] - Client for signed S3 API requests
@@ -34,6 +43,10 @@ export 'src/s3_compat_cloud_storage.dart';
 // Client
 export 'src/client/exceptions.dart';
 export 'src/client/s3_client.dart';
+
+// Credentials
+export 'src/credentials/s3_credentials.dart';
+export 'src/credentials/s3_credentials_provider.dart';
 
 // Endpoint configurations
 export 'src/config/custom_endpoint_config.dart';

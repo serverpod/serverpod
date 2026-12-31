@@ -7,6 +7,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../client/exceptions.dart';
 import '../config/s3_endpoint_config.dart';
+import '../credentials/s3_credentials.dart';
 import 'policy.dart';
 import 's3_upload_strategy.dart';
 
@@ -15,7 +16,7 @@ import 's3_upload_strategy.dart';
 /// This is the standard upload mechanism for AWS S3, GCP (via S3 compatibility),
 /// and LocalStack. It uses a presigned policy document to authorize uploads.
 ///
-class MultipartPostUploadStrategy implements S3UploadStrategy {
+class MultipartPostUploadStrategy extends S3UploadStrategyV2 {
   @override
   String get uploadType => 'multipart';
 
@@ -23,9 +24,8 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
   bool get supportsPreventOverwrite => false;
 
   @override
-  Future<void> uploadData({
-    required String accessKey,
-    required String secretKey,
+  Future<void> uploadDataWithCredentials({
+    required S3Credentials credentials,
     required String bucket,
     required String region,
     required ByteData data,
@@ -57,16 +57,17 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     final policy = Policy.fromS3PresignedPost(
       path,
       bucket,
-      accessKey,
+      credentials.accessKeyId,
       Duration(minutes: 15),
       length,
       region: region,
       public: public,
       includeAcl: supportsAcl,
       fields: metadataFields,
+      sessionToken: credentials.sessionToken,
     );
     final signingKey = SigV4.calculateSigningKey(
-      secretKey,
+      credentials.secretAccessKey,
       policy.datetime,
       region,
       's3',
@@ -83,6 +84,9 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     req.fields['X-Amz-Date'] = policy.datetime;
     req.fields['Policy'] = policy.encode();
     req.fields['X-Amz-Signature'] = signature;
+    if (credentials.sessionToken case final sessionToken?) {
+      req.fields['x-amz-security-token'] = sessionToken;
+    }
     req.fields.addAll(metadataFields);
 
     final res = await req.send();
@@ -100,9 +104,8 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
   }
 
   @override
-  Future<UploadDescription> createUploadDescription({
-    required String accessKey,
-    required String secretKey,
+  Future<UploadDescription> createUploadDescriptionWithCredentials({
+    required S3Credentials credentials,
     required String bucket,
     required String region,
     required String path,
@@ -126,7 +129,7 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
     final policy = Policy.fromS3PresignedPost(
       path,
       bucket,
-      accessKey,
+      credentials.accessKeyId,
       expiration,
       contentLength ?? maxFileSize,
       region: region,
@@ -134,9 +137,10 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
       includeAcl: supportsAcl,
       minFileSize: contentLength ?? 1,
       fields: metadataFields,
+      sessionToken: credentials.sessionToken,
     );
     final signingKey = SigV4.calculateSigningKey(
-      secretKey,
+      credentials.secretAccessKey,
       policy.datetime,
       region,
       's3',
@@ -151,6 +155,7 @@ class MultipartPostUploadStrategy implements S3UploadStrategy {
       'X-Amz-Date': policy.datetime,
       'Policy': policy.encode(),
       'X-Amz-Signature': signature,
+      'x-amz-security-token': ?credentials.sessionToken,
       ...metadataFields,
     };
 
