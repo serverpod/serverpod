@@ -32,5 +32,50 @@ void main() {
         );
       },
     );
+
+    test(
+      'when a file is written atomically and synchronously to it, '
+      'then the error propagates and no temp file is left beside it.',
+      () {
+        final file = File('${tempDir.path}/target');
+
+        expect(
+          () => file.writeAsStringAtomicallySync('contents'),
+          throwsA(isA<FileSystemException>()),
+        );
+
+        expect(
+          tempDir.listSync().map((e) => p.basename(e.path)),
+          ['target'],
+        );
+      },
+    );
+  });
+
+  group('Given an existing file,', () {
+    late Directory tempDir;
+    late File file;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('fet');
+      file = File('${tempDir.path}/target');
+      await file.writeAsString('old contents');
+    });
+
+    tearDown(() => tempDir.delete(recursive: true));
+
+    test(
+      'when it is written atomically and synchronously, '
+      'then it holds the new contents and no temp file is left beside it.',
+      () {
+        file.writeAsStringAtomicallySync('new contents');
+
+        expect(file.readAsStringSync(), 'new contents');
+        expect(
+          tempDir.listSync().map((e) => p.basename(e.path)),
+          ['target'],
+        );
+      },
+    );
   });
 }
