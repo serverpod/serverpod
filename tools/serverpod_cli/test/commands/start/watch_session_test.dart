@@ -7,6 +7,7 @@ import 'package:serverpod_cli/src/commands/messages.dart';
 import 'package:serverpod_cli/src/commands/start/file_watcher.dart';
 import 'package:serverpod_cli/src/commands/start/flutter_app_manager.dart';
 import 'package:serverpod_cli/src/commands/start/flutter_process.dart';
+import 'package:serverpod_cli/src/commands/start/jaspr/jaspr_apps.dart';
 import 'package:serverpod_cli/src/commands/start/kernel_compiler.dart';
 import 'package:serverpod_cli/src/commands/start/native_assets_builder.dart';
 import 'package:serverpod_cli/src/commands/start/package_dependency_tracker.dart';
@@ -149,6 +150,27 @@ class _FakeServer extends Fake implements ServerProcess {
   }
 
   @override
+  Future<void> reloadJasprClients({
+    bool hotReload = false,
+    bool restart = false,
+    Map<String, int> generations = const {},
+  }) async {
+    calls.add(
+      'reloadJasprClients:'
+      '${hotReload
+          ? 'hotReload'
+          : restart
+          ? 'restart'
+          : 'reload'}',
+    );
+  }
+
+  @override
+  Future<void> reportJasprGenerations(Map<String, int> generations) async {
+    calls.add('reportJasprGenerations:$generations');
+  }
+
+  @override
   Future<int> stop({Duration timeout = const Duration(seconds: 5)}) async {
     calls.add('stop');
     if (!_exitCodeCompleter.isCompleted) {
@@ -156,6 +178,26 @@ class _FakeServer extends Fake implements ServerProcess {
     }
     return 0;
   }
+}
+
+class _FakeJasprApps extends Fake implements JasprApps {
+  JasprClientUpdate nextRecompileResult = JasprClientUpdate.none;
+
+  @override
+  Map<String, int> get generations => {'website': 3};
+
+  @override
+  bool isSettledGenerated(String path) => false;
+
+  @override
+  bool isStaticFile(String path) => p.isWithin('/web_app/web', path);
+
+  @override
+  Future<Set<String>> generate(Iterable<String> dartFiles) async => {};
+
+  @override
+  Future<JasprClientUpdate> recompile(Iterable<String> dartFiles) async =>
+      nextRecompileResult;
 }
 
 class _FakeFlutter extends Fake implements FlutterProcess {
@@ -356,11 +398,13 @@ void main() {
     PackageDependencyTracker? serverDependencyTracker,
     FlutterAppManager? flutterManager,
     FlutterAppsLoader? flutterAppsLoader,
+    JasprApps? jasprApps,
     bool servesWeb = true,
   }) {
     return WatchSession(
       compiler: compiler,
       nativeAssetsBuilder: nativeAssetsBuilder,
+      jasprApps: jasprApps,
       serverDependencyTracker: serverDependencyTracker,
       generate:
           generate ??
@@ -404,7 +448,7 @@ void main() {
   test(
     'Given a project that serves no web, '
     'when static files change, '
-    'then no browser refresh is attempted',
+    'then no browser refresh is attempted.',
     () async {
       final webless = buildSession(
         compiler: compiler,
@@ -413,21 +457,86 @@ void main() {
       );
 
       await webless.handleFileChange(
-        FileChangeEvent(dartFiles: {}, staticFilesChanged: true),
+        FileChangeEvent(dartFiles: {}, staticFiles: {'/web/index.html'}),
       );
 
       expect(server.calls, isEmpty);
     },
   );
 
-  group('Given static-only file changes and VM service connected', () {
+  group('Given a Jaspr app,', () {
+    late _FakeJasprApps jasprApps;
+
+    setUp(() {
+      jasprApps = _FakeJasprApps();
+      session = buildSession(
+        compiler: compiler,
+        initialServer: server,
+        jasprApps: jasprApps,
+      );
+    });
+
+    test(
+      'when its browser code compiles but the server does not, '
+      'then the server is told the new generation and no page reloads.',
+      () async {
+        jasprApps.nextRecompileResult = JasprClientUpdate.hotReload;
+        compiler.nextIncrementalResult = _failResult();
+
+        await session.handleFileChange(
+          FileChangeEvent(dartFiles: {'/web_app/lib/counter.dart'}),
+        );
+
+        expect(server.calls, contains('reportJasprGenerations:{website: 3}'));
+        expect(
+          server.calls,
+          isNot(contains(startsWith('reloadJasprClients'))),
+        );
+      },
+    );
+
+    test(
+      'when a static file of the server changes, '
+      'then its pages are not restarted.',
+      () async {
+        await session.handleFileChange(
+          FileChangeEvent(
+            dartFiles: {},
+            staticFiles: {'/server/web/templates/mail.html'},
+          ),
+        );
+
+        expect(server.calls, ['notifyStaticChange']);
+      },
+    );
+
+    test(
+      'when one of its static files changes, '
+      'then its pages are restarted.',
+      () async {
+        await session.handleFileChange(
+          FileChangeEvent(
+            dartFiles: {},
+            staticFiles: {'/web_app/web/styles.css'},
+          ),
+        );
+
+        expect(server.calls, [
+          'notifyStaticChange',
+          'reloadJasprClients:restart',
+        ]);
+      },
+    );
+  });
+
+  group('Given static-only file changes and VM service connected,', () {
     test(
       'when static files change, '
-      'then it notifies static change without compiling',
+      'then it notifies static change without compiling.',
       () async {
         final event = FileChangeEvent(
           dartFiles: {},
-          staticFilesChanged: true,
+          staticFiles: {'/web/index.html'},
         );
 
         await session.handleFileChange(event);
@@ -439,18 +548,18 @@ void main() {
     );
   });
 
-  group('Given static-only file changes and VM service not connected', () {
+  group('Given static-only file changes and VM service not connected,', () {
     setUp(() {
       server.isVmServiceConnected = false;
     });
 
     test(
       'when static files change, '
-      'then it does nothing',
+      'then it does nothing.',
       () async {
         final event = FileChangeEvent(
           dartFiles: {},
-          staticFilesChanged: true,
+          staticFiles: {'/web/index.html'},
         );
 
         await session.handleFileChange(event);
@@ -2468,7 +2577,7 @@ serverpod:
     },
   );
 
-  group('Given a watch session with no compiler', () {
+  group('Given a watch session with no compiler,', () {
     late _FakeServer noCompilerServer;
     late _FakeServer noCompilerFactoryServer;
     late List<String> noCompilerFactoryCalls;
@@ -2519,11 +2628,11 @@ serverpod:
 
     test(
       'when only static files change, '
-      'then it notifies static change without reloading or generating',
+      'then it notifies static change without reloading or generating.',
       () async {
         final event = FileChangeEvent(
           dartFiles: {},
-          staticFilesChanged: true,
+          staticFiles: {'/web/index.html'},
         );
 
         await noCompilerSession.handleFileChange(event);
