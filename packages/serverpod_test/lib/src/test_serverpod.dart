@@ -248,8 +248,9 @@ class TestServerpod<T extends InternalTestEndpoints> {
     try {
       await _withOutputMode(() async {
         // Provision this group's database before the server connects.
-        // PostgreSQL: CREATE DATABASE on the shared postmaster. SQLite: a
-        // drop-handle for the per-group file (created when migrations run).
+        // PostgreSQL: CREATE DATABASE on the shared postmaster. SQLite: the
+        // per-group file, copied from a template migrated once per isolate
+        // when migrations are applied, else created when the server opens it.
         // Skipped when the caller opted into the configured database.
         if (ephemeralDatabase) {
           try {
@@ -258,6 +259,9 @@ class TestServerpod<T extends InternalTestEndpoints> {
               databaseName: _targetDatabaseName,
               serverDirectory: _serverpod.serverDirectory,
               configOverride: _configOverride,
+              migratedWith: (_applyMigrations ?? true)
+                  ? _serializationManager
+                  : null,
             );
           } catch (e) {
             throw InitializationException(
