@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:serverpod_database/serverpod_database.dart'
     show ColumnDefinition, ColumnType, TableDefinition, TableRow;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart'
@@ -13,6 +10,7 @@ import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_c
 
 import 'models.dart';
 import 'offline_replica.dart';
+import 'platform.dart';
 import 'relationships.dart';
 import 'snapshot.dart';
 import 'table_ops.dart';
@@ -171,8 +169,9 @@ class DemoController extends ChangeNotifier {
 
   Future<void> initialize() async {
     await _run('Opened local demo databases.', () async {
-      final alice = _localUser('alice');
-      final bob = _localUser('bob');
+      final suffix = defaultUserSuffix();
+      final alice = _localUser(suffix.isEmpty ? 'alice' : 'alice-$suffix');
+      final bob = _localUser(suffix.isEmpty ? 'bob' : 'bob-$suffix');
       users
         ..add(alice)
         ..add(bob);
@@ -1012,12 +1011,9 @@ class DemoController extends ChangeNotifier {
 
     // The demo chooses where each replica's database lives (one file per
     // user+slot); opening and CRDT-wrapping it is OfflineReplica's job.
-    final dir = await getApplicationSupportDirectory();
-    final dbDir = Directory(p.join(dir.path, 'serverpod_offline_sync_demo'));
-    if (!dbDir.existsSync()) {
-      dbDir.createSync(recursive: true);
-    }
-    final databasePath = p.join(dbDir.path, '${user.username}-${slot.name}.db');
+    final databasePath = await replicaDatabasePath(
+      '${user.username}-${slot.name}.db',
+    );
     final replica = await OfflineReplica.openOrReset(
       client: client,
       databasePath: databasePath,

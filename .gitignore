@@ -70,6 +70,7 @@ PLAN.md
 **/migration_test_protocol_files/
 **/repair-migration/
 
-# Offline sync benchmark and soak output
+# Offline sync benchmark, soak and demo export output
 .dst-soak/
+.offline-sync-demo/
 .scale-benchmark/

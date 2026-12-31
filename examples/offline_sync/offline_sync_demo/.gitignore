@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# SQLite web assets provisioned by tool/setup_web_assets.sh
+/web/sqlite3.wasm
+/web/db_worker.js

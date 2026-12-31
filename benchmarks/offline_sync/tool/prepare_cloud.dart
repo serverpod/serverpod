@@ -25,10 +25,25 @@ Future<void> main(List<String> args) async {
     return;
   }
   if (options.rest.isNotEmpty) throw ArgumentError('Unexpected arguments.');
-  final root = p.normalize(
-    p.join(File.fromUri(Platform.script).parent.path, '../../..'),
+  final root = repositoryRoot();
+  await prepareOutput(
+    Directory(p.absolute(options['output'] as String)),
+    (output, processes) => prepare(root, output, processes),
   );
-  final output = Directory(p.absolute(options['output'] as String));
+}
+
+/// The repository root, relative to the tool scripts in this directory.
+String repositoryRoot() => p.normalize(
+  p.join(File.fromUri(Platform.script).parent.path, '../../..'),
+);
+
+/// Runs [prepare] into the new [output] directory. Refuses an existing path,
+/// and removes the incomplete output when preparation fails or is interrupted,
+/// so the same command can be retried.
+Future<void> prepareOutput(
+  Directory output,
+  Future<void> Function(Directory output, Subprocesses processes) prepare,
+) async {
   if (FileSystemEntity.typeSync(output.path, followLinks: false) !=
       FileSystemEntityType.notFound) {
     throw StateError('Refusing to overwrite ${output.path}');
@@ -41,7 +56,7 @@ Future<void> main(List<String> args) async {
   ].map((signal) => signal.watch().listen(processes.interrupt)).toList();
   await output.create(recursive: true);
   try {
-    await prepare(root, output, processes);
+    await prepare(output, processes);
   } catch (_) {
     // Remove the incomplete export so the same command can be retried. It is
     // built in place because package configs record absolute paths.
@@ -55,82 +70,19 @@ Future<void> main(List<String> args) async {
 }
 
 Future<void> prepare(String root, Directory output, Subprocesses processes) async {
-  if (!Platform.isWindows) {
-    final permissions = await Process.run('chmod', ['700', output.path]);
-    if (permissions.exitCode != 0) {
-      throw StateError('Could not protect the prepared workspace permissions.');
-    }
-  }
-
-  // Keep package identities so model serialization and the existing load
-  // generator remain compatible. The deployed server lives at benchmark/.
-  const packages = {
-    'tests/serverpod_offline_sync/serverpod_offline_sync_test_server': 'benchmark',
-    'modules/serverpod_offline_sync/serverpod_offline_sync':
-        'packages/serverpod_offline_sync',
-    'modules/serverpod_offline_sync/serverpod_offline_sync_client':
-        'packages/serverpod_offline_sync_client',
-    'modules/serverpod_offline_sync/serverpod_offline_sync_server':
-        'packages/serverpod_offline_sync_server',
-    'tests/serverpod_offline_sync/serverpod_offline_sync_test_client':
-        'test/serverpod_offline_sync_test_client',
-    'tests/serverpod_offline_sync/serverpod_offline_sync_test_shared':
-        'test/serverpod_offline_sync_test_shared',
-  };
-  final rootSpec =
-      loadYaml(await File(p.join(root, 'pubspec.yaml')).readAsString()) as Map;
-  // Overrides are optional. A Cloud build can't reach a path outside its
-  // upload, so any override must be a Git dependency.
-  final overrides = rootSpec['dependency_overrides'] as Map? ?? const {};
-  for (final entry in overrides.entries) {
-    final dependency = entry.value;
-    if (dependency is! Map || dependency['git'] is! Map) {
-      throw StateError('Deployment override ${entry.key} must be a Git dependency.');
-    }
-    final git = dependency['git'] as Map;
-    if (git['url'] is! String || git['ref'] is! String || git['path'] is! String) {
-      throw StateError('Deployment override ${entry.key} needs a URL, ref and path.');
-    }
-  }
-  await writeYaml(File(p.join(output.path, 'pubspec.yaml')), {
-    'name': 'offline_sync_benchmark_deployment',
-    'publish_to': 'none',
-    'environment': {'sdk': '^3.13.3'},
-    'workspace': packages.values.toList(),
-    // scloud does not upload pubspec_overrides.yaml. Keep any SDK source
-    // overrides in the normal manifest used by every build.
-    if (overrides.isNotEmpty) 'dependency_overrides': overrides,
-  });
   final benchmarkSpec = loadYaml(
     await File(
       p.join(root, 'benchmarks/offline_sync/pubspec.yaml'),
     ).readAsString(),
   ) as Map;
-  for (final entry in packages.entries) {
-    final destination = Directory(p.join(output.path, entry.value));
-    await destination.create(recursive: true);
-    final spec = jsonDecode(
-      jsonEncode(
-        loadYaml(
-          await File(p.join(root, entry.key, 'pubspec.yaml')).readAsString(),
-        ),
-      ),
-    ) as Map<String, dynamic>;
-    for (final section in ['dependencies', 'dev_dependencies']) {
-      final dependencies = spec[section] as Map<String, dynamic>?;
-      if (dependencies == null) continue;
-      for (final dependency in dependencies.values) {
-        if (dependency is! Map || dependency['path'] is! String) continue;
-        final sourcePath = p.normalize(p.join(entry.key, dependency['path'] as String));
-        final targetPath = packages[sourcePath];
-        if (targetPath == null) {
-          throw StateError('Dependency outside the deployment: $sourcePath');
-        }
-        dependency['path'] = p.relative(targetPath, from: entry.value);
-      }
-    }
-    spec.remove('serverpod'); // No demo Flutter app in the deployment.
-    if (entry.value == 'benchmark') {
+  // Keep package identities so model serialization and the existing load
+  // generator remain compatible. The deployed server lives at benchmark/.
+  await exportWorkspace(
+    root,
+    output,
+    name: 'offline_sync_benchmark_deployment',
+    server: 'benchmark',
+    copyServer: (source, destination, spec) async {
       final dependencies = spec['dependencies'] as Map<String, dynamic>;
       final devDependencies = spec['dev_dependencies'] as Map<String, dynamic>;
       for (final name in ['crypto', 'path']) {
@@ -142,43 +94,14 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
       );
       for (final path in ['src/models', 'src/generated']) {
         await copyDirectory(
-          Directory(p.join(root, entry.key, 'lib', path)),
+          Directory(p.join(source.path, 'lib', path)),
           Directory(p.join(destination.path, 'lib', path)),
         );
       }
       // Regenerate dispatch without the test project's demo endpoints.
       await File(p.join(destination.path, 'lib/src/generated/endpoints.dart')).delete();
-    } else {
-      await copyDirectory(
-        Directory(p.join(root, entry.key, 'lib')),
-        Directory(p.join(destination.path, 'lib')),
-      );
-    }
-    await writeYaml(File(p.join(destination.path, 'pubspec.yaml')), spec);
-    final generatorFile = File(p.join(root, entry.key, 'config/generator.yaml'));
-    if (generatorFile.existsSync()) {
-      final generator = jsonDecode(
-        jsonEncode(loadYaml(await generatorFile.readAsString())),
-      ) as Map<String, dynamic>;
-      String relocated(String path) => p.relative(
-        packages[p.normalize(p.join(entry.key, path))]!,
-        from: entry.value,
-      );
-      generator['client_package_path'] = relocated(
-        generator['client_package_path'] as String,
-      );
-      generator['shared_packages'] = (generator['shared_packages'] as List)
-          .cast<String>()
-          .map(relocated)
-          .toList();
-      // Test harness generation belongs to the original test workspace.
-      generator.remove('server_test_tools_path');
-      await writeYaml(
-        File(p.join(destination.path, 'config/generator.yaml')),
-        generator,
-      );
-    }
-  }
+    },
+  );
   final server = Directory(p.join(output.path, 'benchmark'));
   await copyServerSources(Directory(root), server);
   // Serverpod requires one dialect across all run modes. This export is a
@@ -202,29 +125,10 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
   await writeYaml(File(p.join(server.path, 'config/passwords.yaml')), {
     'production': {passwordName: secret},
   });
-  await File(
-    p.join(output.path, '.gitignore'),
-  ).writeAsString('**/.dart_tool/\n**/.scloud/\n**/config/passwords.yaml\n');
-  await File(
-    p.join(output.path, '.scloudignore'),
-  ).writeAsString('**/config/passwords.yaml\n!.scloud/**\n');
-  final lock = File(p.join(root, 'pubspec.lock'));
-  if (lock.existsSync()) await lock.copy(p.join(output.path, 'pubspec.lock'));
-
-  await processes.dart(['pub', 'get'], output.path);
+  await writeUploadRules(output);
+  await resolveWorkspace(root, output, processes);
   await requireServerpodCli(processes, output.path, server.path);
-  await processes.dart([
-    'run',
-    'serverpod_cli',
-    '--no-analytics',
-    'generate',
-  ], p.join(output.path, 'packages/serverpod_offline_sync_server'));
-  await processes.dart([
-    'run',
-    'serverpod_cli',
-    '--no-analytics',
-    'generate',
-  ], server.path);
+  await generateServer(output, server, processes);
 
   final sourceMigrations = p.join(
     root,
@@ -274,6 +178,179 @@ Future<void> prepare(String root, Directory output, Subprocesses processes) asyn
       'The launch wizard will import $passwordName from config/passwords.yaml; '
       "its value is the load generator's BENCHMARK_SECRET.",
     );
+}
+
+/// The test server, which holds the synced models. Exports keep the package
+/// identities of the repository.
+const _serverPackage =
+    'tests/serverpod_offline_sync/serverpod_offline_sync_test_server';
+
+/// The repository packages an export copies, mapped to their export paths.
+/// The test server is exported at [server].
+Map<String, String> exportedPackages(String server) => {
+  _serverPackage: server,
+  'modules/serverpod_offline_sync/serverpod_offline_sync':
+      'packages/serverpod_offline_sync',
+  'modules/serverpod_offline_sync/serverpod_offline_sync_client':
+      'packages/serverpod_offline_sync_client',
+  'modules/serverpod_offline_sync/serverpod_offline_sync_server':
+      'packages/serverpod_offline_sync_server',
+  'tests/serverpod_offline_sync/serverpod_offline_sync_test_client':
+      'test/serverpod_offline_sync_test_client',
+  'tests/serverpod_offline_sync/serverpod_offline_sync_test_shared':
+      'test/serverpod_offline_sync_test_shared',
+};
+
+/// Writes a pub workspace [name] of the [exportedPackages] to [output], with
+/// each package's local dependencies and generator paths relocated. Other
+/// packages keep their whole lib/; [copyServer] copies the server's sources
+/// from its source directory and may adjust its pubspec before it is written.
+Future<void> exportWorkspace(
+  String root,
+  Directory output, {
+  required String name,
+  required String server,
+  required Future<void> Function(
+    Directory source,
+    Directory destination,
+    Map<String, dynamic> spec,
+  )
+  copyServer,
+}) async {
+  if (!Platform.isWindows) {
+    final permissions = await Process.run('chmod', ['700', output.path]);
+    if (permissions.exitCode != 0) {
+      throw StateError('Could not protect the prepared workspace permissions.');
+    }
+  }
+
+  final packages = exportedPackages(server);
+  final rootSpec =
+      loadYaml(await File(p.join(root, 'pubspec.yaml')).readAsString()) as Map;
+  // Overrides are optional. A Cloud build can't reach a path outside its
+  // upload, so any override must be a Git dependency.
+  final overrides = rootSpec['dependency_overrides'] as Map? ?? const {};
+  for (final entry in overrides.entries) {
+    final dependency = entry.value;
+    if (dependency is! Map || dependency['git'] is! Map) {
+      throw StateError('Deployment override ${entry.key} must be a Git dependency.');
+    }
+    final git = dependency['git'] as Map;
+    if (git['url'] is! String || git['ref'] is! String || git['path'] is! String) {
+      throw StateError('Deployment override ${entry.key} needs a URL, ref and path.');
+    }
+  }
+  await writeYaml(File(p.join(output.path, 'pubspec.yaml')), {
+    'name': name,
+    'publish_to': 'none',
+    'environment': {'sdk': '^3.13.3'},
+    'workspace': packages.values.toList(),
+    // scloud does not upload pubspec_overrides.yaml. Keep any SDK source
+    // overrides in the normal manifest used by every build.
+    if (overrides.isNotEmpty) 'dependency_overrides': overrides,
+  });
+  for (final entry in packages.entries) {
+    final source = Directory(p.join(root, entry.key));
+    final destination = Directory(p.join(output.path, entry.value));
+    await destination.create(recursive: true);
+    final spec = jsonDecode(
+      jsonEncode(
+        loadYaml(
+          await File(p.join(source.path, 'pubspec.yaml')).readAsString(),
+        ),
+      ),
+    ) as Map<String, dynamic>;
+    for (final section in ['dependencies', 'dev_dependencies']) {
+      final dependencies = spec[section] as Map<String, dynamic>?;
+      if (dependencies == null) continue;
+      for (final dependency in dependencies.values) {
+        if (dependency is! Map || dependency['path'] is! String) continue;
+        final sourcePath = p.normalize(p.join(entry.key, dependency['path'] as String));
+        final targetPath = packages[sourcePath];
+        if (targetPath == null) {
+          throw StateError('Dependency outside the deployment: $sourcePath');
+        }
+        dependency['path'] = p.relative(targetPath, from: entry.value);
+      }
+    }
+    // The local demo Flutter app `serverpod start` launches isn't deployed.
+    spec.remove('serverpod');
+    if (entry.key == _serverPackage) {
+      await copyServer(source, destination, spec);
+    } else {
+      await copyDirectory(
+        Directory(p.join(source.path, 'lib')),
+        Directory(p.join(destination.path, 'lib')),
+      );
+    }
+    await writeYaml(File(p.join(destination.path, 'pubspec.yaml')), spec);
+    final generatorFile = File(p.join(source.path, 'config/generator.yaml'));
+    if (generatorFile.existsSync()) {
+      final generator = jsonDecode(
+        jsonEncode(loadYaml(await generatorFile.readAsString())),
+      ) as Map<String, dynamic>;
+      String relocated(String path) => p.relative(
+        packages[p.normalize(p.join(entry.key, path))]!,
+        from: entry.value,
+      );
+      generator['client_package_path'] = relocated(
+        generator['client_package_path'] as String,
+      );
+      generator['shared_packages'] = (generator['shared_packages'] as List)
+          .cast<String>()
+          .map(relocated)
+          .toList();
+      // Test harness generation belongs to the original test workspace.
+      generator.remove('server_test_tools_path');
+      await writeYaml(
+        File(p.join(destination.path, 'config/generator.yaml')),
+        generator,
+      );
+    }
+  }
+}
+
+/// Keeps local tool state and passwords out of the Cloud upload. Cloud applies
+/// `.gitignore` and `.scloudignore` rules from the workspace root.
+Future<void> writeUploadRules(Directory output) async {
+  await File(
+    p.join(output.path, '.gitignore'),
+  ).writeAsString('**/.dart_tool/\n**/.scloud/\n**/config/passwords.yaml\n');
+  await File(
+    p.join(output.path, '.scloudignore'),
+  ).writeAsString('**/config/passwords.yaml\n!.scloud/**\n');
+}
+
+/// Resolves the exported workspace with the repository's lockfile, so the
+/// export builds with the same packages.
+Future<void> resolveWorkspace(
+  String root,
+  Directory output,
+  Subprocesses processes,
+) async {
+  final lock = File(p.join(root, 'pubspec.lock'));
+  if (lock.existsSync()) await lock.copy(p.join(output.path, 'pubspec.lock'));
+  await processes.dart(['pub', 'get'], output.path);
+}
+
+/// Generates the sync module, then the [server] that depends on its tables.
+Future<void> generateServer(
+  Directory output,
+  Directory server,
+  Subprocesses processes,
+) async {
+  await processes.dart([
+    'run',
+    'serverpod_cli',
+    '--no-analytics',
+    'generate',
+  ], p.join(output.path, 'packages/serverpod_offline_sync_server'));
+  await processes.dart([
+    'run',
+    'serverpod_cli',
+    '--no-analytics',
+    'generate',
+  ], server.path);
 }
 
 /// `scloud launch` regenerates code with the `serverpod` command on PATH, and

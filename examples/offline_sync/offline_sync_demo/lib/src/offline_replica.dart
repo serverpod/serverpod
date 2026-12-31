@@ -1,10 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:path/path.dart' as p;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart';
 import 'package:serverpod_offline_sync_test_client/serverpod_offline_sync_test_client.dart';
 import 'package:serverpod_offline_sync_test_shared/demo_reset.dart';
+
+import 'platform.dart';
 
 /// One local replica: a Serverpod client database wrapped with the
 /// `serverpod_offline_sync` CRDT layer, plus the calls that synchronize it.
@@ -57,7 +57,8 @@ class OfflineReplica {
 
   /// Like [open], but deletes [databasePath] and retries once when opening
   /// fails — for example when migrations were regenerated during development
-  /// and a leftover file records a version this build no longer ships.
+  /// and a leftover file records a version this build no longer ships. In the
+  /// browser, where the database can't be deleted here, the error is rethrown.
   ///
   /// A replica is a disposable local cache; syncing re-pulls server state.
   static Future<OfflineReplica> openOrReset({
@@ -74,12 +75,8 @@ class OfflineReplica {
           persistentUserId: persistentUserId,
         );
       } catch (_) {
-        if (!retry) rethrow;
+        if (!retry || !await deleteReplicaDatabase(databasePath)) rethrow;
         retry = false;
-        for (final suffix in const ['', '-wal', '-shm']) {
-          final file = File('$databasePath$suffix');
-          if (file.existsSync()) file.deleteSync();
-        }
         if (kDebugMode) {
           debugPrint(
             'offline_sync_demo: discarded stale replica '
