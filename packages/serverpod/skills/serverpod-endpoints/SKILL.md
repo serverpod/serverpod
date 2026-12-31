@@ -45,6 +45,8 @@ client = Client(serverUrl)
 - Generated serializable models (from `.spy.yaml`)
 - `List`, `Map`, `Set`, `Record` — strictly typed with the above
 
+Parameters can also be optional positional or named. Give an optional parameter a nullable type, not a default value. The generated client drops default values, so `{int limit = 10}` becomes `required int limit` on the client.
+
 Default request size limit: 512 kB. Change with `maxRequestSize` in config. Use the file upload API for large files.
 
 ## Session
@@ -66,7 +68,7 @@ Overriding is allowed: same signature, different behavior, client code unchanged
 
 ## Backward compatibility
 
-Older app versions may still call your server. Do not rename parameters (REST API passes by name). Do not delete methods, add required parameters, or change signatures; add new methods or optional named parameters instead.
+Older app versions may still call your server. Do not rename parameters (REST API passes by name). Do not delete methods or change signatures, except to add nullable parameters. A new parameter keeps older clients working only if its type is nullable, such as `{int? limit}` or `[int? limit]`. Older clients omit it, and the method receives `null`. A default value is not enough. After adding `{int limit = 10}`, calls from older clients fail with `Missing required query parameter`. For any other change, add a new method.
 
 When you must break an endpoint's API, create a versioned endpoint:
 
