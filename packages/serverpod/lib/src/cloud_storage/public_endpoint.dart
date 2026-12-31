@@ -196,9 +196,11 @@ class CloudStoragePublicEndpoint extends Endpoint {
       );
 
       final extension = p.extension(path).toLowerCase();
-      final mimeType = switch (contentTypeOverride ?? stat.contentType) {
-        final value? => MimeType.parse(value),
-        null => _mimeTypeMapping[extension] ?? MimeType.octetStream,
+      final contentType = switch (contentTypeOverride ?? stat.contentType) {
+        final value? => ContentTypeHeader.parse(value),
+        null => ContentTypeHeader(
+          mimeType: _mimeTypeMapping[extension] ?? MimeType.octetStream,
+        ),
       };
       final headers = Headers.build((mutableHeaders) {
         if (stat.cacheControl != null) {
@@ -214,8 +216,20 @@ class CloudStoragePublicEndpoint extends Endpoint {
           mutableHeaders['Content-Disposition'] = [disposition];
         }
       });
+      var bodyType = BodyType.fromContentType(contentType);
+      final charset = contentType.charset;
+      if (charset != null && Encoding.getByName(charset) == null) {
+        // Without an encoding for the charset, relic labels text as UTF-8.
+        bodyType = BodyType(
+          mimeType: bodyType.mimeType,
+          parameters: bodyType.parameters,
+        );
+      }
       return Response.ok(
-        body: Body.fromData(Uint8List.sublistView(file), mimeType: mimeType),
+        body: Body(
+          bytes: Uint8List.sublistView(file),
+          bodyType: bodyType,
+        ),
         headers: headers,
       );
     } on CloudStorageFileNotFoundException {
