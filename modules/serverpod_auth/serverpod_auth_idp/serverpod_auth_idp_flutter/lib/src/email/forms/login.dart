@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../localization/sign_in_localization_provider.dart';
@@ -20,6 +22,12 @@ class LoginForm extends StatelessWidget {
   /// Creates a [LoginForm] widget.
   const LoginForm({super.key, required this.controller});
 
+  /// Whether both fields are filled in and no request is in progress.
+  bool get _canLogin =>
+      controller.emailController.text.isNotEmpty &&
+      controller.passwordController.text.isNotEmpty &&
+      controller.state == EmailAuthState.idle;
+
   @override
   Widget build(BuildContext context) {
     final texts = context.emailSignInTexts;
@@ -34,6 +42,9 @@ class LoginForm extends StatelessWidget {
           PasswordField(
             controller: controller.passwordController,
             isLoading: controller.isLoading,
+            onSubmitted: (_) {
+              if (_canLogin) unawaited(controller.login());
+            },
           ),
           tinyGap,
           Align(
@@ -47,12 +58,7 @@ class LoginForm extends StatelessWidget {
         ],
       ),
       actionButton: ActionButton(
-        onPressed:
-            controller.emailController.text.isNotEmpty &&
-                controller.passwordController.text.isNotEmpty &&
-                controller.state == EmailAuthState.idle
-            ? controller.login
-            : null,
+        onPressed: _canLogin ? controller.login : null,
         label: texts.signIn,
         isLoading: controller.isLoading,
       ),

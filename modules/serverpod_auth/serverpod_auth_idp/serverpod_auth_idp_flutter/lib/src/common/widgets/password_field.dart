@@ -19,6 +19,9 @@ class PasswordField extends StatefulWidget {
   /// Whether the field should be disabled to indicate loading state.
   final bool isLoading;
 
+  /// Called when the user submits the field, such as by pressing Enter.
+  final ValueChanged<String>? onSubmitted;
+
   /// Creates a [PasswordField].
   ///
   /// [controller] is required. [labelText] defaults to 'Password'.
@@ -26,6 +29,7 @@ class PasswordField extends StatefulWidget {
     this.labelText = 'Password',
     required this.controller,
     this.isLoading = false,
+    this.onSubmitted,
     super.key,
   });
 
@@ -50,6 +54,7 @@ class _PasswordFieldState extends State<PasswordField> {
       enabled: !widget.isLoading,
       obscureText: !_passwordVisible,
       keyboardType: TextInputType.visiblePassword,
+      onSubmitted: widget.onSubmitted,
       inputFormatters: [
         FilteringTextInputFormatter.allow(
           PasswordRequirement.allowedCharacters,
