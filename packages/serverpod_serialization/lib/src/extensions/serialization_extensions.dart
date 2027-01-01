@@ -168,13 +168,21 @@ extension SetJsonExtension<T> on Set<T> {
   }
 }
 
+/// Converts the decoded JSON numbers in [values] to doubles.
+///
+/// Whole doubles are encoded without a decimal point when compiled to
+/// JavaScript, so they are decoded as [int] on other platforms.
+List<double> _toDoubleList(List<dynamic> values) => [
+  for (final value in values) (value as num).toDouble(),
+];
+
 /// Expose toJson on Vector
 extension VectorJsonExtension on Vector {
   /// Returns a serialized version of the [Vector] with values serialized.
   static Vector fromJson(dynamic value) {
     if (value is Uint8List) return Vector.fromBinary(value);
     if (value is String) return _fromString(value);
-    if (value is List) return Vector(value.cast<double>());
+    if (value is List) return Vector(_toDoubleList(value));
     if (value is Vector) return value;
 
     throw DeserializationTypeNotFoundException(type: value.runtimeType);
@@ -184,7 +192,7 @@ extension VectorJsonExtension on Vector {
   List<double> toJson() => toList();
 
   static Vector _fromString(String value) {
-    return Vector((json.decode(value) as List).cast<double>());
+    return Vector(_toDoubleList(json.decode(value) as List));
   }
 }
 
@@ -194,7 +202,7 @@ extension HalfVectorJsonExtension on HalfVector {
   static HalfVector fromJson(dynamic value) {
     if (value is Uint8List) return HalfVector.fromBinary(value);
     if (value is String) return _fromString(value);
-    if (value is List) return HalfVector(value.cast<double>());
+    if (value is List) return HalfVector(_toDoubleList(value));
     if (value is HalfVector) return value;
 
     throw DeserializationTypeNotFoundException(type: value.runtimeType);
@@ -204,7 +212,7 @@ extension HalfVectorJsonExtension on HalfVector {
   List<double> toJson() => toList();
 
   static HalfVector _fromString(String value) {
-    return HalfVector((json.decode(value) as List).cast<double>());
+    return HalfVector(_toDoubleList(json.decode(value) as List));
   }
 }
 
@@ -214,7 +222,7 @@ extension SparseVectorJsonExtension on SparseVector {
   static SparseVector fromJson(dynamic value) {
     if (value is Uint8List) return SparseVector.fromBinary(value);
     if (value is String) return _fromString(value);
-    if (value is List) return SparseVector(value.cast<double>());
+    if (value is List) return SparseVector(_toDoubleList(value));
     if (value is SparseVector) return value;
 
     throw DeserializationTypeNotFoundException(type: value.runtimeType);
@@ -228,7 +236,7 @@ extension SparseVectorJsonExtension on SparseVector {
     if (value.startsWith('{') && value.contains('}/')) {
       return SparseVector.fromString(value);
     }
-    return SparseVector((json.decode(value) as List).cast<double>());
+    return SparseVector(_toDoubleList(json.decode(value) as List));
   }
 }
 

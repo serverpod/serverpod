@@ -263,6 +263,25 @@ void main() {
   );
 
   test(
+    'Given a decoded JSON list with whole numbers as int, when deserialized to a Vector using VectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      Vector vector = VectorJsonExtension.fromJson(jsonDecode('[1,0.5,0]'));
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
+      expect(vector, const Vector([1.0, 0.5, 0.0]));
+    },
+  );
+
+  test(
+    'Given a string representing a list with whole numbers as int, when deserialized to a Vector using VectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      Vector vector = VectorJsonExtension.fromJson('[1,0.5,0]');
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
+    },
+  );
+
+  test(
     'Given a Uint8List representing a Vector, when deserialized using VectorJsonExtension.fromJson, then it creates a valid Vector.',
     () {
       Vector originalVector = const Vector([1.0, 2.0, 3.0]);
@@ -334,6 +353,27 @@ void main() {
   );
 
   test(
+    'Given a decoded JSON list with whole numbers as int, when deserialized to a HalfVector using HalfVectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      HalfVector vector = HalfVectorJsonExtension.fromJson(
+        jsonDecode('[1,0.5,0]'),
+      );
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
+      expect(vector, const HalfVector([1.0, 0.5, 0.0]));
+    },
+  );
+
+  test(
+    'Given a string representing a list with whole numbers as int, when deserialized to a HalfVector using HalfVectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      HalfVector vector = HalfVectorJsonExtension.fromJson('[1,0.5,0]');
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
+    },
+  );
+
+  test(
     'Given a String representation of a HalfVector, when deserialized using HalfVectorJsonExtension.fromJson, then it creates a valid HalfVector.',
     () {
       HalfVector original = const HalfVector([1.0, 2.0, 3.0]);
@@ -391,6 +431,27 @@ void main() {
       SparseVector vector = SparseVectorJsonExtension.fromJson(value);
 
       expect(vector.toJson(), '{1:1.0,3:2.0,5:3.0}/5');
+    },
+  );
+
+  test(
+    'Given a decoded JSON list with whole numbers as int, when deserialized to a SparseVector using SparseVectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      SparseVector vector = SparseVectorJsonExtension.fromJson(
+        jsonDecode('[1,0.5,0]'),
+      );
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
+      expect(vector, SparseVector([1.0, 0.5, 0.0]));
+    },
+  );
+
+  test(
+    'Given a string representing a list with whole numbers as int, when deserialized to a SparseVector using SparseVectorJsonExtension.fromJson, then all values are doubles.',
+    () {
+      SparseVector vector = SparseVectorJsonExtension.fromJson('[1,0.5,0]');
+
+      expect(vector.toList(), [1.0, 0.5, 0.0]);
     },
   );
 
